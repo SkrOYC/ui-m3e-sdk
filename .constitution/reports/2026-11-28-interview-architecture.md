@@ -1,7 +1,7 @@
 # Interview record: Architecture
 
 - **Date:** 2026-11-28
-- **Target:** Architecture (Stage 2), Greenfield. Upstream: `prd/` v0.1.1.
+- **Target:** Architecture (Stage 2), Greenfield. Upstream: `prd/` v0.0.2.
 - **Channel and format:** as in `2026-11-28-interview-prd.md`. Calibration reused: full sweep, up to 3 spikes each agreed first, write the stage, then pause.
 - **Standing preferences added by the owner:** the constitution must not be verbose; a stage review comes from an isolated reviewer and is returned directly, with no review file.
 
@@ -53,7 +53,7 @@ The owner took the recommended option on every question. "Rejected" lists the ot
 
 ## Routed to Stage 1
 
-Rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 add product-visible behavior. They enter `prd/` as v0.2.0.
+Rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 add product-visible behavior. They enter `prd/` as v0.1.0.
 
 ## Authorization and stop boundary
 

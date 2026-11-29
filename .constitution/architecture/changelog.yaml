@@ -1,14 +1,8 @@
 entries:
-  - version: v0.1.0
+  - version: v0.0.1
     date: 2026-11-28
     added:
       - "First Stage 2 pass (Greenfield) from reports/2026-11-28-interview-architecture.md and SPK-MEW-OD002: 11 boundaries, 6 flows, strategy, resilience, and risks."
     by: stage
     upstream:
-      prd: v0.2.0
-  - version: v0.0.1
-    date: 2026-11-28
-    added: [Scaffolded by init]
-    by: init
-    upstream:
-      prd: v0.1.1
+      prd: v0.1.0

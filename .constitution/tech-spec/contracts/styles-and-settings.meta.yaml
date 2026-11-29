@@ -1,0 +1,9 @@
+artifact_path: packages/core/css
+pinned: true
+surface: other
+flows: [adopt-gradually, operate-by-any-means, one-design-language]
+boundaries: [BND-03, BND-04, BND-05]
+companion: styles-and-settings.md
+certainty: assumed
+assumption: "Not written; the names follow ADR-0003 and ADR-0010."
+settles_when: "A fixture page with two Launch Frameworks in one region shows the same computed styles for one component, with script blocked."

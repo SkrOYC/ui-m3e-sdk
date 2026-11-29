@@ -1,0 +1,7 @@
+artifact_path: packages/core/src/diagnostics
+surface: other
+flows: [one-design-language, judge-and-upgrade]
+boundaries: [BND-11]
+certainty: assumed
+assumption: "Not written; report identifiers come from description rules."
+settles_when: "A fixture with an unknown option value reports its identifier in a development build and nothing in a production build."

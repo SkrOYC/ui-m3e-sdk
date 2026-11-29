@@ -1,0 +1,7 @@
+artifact_path: packages/web/src/server
+surface: library
+flows: [one-design-language, adopt-gradually]
+boundaries: [BND-07]
+certainty: assumed
+assumption: "SPK-MEW-OD002 and SPK-MEW-OD003 exercised this for two components; no artifact exists."
+settles_when: "The equivalence check passes for every First Tier component of the web adapter."

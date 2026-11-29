@@ -1,0 +1,7 @@
+artifact_path: packages/symbols
+surface: cli
+flows: [adopt-gradually, operate-by-any-means]
+boundaries: [BND-09]
+certainty: assumed
+assumption: "SPK-MEW-OD004 exercised the subset and scan in a scratch project; no artifact exists."
+settles_when: "A fixture application built with the tool shows its symbols with only the subset loaded, and keeps their space when the font request fails."

@@ -1,0 +1,7 @@
+artifact_path: reference/values
+surface: data-model
+flows: [apply-a-brand, judge-and-upgrade]
+boundaries: [BND-01]
+certainty: assumed
+assumption: "Not written; the saved form follows ADR-0004."
+settles_when: "The drift check regenerates identical output from the pinned sources."

@@ -1,0 +1,7 @@
+artifact_path: packages/core/src/theme
+surface: library
+flows: [apply-a-brand]
+boundaries: [BND-02]
+certainty: assumed
+assumption: "Not written; the entities follow ADR-0004."
+settles_when: "A Theme generated from a Source Color applies to a fixture page, and the contrast check reports a deliberately failing pair."

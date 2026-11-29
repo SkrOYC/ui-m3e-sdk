@@ -1,0 +1,23 @@
+decisions:
+  - id: OD-01
+    question: "What are the product name and the package names of the library, given they must contain no Google mark?"
+    blocks: [CAP-060, prd/vision.md]
+    options:
+      - name: Coined name with no reference to Material
+        pros: ["No trademark exposure", "Free to register as a package scope and a domain"]
+        cons: ["Needs explaining; not found by people searching for Material libraries"]
+      - name: Name built on the m3e abbreviation
+        pros: ["Recognizable to people who know Material 3 Expressive", "Avoids the word Material"]
+        cons: ["The @m3e package scope belongs to another library, so the two would be confused", "Still refers to Google's system"]
+      - name: Name containing the word Material
+        pros: ["Clearest for search and recognition", "One long-established third-party library does this"]
+        cons: ["Google's position on Material in third-party names was not confirmed", "Excluded by the naming rule ruled on 2026-11-28"]
+    recommendation: Coined name with no reference to Material
+    closure: ruling
+    ruler: Project owner
+    waiting_on: "The owner's choice of a name and a check that its package scope is free, before the first public release"
+    interim:
+      assumption: "Documents call the product 'the library'; the repository name is a working title."
+      applied_by: [prd/vision.md, "prd/capabilities.yaml#CAP-060"]
+    status: open
+    asked: { date: "2026-11-28", in: reports/2026-11-28-interview-prd.md }

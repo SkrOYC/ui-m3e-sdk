@@ -1,0 +1,11 @@
+entries:
+  - version: v0.1.0
+    date: 2026-11-28
+    added:
+      - "First Stage 1 pass (Greenfield) from reports/2026-11-28-interview-prd.md: 9 jobs, 65 capabilities in 8 groups, 13 constraints with 7 deferred classes, 28 glossary terms, 12 out-of-scope rulings."
+      - "Vision, actors and domain model; archetype Library/SDK in constitution.yaml."
+    by: stage
+  - version: v0.0.1
+    date: 2026-11-28
+    added: [Scaffolded by init]
+    by: init

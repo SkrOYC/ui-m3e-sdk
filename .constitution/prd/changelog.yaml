@@ -1,20 +1,16 @@
 entries:
-  - version: v0.2.0
+  - version: v0.1.0
     date: 2026-11-28
     added:
       - "CAP-065 to CAP-073 and the term Building Block, from rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 of reports/2026-11-28-interview-architecture.md."
     by: stage
-  - version: v0.1.1
+  - version: v0.0.2
     date: 2026-11-28
     fixed:
       - "After an isolated review: replaced nine constraints that restated capabilities with NFC-01, which defines the Release Gates; marked CAP-004 and CAP-006 assumed; moved the naming rule from a capability to vision.md; merged the two Release-naming capabilities; defined priorities, preview, and released; cut prose that repeated data files."
     by: stage
-  - version: v0.1.0
+  - version: v0.0.1
     date: 2026-11-28
     added:
       - "First Stage 1 pass (Greenfield) from reports/2026-11-28-interview-prd.md."
     by: stage
-  - version: v0.0.1
-    date: 2026-11-28
-    added: [Scaffolded by init]
-    by: init

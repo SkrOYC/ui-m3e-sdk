@@ -111,7 +111,7 @@ All checked on 2026-11-28. Items the research could not confirm are marked.
 ## Authorization and stop boundary
 
 - **Authorized:** write the Stage 1 files from this record, validate, and commit them on `chore/init-constitution`.
-- **Review:** at the owner's request, an isolated reviewer checked the Stage 1 files against the stage skill, this record, and Google style, and returned findings directly; no review file was kept. The fixes are `prd/changelog.yaml` v0.1.1.
+- **Review:** at the owner's request, an isolated reviewer checked the Stage 1 files against the stage skill, this record, and Google style, and returned findings directly; no review file was kept. The fixes are `prd/changelog.yaml` v0.0.2.
 - **Stop:** after the Stage 1 commit, for the owner's review. The Architecture interview does not start until the owner says so. Nothing is pushed and no pull request is opened without a further instruction.
 
 ## Carried to later stages

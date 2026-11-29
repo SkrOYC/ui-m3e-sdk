@@ -21,3 +21,22 @@ decisions:
       applied_by: [prd/vision.md]
     status: open
     asked: { date: "2026-11-28", in: reports/2026-11-28-interview-prd.md }
+  - id: OD-02
+    question: "How does a ready-made web component deliver complete markup from a server, given the Foundation Library's elements build their inner parts only in the browser?"
+    blocks: ["prd/capabilities.yaml#CAP-017", "prd/capabilities.yaml#CAP-018", "prd/capabilities.yaml#CAP-049"]
+    options:
+      - name: Library writes the markup on the server
+        pros: ["Ready-made components, Parity, and server rendering all hold", "One shared description of each component's structure also serves Parity"]
+        cons: ["Unproven mechanism on a beta Foundation Library"]
+      - name: Exempt web components from server rendering
+        pros: ["Simple"]
+        cons: ["Weakens CAP-049", "Teams outside the Launch Frameworks lose server rendering"]
+      - name: No ready-made web components
+        pros: ["Server rendering works because teams write the markup"]
+        cons: ["Breaks CAP-018 for one Launch Framework", "Teams hand-write accessibility attributes"]
+    recommendation: Library writes the markup on the server
+    closure: spike
+    spike: SPK-MEW-OD002
+    status: closed
+    asked: { date: "2026-11-28", in: reports/2026-11-28-interview-architecture.md }
+    ruling: { ref: SPK-MEW-OD002, date: "2026-11-28", summary: "Server markup written by the library matched the upgraded elements on 15 of 15 elements with 0 differences; the other two options added 13 and 29 differences at activation.", chosen: Library writes the markup on the server }

@@ -56,6 +56,6 @@ deferred:
   - class: security
     risk: "The library holds no accounts or stored data. The exposure is an Operating Agent performing an action a person didn't intend; protection relies on the application marking such actions and on an Agent Bridge its authors call experimental."
   - class: privacy
-    risk: "The library collects nothing. If Material Symbols or a typeface load from a third-party host, that host sees each visitor's request; delivery isn't decided."
+    risk: "The library collects nothing. Symbols ship with the application. If a team loads a typeface from a third-party host, that host sees each visitor's request."
   - class: cost
     risk: "Parity has no effort budget; each Launch Framework taxes every Release."

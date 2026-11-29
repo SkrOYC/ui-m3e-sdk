@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.4
+    date: 2026-11-29
+    fixed:
+      - "Risks 3 and 11 and BND-09's outputs follow what SPK-MEW-OD003 and SPK-MEW-OD004 found."
+    by: patch-lane
+    upstream:
+      prd: v0.2.2
   - version: v0.0.3
     date: 2026-11-29
     changed:

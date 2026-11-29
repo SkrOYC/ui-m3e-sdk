@@ -10,6 +10,7 @@ surfaces:
   - ".constitution/tech-spec/data-models/**"
   - "packages/*/src/**"
   - "packages/core/css/**"
-  - "site/src/content/**"
+  - "site/**"
+  - "skills/**"
 diff_exclusions: ["**/*.lock", "**/package-lock.json", "**/*.snap"]
 default_branch: master

@@ -31,18 +31,25 @@ The owner took the recommended option on every question. "Rejected" lists the ot
 | C18 | A Material Symbol can't be loaded | Its space stays reserved and the control keeps its accessible name; reported in development | Show the symbol's name as text; collapse the space |
 | C19 | How far the shared description defines each framework's version | It fixes names, options, option-to-appearance mapping, rules, and agent actions; each framework's version is a small hand-written adapter; shared checks catch differences | Structure shared and adapters generated; web components underneath everything |
 | C20 | Servers that can't run the library's code | Markup prepared ahead of time; otherwise components fill in when the page becomes interactive | Only servers that run the library's code; leave open |
+| C21 | A Foundation Library defect with no workaround blocks a Release Gate (asked after review; rulings A32 and A35 pulled apart) | The component is available with its family at preview and the limitation documented | Released with the limitation listed; depends on which gate |
+| C22 | A released family fails a gate after a Material Reference or Foundation Library update (asked after review) | The update waits until every released family passes again | The family returns to preview; stays released with a known issue |
 
 ## Spike
 
-`SPK-MEW-OD002`, 2 of 3 points spent, run in a simulated page with no real browser. It used the first of the three agreed spikes. Its findings that bind this stage:
+`SPK-MEW-OD002`, 2 of 3 points spent, run in a simulated page with no real browser. It used the first of up to three spikes. Its findings that bind this stage:
 
 - Server markup written by the library matched the upgraded web components on 15 of 15 elements.
 - 22 of 24 style rules were shared by two frameworks.
 - The Agent Bridge listed the same entries in both frameworks, and covered a mixed page only when both shared one copy of the Foundation Library.
 - The server step reads part attributes through the Foundation Library's testing entry, which isn't meant for production use.
 - Wrong server markup isn't repaired on activation.
-- The Foundation Library's part names are generic, so styling by them alone would restyle parts the library doesn't own.
-- Real painting, animation, and press behavior are unproven.
+- The Foundation Library's part names are generic, so styling by them alone would restyle parts the library doesn't own (inferred, not tested).
+- Real painting, animation, press behavior, element upgrade timing, and form submission are unproven.
+
+## Sources
+
+- The Foundation Library's package documentation at `0.1.0-beta.17`, read by a research agent: it ships preference storage and a script that applies saved values before first paint; its web components use light DOM and expect hand-written server markup; its small behavior styles arrive only after a component starts in the browser.
+- `SPK-MEW-OD002` for every measurement.
 
 ## Framework defaults stated back, not asked
 
@@ -53,7 +60,7 @@ The owner took the recommended option on every question. "Rejected" lists the ot
 
 ## Routed to Stage 1
 
-Rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 add product-visible behavior. They enter `prd/` as v0.1.0.
+Rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 add product-visible behavior and entered `prd/` as v0.1.0. Rulings C4, C15, C21, and C22 followed as v0.2.0, after the stage review.
 
 ## Authorization and stop boundary
 

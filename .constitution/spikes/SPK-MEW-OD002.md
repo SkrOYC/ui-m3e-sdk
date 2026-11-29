@@ -115,8 +115,8 @@
 - **Chosen option:** Library writes the markup on the server
 - **Why it fits:**
   - It is the only option that gave complete web component markup with no change at activation (0 of 9 parts, 0 attributes, 0 of 15 computed values).
-  - It keeps CAP-017 and CAP-018 across all three Launch Frameworks, keeps the Parts reachable as light-DOM elements (CAP-019), and passes the Agent Bridge checks (CAP-041) with the same entries as Svelte.
-  - It uses public ui-sdk entries only.
+  - It keeps CAP-017 and CAP-018 in the two Launch Frameworks tested, keeps the Parts reachable as light-DOM elements (CAP-019), and passes the Agent Bridge checks (CAP-041) with the same entries as Svelte.
+  - It uses public ui-sdk entries only, one of them meant only for tests.
   - The debt is bounded and testable: copied composition rules, guarded by the equivalence check; wrapper `display` rules carried by the library stylesheet; and one copy of `@ui-sdk/core` per page.
 - **Rejected options:**
   - Exempt web components from server rendering: 0 parts in the server markup and 13 differences at activation, which fails CAP-049.

@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.3
+    date: 2026-11-29
+    changed:
+      - "risks.md: risks 1, 6, 7, 8, and 10 updated with what SPK-MEW-OD003, SPK-MEW-OD004, and SPK-MEW-OD005 measured and with ruling T17."
+    by: patch-lane
+    upstream:
+      prd: v0.2.1
   - version: v0.0.2
     date: 2026-11-29
     added:

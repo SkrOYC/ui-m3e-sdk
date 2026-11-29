@@ -84,5 +84,5 @@ terms:
     definition: "An icon from Google's Material Symbols set, referred to by name."
     do_not_use: []
   - term: "Building Block"
-    definition: "A piece of Material behavior that components are made from: press feedback, shape change, spring motion, elevation, or focus indication."
+    definition: "A piece of Material behavior or appearance that components are made from: press feedback, shape change, spring motion, elevation, or focus indication."
     do_not_use: []

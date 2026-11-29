@@ -1,4 +1,13 @@
 entries:
+  - version: v0.2.0
+    date: 2026-11-29
+    added:
+      - "CAP-074 to CAP-076, from rulings C22, C15, and C4 of reports/2026-11-28-interview-architecture.md."
+    changed:
+      - "CAP-059 keeps a component blocked by a Foundation Library defect at preview (ruling C21), which ends its conflict with CAP-052."
+    fixed:
+      - "CAP-065, CAP-067, CAP-068, CAP-072, and CAP-073 now carry their full rulings."
+    by: stage
   - version: v0.1.0
     date: 2026-11-28
     added:

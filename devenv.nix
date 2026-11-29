@@ -1,0 +1,21 @@
+{ pkgs, ... }:
+
+{
+  # Node runs third-party tools; pnpm manages the workspace; npm publishes.
+  languages.javascript = {
+    enable = true;
+    package = pkgs.nodejs_24;
+    pnpm.enable = true;
+    npm.enable = true;
+  };
+
+  packages = [
+    pkgs.git
+    pkgs.playwright-driver.browsers
+  ];
+
+  # The npm `playwright` version must equal the nixpkgs driver version.
+  env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
+  env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+  env.PLAYWRIGHT_DRIVER_VERSION = pkgs.playwright-driver.version;
+}

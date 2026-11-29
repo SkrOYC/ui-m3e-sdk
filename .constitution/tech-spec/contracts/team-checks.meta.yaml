@@ -1,0 +1,7 @@
+artifact_path: packages/testing
+surface: library
+flows: [operate-for-a-person, judge-and-upgrade]
+boundaries: [BND-08]
+certainty: assumed
+assumption: "Not written."
+settles_when: "The same checks pass when run from a consumer project against its own page."

@@ -1,0 +1,7 @@
+artifact_path: site
+surface: other
+flows: [judge-and-upgrade]
+boundaries: [BND-10]
+certainty: assumed
+assumption: "Not written."
+settles_when: "The site builds with a component page generated from a description, and the same page ships inside the packed package."

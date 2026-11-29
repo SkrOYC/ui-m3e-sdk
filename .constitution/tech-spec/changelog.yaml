@@ -1,0 +1,9 @@
+entries:
+  - version: v0.0.1
+    date: 2026-11-29
+    added:
+      - "First Stage 3 decisions pass (Greenfield) from reports/2026-11-29-interview-techspec.md, two independent designs, and spikes SPK-MEW-OD003 to SPK-MEW-OD005: the bill of materials, guidelines, 10 ADRs, and 9 sidecars."
+    by: stage
+    upstream:
+      prd: v0.2.1
+      architecture: v0.0.3

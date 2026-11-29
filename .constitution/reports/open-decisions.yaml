@@ -1,7 +1,7 @@
 decisions:
   - id: OD-01
     question: "What are the product name and the package names of the library, given they must contain no Google mark?"
-    blocks: [prd/vision.md]
+    blocks: [prd/vision.md, tech-spec/adrs/ADR-0001-packages-and-module-identity.md, tech-spec/contracts/styles-and-settings.md]
     options:
       - name: Coined name with no reference to Material
         pros: ["No trademark exposure", "Free to register as a package scope and a domain"]
@@ -55,7 +55,7 @@ decisions:
     spike: SPK-MEW-OD003
     status: closed
     asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
-    ruling: { ref: SPK-MEW-OD003, date: "2026-11-29", summary: "Of 208 declared properties, unlayered styles lost 0 to common host resets and layered styles lost up to 58, in four browsers.", chosen: "Outside any layer, every selector starting with the library marker" }
+    ruling: { ref: SPK-MEW-OD003, date: "2026-11-29", summary: "Of 208 declared properties, unlayered styles lost 0 or 1 to common host resets and layered styles lost up to 58, in four browsers.", chosen: "Outside any layer, every selector starting with the library marker" }
   - id: OD-04
     question: "Can a per-application subset of the variable Material Symbols font be delivered with an animated fill, a small size, and nothing stray shown while it loads or if it fails?"
     blocks: ["prd/capabilities.yaml#CAP-023", "prd/capabilities.yaml#CAP-048", "prd/capabilities.yaml#CAP-072"]
@@ -69,7 +69,6 @@ decisions:
     recommendation: Per-icon image files with a crossfade
     closure: spike
     spike: SPK-MEW-OD004
-    interim: { assumption: "The owner chose the variable font subset; the spike tests whether it's feasible.", applied_by: [] }
     status: closed
     asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
     ruling: { ref: SPK-MEW-OD004, date: "2026-11-29", summary: "Feasible under seven conditions, chiefly addressing symbols by code point and shipping a blank fallback font: 2,844 bytes for 8 symbols, nothing stray shown on a slow or failed load, and a real fill transition in three engines.", chosen: "Subset of the variable font" }
@@ -89,3 +88,24 @@ decisions:
     status: closed
     asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
     ruling: { ref: SPK-MEW-OD005, date: "2026-11-29", summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library.", chosen: "pnpm workspace, published with npm" }
+  - id: OD-06
+    question: "Which cloud browser service and which driver check real Safari and the oldest Firefox before a Release, given the main test tool can't drive either?"
+    blocks: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md]
+    options:
+      - name: A cloud service driving the in-page checks through a standard browser-automation driver
+        pros: ["Reaches real desktop Safari and old Firefox releases", "The checks already run inside the page, so only the driver changes"]
+        cons: ["A second connector to maintain", "Which old versions a service carries is unverified"]
+      - name: A cloud service through the main test tool
+        pros: ["One connector"]
+        cons: ["Offers Safari on iOS only, and its own current Firefox build, so the oldest Firefox and desktop Safari stay unchecked"]
+      - name: No cloud run during preview
+        pros: ["Nothing to set up"]
+        cons: ["Safari problems reach teams first"]
+    recommendation: A cloud service driving the in-page checks through a standard browser-automation driver
+    closure: spike
+    spike: SPK-MEW-OD006
+    interim:
+      assumption: "A service with a free open-source tier, driving the in-page checks through a standard browser-automation driver."
+      applied_by: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md, tech-spec/guidelines.md]
+    status: open
+    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }

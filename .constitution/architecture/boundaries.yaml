@@ -93,7 +93,7 @@ boundaries:
     type: "build-time tool"
     responsibility: "Deliver exactly the Material Symbols an application uses, as a set that ships with the application."
     inputs: ["Symbol names found in application code", "Manual list of run-time names"]
-    outputs: ["Prepared symbol set"]
+    outputs: ["Font subset, blank fallback font, and symbol stylesheet"]
     depends_on: ["Application build"]
     trust_boundary: false
     certainty: assumed

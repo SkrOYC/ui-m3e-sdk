@@ -1,4 +1,9 @@
 entries:
+  - version: v0.2.2
+    date: 2026-11-29
+    fixed:
+      - "The deferred privacy risk no longer says symbol delivery is undecided. constitution.yaml surfaces cover the site and the installable instructions."
+    by: patch-lane
   - version: v0.2.1
     date: 2026-11-29
     changed:

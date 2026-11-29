@@ -3,84 +3,91 @@ bill_of_materials:
     role: runtime
     version: "24.22.2"
     ecosystem: nix
-    justification: "Runs third-party tools; the ecosystem's default runtime (T1)."
+    justification: "Runs third-party tools (T1)."
     certainty: settled
-    evidence: { kind: repository, ref: devenv.nix, date: "2026-11-29", note: "Version reported inside devenv shell" }
+    evidence: { kind: repository, ref: devenv.lock, version: "24.22.2", date: "2026-11-29", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "pnpm"
     role: tooling
     version: "12.9.0"
     ecosystem: nix
-    justification: "Workspace and catalog; strict layout catches undeclared imports (T11, SPK-MEW-OD005)."
+    justification: "Workspace and catalog (T11)."
     certainty: settled
-    evidence: { kind: repository, ref: devenv.nix, date: "2026-11-29", note: "Version reported inside devenv shell" }
+    evidence: { kind: repository, ref: devenv.lock, version: "12.9.0", date: "2026-11-29", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "npm"
     role: tooling
     version: "11.19.1"
     ecosystem: nix
     justification: "Publishes pnpm-packed tarballs with provenance."
     certainty: settled
-    evidence: { kind: repository, ref: devenv.nix, date: "2026-11-29", note: "Version reported inside devenv shell" }
+    evidence: { kind: repository, ref: devenv.lock, version: "11.19.1", date: "2026-11-29", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "playwright-driver"
     role: testing
     version: "1.64.1"
     ecosystem: nix
     justification: "Chromium, Firefox, and WebKit from nixpkgs."
     certainty: settled
-    evidence: { kind: repository, ref: devenv.nix, date: "2026-11-29", note: "Version reported inside devenv shell" }
+    evidence: { kind: repository, ref: devenv.lock, version: "1.64.1", date: "2026-11-29", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "@playwright/test"
     role: testing
     version: "1.64.1"
     ecosystem: npm
-    justification: "Runs the Release Gate checks in real browsers. Must equal the nixpkgs driver version."
+    justification: "Runs the Release Gate checks in real browsers."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed. Pinned to equal the nixpkgs driver, not the registry's newest."
+  - name: "compose-material3"
+    role: library
+    version: "919e948eaa351c590e7e6fc89d4014fad7a6e78c"
+    ecosystem: other
+    justification: "The numeric Material Reference: Compose Material3 1.5.0 token files, MaterialShapes, and the graphics-shapes source at this androidx commit."
+    certainty: settled
+    evidence: { kind: external, ref: "https://developer.android.com/jetpack/androidx/releases/compose-material3", version: "919e948eaa351c590e7e6fc89d4014fad7a6e78c", date: "2026-11-29", note: "End commit of the 1.5.0 release range; ruling B1" }
   - name: "typescript"
     role: language
     version: "6.0.3"
     ecosystem: npm
-    justification: "The Svelte packaging tool peers on ^6; version 7 has no programmatic API yet."
+    justification: "The Svelte packaging tool peers on ^6."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's newest 6.x on 2026-11-29."
+    assumption: "Not installed; the registry's newest 6.x on 2026-11-29."
   - name: "@ui-sdk/core"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
-    justification: "The Foundation Library. Peer range ^0.1.0-beta.17; this is the verified version (T14)."
+    justification: "The Foundation Library."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
   - name: "@ui-sdk/svelte"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
   - name: "@ui-sdk/react"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
   - name: "@ui-sdk/web"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
   - name: "svelte"
     role: framework
     version: "5.59.2"
     ecosystem: npm
-    justification: "Launch Framework. Peer range >=5.33."
+    justification: "Launch Framework."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "react"
     role: framework
     version: "19.3.1"
     ecosystem: npm
-    justification: "Launch Framework. Peer range >=19."
+    justification: "Launch Framework."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "react-dom"
@@ -94,28 +101,35 @@ bill_of_materials:
     role: library
     version: "0.4.0"
     ecosystem: npm
-    justification: "Derives Color Roles; the 2025 color specification."
+    justification: "Derives Color Roles."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "material-symbols"
     role: library
     version: "0.49.0"
     ecosystem: npm
-    justification: "Source of the variable font that the symbols tool subsets (T13)."
+    justification: "Source of the variable font the symbols tool subsets."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "subset-font"
     role: tooling
     version: "2.9.0"
     ecosystem: npm
-    justification: "Subsets the variable font by code point and keeps chosen axes (SPK-MEW-OD004)."
+    justification: "Subsets the variable font (SPK-MEW-OD004)."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
+  - name: "opentype.js"
+    role: tooling
+    version: "1.3.4"
+    ecosystem: npm
+    justification: "Writes the blank fallback font."
+    certainty: assumed
+    assumption: "Not installed; the version SPK-MEW-OD004 used."
   - name: "tsdown"
     role: tooling
     version: "0.23.7"
     ecosystem: npm
-    justification: "Per-file ESM output with declarations for every package except the Svelte adapter."
+    justification: "Per-file ESM output with declarations."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "@sveltejs/package"
@@ -136,21 +150,35 @@ bill_of_materials:
     role: tooling
     version: "8.4.0"
     ecosystem: npm
-    justification: "Builds the fixture pages the checks run against."
+    justification: "Builds the fixture pages."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
+  - name: "@sveltejs/vite-plugin-svelte"
+    role: tooling
+    version: "7.3.2"
+    ecosystem: npm
+    justification: "Svelte fixture pages."
+    certainty: assumed
+    assumption: "Not installed; the version SPK-MEW-OD003 used."
+  - name: "@vitejs/plugin-react"
+    role: tooling
+    version: "6.3.0"
+    ecosystem: npm
+    justification: "React fixture pages."
+    certainty: assumed
+    assumption: "Not installed; the version SPK-MEW-OD005 used."
   - name: "vitest"
     role: testing
     version: "5.1.2"
     ecosystem: npm
-    justification: "Checks that need no browser: intake, Theme, contrast, descriptions."
+    justification: "Checks that need no browser."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "axe-core"
     role: testing
     version: "4.14.1"
     ecosystem: npm
-    justification: "Automated accessibility checks, with the WCAG 2.2 rules enabled."
+    justification: "Automated accessibility checks."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "@axe-core/playwright"
@@ -171,14 +199,14 @@ bill_of_materials:
     role: tooling
     version: "3.1.0"
     ecosystem: npm
-    justification: "Versions the packages together and holds the adaptation notes."
+    justification: "Versions the packages and holds adaptation notes."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "publint"
     role: tooling
     version: "0.3.25"
     ecosystem: npm
-    justification: "Checks packed manifests and exports."
+    justification: "Checks packed manifests."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "@arethetypeswrong/cli"
@@ -192,25 +220,24 @@ bill_of_materials:
     role: tooling
     version: "14.3.0"
     ecosystem: npm
-    justification: "Records compressed size per entry until budgets are set."
+    justification: "Records compressed size per entry."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "astro"
     role: tooling
     version: "7.4.13"
     ecosystem: npm
-    justification: "Documentation site with live examples in three frameworks."
+    justification: "Documentation site."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "@astrojs/starlight"
     role: tooling
     version: "0.43.2"
     ecosystem: npm
-    justification: "Documentation theme and navigation."
+    justification: "Documentation theme."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
 compatibility_policy:
-  pinning: "Exact versions in the pnpm catalog and the lockfile. Published packages declare ranges only for peers: the Foundation Library at ^0.1.0-beta.17, Svelte >=5.33, React >=19, and the library core at the exact Release version."
+  pinning: "Exact versions in the pnpm catalog and pnpm-lock.yaml; ADR-0001 holds the published peer ranges. devenv update changes the four nix pins. The validator reads neither lockfile, so these pins are kept in step by hand."
   lockfiles: ["pnpm-lock.yaml", "devenv.lock"]
-  upgrade_boundaries: "Before 1.0, a minor version carries breaking changes, appearance changes, a new verified Foundation Library version, or a new Material Reference, each with an adaptation note; a patch carries fixes with no visible change. A new Foundation Library or Material Reference version is adopted only when every released Component Family still passes every Release Gate (CAP-074). The npm playwright version changes only together with the nixpkgs driver."
-no_durable_state: "The library stores nothing at run time. Its only durable shape is the saved design values in the repository, described by data-models/design-values.meta.yaml."
+  upgrade_boundaries: "ADR-0009 holds the versioning rule. The library adopts another Foundation Library or Material Reference version only as CAP-074 states. The npm playwright version changes only together with the nixpkgs driver."

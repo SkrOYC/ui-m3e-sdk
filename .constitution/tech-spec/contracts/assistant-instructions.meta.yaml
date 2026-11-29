@@ -1,0 +1,7 @@
+artifact_path: skills
+surface: other
+flows: [judge-and-upgrade]
+boundaries: [BND-10]
+certainty: assumed
+assumption: "Not written. Format: an Agent Skill, a SKILL.md with name and description front matter (U11)."
+settles_when: "The skills command installs the instructions from the repository into a scratch project."

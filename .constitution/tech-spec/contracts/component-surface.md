@@ -1,8 +1,6 @@
 # Component surface
 
-Pinned because the three adapters and the checks are built against it at the same time.
-
-A description has these fields. Anything not listed is the owning work's to decide.
+Pinned because the three adapters and the checks are built against it at the same time. Fields that aren't listed are the owning work's to decide.
 
 | Field | Meaning |
 | :--- | :--- |
@@ -16,7 +14,4 @@ A description has these fields. Anything not listed is the owning work's to deci
 | `status` | planned, preview, or released |
 | `cases` | Example uses that fixture pages, pictures, and documentation are generated from |
 
-Invariants:
-
-- An adapter's option types are derived from `options`; an adapter can't add or rename one.
-- `status` becomes released only as `architecture/containers.md` states.
+An adapter's option types are derived from `options`; an adapter can't add or rename one.

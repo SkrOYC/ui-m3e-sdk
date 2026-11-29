@@ -1,0 +1,7 @@
+artifact_path: tools/docs
+surface: other
+flows: [judge-and-upgrade]
+boundaries: [BND-10]
+certainty: assumed
+assumption: "Not written. Format: an llms.txt index and one Markdown page per component, inside each packed package (U11)."
+settles_when: "verify:packages finds the index and a page for every exported component in each tarball."

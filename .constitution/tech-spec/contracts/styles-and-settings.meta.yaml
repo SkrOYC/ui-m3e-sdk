@@ -1,7 +1,7 @@
 artifact_path: packages/core/css
 pinned: true
 surface: other
-flows: [adopt-gradually, operate-by-any-means, one-design-language]
+flows: [adopt-gradually, operate-by-any-means, one-design-language, apply-a-brand]
 boundaries: [BND-03, BND-04, BND-05]
 companion: styles-and-settings.md
 certainty: assumed

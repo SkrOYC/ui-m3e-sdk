@@ -1,0 +1,7 @@
+artifact_path: packages/core/src/settings
+surface: library
+flows: [apply-a-brand, operate-by-any-means]
+boundaries: [BND-03]
+certainty: assumed
+assumption: "Not written; the mechanism follows ADR-0010."
+settles_when: "A fixture page restores a saved Theme before first paint on a server render and on a cached page."

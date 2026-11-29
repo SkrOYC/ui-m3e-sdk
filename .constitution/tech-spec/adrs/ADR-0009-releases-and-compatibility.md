@@ -3,25 +3,30 @@ id: ADR-0009
 status: accepted
 date: "2026-11-29"
 certainty: settled
-evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "A2, A31, A36, T4, T14" }
+evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "T4, T8, and T14; A2, A31, and A36 in reports/2026-11-28-interview-prd.md" }
 ---
 # ADR-0009 Releases and compatibility
 
 ## Context
 
-Preview Releases can break, always with a note (A36). Each names one verified Foundation Library version (A31).
+Preview Releases can break, always with an adaptation note (A36). Each names one verified Foundation Library version (A31).
 
 ## Decision
 
-- One version for all packages. Before 1.0, a minor version carries breaking changes, appearance changes, a new verified Foundation Library version, or a new Material Reference. A patch carries fixes with no visible change.
-- A check rejects a major version and requires an adaptation section in every minor.
-- Hosted workflows: one runs every check on every change; one builds, packs, and publishes a Release with provenance after the cloud browser run passes; one deploys the documentation site; one runs the gates on a schedule against newer upstream versions and opens an issue without adopting them.
+- All packages share one version, managed with Changesets.
+- Before 1.0, a minor version carries breaking changes, appearance changes, another verified Foundation Library version, or another Material Reference. A patch carries fixes with no visible change.
+- Pack with `pnpm pack`, then `npm publish <tarball>` through trusted publishing. Never pack or publish with npm inside a package directory (`SPK-MEW-OD005`).
+- GitHub Actions workflows:
+  - one runs every check on every change;
+  - one builds, packs, and publishes a Release with provenance after the cloud run passes;
+  - one deploys the documentation site to Cloudflare (T8);
+  - one runs the gates on a schedule against newer upstream versions and opens an issue without adopting them.
 
 ## Alternatives considered
 
-- **Opus and Codex designs** converged on the versioning tool and trusted publishing. Opus added the scheduled upstream run, which is adopted because CAP-074 needs early warning.
-- Notes generated from commits: they can't carry adaptation guides.
+- **Opus and Codex designs** converged on Changesets and trusted publishing. Opus added the scheduled upstream run, which is adopted because CAP-074 needs early warning.
+- Notes generated from commits: they can't carry adaptation notes.
 
 ## Consequences
 
-Assumed until observed: the versioning tool works with the pnpm catalog; if it doesn't, the fallback is a small pack-and-publish script.
+Assumed until observed: the shared version, the scheduled run, and the workflow split are the designers' choices; Changesets works with the pnpm catalog; and provenance works for a pnpm-packed tarball.

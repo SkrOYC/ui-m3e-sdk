@@ -1,133 +1,61 @@
 constraints:
   - id: NFC-01
-    class: compatibility
-    statement: "Released components are identical across Launch Frameworks."
-    scale: "Percentage of released components whose name, options and observable behavior match in every Launch Framework"
-    meter: "The same behavior checks run against each Launch Framework for every released component"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-02
     class: archetype
-    statement: "Released components have no detectable accessibility failures."
-    scale: "Count of failures against level AA of the Web Content Accessibility Guidelines 2.2 across released components"
-    meter: "Automated accessibility checks plus a keyboard and screen reader review per component, in each Launch Framework"
+    statement: "Every released component passes every Release Gate. The Release Gates are CAP-018, CAP-030, CAP-041, CAP-049, CAP-037, CAP-031, CAP-047, CAP-057, and a person's review of appearance and motion against the Material Reference."
+    scale: "Count of Release Gate failures across released components, per Launch Framework"
+    meter: "Automated checks for each gated capability, run in every Launch Framework, plus a person's review of appearance, motion, keyboard use, and screen reader use, with pictures kept to catch later changes"
     goal: 0
     fail: 1
     certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-03
+    assumption: "Not measured; nothing is built."
+  - id: NFC-02
     class: archetype
-    statement: "Text in the default Themes is readable."
-    scale: "Lowest contrast ratio among required text pairs, across light and dark schemes at standard contrast"
-    meter: "Computed contrast of every required text pair in the default Themes"
+    statement: "Text is readable in Themes the library generates."
+    scale: "Lowest contrast ratio among required text pairs, in light and dark schemes at standard contrast"
+    meter: "Computed contrast of every required text pair, for the Material Reference's baseline colors and a fixed sample of Source Colors"
     goal: 4.5
     fail: 4.49
     certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-04
+    assumption: "Not measured; nothing is built."
+  - id: NFC-03
     class: archetype
-    statement: "Control edges, focus indicators and state changes in the default Themes are perceivable."
-    scale: "Lowest contrast ratio among required non-text pairs, across light and dark schemes at standard contrast"
-    meter: "Computed contrast of every required non-text pair in the default Themes"
+    statement: "Control edges, focus indicators, and state changes are perceivable in Themes the library generates."
+    scale: "Lowest contrast ratio among required non-text pairs, in light and dark schemes at standard contrast"
+    meter: "Computed contrast of every required non-text pair, for the same Themes as NFC-02"
     goal: 3
     fail: 2.99
     certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-05
+    assumption: "Not measured; nothing is built."
+  - id: NFC-04
     class: archetype
     statement: "Controls are large enough to touch."
-    scale: "Smallest touch-responsive dimension of any interactive control, in density-independent pixels, at the default Density Level and wherever touch is possible"
+    scale: "Smallest touch-responsive dimension of any interactive control in CSS pixels, taking one density-independent pixel of the Material Reference as one CSS pixel, at every Density Level where touch is possible"
     meter: "Measured responsive area of every interactive control in released components"
     goal: 48
     fail: 47
     certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-06
-    class: archetype
-    statement: "An Operating Agent can do what a person can."
-    scale: "Percentage of person-available actions on released components that an Operating Agent can find by name and perform"
-    meter: "An agent operability check per released component, in each Launch Framework"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-07
-    class: archetype
-    statement: "Server-rendered components look right before they become interactive."
-    scale: "Percentage of released components whose server-rendered appearance is identical to their appearance after the page becomes interactive"
-    meter: "Picture comparison of server output against the interactive page for every released component, in each Launch Framework that renders on a server"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-08
-    class: archetype
-    statement: "Components mirror correctly in right-to-left pages."
-    scale: "Percentage of released components that pass the right-to-left review"
-    meter: "Direction check and picture review per released component"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-09
+    assumption: "Not measured; nothing is built."
+  - id: NFC-05
     class: compatibility
     statement: "Components work in every supported browser."
-    scale: "Percentage of released components with full function and correct appearance in the oldest and the newest version of each major browser inside the widely available set"
-    meter: "Behavior checks and picture comparison run in each of those browser versions"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-10
-    class: archetype
-    statement: "Design values trace to the Material Reference."
-    scale: "Percentage of numeric design values in the library that are produced from the pinned Material Reference"
-    meter: "Comparison of shipped values against values regenerated from the reference"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-11
-    class: archetype
-    statement: "Reduced motion is honored."
-    scale: "Count of released components that move, overshoot or change shape while the device requests reduced motion and the application has not overridden it"
-    meter: "Motion review of every released component under the preference"
+    scale: "Count of released components that lose function or correct appearance in Chrome, Edge, Firefox, or Safari, desktop or mobile, in the current version or in the oldest version released within the 30 months before the Release"
+    meter: "Behavior checks and picture comparison in each of those browser versions"
     goal: 0
     fail: 1
     certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-12
-    class: compatibility
-    statement: "Adding a component does not disturb the rest of a page."
-    scale: "Count of elements not owned by the library whose appearance changes when a component is added to a reference page that uses other styling"
-    meter: "Picture comparison of the reference page before and after adding each released component"
-    goal: 0
-    fail: 1
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
-  - id: NFC-13
-    class: operability
-    statement: "Breaking changes are explained."
-    scale: "Percentage of breaking or appearance-changing changes in a release that have a published adaptation note"
-    meter: "Review of each release's notes against its changes"
-    goal: 100
-    fail: 99
-    certainty: assumed
-    assumption: "Target ruled in the interview; nothing is built, so it has not been measured."
+    assumption: "Not measured; nothing is built."
 deferred:
   - class: performance (download weight)
-    risk: "Ruling: set after First Tier components can be measured. Until then nothing stops a component from adding more weight than adopting teams accept, and the pay-for-use promise has no number behind it."
+    risk: "Set after First Tier components can be measured (B9). Until then, the pay-for-use promise has no number behind it."
   - class: performance (responsiveness and motion smoothness)
-    risk: "Ruling: set after First Tier components can be measured. Spring motion and shape change could feel slow or uneven on modest devices without anyone noticing until late."
+    risk: "Set after First Tier components can be measured (B9). Spring motion and shape change could feel uneven on modest devices and go unnoticed until late."
   - class: archetype (time to first success)
-    risk: "No target for how quickly a team gets a first themed component on screen; setup friction across three Launch Frameworks could go unmeasured."
+    risk: "Setup friction across three Launch Frameworks goes unmeasured."
   - class: reliability (stability of the public surface)
-    risk: "By ruling, preview releases promise no stability and a 1.0 waits for the Foundation Library to be stable. Teams that adopt early absorb breaking changes whose frequency is not bounded."
+    risk: "Preview Releases promise no stability (A2, A36). Early adopters absorb breaking changes whose frequency isn't bounded."
   - class: security
-    risk: "The library handles no accounts or stored data. The exposure is an Operating Agent performing an action a person did not intend; protection relies on the application marking such actions and on the Foundation Library's Agent Bridge, which its authors call experimental."
+    risk: "The library holds no accounts or stored data. The exposure is an Operating Agent performing an action a person didn't intend; protection relies on the application marking such actions and on an Agent Bridge its authors call experimental."
   - class: privacy
-    risk: "The library collects and transmits nothing. If Material Symbols or a typeface are loaded from a third-party host, that host sees each visitor's request; how assets are delivered is not decided yet."
+    risk: "The library collects nothing. If Material Symbols or a typeface load from a third-party host, that host sees each visitor's request; delivery isn't decided."
   - class: cost
-    risk: "No budget for the effort of holding Parity across three Launch Frameworks; each added framework taxes every release."
+    risk: "Parity has no effort budget; each Launch Framework taxes every Release."

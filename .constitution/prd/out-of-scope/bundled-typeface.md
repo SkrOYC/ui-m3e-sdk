@@ -1,15 +1,18 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
+ruling: "reports/2026-11-28-interview-prd.md (A27)"
 ---
 # Bundled typeface
 
 ## Context
-Shipping the typeface the Material Reference uses, inside the library or as an optional package, was considered.
+
+The interview offered shipping the reference typeface, inside the library or as an optional package.
 
 ## Reason
-It adds download weight to every application, makes font loading the library's problem, brands usually substitute their own typeface, and redistribution terms were not confirmed.
+
+It adds download weight to every application and makes font loading the library's problem, and brands usually substitute their own typeface.
 
 ## Consequences
-The library ships no typeface. Documentation names the reference typeface and how to load it.
+
+The library ships no typeface.

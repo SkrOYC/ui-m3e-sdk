@@ -1,15 +1,18 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
+ruling: "reports/2026-11-28-interview-prd.md (A8)"
 ---
 # Superseded components
 
 ## Context
-The Material Reference has replaced several older components: segmented buttons by connected button groups, the bottom app bar by the docked toolbar, and the earlier navigation bar and rail by newer variants. Shipping them for teams migrating from Material 3 was considered.
+
+The Material Reference has replaced several components: segmented buttons, the bottom app bar, and the earlier navigation bar and rail. The interview considered shipping them for teams that migrate from Material 3.
 
 ## Reason
-Roughly six extra Component Families of work on designs with no future, multiplied by every Launch Framework.
+
+It's about six more Component Families of work on designs with no future, in every Launch Framework.
 
 ## Consequences
-No downstream stage may plan a superseded component. Migration guides (a P2 capability) explain the replacement instead.
+
+No stage plans a superseded component.

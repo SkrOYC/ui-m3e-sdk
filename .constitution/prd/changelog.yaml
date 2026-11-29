@@ -1,9 +1,13 @@
 entries:
+  - version: v0.1.1
+    date: 2026-11-28
+    fixed:
+      - "After an isolated review: replaced nine constraints that restated capabilities with NFC-01, which defines the Release Gates; marked CAP-004 and CAP-006 assumed; moved the naming rule from a capability to vision.md; merged the two Release-naming capabilities; defined priorities, preview, and released; cut prose that repeated data files."
+    by: stage
   - version: v0.1.0
     date: 2026-11-28
     added:
-      - "First Stage 1 pass (Greenfield) from reports/2026-11-28-interview-prd.md: 9 jobs, 65 capabilities in 8 groups, 13 constraints with 7 deferred classes, 28 glossary terms, 12 out-of-scope rulings."
-      - "Vision, actors and domain model; archetype Library/SDK in constitution.yaml."
+      - "First Stage 1 pass (Greenfield) from reports/2026-11-28-interview-prd.md."
     by: stage
   - version: v0.0.1
     date: 2026-11-28

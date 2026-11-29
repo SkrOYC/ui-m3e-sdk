@@ -1,0 +1,28 @@
+---
+job: JOB-02
+capabilities: [CAP-047, CAP-048, CAP-065, CAP-071]
+boundaries: [BND-02, BND-04, BND-07, BND-09]
+view: sequence
+certainty: assumed
+assumption: "No code exists; nothing exercises this flow."
+---
+# Adopt gradually
+
+```mermaid
+sequenceDiagram
+  participant Team
+  participant Page as Existing page
+  participant Ad as BND-07 adapter
+  participant Ap as BND-04 appearance
+  participant Sy as BND-09 symbols
+  Team->>Page: add one component
+  Ad-->>Page: Parts carrying the library marker
+  Ap-->>Page: styles for marked Parts only; baseline Theme from BND-02 if none is set
+  Team->>Sy: build the application
+  Sy-->>Page: only the symbols the application uses
+  Note over Page: Before script loads, appearance is correct and native behavior works
+```
+
+## Failure path
+
+If script never loads, the component keeps its appearance and its browser-native behavior. If a symbol name known only at run time isn't on the manual list, its position stays empty with its space and accessible name kept, and BND-11 reports it in development.

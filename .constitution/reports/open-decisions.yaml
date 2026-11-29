@@ -40,3 +40,52 @@ decisions:
     status: closed
     asked: { date: "2026-11-28", in: reports/2026-11-28-interview-architecture.md }
     ruling: { ref: SPK-MEW-OD002, date: "2026-11-28", summary: "Server markup written by the library matched the upgraded elements on 15 of 15 elements with 0 differences; the other two options added 13 and 29 differences at activation.", chosen: Library writes the markup on the server }
+  - id: OD-03
+    question: "Do the library's styles sit in a cascade layer or outside any layer, given a host page's own unlayered styles beat every layered rule?"
+    blocks: [tech-spec/adrs/ADR-0003-appearance-delivery.md]
+    options:
+      - name: Outside any layer, every selector starting with the library marker
+        pros: ["Beats element resets and every layered host rule", "Beats the Foundation Library's default stylesheet"]
+        cons: ["A team overriding with raw CSS needs matching specificity"]
+      - name: In a declared layer
+        pros: ["Teams override with any unlayered rule", "Predictable order next to the Foundation Library's layer"]
+        cons: ["Any unlayered host rule, such as a button reset, overrides the library"]
+    recommendation: Outside any layer, every selector starting with the library marker
+    closure: spike
+    spike: SPK-MEW-OD003
+    status: closed
+    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
+    ruling: { ref: SPK-MEW-OD003, date: "2026-11-29", summary: "Of 208 declared properties, unlayered styles lost 0 to common host resets and layered styles lost up to 58, in four browsers.", chosen: "Outside any layer, every selector starting with the library marker" }
+  - id: OD-04
+    question: "Can a per-application subset of the variable Material Symbols font be delivered with an animated fill, a small size, and nothing stray shown while it loads or if it fails?"
+    blocks: ["prd/capabilities.yaml#CAP-023", "prd/capabilities.yaml#CAP-048", "prd/capabilities.yaml#CAP-072"]
+    options:
+      - name: Subset of the variable font
+        pros: ["The fill animates as the Material Reference specifies", "Weight and optical size can follow the Theme"]
+        cons: ["A font-subsetting step in every team's build", "A slow or failed font load can show stray text"]
+      - name: Per-icon image files with a crossfade
+        pros: ["No font download", "Both designers chose it independently"]
+        cons: ["The fill change is a fade, listed as a Deviation", "One stroke weight"]
+    recommendation: Per-icon image files with a crossfade
+    closure: spike
+    spike: SPK-MEW-OD004
+    interim: { assumption: "The owner chose the variable font subset; the spike tests whether it's feasible.", applied_by: [] }
+    status: closed
+    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
+    ruling: { ref: SPK-MEW-OD004, date: "2026-11-29", summary: "Feasible under seven conditions, chiefly addressing symbols by code point and shipping a blank fallback font: 2,844 bytes for 8 symbols, nothing stray shown on a slow or failed load, and a real fill transition in three engines.", chosen: "Subset of the variable font" }
+  - id: OD-05
+    question: "Does a pnpm workspace produce packages that install correctly with npm, pnpm, Yarn, and Bun, with one copy of the library and of the Foundation Library?"
+    blocks: [tech-spec/stack.yaml]
+    options:
+      - name: pnpm workspace, published with npm
+        pros: ["Strict layout catches undeclared imports", "One catalog pins shared versions"]
+        cons: ["Two package managers in a Release", "Packing may not rewrite internal references in every field"]
+      - name: npm workspaces
+        pros: ["One tool installs and publishes", "Ordinary version strings"]
+        cons: ["No shared catalog", "A flat layout hides undeclared imports"]
+    recommendation: pnpm workspace, published with npm
+    closure: spike
+    spike: SPK-MEW-OD005
+    status: closed
+    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
+    ruling: { ref: SPK-MEW-OD005, date: "2026-11-29", summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library.", chosen: "pnpm workspace, published with npm" }

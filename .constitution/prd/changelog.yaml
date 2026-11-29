@@ -1,4 +1,9 @@
 entries:
+  - version: v0.2.0
+    date: 2026-11-28
+    added:
+      - "CAP-065 to CAP-073 and the term Building Block, from rulings C1, C2, C6, C11, C12, C16, C17, C18, and C20 of reports/2026-11-28-interview-architecture.md."
+    by: stage
   - version: v0.1.1
     date: 2026-11-28
     fixed:

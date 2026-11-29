@@ -511,3 +511,75 @@ capabilities:
     jobs: [JOB-03]
     certainty: settled
     evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }
+  - id: CAP-065
+    group: "Foundations and Theme"
+    priority: P0
+    statement: "Where the application sets no Theme, components shall use a baseline Theme built from the Material Reference's baseline colors."
+    rationale: "A first component works with no setup."
+    jobs: [JOB-02, JOB-03]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C1" }
+  - id: CAP-066
+    group: "Foundations and Theme"
+    priority: P0
+    statement: "When a person returns to an application that saved their Theme choice, the first rendering shall use that choice, including on the server."
+    rationale: "Otherwise every visit flashes the wrong Theme."
+    jobs: [JOB-04, JOB-03]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C6" }
+  - id: CAP-067
+    group: "Component contract"
+    priority: P0
+    statement: "Where components from different Launch Frameworks share a page, they shall follow the same Theme and effective settings."
+    rationale: "Teams mix frameworks while they migrate."
+    jobs: [JOB-01, JOB-02]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C11" }
+  - id: CAP-068
+    group: "Lifecycle and trust"
+    priority: P0
+    statement: "If a component is used incorrectly, then the library shall report the component, the cause, and the fix during development, and shall fall back to a safe default in a live application."
+    rationale: "One bad option mustn't take down a screen."
+    jobs: [JOB-06]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C2" }
+  - id: CAP-069
+    group: "Lifecycle and trust"
+    priority: P1
+    statement: "If the installed Foundation Library version differs from the one the Release was verified against, then the library shall report both versions during development and keep running."
+    rationale: "A mismatch otherwise looks like a library bug."
+    jobs: [JOB-06]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C12" }
+  - id: CAP-070
+    group: "Component contract"
+    priority: P1
+    statement: "The library shall make the Building Blocks available to teams, and its own components shall use them the same way a team would."
+    rationale: "A team's own component then behaves like a built-in one."
+    jobs: [JOB-09, JOB-01]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C16" }
+  - id: CAP-071
+    group: "Adoption and rendering"
+    priority: P0
+    statement: "While a component's script hasn't loaded, the component shall keep its correct appearance, and whatever the browser does unaided shall keep working."
+    rationale: "A script failure then degrades an application instead of freezing it."
+    jobs: [JOB-04, JOB-02]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C17" }
+  - id: CAP-072
+    group: "Accessibility and preferences"
+    priority: P0
+    statement: "If a Material Symbol can't be loaded, then its position shall keep its space and the control shall keep its accessible name."
+    rationale: "Accessibility and agent operability mustn't depend on an asset download."
+    jobs: [JOB-04]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C18" }
+  - id: CAP-073
+    group: "Adoption and rendering"
+    priority: P1
+    statement: "Where a server can't run the library's code, the library shall let a team produce a component's markup ahead of time."
+    rationale: "Web components are the fallback for teams outside the Launch Frameworks."
+    jobs: [JOB-02]
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-architecture.md, date: "2026-11-28", note: "C20" }

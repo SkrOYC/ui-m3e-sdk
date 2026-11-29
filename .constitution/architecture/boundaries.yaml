@@ -9,7 +9,7 @@ boundaries:
     depends_on: ["Material Reference sources"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "The pinned sources can be read by a program, including component measurements."
   - id: BND-02
     name: "Theme"
     kind: module
@@ -20,62 +20,62 @@ boundaries:
     depends_on: ["BND-01", "BND-11"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "A Theme can be expressed fully as named values that styles read."
   - id: BND-03
     name: "Settings Resolution"
     kind: module
     type: "framework-neutral library surface"
-    responsibility: "Work out the effective Theme, scheme, contrast, motion, Density Level, and direction for a page or region, once, before first paint."
-    inputs: ["Device Preferences", "Application overrides", "Saved choice", "Prepared Themes"]
+    responsibility: "Apply one precedence rule (application override, then saved choice, then Device Preference) and region nesting to Theme, scheme, contrast, motion, Density Level, and direction, the same way in every Launch Framework and before first paint."
+    inputs: ["Application overrides", "Saved choice", "Prepared Themes"]
     outputs: ["Effective settings on a region"]
     depends_on: ["BND-02", "Foundation Library"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "Settings placed on a region reach every component inside it, in every Launch Framework, without the framework's own mechanisms."
   - id: BND-04
     name: "Appearance"
     kind: module
     type: "framework-neutral styles"
-    responsibility: "Give every Part its Material appearance from its marker, state, and options alone, correct before any script runs."
-    inputs: ["Design values", "Theme values on the page", "Effective settings on a region", "Markers, state, and options on Parts"]
+    responsibility: "Give every Part its Material appearance from its marker, state, options, region settings, and Device Preferences alone, correct before any script runs, in styles divided per component."
+    inputs: ["Design values", "Theme values on the page", "Effective settings on a region", "Device Preferences", "Markers, state, and options on Parts"]
     outputs: ["Rendered appearance"]
-    depends_on: ["BND-01", "BND-02", "BND-03", "BND-05", "BND-07"]
+    depends_on: ["BND-01", "BND-02", "BND-03", "BND-05", "BND-06"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists. SPK-MEW-OD002 exercised this shape for two components in two Launch Frameworks, in a simulated page."
+    assumption: "The shape SPK-MEW-OD002 exercised, for two components in two Launch Frameworks, holds for every component and the third Launch Framework."
   - id: BND-05
     name: "Building Blocks"
     kind: module
     type: "public library surface"
-    responsibility: "Provide press feedback, shape change, spring motion, elevation, and focus indication, in styles first and in script only as listed exceptions."
+    responsibility: "Provide press feedback, shape change, spring motion, elevation, and focus indication, in styles first, and keep the published list of the cases that need script."
     inputs: ["Spring parameters", "Shape definitions", "Pointer and keyboard input"]
     outputs: ["Building Blocks for the library's components and for teams"]
-    depends_on: ["BND-01"]
+    depends_on: ["BND-01", "BND-03"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists. SPK-MEW-OD002 exercised this shape for two components in two Launch Frameworks, in a simulated page."
+    assumption: "Styles can express most Expressive motion in every supported browser."
   - id: BND-06
     name: "Component Descriptions"
     kind: module
     type: "framework-neutral definitions"
-    responsibility: "Define each component once: its name, options, option-to-appearance mapping, rules, Parts, agent actions, and status, plus the behavior of components the Foundation Library lacks."
-    inputs: ["Material Reference behavior", "Foundation Library behaviors"]
+    responsibility: "Define each component once: its name, options, option-to-appearance mapping, rules, Parts, agent actions, the form it takes in each Width Range, and status."
+    inputs: ["Material Reference behavior"]
     outputs: ["One description per component"]
-    depends_on: ["Foundation Library"]
+    depends_on: []
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists. SPK-MEW-OD002 exercised this shape for two components in two Launch Frameworks, in a simulated page."
+    assumption: "One description can express every Component Family, including the complex ones."
   - id: BND-07
     name: "Framework Adapters"
     kind: module
     type: "library surface per Launch Framework"
-    responsibility: "Present each described component in a Launch Framework's natural style, including complete markup from a server or ahead of time."
+    responsibility: "Present each described component in a Launch Framework's natural style, including complete, escaped markup from a server or ahead of time."
     inputs: ["Component descriptions", "Options from the application"]
     outputs: ["Ready-made components", "Reachable Parts", "Server markup"]
-    depends_on: ["BND-06", "BND-05", "BND-09", "BND-11", "Foundation Library"]
+    depends_on: ["BND-06", "BND-12", "BND-05", "BND-03", "BND-09", "BND-11", "Foundation Library"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists. SPK-MEW-OD002 exercised this shape for two components in two Launch Frameworks, in a simulated page."
+    assumption: "The shape SPK-MEW-OD002 exercised, for two components in two Launch Frameworks, holds for every component and the third Launch Framework."
   - id: BND-08
     name: "Conformance"
     kind: module
@@ -86,18 +86,18 @@ boundaries:
     depends_on: ["BND-06", "BND-07", "BND-02"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "A thin connector per Launch Framework is enough to run one check everywhere."
   - id: BND-09
     name: "Symbols"
     kind: module
     type: "build-time tool"
-    responsibility: "Deliver exactly the Material Symbols an application uses."
+    responsibility: "Deliver exactly the Material Symbols an application uses, as a set that ships with the application."
     inputs: ["Symbol names found in application code", "Manual list of run-time names"]
     outputs: ["Prepared symbol set"]
     depends_on: ["Application build"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "Symbol names can be found in application code for each Launch Framework's build."
   - id: BND-10
     name: "Documentation"
     kind: module
@@ -105,44 +105,63 @@ boundaries:
     responsibility: "Derive reference documentation, in-package documentation, and the Status Table from the component descriptions, and publish them with the hand-written guides and the Deviation list."
     inputs: ["Component descriptions", "Guides", "Deviation list"]
     outputs: ["Documentation site", "In-package documentation", "Installable instructions", "Status Table"]
-    depends_on: ["BND-06"]
+    depends_on: ["BND-06", "BND-07"]
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "A description holds enough to produce reference documentation without hand edits."
   - id: BND-11
     name: "Diagnostics"
     kind: module
     type: "library surface"
-    responsibility: "Report incorrect use and environment mismatches the same way everywhere: identified, with cause and fix in development, silent and safe in a live application."
+    responsibility: "Keep the catalog of report identifiers, deliver each report with its cause and fix during development, and remove reports from live applications."
     inputs: ["Problems raised by other boundaries"]
     outputs: ["Development reports"]
     depends_on: []
     trust_boundary: false
     certainty: assumed
-    assumption: "No code exists; the shape follows the interview rulings and hasn't been exercised."
+    assumption: "Development and live use can be told apart in every Launch Framework's build."
+  - id: BND-12
+    name: "Component Behaviors"
+    kind: module
+    type: "framework-neutral behaviors"
+    responsibility: "Supply the behavior of components the Foundation Library lacks, built on its behaviors, including what an Operating Agent can do with them."
+    inputs: ["Component descriptions", "Foundation Library behaviors"]
+    outputs: ["Behavior for Material-only components"]
+    depends_on: ["BND-06", "Foundation Library"]
+    trust_boundary: false
+    certainty: assumed
+    assumption: "The Foundation Library's behaviors cover what the Material-only components need."
 edges:
-  - { from: "Material Reference sources", to: "BND-01", protocol: file-handoff, note: "Pinned sources read when the reference is updated" }
-  - { from: "BND-01", to: "BND-02", protocol: file-handoff, note: "Saved design values" }
-  - { from: "BND-01", to: "BND-04", protocol: file-handoff, note: "Saved design values" }
-  - { from: "BND-01", to: "BND-05", protocol: file-handoff, note: "Spring parameters and shape definitions" }
-  - { from: "BND-02", to: "BND-04", protocol: other, note: "Theme values placed on the page and read by styles" }
-  - { from: "BND-02", to: "BND-03", protocol: in-process, note: "Prepared Themes to choose among" }
+  - { from: "BND-01", to: "Material Reference sources", protocol: file-handoff, note: "Pinned sources read when the reference is updated" }
+  - { from: "BND-02", to: "BND-01", protocol: file-handoff, note: "Saved design values" }
   - { from: "BND-02", to: "BND-11", protocol: in-process, note: "Contrast failures" }
-  - { from: "BND-03", to: "BND-04", protocol: other, note: "Effective settings placed on a region and read by styles" }
-  - { from: "BND-03", to: "Foundation Library", protocol: in-process, note: "Preference detection and saved-choice restoration" }
-  - { from: "BND-05", to: "BND-04", protocol: in-process, note: "Building Blocks used by component styles" }
-  - { from: "BND-06", to: "BND-07", protocol: in-process, note: "Descriptions consumed by each adapter" }
-  - { from: "BND-06", to: "Foundation Library", protocol: in-process, note: "Behaviors for components the Foundation Library lacks" }
-  - { from: "BND-06", to: "BND-10", protocol: file-handoff, note: "Descriptions rendered into documentation" }
-  - { from: "BND-07", to: "Foundation Library", protocol: in-process, note: "Shipped components and rendering" }
-  - { from: "BND-07", to: "BND-04", protocol: other, note: "Markers, state, and options written on Parts and read by styles" }
-  - { from: "BND-07", to: "BND-05", protocol: in-process, note: "Script exceptions" }
+  - { from: "BND-03", to: "BND-02", protocol: in-process, note: "Prepared Themes to choose among" }
+  - { from: "BND-03", to: "Foundation Library", protocol: in-process, note: "Preference storage and applying saved values before first paint" }
+  - { from: "BND-04", to: "BND-01", protocol: file-handoff, note: "Saved design values" }
+  - { from: "BND-04", to: "BND-02", protocol: other, note: "Theme values placed on the page and read by styles" }
+  - { from: "BND-04", to: "BND-03", protocol: other, note: "Effective settings placed on a region and read by styles" }
+  - { from: "BND-04", to: "BND-05", protocol: in-process, note: "Building Block styles reused by component styles" }
+  - { from: "BND-04", to: "BND-06", protocol: other, note: "The marker, state, and option names that styles select" }
+  - { from: "BND-05", to: "BND-01", protocol: file-handoff, note: "Spring parameters and shape definitions" }
+  - { from: "BND-05", to: "BND-03", protocol: other, note: "Effective motion setting placed on a region" }
+  - { from: "BND-07", to: "BND-06", protocol: in-process, note: "Descriptions consumed by each adapter" }
+  - { from: "BND-07", to: "BND-12", protocol: in-process, note: "Behavior for Material-only components" }
+  - { from: "BND-07", to: "BND-05", protocol: in-process, note: "Building Blocks that need script" }
+  - { from: "BND-07", to: "BND-03", protocol: other, note: "Effective settings placed on a region" }
   - { from: "BND-07", to: "BND-09", protocol: file-handoff, note: "Prepared symbols shown in icon positions" }
   - { from: "BND-07", to: "BND-11", protocol: in-process, note: "Incorrect use and version mismatch" }
+  - { from: "BND-07", to: "Foundation Library", protocol: in-process, note: "Shipped components, rendering, and locale formatting" }
+  - { from: "BND-12", to: "BND-06", protocol: in-process, note: "Rules and agent actions each behavior implements" }
+  - { from: "BND-12", to: "Foundation Library", protocol: in-process, note: "Behaviors, and registration with the Agent Bridge" }
   - { from: "BND-08", to: "BND-06", protocol: in-process, note: "Checks read what each component must do" }
   - { from: "BND-08", to: "BND-07", protocol: in-process, note: "Checks run against each adapter through a thin connector" }
   - { from: "BND-08", to: "BND-02", protocol: in-process, note: "Contrast check" }
-  - { from: "Application build", to: "BND-09", protocol: file-handoff, note: "Symbol names found in application code" }
+  - { from: "BND-09", to: "Application build", protocol: file-handoff, note: "Symbol names found in application code" }
+  - { from: "BND-10", to: "BND-06", protocol: file-handoff, note: "Descriptions rendered into documentation" }
+  - { from: "BND-10", to: "BND-07", protocol: in-process, note: "Live examples" }
   - { from: "Application", to: "BND-07", protocol: in-process, note: "Components placed and configured" }
   - { from: "Application", to: "BND-03", protocol: in-process, note: "Overrides and saved choice" }
+  - { from: "Application", to: "BND-02", protocol: in-process, note: "Themes generated ahead of time or while running" }
+  - { from: "Application", to: "BND-05", protocol: in-process, note: "Building Blocks in a team's own components" }
+  - { from: "Team checks", to: "BND-08", protocol: in-process, note: "The same checks, run on a team's screens" }
   - { from: "Operating Agent", to: "Application", protocol: request-response, note: "Outside the library; the application owns the Agent Bridge and approves actions" }

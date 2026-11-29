@@ -28,7 +28,7 @@ These are the owner's technical preferences and the facts the interview gathered
 - **Numeric reference:** Jetpack Compose Material3 `1.5.0` (stable 2026-11-18), pinned to an androidx commit: its generated token files, `MaterialShapes`, and the androidx `graphics-shapes` source. No `1.5.0` git tag was found, so take the commit from the release notes' commit range.
 - **Color reference:** `@material/material-color-utilities` `0.4.0`, which covers the 2025 color specification.
 - **Behavior reference:** m3.material.io, read with a rendering fetch on a recorded date. It can't be pinned, and its token tables didn't come through.
-- **Icons:** Material Symbols, loaded so that only named icons are delivered.
+- **Icons:** Material Symbols as a per-application subset of the variable font, addressed by code point (T13, `SPK-MEW-OD004`).
 - **Reference typeface:** Google Sans Flex.
 - **Browser line:** the "Baseline Widely available" set; newer features only as enhancement.
-- **Tooling:** Bun, devenv, and ESM only, from the owner's standing instructions.
+- **Tooling:** chosen from the open-source ecosystem's point of view (T1): Node, pnpm, devenv, and ESM only. The owner's personal Bun preference doesn't apply here.

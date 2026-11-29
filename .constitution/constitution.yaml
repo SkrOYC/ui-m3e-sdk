@@ -8,5 +8,8 @@ archetype:
 surfaces:
   - ".constitution/tech-spec/contracts/**"
   - ".constitution/tech-spec/data-models/**"
+  - "packages/*/src/**"
+  - "packages/core/css/**"
+  - "site/src/content/**"
 diff_exclusions: ["**/*.lock", "**/package-lock.json", "**/*.snap"]
 default_branch: master

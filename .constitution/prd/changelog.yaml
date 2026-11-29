@@ -1,4 +1,9 @@
 entries:
+  - version: v0.2.1
+    date: 2026-11-29
+    changed:
+      - "vision.md appendix: tooling and icon delivery follow rulings T1 and T13. constitution.yaml surfaces now cover the source and content paths the tech spec lays out."
+    by: patch-lane
   - version: v0.2.0
     date: 2026-11-29
     added:

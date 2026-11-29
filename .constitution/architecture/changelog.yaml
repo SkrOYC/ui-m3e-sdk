@@ -1,8 +1,17 @@
 entries:
+  - version: v0.0.2
+    date: 2026-11-29
+    added:
+      - "BND-12 Component Behaviors, split from BND-06."
+    fixed:
+      - "After an isolated review: edges now point from the dependent boundary to the one it uses; BND-04 no longer depends on BND-07 and follows Device Preferences without script; the Released state has no backward step (rulings C21 and C22); added the edges that flows needed, three risks, and the injection threat note; corrected the adapter line counts; cut text repeated across files."
+    by: stage
+    upstream:
+      prd: v0.2.0
   - version: v0.0.1
     date: 2026-11-28
     added:
-      - "First Stage 2 pass (Greenfield) from reports/2026-11-28-interview-architecture.md and SPK-MEW-OD002: 11 boundaries, 6 flows, strategy, resilience, and risks."
+      - "First Stage 2 pass (Greenfield) from reports/2026-11-28-interview-architecture.md and SPK-MEW-OD002."
     by: stage
     upstream:
       prd: v0.1.0

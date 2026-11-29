@@ -1,36 +1,25 @@
 # Resilience
 
-The archetype is Library/SDK, so resilience means clear error surfaces, defined behavior under partial failure, and compatibility under failure.
-
 ## Error surfaces
 
-BND-11 is the only way the library reports a problem. Each report has a stable identifier and names the component, the cause, and the fix. Reports appear in development only; a live application gets the safe fallback and no output (CAP-068).
+BND-11 delivers every development report. BND-02 also returns a contrast report to its caller.
 
 ## Partial failure
 
-| Condition | Behavior | Source |
+| Condition | Handled by | Source |
 | :--- | :--- | :--- |
-| No Theme set | Baseline Theme | CAP-065 |
-| Script not loaded, or never loads | Correct appearance; browser-native behavior keeps working | CAP-071 |
-| Unknown option value | Default option; reported | CAP-068 |
-| Control with no accessible name | Rendered; reported as the most serious kind | CAP-068, C2 |
-| Material Symbol missing or not loaded | Space kept, accessible name kept; reported | CAP-072 |
-| Theme value fails a contrast pair | Applied as given; reported | CAP-015 |
-| Foundation Library version differs | Runs; both versions reported | CAP-069 |
-| Server can't run the library's code | Markup prepared ahead of time, or filled in on activation | CAP-073 |
-| Browser lacks a newer feature | Simpler, correct result; newer features are never required | NFC-05 |
-| Reference source unreachable | No effect on a build; saved values are used | C7 |
+| No Theme set | BND-02, BND-04 | CAP-065 |
+| Script not loaded, or never loads | BND-04 | CAP-071 |
+| Incorrect use, including a control with no accessible name | BND-07, BND-11 | CAP-068 |
+| Material Symbol missing or not loaded | BND-07, BND-09 | CAP-072 |
+| Theme value fails a contrast pair | BND-02, BND-11 | CAP-015 |
+| Foundation Library version differs | BND-07, BND-11 | CAP-069 |
+| Server can't run the library's code | BND-07 | CAP-073 |
+| Browser lacks a feature outside the supported set: a simpler, correct result | BND-04, BND-05 | Ruling B6 |
+| Reference source unreachable: no effect on a build, because saved values are used | BND-01 | Ruling C7 |
+| Markup from one Release activated by another Release's script: unsupported; a page loads one copy of the library | BND-07 | `containers.md` |
 
-## State integrity
+## State, security, telemetry
 
 - The application owns durable state. The library holds only transient interaction state.
-- Server markup must be exact, because activation doesn't repair it. BND-08 compares server markup with activated markup for every web component and runs on each Foundation Library upgrade.
-- Saved values are checked against the reference; a mismatch fails the check, not the build.
-
-## Security and identity
-
-The library has no identity, accounts, or stored data. One trust decision exists: whether an Operating Agent may perform an action. The application owns the Agent Bridge and makes that decision (C4). Components declare what an agent may do, pass the application's markers through, and label agent changes (CAP-042, CAP-043).
-
-## Telemetry and configuration
-
-The library sends nothing anywhere. Configuration is the effective settings from BND-03 and the options on each component.
+- The library has no identity, accounts, or stored data, and sends nothing anywhere. The threat notes are in `risks.md`.

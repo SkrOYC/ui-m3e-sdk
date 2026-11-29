@@ -1,15 +1,18 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
+ruling: "reports/2026-11-28-interview-prd.md (A3)"
 ---
 # Sharing a Material definition with the owner's native project
 
 ## Context
-The owner's separate native-desktop project holds a dated capture of the specification, reference vectors, a glossary and settled rulings. Treating both as renderings of one shared definition was considered.
+
+The owner's separate native-desktop project holds a dated capture of the specification, reference vectors, a glossary, and settled rulings. The interview recommended treating both as renderings of one definition.
 
 ## Reason
-The owner ruled the two projects fully independent.
+
+The owner ruled the projects fully independent and gave no reason.
 
 ## Consequences
-This product establishes its own Material Reference. The other project is background reading; nothing is imported from it or kept in step with it.
+
+This product establishes its own Material Reference and imports nothing from that project.

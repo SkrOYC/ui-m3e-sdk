@@ -2,331 +2,331 @@ capabilities:
   - id: CAP-001
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide every Color Role the Material Reference defines, for light and dark schemes and for each contrast level the reference defines."
-    rationale: "Color Roles are the vocabulary every component and every Theme is written in."
+    statement: "The library shall provide every Color Role the Material Reference defines, for light and dark schemes and each contrast level."
+    rationale: "Components and Themes are written in Color Roles."
     jobs: [JOB-03, JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A14, A24" }
   - id: CAP-002
     group: "Foundations and Theme"
     priority: P0
     statement: "When a Brand Themer supplies one or more Source Colors and a scheme style, the library shall derive a value for every Color Role."
-    rationale: "Ruling: Themes may start from Source Colors, the signature Material entry point."
+    rationale: "It's the signature Material way to start a Theme."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A14" }
   - id: CAP-003
     group: "Foundations and Theme"
     priority: P0
-    statement: "Where a Brand Themer supplies explicit values for any subset of Color Roles, the library shall use those values in place of derived ones."
-    rationale: "Ruling: brands with a fixed palette must be able to comply with their own guidelines."
+    statement: "Where a Brand Themer supplies explicit values for any subset of Color Roles, the library shall use them in place of derived values."
+    rationale: "Brands with a fixed palette must follow their own guidelines."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A14" }
   - id: CAP-004
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide every type style the Material Reference defines, in baseline and emphasized forms, and shall apply them with whatever typeface the Theme sets."
-    rationale: "Emphasized type is part of what makes the design Expressive; brands substitute their own typeface."
+    statement: "The library shall provide the Type Scale in baseline and emphasized forms and shall apply it with the typeface the Theme sets."
+    rationale: "Emphasized type is part of what makes the design expressive."
     jobs: [JOB-03, JOB-01]
-    certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    certainty: assumed
+    assumption: "Taken from the Material Reference as-is; not ruled individually."
   - id: CAP-005
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide the corner shape scale the Material Reference defines."
-    rationale: "Every component's outline derives from it."
+    statement: "The library shall provide the Shape Scale."
+    rationale: "Every component outline derives from it."
     jobs: [JOB-03, JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A28" }
   - id: CAP-006
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide the standard and expressive motion schemes of the Material Reference, each with spatial and effects motion at the speeds the reference defines."
+    statement: "The library shall provide the standard and expressive Motion Schemes, each with spatial and effects motion at the speeds the Material Reference defines."
     rationale: "Spring motion is the defining trait of the design language."
     jobs: [JOB-01, JOB-03]
-    certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    certainty: assumed
+    assumption: "Taken from the Material Reference as-is; not ruled individually."
   - id: CAP-007
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide the elevation levels and the hover, focus, press and drag feedback states the Material Reference defines."
-    rationale: "Feedback states tell a person and an agent what a control is doing."
+    statement: "The library shall provide the elevation levels and the hover, focus, press, and drag feedback states."
+    rationale: "Feedback states show a person and an agent what a control is doing."
     jobs: [JOB-01, JOB-04]
     certainty: assumed
-    assumption: "The elevation levels and interaction-feedback states are taken from the Material Reference as-is; not individually discussed in the interview."
+    assumption: "Taken from the Material Reference as-is; not ruled individually."
   - id: CAP-008
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall provide the shape changes that components require on press, on selection and in the loading indicator."
-    rationale: "Ruling: the shape system is in scope, staged; the morphs components need come first."
+    statement: "The library shall provide the shape changes that components need on press, on selection, and in the loading indicator."
+    rationale: "These come before the full shape library."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A28" }
   - id: CAP-009
     group: "Foundations and Theme"
     priority: P1
-    statement: "The library shall provide the complete decorative shape library of the Material Reference and morphing between any two of its shapes for teams' own use."
-    rationale: "Ruling: full shape system, in a later Tier than the morphs components need."
+    statement: "The library shall provide the complete decorative shape library of the Material Reference, and morphing between any two of its shapes, for teams' own use."
+    rationale: "Teams want Material shapes for their own avatars and decoration."
     jobs: [JOB-01, JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A28" }
   - id: CAP-010
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall let a Theme set system-wide type, shape, motion and elevation values without editing component internals."
-    rationale: "Ruling: theming at system level."
+    statement: "The library shall let a Theme set system-wide type, shape, motion, and elevation values."
+    rationale: "A brand is more than color."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A16" }
   - id: CAP-011
     group: "Foundations and Theme"
     priority: P0
-    statement: "The library shall let a Theme override the published values of an individual Component Family without editing component internals."
-    rationale: "Ruling: theming at component level, so teams do not resort to fragile outside overrides."
+    statement: "The library shall let a Theme override the published values of one Component Family."
+    rationale: "Otherwise teams override styles from outside, which breaks on upgrade."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A16" }
   - id: CAP-012
     group: "Foundations and Theme"
     priority: P1
-    statement: "The library shall let a Theme apply to a region of a page, and shall let regions nest with different Themes."
-    rationale: "Supports gradual adoption and branded sub-areas."
+    statement: "The library shall let a Theme apply to a region of a page and shall let regions nest."
+    rationale: "It supports gradual adoption and branded sub-areas."
     jobs: [JOB-03, JOB-02]
     certainty: assumed
-    assumption: "Scoping a Theme to a region was offered as a likely consequence of the adoption ruling and not ruled on separately."
+    assumption: "Offered as a likely consequence of ruling A11; not ruled separately."
   - id: CAP-013
     group: "Foundations and Theme"
     priority: P0
-    statement: "When the application selects another prepared Theme, the library shall apply it to every component without reloading the page."
-    rationale: "Ruling: Themes are prepared ahead and switchable live."
+    statement: "When the application selects another prepared Theme, the library shall apply it without reloading the page."
+    rationale: "Light, dark, contrast, and brand variants must switch instantly."
     jobs: [JOB-03, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A15" }
   - id: CAP-014
     group: "Foundations and Theme"
     priority: P1
-    statement: "When the application supplies a Theme created while it is running, the library shall apply it to every component."
-    rationale: "Ruling: personalization from user-chosen colors stays possible for applications that want it."
+    statement: "When the application supplies a Theme created while it's running, the library shall apply it."
+    rationale: "It keeps per-user color personalization possible."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A15" }
   - id: CAP-015
     group: "Foundations and Theme"
     priority: P0
-    statement: "If explicitly supplied Theme values fail a required contrast pair, then the library shall report each failing pair during development and in a check teams can run, and shall not alter the supplied values."
-    rationale: "Ruling: check and warn, never silently change a brand's colors."
+    statement: "If a Theme's values fail a required contrast pair, then the library shall report each failing pair during development and in a check teams can run, and shall not alter the values."
+    rationale: "A brand must see the colors it chose and can't miss the failure."
     jobs: [JOB-03, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A17" }
   - id: CAP-016
     group: "Foundations and Theme"
     priority: P2
     statement: "Where a team supplies an image, the library shall derive Source Colors from it."
-    rationale: "Ruling: in scope, delivered after full Component Family coverage."
+    rationale: "It's a recognizable Material feature that few product teams need."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }
   - id: CAP-017
     group: "Component contract"
     priority: P0
-    statement: "The library shall provide one ready-made component for each Component Family, with named options for the variants, sizes and content positions the Material Reference defines."
-    rationale: "Ruling: teams expect finished design-system components."
+    statement: "The library shall provide one ready-made component for each Component Family, with named options for the variants, sizes, and content positions the Material Reference defines."
+    rationale: "Teams expect finished design-system components."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A10" }
   - id: CAP-018
     group: "Component contract"
     priority: P0
-    statement: "The library shall give each component the same name, the same options and the same observable behavior in every Launch Framework."
-    rationale: "Ruling: Parity is the top design rule for the primary actor."
+    statement: "The library shall give each component the same name, options, and observable behavior in every Launch Framework."
+    rationale: "Parity is the top rule for the primary actor."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A4, A10" }
   - id: CAP-019
     group: "Component contract"
     priority: P0
-    statement: "The library shall keep the Parts of each component reachable so a team can build a layout the ready-made form does not cover."
-    rationale: "Ruling: ready-made components with Parts underneath."
+    statement: "The library shall keep the Parts of each component reachable."
+    rationale: "Teams need layouts the ready-made form doesn't cover."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A10" }
   - id: CAP-020
     group: "Component contract"
     priority: P0
-    statement: "Form components shall submit, reset and validate as standard form controls do."
-    rationale: "Ruling: works with whatever form approach each team already has."
+    statement: "Form components shall submit, reset, and validate as standard form controls do."
+    rationale: "They then work with any form approach a team already has."
     jobs: [JOB-01, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A38" }
   - id: CAP-021
     group: "Component contract"
     priority: P0
-    statement: "Form components shall display labels, supporting text, error text, character counts and required marks as the Material Reference defines."
-    rationale: "Ruling: the library's job in forms is Material presentation of each state."
+    statement: "Form components shall display labels, supporting text, error text, character counts, and required marks as the Material Reference defines."
+    rationale: "Rules and messages come from the application; presentation comes from the library."
     jobs: [JOB-01, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A38" }
   - id: CAP-022
     group: "Component contract"
     priority: P0
-    statement: "Every icon position in a component shall accept any icon the team supplies."
-    rationale: "Ruling: teams with an existing icon set are not locked out."
+    statement: "Every icon position shall accept any icon the team supplies."
+    rationale: "Teams with their own icon set aren't locked out."
     jobs: [JOB-01, JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A29" }
   - id: CAP-023
     group: "Component contract"
     priority: P0
-    statement: "The library shall let a team show a Material Symbol in any icon position by giving its name."
-    rationale: "Ruling: Material Symbols are built in."
+    statement: "The library shall let a team show a Material Symbol in any icon position by name."
+    rationale: "The default look needs no icon setup."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A26" }
   - id: CAP-024
     group: "Coverage"
     priority: P0
-    statement: "The First Tier shall comprise the button family with its press shape change, the text field, the switch, the card, the menu, the dialog, navigation that changes form with Width Range, and the loading indicator."
-    rationale: "Ruling: a small set where each family proves a different hard thing before volume work begins."
+    statement: "The First Tier shall comprise the button family with its press shape change, the text field, a selection control, the card, the menu, the dialog, navigation that changes form with Width Range, and the loading indicator."
+    rationale: "Each family proves a different risk before volume work begins."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "B4" }
   - id: CAP-025
     group: "Coverage"
     priority: P1
-    statement: "The library shall provide every current Component Family of the Material Reference that is not in the First Tier."
-    rationale: "Ruling: full coverage of the current reference, delivered in Tiers."
+    statement: "The library shall provide every current Component Family of the Material Reference that isn't in the First Tier."
+    rationale: "It's what full coverage means."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A8" }
   - id: CAP-026
     group: "Coverage"
     priority: P1
-    statement: "The library shall give each Extension an appearance derived from the Theme and shall label it as outside the Material Reference."
-    rationale: "Ruling: pages mixing Extensions with Component Families must look coherent, with no fidelity claim."
+    statement: "The library shall give each Extension an appearance derived from the Theme, in a later Tier than the Component Families, and shall label it as outside the Material Reference."
+    rationale: "A page that mixes Extensions and Component Families must look coherent."
     jobs: [JOB-01, JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A9" }
   - id: CAP-027
     group: "Coverage"
     priority: P0
-    statement: "The library shall provide the named Width Ranges of the Material Reference as shared vocabulary for applications."
-    rationale: "Ruling: teams must not pick different thresholds per application."
+    statement: "The library shall provide the named Width Ranges of the Material Reference."
+    rationale: "Applications then share the same thresholds."
     jobs: [JOB-01, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A25" }
   - id: CAP-028
     group: "Coverage"
     priority: P0
     statement: "When the available width moves into another Width Range, navigation components shall change form as the Material Reference defines."
-    rationale: "Ruling: adaptive navigation is part of the components' specified behavior."
+    rationale: "Adaptation is part of their specified behavior."
     jobs: [JOB-01, JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A25" }
   - id: CAP-029
     group: "Coverage"
     priority: P2
-    statement: "The library shall provide the multi-pane Page Scaffolds of the Material Reference as optional components that affect only the content placed inside them."
-    rationale: "Ruling: Page Scaffolds are in scope, opt-in, in a later Tier."
+    statement: "The library shall provide the Page Scaffolds of the Material Reference as optional components that affect only the content placed inside them."
+    rationale: "New applications get the full Material structure without breaking gradual adoption."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A25, A30" }
   - id: CAP-030
     group: "Accessibility and preferences"
     priority: P0
     statement: "Each released component shall meet level AA of the Web Content Accessibility Guidelines 2.2, and where the Material Reference asks for more, the reference's rule shall apply."
-    rationale: "Ruling: a standard compliance reviewers know, plus Material's stricter rules such as target size."
+    rationale: "Compliance reviewers know the standard, and Material is stricter on target size."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A21" }
   - id: CAP-031
     group: "Accessibility and preferences"
     priority: P0
-    statement: "While the device requests reduced motion, components shall replace movement, overshoot and shape change with short fades or immediate changes, and shall keep the feedback that shows an action happened."
-    rationale: "Ruling: honored automatically; a safety matter must not depend on each team wiring it."
+    statement: "While the device requests reduced motion, components shall replace movement, overshoot, and shape change with short fades or immediate changes, and shall keep the feedback that shows an action happened."
+    rationale: "A safety matter can't depend on each team wiring it."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A22" }
   - id: CAP-032
     group: "Accessibility and preferences"
     priority: P0
     statement: "While the device requests a dark color scheme, components shall use the Theme's dark scheme."
-    rationale: "Ruling: device preferences are followed by default."
+    rationale: "People rely on defaults being right."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A24" }
   - id: CAP-033
     group: "Accessibility and preferences"
     priority: P0
     statement: "While the device requests more contrast, components shall use the Theme's higher contrast level."
-    rationale: "Ruling: device preferences are followed by default."
+    rationale: "People who set it need it in every application."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A24" }
   - id: CAP-034
     group: "Accessibility and preferences"
     priority: P0
     statement: "While the device enforces a forced-color mode, every control shall remain visible and distinguishable from its surroundings."
-    rationale: "Ruling: custom-drawn controls most often disappear in these modes."
+    rationale: "Custom-drawn controls most often disappear in these modes."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A24" }
   - id: CAP-035
     group: "Accessibility and preferences"
     priority: P0
     statement: "While the device enlarges text, components shall reflow their content without clipping it."
-    rationale: "Ruling: device preferences are followed by default."
+    rationale: "Clipped text is unreadable text."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A24" }
   - id: CAP-036
     group: "Accessibility and preferences"
     priority: P0
-    statement: "The library shall let the application override each device preference in either direction."
-    rationale: "Ruling: followed by default, overridable by the application."
+    statement: "The library shall let the application override each Device Preference in either direction."
+    rationale: "Some applications offer their own setting."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A22, A24" }
   - id: CAP-037
     group: "Accessibility and preferences"
     priority: P0
-    statement: "While the page direction is right-to-left, every component shall mirror its layout, motion direction and icon placement."
-    rationale: "Ruling: required from the start for every component."
+    statement: "While the page direction is right-to-left, every component shall mirror its layout, motion direction, and icon placement."
+    rationale: "Retrofitting mirroring across every family costs far more."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A13" }
   - id: CAP-038
     group: "Accessibility and preferences"
     priority: P0
-    statement: "Date, time and number components shall follow the locale of the page."
-    rationale: "Ruling: required from the start for every component it applies to."
+    statement: "Date, time, and number components shall follow the locale of the page."
+    rationale: "Formats differ by locale."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A13" }
   - id: CAP-039
     group: "Accessibility and preferences"
     priority: P1
     statement: "The library shall let a team choose a named compact Density Level for an application or a region, and shall use the sizes of the Material Reference otherwise."
-    rationale: "Ruling: spec sizes by default, opt-in compact levels for data-heavy screens."
+    rationale: "Data-heavy desktop screens need smaller controls."
     jobs: [JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A23" }
   - id: CAP-040
     group: "Accessibility and preferences"
     priority: P1
     statement: "While a compact Density Level is in effect and touch input is possible, the area that responds to touch shall stay at the minimum the Material Reference defines."
-    rationale: "Ruling: shrinking visuals must not shrink touch targets."
+    rationale: "Smaller visuals mustn't mean smaller touch targets."
     jobs: [JOB-04]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A23" }
   - id: CAP-041
     group: "Agents"
     priority: P0
-    statement: "Each released component shall let an Operating Agent find it by name, read its state and perform every action a person can perform on it."
-    rationale: "Ruling: agent operability is a Release Gate for every component, including those the Foundation Library does not provide."
+    statement: "Each released component shall let an Operating Agent find it by name, read its state, and perform every action a person can perform on it."
+    rationale: "It covers the components the Foundation Library doesn't provide, which get nothing for free."
     jobs: [JOB-05]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A18" }
   - id: CAP-042
     group: "Agents"
     priority: P0
@@ -334,188 +334,180 @@ capabilities:
     rationale: "A person stays in control of destructive or costly actions."
     jobs: [JOB-05]
     certainty: assumed
-    assumption: "Taken from how the Foundation Library's Agent Bridge is documented to work; the interview ruled on the promise level, not on this behavior individually."
+    assumption: "Taken from the Foundation Library's documentation of its Agent Bridge; not ruled individually."
   - id: CAP-043
     group: "Agents"
     priority: P0
-    statement: "When an Operating Agent changes a component, the library shall tell the application that the change came from an agent and shall let the application refuse it."
+    statement: "When an Operating Agent changes a component, the library shall tell the application the change came from an agent and shall let the application refuse it."
     rationale: "Applications need to audit and veto agent changes."
     jobs: [JOB-05]
     certainty: assumed
-    assumption: "Taken from how the Foundation Library's Agent Bridge is documented to work; not ruled on individually."
+    assumption: "Taken from the Foundation Library's documentation of its Agent Bridge; not ruled individually."
   - id: CAP-044
     group: "Agents"
     priority: P1
-    statement: "Each release shall carry, inside every package, documentation for exactly that release that a Coding Assistant can read: an index and one page per component."
-    rationale: "Ruling: version-matched documentation prevents code written for the wrong release."
+    statement: "Each Release shall carry, in every package, documentation for exactly that Release that a Coding Assistant can read: an index and one page per component."
+    rationale: "Documentation for another Release leads to wrong code."
     jobs: [JOB-07]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A20" }
   - id: CAP-045
     group: "Agents"
     priority: P1
-    statement: "The library shall provide an installable skill that teaches a Coding Assistant to choose, compose and theme components."
-    rationale: "Ruling: documentation in the package plus a skill."
+    statement: "The library shall provide installable instructions that teach a Coding Assistant to choose, compose, and theme components."
+    rationale: "Reference pages alone don't teach how the pieces fit."
     jobs: [JOB-07]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A20" }
   - id: CAP-046
     group: "Agents"
     priority: P2
-    statement: "The skill shall include guidance for designing a new component so that it follows the design system by default."
-    rationale: "Ruling: a nice-to-have the owner added; grows alongside components."
+    statement: "The installable instructions shall include guidance for designing a new component that follows the design system."
+    rationale: "The owner called it a nice-to-have that could start as guidance for an agent."
     jobs: [JOB-09]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39" }
   - id: CAP-047
     group: "Adoption and rendering"
     priority: P0
-    statement: "When a team adds a single component to a page that uses other styling, the library shall not change the appearance of any element it does not own."
-    rationale: "Ruling: one-component-at-a-time adoption."
+    statement: "When a team adds one component to a page that uses other styling, the library shall not change the appearance of any element it doesn't own."
+    rationale: "Existing applications can't migrate all at once."
     jobs: [JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A11" }
   - id: CAP-048
     group: "Adoption and rendering"
     priority: P0
     statement: "An application shall carry only the components and Material Symbols it uses."
-    rationale: "Ruling: pay only for what is used, including icons."
+    rationale: "The full symbol set alone is several megabytes."
     jobs: [JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A11, A29" }
   - id: CAP-049
     group: "Adoption and rendering"
     priority: P0
     statement: "When a page is rendered on the server, each component shall produce complete, correctly themed markup, and its appearance shall not change when the page becomes interactive."
-    rationale: "Ruling: server rendering is required from the first preview."
+    rationale: "Server-first applications are common in the Launch Frameworks."
     jobs: [JOB-01, JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A12" }
   - id: CAP-050
     group: "Adoption and rendering"
     priority: P0
-    statement: "The library shall ship no typeface, shall work with fonts already on the device by default, and shall document the typeface the Material Reference uses and how to load it."
-    rationale: "Ruling: recommend, do not bundle."
+    statement: "The library shall work with fonts already on the device by default and shall document the typeface the Material Reference uses."
+    rationale: "Brands usually substitute their own typeface."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A27" }
   - id: CAP-051
     group: "Lifecycle and trust"
     priority: P0
-    statement: "The library shall publish a Status Table that lists every Component Family as planned, preview or released."
-    rationale: "Ruling: one public table with three levels answers the first question an evaluating team asks."
+    statement: "The library shall publish a Status Table that lists every Component Family as planned, preview, or released."
+    rationale: "It answers the first question an evaluating team asks."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A35" }
   - id: CAP-052
     group: "Lifecycle and trust"
     priority: P0
-    statement: "A component shall be marked released only after it passes every Release Gate in every Launch Framework."
-    rationale: "Ruling: Parity is a hard rule; a release waits for the slowest framework."
+    statement: "A Component Family shall be marked released only after every component in it passes every Release Gate in every Launch Framework."
+    rationale: "A team on two frameworks can't adopt a component that exists in one."
     jobs: [JOB-06, JOB-01]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A4, A35" }
   - id: CAP-053
     group: "Lifecycle and trust"
     priority: P0
-    statement: "Each release shall name the single Foundation Library version it was verified against."
-    rationale: "Ruling: one tested version per release while the Foundation Library is unstable."
+    statement: "Each Release shall name the one Foundation Library version and the dated Material Reference it was verified against."
+    rationale: "Both move, and neither can be tested ahead of time."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A31, A34" }
   - id: CAP-054
     group: "Lifecycle and trust"
     priority: P0
-    statement: "Each release shall name the dated Material Reference it implements, and the appearance of a team's application shall not change unless the team upgrades."
-    rationale: "Ruling: dated reference, deliberate updates."
+    statement: "An application's appearance shall change only when its team upgrades to another Release."
+    rationale: "Teams need a stable visual target."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A34" }
   - id: CAP-055
     group: "Lifecycle and trust"
     priority: P0
     statement: "The library shall publish one list of every Deviation with its reason."
-    rationale: "Ruling: a public list makes the fidelity claim credible without per-requirement evidence."
+    rationale: "It makes the fidelity claim checkable."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "B2" }
   - id: CAP-056
     group: "Lifecycle and trust"
     priority: P0
-    statement: "If a requirement of the Material Reference conflicts with the accessibility requirement, then the accessibility requirement shall prevail and the difference shall be listed as a Deviation."
-    rationale: "Ruling: accessibility wins."
+    statement: "If the Material Reference conflicts with the accessibility requirement, then the accessibility requirement shall prevail and the difference shall be listed as a Deviation."
+    rationale: "Accessibility is a Release Gate; fidelity isn't allowed to break it."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "B2" }
   - id: CAP-057
     group: "Lifecycle and trust"
     priority: P0
     statement: "The numeric design values of the library shall be produced from the Material Reference, not entered by hand."
-    rationale: "Ruling: values are correct by construction and re-checked automatically."
+    rationale: "Values are then correct by construction."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "B3" }
   - id: CAP-058
     group: "Lifecycle and trust"
     priority: P0
-    statement: "When a release breaks existing application code or changes appearance, the library shall publish a note saying what changed and how to adapt."
-    rationale: "Ruling: breaking changes are allowed during preview, always with a guide."
+    statement: "When a Release breaks application code or changes appearance, the library shall publish a note that says what changed and how to adapt."
+    rationale: "A multi-framework team otherwise rediscovers the fix once per application."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A36" }
   - id: CAP-059
     group: "Lifecycle and trust"
     priority: P1
-    statement: "If a Foundation Library defect prevents a component from meeting a requirement, then the library shall either record its workaround publicly or release the component with a documented limitation."
-    rationale: "Ruling: work around, report, mark it; never wait indefinitely."
+    statement: "If a Foundation Library defect keeps a component from meeting a requirement, then the library shall work around it, report it upstream, and record the workaround publicly; if no workaround exists, it shall release the component with a documented limitation."
+    rationale: "The schedule can't wait on a project that gives no response-time commitment."
     jobs: [JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A32" }
   - id: CAP-060
-    group: "Lifecycle and trust"
-    priority: P0
-    statement: "The library's product and package names shall contain no Google mark, and every public description shall state that the library is an independent implementation not affiliated with Google."
-    rationale: "Ruling: removes naming exposure while the actual name stays open."
-    jobs: [JOB-06]
-    certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
-  - id: CAP-061
     group: "Documentation and extras"
     priority: P1
     statement: "The library shall provide a public documentation site with a page per component that shows live examples and the code for each Launch Framework side by side."
-    rationale: "Ruling: side-by-side code is the most direct proof of Parity."
+    rationale: "Side-by-side code is the most direct proof of Parity."
     jobs: [JOB-01, JOB-06]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
-  - id: CAP-062
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A37" }
+  - id: CAP-061
     group: "Documentation and extras"
     priority: P1
-    statement: "The documentation site shall include guides for setup, theming and connecting an Operating Agent."
+    statement: "The documentation site shall include guides for setup, theming, and connecting an Operating Agent."
     rationale: "Each actor needs a starting path."
     jobs: [JOB-03, JOB-05]
     certainty: assumed
-    assumption: "The interview ruled the site includes guides for setup, theming and agent use as part of the documentation choice; their exact list is not fixed."
-  - id: CAP-063
+    assumption: "Ruling A37 chose a site with guides; their exact list wasn't ruled."
+  - id: CAP-062
     group: "Documentation and extras"
     priority: P1
-    statement: "The library shall provide checks a team can run on its own screens for accessibility, Theme contrast and operability by an Operating Agent."
-    rationale: "Ruling: the library's own Release Gates made reusable; grows alongside components."
+    statement: "The library shall provide checks a team can run on its own screens for accessibility, Theme contrast, and operability by an Operating Agent."
+    rationale: "They're the library's own Release Gates made reusable."
     jobs: [JOB-08]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
-  - id: CAP-064
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }
+  - id: CAP-063
     group: "Documentation and extras"
     priority: P2
     statement: "The library shall provide written guides for migrating from other Material component libraries."
-    rationale: "Ruling: in scope, after full Component Family coverage."
+    rationale: "Users of Google's unmaintained web library are natural early adopters."
     jobs: [JOB-02]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
-  - id: CAP-065
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }
+  - id: CAP-064
     group: "Documentation and extras"
     priority: P2
     statement: "The library shall provide a design-tool kit of components and Theme values that matches the library."
-    rationale: "Ruling: in scope, after full Component Family coverage."
+    rationale: "It helps handoff between designers and developers."
     jobs: [JOB-03]
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }

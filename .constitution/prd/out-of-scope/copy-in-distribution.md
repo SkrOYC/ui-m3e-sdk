@@ -1,15 +1,18 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
+ruling: "reports/2026-11-28-interview-prd.md (A10)"
 ---
 # Copy-in source distribution
 
 ## Context
-Distributing components as source files that teams copy into their repositories and own was considered.
+
+The interview offered distributing components as source files that teams copy into their repositories and own.
 
 ## Reason
-Several applications drifting from their own copies is the opposite of one shared design language, which is the primary actor's job.
+
+Applications that drift from their own copies defeat JOB-01.
 
 ## Consequences
-Components are delivered as a versioned dependency. Parts stay reachable for unusual layouts instead.
+
+Components are delivered as a versioned dependency.

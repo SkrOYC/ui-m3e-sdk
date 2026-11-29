@@ -4,7 +4,7 @@ archetype:
   primary: Library/SDK
   secondary: []
   confidence: high
-  rationale: "The product is a component library that application teams install and build on; it has no service, account or stored data of its own. Its users are developers, themers and agents working through a public programming surface and its documentation, so the measures that matter are surface stability, Parity across Launch Frameworks, download weight and time to first success."
+  rationale: "The product is a component library that application teams install and build on; it has no service, account, or stored data of its own."
 surfaces:
   - ".constitution/tech-spec/contracts/**"
   - ".constitution/tech-spec/data-models/**"

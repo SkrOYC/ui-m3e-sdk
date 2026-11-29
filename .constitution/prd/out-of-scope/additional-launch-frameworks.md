@@ -1,16 +1,18 @@
 ---
 decision: deferred
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
-revisit_when: A team asks for a native adapter the Foundation Library supports, and First Tier Parity across the current Launch Frameworks is proven.
+ruling: "reports/2026-11-28-interview-prd.md (A5)"
 ---
 # Additional Launch Frameworks
 
 ## Context
-The Foundation Library supports more frameworks than the three Launch Frameworks. Making all of them gate every release was considered.
+
+The Foundation Library supports more frameworks than the Launch Frameworks. The interview considered making all of them gate every Release.
 
 ## Reason
-Each Launch Framework taxes every release while the Foundation Library is in beta; three already prove Parity across different rendering models, and one of them works inside any other framework.
+
+Each Launch Framework taxes every Release, and three already prove Parity across different rendering models.
 
 ## Consequences
-Stages 2 to 4 design and plan for exactly the Launch Frameworks named in the vision appendix. Nothing may be built that prevents adding one later.
+
+Stages 2 to 4 design and plan for the Launch Frameworks in the vision appendix only, and build nothing that prevents adding one later.

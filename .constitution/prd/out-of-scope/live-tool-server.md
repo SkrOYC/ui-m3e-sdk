@@ -1,16 +1,18 @@
 ---
-decision: deferred
+decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
-revisit_when: Coding Assistants demonstrably fail to use the in-package documentation and skill at the size the catalog reaches.
+ruling: "reports/2026-11-28-interview-prd.md (A20)"
 ---
 # Live tool server for Coding Assistants
 
 ## Context
-A queryable service that a Coding Assistant calls to look up components, values and examples was considered.
+
+The interview offered a queryable service that a Coding Assistant calls to look up components, values, and examples.
 
 ## Reason
-A second product to build, distribute and keep in step with every release; in-package documentation needs no running service and always matches the installed release.
+
+It's a second product to build, distribute, and keep in step with every Release.
 
 ## Consequences
-Coding Assistants are served by documentation inside each package and an installable skill only.
+
+Coding Assistants are served only by what ships in each package.

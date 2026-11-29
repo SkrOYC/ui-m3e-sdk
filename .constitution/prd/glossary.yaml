@@ -1,113 +1,85 @@
 terms:
+  - term: "Component"
+    definition: "One ready-made interface element a team places in an application. It's either in a Component Family or an Extension."
+    do_not_use: []
   - term: "Component Family"
-    definition: "A group of components the Material Reference documents under one name, such as buttons or text fields. Coverage and the Status Table are counted in Component Families."
+    definition: "A group of components the Material Reference documents under one name, such as buttons or text fields."
     do_not_use: ["component type", "component category"]
-    since: v0.1.0
-  - term: "Launch Framework"
-    definition: "A framework in which a component must work before it counts as released."
-    do_not_use: ["supported framework", "target framework"]
-    since: v0.1.0
-  - term: "Foundation Library"
-    definition: "The behavior library the components are built on, which supplies keyboard, focus, selection and popup behavior without appearance."
-    do_not_use: ["base library", "upstream library"]
-    since: v0.1.0
-  - term: "Parity"
-    definition: "The rule that a component has the same name, options and observable behavior in every Launch Framework."
-    do_not_use: ["feature parity"]
-    since: v0.1.0
+  - term: "Extension"
+    definition: "A component the Foundation Library provides that the Material Reference doesn't define. It gets a Theme-derived appearance and no fidelity claim."
+    do_not_use: ["non-spec component"]
   - term: "Part"
     definition: "A named piece of a component that a team can place and style individually."
     do_not_use: ["sub-component"]
-    since: v0.1.0
-  - term: "Extension"
-    definition: "A component the Foundation Library provides that the Material Reference does not define, given a Theme-derived appearance and no fidelity claim."
-    do_not_use: ["non-spec component"]
-    since: v0.1.0
+  - term: "Launch Framework"
+    definition: "A framework in which a component must work before its Component Family counts as released."
+    do_not_use: ["supported framework", "target framework"]
+  - term: "Foundation Library"
+    definition: "The behavior library the components are built on. It supplies keyboard, focus, selection, and popup behavior without appearance."
+    do_not_use: ["base library", "upstream library"]
+  - term: "Parity"
+    definition: "The rule that a component has the same name, options, and observable behavior in every Launch Framework."
+    do_not_use: ["feature parity"]
   - term: "Material Reference"
     definition: "The dated, pinned sources that define what the library must match: one for numeric values, one for behavior and usage."
     do_not_use: ["Material version", "spec version"]
-    since: v0.1.0
   - term: "Deviation"
     definition: "An intentional, published difference between the library and the Material Reference, with its reason."
-    do_not_use: ["divergence"]
-    since: v0.1.0
+    do_not_use: []
   - term: "Theme"
-    definition: "A complete set of color, type, shape, motion and elevation values that components follow."
-    do_not_use: ["skin"]
-    since: v0.1.0
+    definition: "A complete set of color, type, shape, motion, and elevation values that components follow."
+    do_not_use: []
   - term: "Source Color"
     definition: "A color from which a full set of Color Roles is derived."
     do_not_use: ["seed color"]
-    since: v0.1.0
   - term: "Color Role"
     definition: "A named use of color, such as primary or surface, that components refer to instead of a fixed color."
     do_not_use: ["color slot"]
-    since: v0.1.0
+  - term: "Type Scale"
+    definition: "The set of type styles of the Material Reference, in baseline and emphasized forms."
+    do_not_use: []
+  - term: "Shape Scale"
+    definition: "The ordered set of corner shapes of the Material Reference."
+    do_not_use: ["radius scale"]
+  - term: "Motion Scheme"
+    definition: "The set of spatial and effects motions at each speed, in a standard or an expressive character."
+    do_not_use: ["animation preset"]
   - term: "Tier"
-    definition: "An ordered group of Component Families delivered together."
+    definition: "An ordered group of Component Families or Extensions delivered together."
     do_not_use: ["priority band"]
-    since: v0.1.0
   - term: "First Tier"
-    definition: "The Tier that must be released before any other, chosen so each family proves a different risk."
+    definition: "The Tier that must be released before any other. Each family in it proves a different risk."
     do_not_use: ["representative set"]
-    since: v0.1.0
+  - term: "Release"
+    definition: "A published version of the library. A Release before 1.0 is a preview Release."
+    do_not_use: []
   - term: "Release Gate"
-    definition: "A requirement every component must pass in every Launch Framework before it is marked released."
+    definition: "A check listed in NFC-01 that every component passes in every Launch Framework before its Component Family is marked released."
     do_not_use: ["quality gate"]
-    since: v0.1.0
   - term: "Status Table"
-    definition: "The public list that shows each Component Family as planned, preview or released."
+    definition: "The public list that shows each Component Family as planned, preview (usable, not every Release Gate passed), or released. These levels apply to Component Families, not to Releases."
     do_not_use: ["status matrix"]
-    since: v0.1.0
   - term: "Operating Agent"
     definition: "An AI agent that reads and operates a running application on a person's behalf."
     do_not_use: ["AI user"]
-    since: v0.1.0
   - term: "Coding Assistant"
     definition: "An AI agent that writes application code with the library on a developer's behalf."
     do_not_use: ["coding bot"]
-    since: v0.1.0
   - term: "Agent Bridge"
-    definition: "The Foundation Library's means for an Operating Agent to list components, read their state and perform their actions."
+    definition: "The Foundation Library's means for an Operating Agent to list components, read their state, and perform their actions."
     do_not_use: ["agent API"]
-    since: v0.1.0
+  - term: "Device Preference"
+    definition: "A setting a person makes on their device that components follow by default: color scheme, contrast, forced colors, reduced motion, and text size."
+    do_not_use: []
   - term: "Width Range"
     definition: "A named range of available width at which layout and navigation take a defined form."
-    do_not_use: ["window size class"]
-    since: v0.1.0
+    do_not_use: []
   - term: "Page Scaffold"
     definition: "An optional component that arranges content into the multi-pane layouts of the Material Reference."
     do_not_use: ["page template"]
-    since: v0.1.0
   - term: "Density Level"
-    definition: "A named degree of compactness a team may choose for an application or region."
+    definition: "A named degree of compactness a team can choose for an application or region."
     do_not_use: ["compact mode"]
-    since: v0.1.0
   - term: "Material Symbol"
     definition: "An icon from Google's Material Symbols set, referred to by name."
-    do_not_use: ["Material icon"]
-    since: v0.1.0
-  - term: "Component"
-    definition: "One ready-made interface element a team places in an application, belonging to a Component Family or an Extension."
-    do_not_use: ["widget"]
-    since: v0.1.0
-  - term: "Motion Scheme"
-    definition: "The set of spatial and effects motions at each speed that a Theme selects, in a standard or an expressive character."
-    do_not_use: ["animation preset"]
-    since: v0.1.0
-  - term: "Type Scale"
-    definition: "The set of type styles of the Material Reference, in baseline and emphasized forms."
-    do_not_use: ["font scale"]
-    since: v0.1.0
-  - term: "Shape Scale"
-    definition: "The ordered set of corner shapes of the Material Reference that components draw their outlines from."
-    do_not_use: ["radius scale"]
-    since: v0.1.0
-  - term: "Device Preference"
-    definition: "A setting a person makes on their device that components follow by default: color scheme, contrast, forced colors, reduced motion and text size."
-    do_not_use: ["user setting"]
-    since: v0.1.0
-  - term: "Release"
-    definition: "A published version of the library that names the one Foundation Library version and the Material Reference it was verified against."
     do_not_use: []
-    since: v0.1.0

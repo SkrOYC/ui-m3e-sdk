@@ -1,15 +1,18 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: reports/2026-11-28-interview-prd.md
+ruling: "reports/2026-11-28-interview-prd.md (A17)"
 ---
 # Automatic correction or refusal of Themes
 
 ## Context
-Adjusting a Theme's failing colors automatically, or refusing to apply a Theme with failures, was considered.
+
+The interview offered adjusting a Theme's failing colors automatically, or refusing a Theme with failures.
 
 ## Reason
-A brand must see the colors it specified; refusing blocks teams mid-migration. Generated Themes already pass by construction.
+
+A brand must see the colors it specified, and refusal blocks teams mid-migration.
 
 ## Consequences
-Explicit values are applied as given and failures are reported. No stage may add silent correction.
+
+No stage adds silent correction or refusal.

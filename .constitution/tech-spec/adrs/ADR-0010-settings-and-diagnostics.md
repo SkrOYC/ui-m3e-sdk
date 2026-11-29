@@ -3,7 +3,7 @@ id: ADR-0010
 status: accepted
 date: "2026-11-29"
 certainty: assumed
-assumption: "Both designers converged; the owner ruled the behavior (C2, C5, C6, C12) but not these mechanisms, and only Vite was checked."
+assumption: "Both designers converged; the owner ruled the behavior (C2, C5, C6, C12) but not these mechanisms."
 ---
 # ADR-0010 Settings and diagnostics
 
@@ -13,10 +13,10 @@ Settings are resolved once per region and applied before first paint (C5, C6). R
 
 ## Decision
 
-- A region is any element carrying the library's Theme, scheme, contrast, motion, and density attributes, and `dir`. Each region writes its full effective set, so styles need no ancestor selectors.
-- Device Preferences are followed by media queries when a setting is automatic, so they hold without script.
-- A saved choice is read from a cookie on the server, or applied by the Foundation Library's inline script before first paint on cached pages. A saved Theme the application no longer provides is ignored.
-- Reports are selected by a `development` export condition; the default condition maps to no-ops with the same safe fallbacks. Plain pages load a development build explicitly.
+- A region is any element that carries the attributes in `contracts/styles-and-settings.md`. A region carries its full effective set, so styles need no ancestor selectors.
+- Media queries follow Device Preferences when a setting is automatic, so they hold without script.
+- The application passes a saved choice to the server render. On cached pages, the Foundation Library's inline script applies it before first paint. The library ignores a saved Theme the application no longer provides.
+- A `development` condition in the package's import map selects the reporter; the default maps to no-ops with the same safe fallbacks. A page with no build step loads a development build by its own path.
 
 ## Alternatives considered
 
@@ -25,4 +25,4 @@ Settings are resolved once per region and applied before first paint (C5, C6). R
 
 ## Consequences
 
-Assumed until observed: bundlers other than Vite honor the condition; `SPK-MEW-OD005` found a Vite development build needs `NODE_ENV=development`.
+Assumed until observed: where the Foundation Library stores a saved choice, and whether a server can read it. `SPK-MEW-OD005` measured the condition in Vite, webpack, and Bun's bundler; other bundlers and server-rendering builds are unmeasured.

@@ -3,20 +3,21 @@ verification_commands:
   - { name: lint, command: pnpm lint, exists: false }
   - { name: format, command: pnpm format:check, exists: false }
   - { name: typecheck, command: pnpm typecheck, exists: false }
-  - { name: test, label: unit, command: pnpm test, exists: false }
+  - { name: test, label: no-browser, command: pnpm test, exists: false }
   - { name: build, command: pnpm build, exists: false }
   - { name: other, label: packed-packages, command: pnpm verify:packages, exists: false }
   - { name: other, label: reference-drift, command: pnpm intake:check, exists: false }
   - { name: test, label: browsers, command: pnpm conformance, exists: false }
   - { name: test, label: oldest-chromium, command: pnpm conformance:oldest, exists: false }
   - { name: probe, label: cloud-browsers, command: pnpm conformance:cloud, exists: false }
+  - { name: other, label: release-rules, command: pnpm release:check, exists: false }
   - { name: bench, label: size, command: pnpm size, exists: false }
   - { name: docs, command: pnpm site:build, exists: false }
 layout:
   - { path: devenv.nix, purpose: "Toolchain and test browsers", exists: true }
   - { path: pnpm-workspace.yaml, purpose: "Workspace packages and the version catalog", exists: false }
   - { path: reference, purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)", exists: false }
-  - { path: tools, purpose: "Reference intake and generators", exists: false }
+  - { path: tools, purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)", exists: false }
   - { path: packages/core/src/theme, purpose: "Theme generation and contrast checks (BND-02)", exists: false }
   - { path: packages/core/src/settings, purpose: "Region settings and saved choice (BND-03)", exists: false }
   - { path: packages/core/css, purpose: "Component stylesheets and custom properties (BND-04)", exists: false }
@@ -29,43 +30,60 @@ layout:
   - { path: packages/web, purpose: "Web components adapter, server markup, and ahead-of-time markup (BND-07)", exists: false }
   - { path: packages/symbols, purpose: "Symbol scan and font subset (BND-09)", exists: false }
   - { path: packages/testing, purpose: "Checks teams run (BND-08)", exists: false }
-  - { path: conformance, purpose: "Fixture pages, Release Gate checks, pictures, and the oldest-browser project (BND-08)", exists: false }
+  - { path: conformance, purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)", exists: false }
   - { path: site, purpose: "Documentation site (BND-10)", exists: false }
   - { path: skills, purpose: "Installable instructions for Coding Assistants (BND-10)", exists: false }
-  - { path: .github/workflows, purpose: "Hosted checks, Release, cloud browsers, and site deployment", exists: false }
+  - { path: .github/workflows, purpose: "GitHub Actions workflows", exists: false }
 commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and an imperative subject, then a full body that explains what changed and why. No tool attribution. Prose isn't hard-wrapped."
 ---
 # Guidelines
 
 ## Development model
 
-Source: rulings T3 to T6 in `reports/2026-11-29-interview-techspec.md`.
+Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`.
 
 - The owner and the agents the owner directs change the code. Issues are welcome; outside pull requests aren't solicited during preview.
-- Every check runs locally in the devenv environment and on the hosted service for every change. The hosted jobs run inside the same devenv environment.
-- A Release is built and published only from the hosted service, with provenance. The cloud browser run must pass first. Test workflows and the Release workflow are separate files.
-- Source hosting is GitHub, public once OD-01 is closed.
+- Every check except the cloud run runs locally in devenv and on GitHub Actions for every change. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
+- A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
+- The documentation site deploys to Cloudflare.
+- The repository becomes public once OD-01 is closed.
 
 ## Coding standards
 
-- ESM only. TypeScript in strict mode with `isolatedDeclarations`. Code that ships to a browser or a server imports nothing from `node:`; only command-line tools do.
+- ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
-- Stylesheets: every selector starts with the library marker; option and state qualifiers sit inside `:where()`; no literal design value appears outside generated files; logical properties only.
+- No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification
 
-- `pnpm conformance` drives real fixture pages for each Launch Framework in Chromium, Firefox, and WebKit, so it covers the shipped component surface without a separate recipe.
-- `pnpm verify:packages` packs with pnpm, fails if a packed manifest contains `workspace:` or `catalog:`, and installs the tarballs into consumer projects.
-- **Local limit:** real Safari and the oldest Firefox can't run on this platform. `pnpm conformance:cloud` covers them before a Release (T18). WebKit from nixpkgs is an early signal, not Safari.
-- Pictures are produced only inside devenv, with fonts kept for tests, and the owner reviews every update.
+ADR-0008 holds the browser strategy. What each command covers:
 
-## Releases
+- `pnpm conformance` drives real fixture pages for each Launch Framework, including a fixture application built with the symbols tool, so it covers the component surface, the server markup step, and the symbols tool without a separate recipe.
+- `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
+- `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released whose gates don't pass.
+- **Not covered:** the documentation site's live examples and the installable instructions are built but not driven. Real Safari and the oldest Firefox can't run on Linux; `pnpm conformance:cloud` waits on OD-06.
+- A Component Family's status changes to released in a commit that names the passing run and the owner's approval of appearance and motion.
 
-- Changesets with one fixed group; every package shares one version.
-- Pack with `pnpm pack`, then `npm publish <tarball>` through trusted publishing. Never pack or publish with npm inside a package directory (`SPK-MEW-OD005`).
-- Release notes name the verified Foundation Library version and the Material Reference, and carry an adaptation note for every breaking or appearance change.
+## Early grounding
+
+Each item is the cheapest run that settles an assumption, and the work it holds.
+
+| Question | Run | Expected | Holds |
+| :--- | :--- | :--- | :--- |
+| Does a pnpm-packed tarball publish with provenance? | The Release workflow, publishing one stub package under a throwaway name | npm shows the provenance attestation | The Release workflow |
+| Which cloud service and driver reach real Safari and the oldest Firefox? | OD-06's spike | One in-page check passes in each | `pnpm conformance:cloud` |
+| Does the reader accept every token file? | `pnpm intake:check` on the pinned commit | No unknown form | Every stylesheet |
+| Can the pinned Kotlin shape source run to produce vectors? | One shape and one morph, from a JVM added to devenv | Vectors written | The shape port |
+| Does one picture serve all three Launch Frameworks? | `pnpm conformance` on the button | 0 pixel difference between frameworks | The picture baseline layout |
+| Does the React adapter stay small and hydrate to equal markup? | The spike's two components in React | The equivalence check passes | The React adapter for the First Tier |
+| Does adaptive navigation fit a description? | Describe the navigation component first in its Tier | No field is missing | The remaining descriptions |
+| Do pictures match between a developer machine and GitHub Actions? | One picture on both | Identical | Hosted picture checks |
+
+## Planned devenv additions
+
+Not in `devenv.nix` yet: Yarn and Bun for `verify:packages`, a JVM and Kotlin for shape vectors, and a second nixpkgs input for the oldest Chromium. Verify each name with `devenv search` before adding it.
 
 ## Documentation for teams
 

@@ -1,8 +1,18 @@
 entries:
+  - version: v0.0.2
+    date: 2026-11-29
+    added:
+      - "Sidecars for the Building Blocks, the settings entry, in-package documentation, and installable instructions; the Material Reference pin; an early-grounding list; ruling T8."
+    fixed:
+      - "After an isolated review: ADR-0008 is open on OD-06 because the cloud route can't run through the main test tool; unruled parts of settled ADRs are listed as assumed; spike numbers and conditions are quoted exactly; the styles contract defines the names it pins; nix pins cite devenv.lock; claims with no pinned source are sourced or reworded; rules stated in several files are stated once."
+    by: stage
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
   - version: v0.0.1
     date: 2026-11-29
     added:
-      - "First Stage 3 decisions pass (Greenfield) from reports/2026-11-29-interview-techspec.md, two independent designs, and spikes SPK-MEW-OD003 to SPK-MEW-OD005: the bill of materials, guidelines, 10 ADRs, and 9 sidecars."
+      - "First Stage 3 decisions pass (Greenfield) from reports/2026-11-29-interview-techspec.md, two independent designs, and spikes SPK-MEW-OD003 to SPK-MEW-OD005."
     by: stage
     upstream:
       prd: v0.2.1

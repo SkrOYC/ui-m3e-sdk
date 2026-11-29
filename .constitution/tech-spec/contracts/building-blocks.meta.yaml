@@ -1,0 +1,7 @@
+artifact_path: packages/core/src/blocks
+surface: library
+flows: [one-design-language]
+boundaries: [BND-05]
+certainty: assumed
+assumption: "Not written; ADR-0005 lists what it holds."
+settles_when: "A fixture component built only from the public blocks entry presses and moves like the library's button."

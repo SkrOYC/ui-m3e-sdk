@@ -188,13 +188,34 @@ bill_of_materials:
     justification: "Runs axe-core inside the browser checks."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
-  - name: "@biomejs/biome"
+  - name: "oxlint"
     role: tooling
-    version: "2.6.9"
+    version: "1.96.0"
     ecosystem: npm
-    justification: "Formats and lints TypeScript, JSON, and CSS."
+    justification: "Lints JavaScript, TypeScript, JSX, TSX, and framework script blocks directly with Ultracite presets (K12)."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-11-30."
+  - name: "oxlint-tsgolint"
+    role: tooling
+    version: "7.0.2009"
+    ecosystem: npm
+    justification: "Enables Oxlint type-aware rules through options.typeAware (K12)."
+    certainty: assumed
+    assumption: "Not installed; the version is the registry's on 2026-11-30."
+  - name: "oxfmt"
+    role: tooling
+    version: "0.81.0"
+    ecosystem: npm
+    justification: "Formats TypeScript, JavaScript, JSON, CSS, HTML, Markdown, and YAML directly with the Ultracite preset (K12)."
+    certainty: assumed
+    assumption: "Not installed; the version is the registry's on 2026-11-30."
+  - name: "ultracite"
+    role: tooling
+    version: "8.3.2"
+    ecosystem: npm
+    justification: "Supplies the ./oxlint/* and ./oxfmt presets without invoking the ultracite CLI (K12)."
+    certainty: assumed
+    assumption: "Not installed; the version is the registry's on 2026-11-30."
   - name: "@changesets/cli"
     role: tooling
     version: "3.1.0"

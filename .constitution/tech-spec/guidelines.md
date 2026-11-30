@@ -1,18 +1,18 @@
 ---
 verification_commands:
-  - { name: lint, command: pnpm lint, exists: false }
-  - { name: format, command: pnpm format:check, exists: false }
-  - { name: typecheck, command: pnpm typecheck, exists: false }
-  - { name: test, label: no-browser, command: pnpm test, exists: false }
-  - { name: build, command: pnpm build, exists: false }
-  - { name: other, label: packed-packages, command: pnpm verify:packages, exists: false }
-  - { name: other, label: reference-drift, command: pnpm intake:check, exists: false }
-  - { name: test, label: browsers, command: pnpm conformance, exists: false }
-  - { name: test, label: oldest-chromium, command: pnpm conformance:oldest, exists: false }
-  - { name: probe, label: cloud-browsers, command: pnpm conformance:cloud, exists: false }
-  - { name: other, label: release-rules, command: pnpm release:check, exists: false }
-  - { name: bench, label: size, command: pnpm size, exists: false }
-  - { name: docs, command: pnpm site:build, exists: false }
+  - { name: lint, command: pnpm lint, exists: false, owner: MEW-A002 }
+  - { name: format, command: pnpm format:check, exists: false, owner: MEW-A002 }
+  - { name: typecheck, command: pnpm typecheck, exists: false, owner: MEW-A001 }
+  - { name: test, label: no-browser, command: pnpm test, exists: false, owner: MEW-A003 }
+  - { name: build, command: pnpm build, exists: false, owner: MEW-A001 }
+  - { name: other, label: packed-packages, command: pnpm verify:packages, exists: false, owner: MEW-G005 }
+  - { name: other, label: reference-drift, command: pnpm intake:check, exists: false, owner: MEW-B001 }
+  - { name: test, label: browsers, command: pnpm conformance, exists: false, owner: MEW-C002 }
+  - { name: test, label: oldest-chromium, command: pnpm conformance:oldest, exists: false, owner: MEW-C002 }
+  - { name: probe, label: cloud-browsers, command: pnpm conformance:cloud, exists: false, owner: MEW-H003 }
+  - { name: other, label: release-rules, command: pnpm release:check, exists: false, owner: MEW-H001 }
+  - { name: bench, label: size, command: pnpm size, exists: false, owner: MEW-A003 }
+  - { name: docs, command: pnpm site:build, exists: false, owner: MEW-G003 }
 layout:
   - { path: devenv.nix, purpose: "Toolchain and test browsers", exists: true }
   - { path: pnpm-workspace.yaml, purpose: "Workspace packages and the version catalog", exists: false }
@@ -40,12 +40,12 @@ commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and a
 
 ## Development model
 
-Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`.
+Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`, and K8 and K12 in `reports/2026-11-30-interview-tasks.md`.
 
 - The owner and the agents the owner directs change the code. Issues are welcome; outside pull requests aren't solicited during preview.
 - Every check except the cloud run runs locally in devenv and on GitHub Actions for every change. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
 - A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
-- The documentation site deploys to Cloudflare.
+- The documentation site deploys to GitHub Pages (github.io); Cloudflare remains a future option (K8).
 - The repository becomes public once OD-01 is closed.
 
 ## Coding standards
@@ -54,6 +54,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
 - No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
+- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) plus a repository CSS check enforcing the ADR-0003 selectors and banning literal design values outside generated files; `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification

@@ -1,1 +1,1 @@
-export const scaffold: true = true;
+export const scaffold = true;

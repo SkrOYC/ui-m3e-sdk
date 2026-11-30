@@ -2,6 +2,9 @@
   "name": "@ui-m3e-sdk/svelte",
   "version": "0.0.0",
   "private": true,
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -13,18 +16,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "svelte-package --input src --output dist",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
-  },
-  "peerDependencies": {
-    "@ui-m3e-sdk/core": "workspace:*",
-    "@ui-sdk/core": "catalog:peers",
-    "@ui-sdk/svelte": "catalog:peers",
-    "svelte": "catalog:peers"
   },
   "devDependencies": {
     "@sveltejs/package": "catalog:",
@@ -34,5 +28,11 @@
     "svelte": "catalog:",
     "svelte-check": "catalog:",
     "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-m3e-sdk/core": "workspace:*",
+    "@ui-sdk/core": "catalog:peers",
+    "@ui-sdk/svelte": "catalog:peers",
+    "svelte": "catalog:peers"
   }
 }

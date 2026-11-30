@@ -9,12 +9,12 @@
     "typecheck": "pnpm --filter @ui-m3e-sdk/core build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && pnpm -r typecheck"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "ultracite": "8.3.2"
+    "ultracite": "catalog:"
   },
   "packageManager": "pnpm@12.9.0"
 }

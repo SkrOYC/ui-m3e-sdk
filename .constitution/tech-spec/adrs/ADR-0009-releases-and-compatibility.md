@@ -3,7 +3,7 @@ id: ADR-0009
 status: accepted
 date: "2026-11-29"
 certainty: settled
-evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "T4, T8, and T14; A2, A31, and A36 in reports/2026-11-28-interview-prd.md" }
+evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "T4, T8, and T14; A2, A31, and A36 in reports/2026-11-28-interview-prd.md; K8 in reports/2026-11-30-interview-tasks.md" }
 ---
 # ADR-0009 Releases and compatibility
 
@@ -19,7 +19,7 @@ Preview Releases can break, always with an adaptation note (A36). Each names one
 - GitHub Actions workflows:
   - one runs every check on every change;
   - one builds, packs, and publishes a Release with provenance after the cloud run passes;
-  - one deploys the documentation site to Cloudflare (T8);
+  - one deploys the documentation site to GitHub Pages (github.io), with Cloudflare kept as a future option (K8, amending T8);
   - one runs the gates on a schedule against newer upstream versions and opens an issue without adopting them.
 
 ## Alternatives considered

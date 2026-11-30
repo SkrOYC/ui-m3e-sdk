@@ -1,0 +1,120 @@
+id: H
+name: "Release pipeline, cloud browsers, and First Tier readiness"
+kind: product
+priority: 6
+capabilities:
+  - CAP-051
+  - CAP-052
+  - CAP-053
+  - CAP-054
+  - CAP-055
+  - CAP-058
+  - CAP-059
+  - CAP-074
+depends_on: [G]
+estimated_diff_lines: 2600
+scope:
+  paths:
+    - .changeset
+    - tools/release
+    - conformance/cloud
+    - .github/workflows/pages.yml
+    - .github/workflows/release.yml
+    - .github/workflows/upstream-watch.yml
+    - reference/readiness
+    - package.json
+    - .github/workflows/ci.yml
+  tech_spec_patchable:
+    - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+    - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
+    - tech-spec/guidelines.md
+tickets:
+  - id: MEW-H001
+    title: "Lockstep Changesets and release rules check"
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - .changeset
+        - tools/release
+        - package.json
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm release:check
+      expected: "`pnpm release:check` exits 0 on a compliant state and rejects each seeded violation: a major version, a minor without adaptation note, an unverified pin, and a released description with failing gates."
+    stop_conditions:
+      - "Changesets cannot express lockstep versioning compatible with the pnpm catalog: hold the versioning setup, record the conflict, and escalate to a Stage 3 patch of ADR-0009; do not hand-edit published versions."
+    description: "Configure lockstep Changesets compatible with the pnpm catalog and implement `pnpm release:check`, which rejects a major version before the Foundation Library reaches 1.0, a minor version without adaptation note (CAP-058), unverified Foundation Library and Material Reference pins (CAP-053), and any description marked `released` whose gates do not pass (CAP-052, CAP-074), adding the `pnpm release:check` step to `.github/workflows/ci.yml`."
+    acceptance:
+      mode: contract_test
+      evidence: "Each of the four seeded violations is rejected with a message naming the rule; a compliant tree passes; the lockstep configuration keeps all package versions equal through a dry-run version bump."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-H002
+    title: "Pages, upstream-watch, and Release workflows"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-H001]
+    scope:
+      in:
+        - .github/workflows/pages.yml
+        - .github/workflows/release.yml
+        - .github/workflows/upstream-watch.yml
+    verification:
+      command: pnpm release:check
+      expected: "`pnpm release:check` exits 0 with the three workflows present; each workflow's steps reference only guidelines commands and the trusted-publishing publish sequence."
+    stop_conditions:
+      - "Hold the live throwaway provenance publish probe until npm trusted-publishing credentials and a throwaway package name are provisioned; escalate to the owner for both, and keep the workflow merged but unprobed."
+      - "Hold live GitHub Pages (`github.io`) deployment verification until OD-01 makes the repository public (K6); build the workflow fully but do not enable or verify the live deployment before then, escalating any earlier hosting need to the owner."
+      - "The GitHub Pages deployment would require a custom domain or Cloudflare setup: that is outside the approved envelope (K8); use `github.io` only and escalate any further hosting need to the owner."
+    description: "Add the GitHub Actions workflows for GitHub Pages (`github.io`) documentation deployment (K8), the scheduled upstream conformance watch opening an issue without adopting failing updates (CAP-074), and the trusted-publishing Release (`pnpm pack` then `npm publish <tarball>` with provenance), including the throwaway provenance stub publish probe of `guidelines.md` early grounding: the Release workflow publishing one stub package under a throwaway name so npm shows the provenance attestation."
+    acceptance:
+      mode: contract_test
+      evidence: "The Pages workflow deploys the `pnpm site:build` output to `github.io`; the upstream-watch workflow runs the gates on a schedule against newer upstream versions and opens an issue without adopting them; the Release workflow packs with pnpm and publishes the tarball with npm provenance, with no npm packing inside a package directory; the workflow carries the throwaway provenance stub publish probe steps, with the live probe itself explicitly held for provisioned credentials, a throwaway package name, and a public repository."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-H003
+    title: "Cloud-browser conformance runner"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-H001]
+    scope:
+      in:
+        - conformance/cloud
+        - package.json
+    verification:
+      command: pnpm conformance:cloud
+      expected: "The WebDriver runner scaffold passes its local verification; `pnpm conformance:cloud` is wired to drive the in-page checks against real desktop macOS Safari and the oldest Firefox once OD-01 and SPK-MEW-OD006 open the way."
+    stop_conditions:
+      - "Build and locally verify the WebDriver runner scaffold; hold live cloud-vendor verification until OD-01 makes the repository public and SPK-MEW-OD006 confirms open-source tier access (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback); do not purchase access or create vendor accounts before then."
+      - "A vendor cannot carry the oldest Firefox NFC-05 requires: record the available floor and escalate to the owner with the gap; do not silently test a newer floor."
+    description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06."
+    acceptance:
+      mode: contract_test
+      evidence: "The runner scaffold drives a locally verifiable WebDriver end point through the same in-page checks the Playwright harness runs; vendor selection, credentials, and the live run remain explicitly gated on OD-01 and SPK-MEW-OD006 in the runner's documented configuration."
+    flows: [operate-by-any-means, judge-and-upgrade]
+    certainty: open
+    status: planned
+  - id: MEW-H004
+    title: "First Tier readiness package"
+    type: Chore
+    effort: 2
+    depends_on: [MEW-H002]
+    scope:
+      in:
+        - reference/readiness
+    verification:
+      command: pnpm release:check
+      expected: "`pnpm release:check` exits 0 with the readiness package present and complete: Status Table, Deviation list, size table, adapter line-count summary, and the human review checklist."
+    stop_conditions:
+      - "Any First Tier family has failing automated gates when this package is assembled: hold the readiness package, list the failures, and escalate to the owner; do not present a `preview` family as ready for promotion."
+    description: "Produce the First Tier human-review and B9 readiness package under `reference/readiness`: the Status Table (`preview`), the Deviations and upstream workarounds list (CAP-055, CAP-059), the per-entry `pnpm size` table, the adapter line-count summary (Risk 5), and the appearance, motion, keyboard, and screen-reader review checklist (NFC-01), so the owner can review the First Tier, set the B9 performance targets, close OD-01, and authorize promotion to `released`. This `preview` review package completes independently of MEW-H003: the cloud-browser runner (`certainty: open`) remains gated on OD-01 and `SPK-MEW-OD006` and is required only ahead of actual `released` promotion, not for the readiness package itself."
+    acceptance:
+      mode: gherkin
+      evidence: "Given every First Tier family's automated gates pass, when the readiness package is generated, then it contains the Status Table at `preview`, the complete Deviation and workaround list, the per-entry size table, the adapter line counts, and the NFC-01 human review checklist, and the owner can rule on promotion from this package alone."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned

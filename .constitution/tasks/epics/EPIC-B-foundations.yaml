@@ -1,0 +1,221 @@
+id: B
+name: "Foundations, reference intake, and core contracts"
+kind: foundation
+priority: 2
+capabilities:
+  - CAP-001
+  - CAP-002
+  - CAP-003
+  - CAP-004
+  - CAP-005
+  - CAP-006
+  - CAP-007
+  - CAP-008
+  - CAP-010
+  - CAP-011
+  - CAP-012
+  - CAP-013
+  - CAP-014
+  - CAP-015
+  - CAP-027
+  - CAP-031
+  - CAP-032
+  - CAP-033
+  - CAP-034
+  - CAP-035
+  - CAP-036
+  - CAP-037
+  - CAP-038
+  - CAP-039
+  - CAP-040
+  - CAP-047
+  - CAP-050
+  - CAP-055
+  - CAP-056
+  - CAP-057
+  - CAP-065
+  - CAP-066
+  - CAP-067
+  - CAP-068
+  - CAP-069
+  - CAP-070
+  - CAP-071
+  - CAP-075
+depends_on: [A]
+estimated_diff_lines: 5200
+scope:
+  paths:
+    - reference
+    - tools/intake
+    - package.json
+    - packages/core/src/diagnostics
+    - packages/core/src/theme
+    - packages/core/src/settings
+    - packages/core/src/blocks
+    - packages/core/src/descriptions
+    - packages/core/css
+    - packages/core/package.json
+    - .github/workflows/ci.yml
+  tech_spec_patchable:
+    - tech-spec/data-models/design-values.meta.yaml
+    - tech-spec/contracts/diagnostics-catalog.meta.yaml
+    - tech-spec/contracts/theme-api.meta.yaml
+    - tech-spec/contracts/settings-api.meta.yaml
+    - tech-spec/contracts/building-blocks.meta.yaml
+    - tech-spec/contracts/styles-and-settings.meta.yaml
+    - tech-spec/contracts/component-surface.meta.yaml
+    - tech-spec/adrs/ADR-0003-appearance-delivery.md
+    - tech-spec/adrs/ADR-0004-design-values-and-theme.md
+    - tech-spec/adrs/ADR-0005-motion-and-shape.md
+    - tech-spec/adrs/ADR-0006-descriptions-and-adapters.md
+    - tech-spec/adrs/ADR-0010-settings-and-diagnostics.md
+tickets:
+  - id: MEW-B001
+    title: "Material Reference token intake, values, and drift check"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - reference
+        - tools/intake
+        - package.json
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm intake:check
+      expected: "`pnpm intake:check` exits 0 reporting byte-for-byte agreement with the pinned commit, and non-zero when a saved value is perturbed; the reader accepts every token file at the pinned commit with no unknown form."
+    stop_conditions:
+      - "A token file at the pinned commit carries a form the reader cannot parse: hold generation of the affected values, record it as a Deviation candidate, and escalate to a Stage 3 patch of the design-values data model."
+      - "The pinned commit is unreachable or its contents changed: stop the intake work and escalate to the owner; do not substitute another commit."
+    description: "Build the purpose-built Compose Material3 1.5.0 token reader at pinned commit `919e948eaa351c590e7e6fc89d4014fad7a6e78c`, the supplement and Deviation registry, sorted `reference/values` JSON with the generated custom properties and typed names, and `pnpm intake:check` as a byte-for-byte drift check, adding the `pnpm intake:check` step to `.github/workflows/ci.yml`. Settles early grounding: the reader accepts every pinned token file."
+    acceptance:
+      mode: contract_test
+      evidence: "The reader parses all of the pinned token files with zero unknown forms; the generated JSON matches the checked-in sorted files exactly; perturbing one saved value makes `pnpm intake:check` fail naming that value."
+    flows: [apply-a-brand, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-B002
+    title: "Kotlin shape and morph vector generation"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-B001]
+    scope:
+      in:
+        - reference/shapes
+        - tools/intake
+    verification:
+      command: pnpm intake:check
+      expected: "`pnpm intake:check` exits 0 including the shape vectors; the Kotlin runner emits golden shape and morph vectors for the pinned MaterialShapes and graphics-shapes source."
+    stop_conditions:
+      - "The pinned Kotlin source cannot compile or run on the devenv JVM: hold vector generation, record the compiler output, and escalate to a Stage 3 patch of ADR-0005; do not substitute a hand-written port as reference truth."
+    description: "Build the Kotlin/JVM runner executing the pinned androidx MaterialShapes and graphics-shapes source inside devenv to emit golden shape and morph vectors into `reference/shapes`. Settles early grounding: the Kotlin shape source runs to produce vectors."
+    acceptance:
+      mode: contract_test
+      evidence: "One shape and one morph produce vectors written under `reference/shapes`; re-running the runner reproduces the same bytes; the vector files cover every shape and morph pair the pinned source declares."
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-B003
+    title: "Diagnostics catalog and development reporter"
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/diagnostics
+        - packages/core/package.json
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering catalog lookup, development reporting, production no-op fallbacks, duplicate-copy reporting, and version-mismatch reporting."
+    stop_conditions:
+      - "The `development` export condition cannot be expressed in the package manifest while keeping production builds clean: hold the reporter wiring and escalate to a Stage 3 patch of ADR-0001 and ADR-0010."
+    description: "Implement the diagnostics catalog, the `development` export condition reporter with production no-op fallbacks, the centralized working attribute prefix (`data-ui-m3e`), the single-copy page registry reporting duplicate `core` or Foundation Library copies, and Foundation Library version-mismatch reporting (CAP-068, CAP-069)."
+    acceptance:
+      mode: contract_test
+      evidence: "Every catalog entry resolves to a message and severity through the public surface; under the production condition every reporter call is a no-op; the registry reports a duplicate copy of core or of the Foundation Library exactly once per page; a Foundation Library version outside the declared range produces the mismatch report."
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-B004
+    title: "Theme module: derivation, overrides, application, contrast"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-B001, MEW-B003]
+    scope:
+      in:
+        - packages/core/src/theme
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering Source Color derivation, overrides, baseline Theme, prepared region output, runtime application, and contrast reporting."
+    stop_conditions:
+      - "`@material/material-color-utilities` with `specVersion: '2025'` produces roles that cannot satisfy the NFC-02 or NFC-03 contrast floors on the baseline Theme: hold the contrast reporting claim, record the failing pairs, and escalate to a Stage 3 patch of ADR-0004; do not silently weaken the meters."
+    description: "Implement the standalone Theme module on `@material/material-color-utilities` with `specVersion: '2025'`: Source Color derivation, explicit Color Role, system, and component overrides, the baseline Theme, prepared region CSS using `light-dark()`, runtime dynamic Theme application, and non-mutating contrast reporting against NFC-02 (4.5) and NFC-03 (3.0)."
+    acceptance:
+      mode: contract_test
+      supplementary: [invariant]
+      evidence: "Derivation from a fixed Source Color matches the pinned Material Reference values; explicit overrides win over derived roles at every level; prepared region output is valid CSS using `light-dark()`; runtime application mutates only the target region; the contrast report, checked by `pnpm test` over both the baseline Theme and a fixed sample of Source Colors in light and dark schemes at standard contrast, lists no required text pair below 4.5 (NFC-02) and no required non-text pair below 3.0 (NFC-03), and reporting never mutates the Theme."
+      constraints: [NFC-02, NFC-03]
+    flows: [apply-a-brand, adopt-gradually]
+    certainty: assumed
+    status: planned
+  - id: MEW-B005
+    title: "Region settings, width, density, and locale plumbing"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-B004]
+    scope:
+      in:
+        - packages/core/src/settings
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering resolution order, nested regions, SSR saved-choice output, the cached inline script, Width Ranges, compact Density Levels, and locale propagation."
+    stop_conditions:
+      - "Saved-choice SSR output cannot be produced without a flash of wrong settings in any Launch Framework: hold the SSR claim and escalate to a Stage 3 patch of ADR-0010 rather than shipping a visibly incorrect first paint."
+    description: "Implement region settings resolution (application override, then saved choice, then Device Preference) with nested regions, SSR saved-choice output and the Foundation Library cached inline script before first paint, Width Ranges (CAP-027), compact Density Levels (CAP-039, CAP-040), and locale propagation plumbing (CAP-038)."
+    acceptance:
+      mode: contract_test
+      evidence: "Resolution order holds for every combination of override, saved choice, and Device Preference, including nested regions; SSR output reflects the saved choice before first paint; Width Range and compact Density Level outputs match the design values; locale propagates through the settings surface."
+    flows: [apply-a-brand, operate-by-any-means]
+    certainty: assumed
+    status: planned
+  - id: MEW-B006
+    title: "Building Blocks: springs, shapes, press, ripple, elevation, focus"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-B002, MEW-B005]
+    scope:
+      in:
+        - packages/core/src/blocks
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering spring sampling, shape math parity with the Kotlin vectors, morph generation, scripted press behavior with reduced-motion fallback, ripple origin, elevation, and focus indication."
+    stop_conditions:
+      - "The TypeScript shape math diverges from the Kotlin golden vectors beyond floating-point tolerance: hold the blocks that depend on shape math and escalate to a Stage 3 patch of ADR-0005 with the divergent cases; do not tune constants to force a match."
+    description: "Implement the public Building Blocks: the damped spring equation with the build-time `linear()` sampler, the TypeScript shape math port verified against the MEW-B002 Kotlin vectors with the build-time equal-point polygon morph generator, the scripted press state and velocity-preserving press spring (T16, T17) with reduced-motion fallback, ripple origin, elevation, and focus indication."
+    acceptance:
+      mode: contract_test
+      evidence: "Spring samples match the reference equation within tolerance; every ported shape and morph matches the golden Kotlin vectors; an interrupted press resumes with its velocity preserved; under reduced motion the press and morph fall back to non-spring behavior; ripple origin, elevation, and focus indication are observable through the public surface."
+    flows: [one-design-language, operate-by-any-means]
+    certainty: assumed
+    status: planned
+  - id: MEW-B007
+    title: "Base stylesheet and description module contracts"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-B004, MEW-B005, MEW-B006]
+    scope:
+      in:
+        - packages/core/css
+        - packages/core/src/descriptions
+    verification:
+      command: pnpm typecheck
+      expected: "`pnpm typecheck` exits 0 verifying the description module schema and the compile-time adapter option-parity check, while `pnpm lint` verifies the base stylesheet CSS rules through the repository CSS check."
+    stop_conditions:
+      - "A pinned contract cannot be expressed in TypeScript types or CSS as written: hold the affected contract, record the gap, and escalate to a Stage 3 patch of the owning sidecar before any consumer epic starts."
+    description: "Land both pinned contracts before concurrent consumers: `packages/core/css` (base stylesheet, unlayered marker-first selectors, generated `--md-ref-*` and `--md-sys-*` properties, no-script Device Preference media queries, RTL logical properties, forced colors, density and 48px touch-target rules) and `packages/core/src/descriptions` (typed description module schema, compile-time adapter option-parity check, rules, parts, agent, forms, status, and cases contract). The stylesheet selectors and the `tools/lint` CSS check both read the centralized working attribute prefix (`data-ui-m3e`) from one shared configuration constant, so raw CSS selectors and lint rules stay synchronized and rename cleanly when OD-01 closes."
+    acceptance:
+      mode: contract_test
+      evidence: "The base stylesheet passes the repository CSS check with zero literal design values outside generated sections and every selector marker-first and unlayered; the media queries, RTL, forced-colors, density, and touch-target rules are present; a description module missing a required field fails typechecking, and an adapter dropping a declared option fails the compile-time parity check."
+    flows: [one-design-language, adopt-gradually, apply-a-brand, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    certainty: assumed
+    status: planned

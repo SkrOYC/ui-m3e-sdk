@@ -1,0 +1,81 @@
+id: D
+name: "Material Symbols build tool and fallback delivery"
+kind: product
+priority: 4
+capabilities:
+  - CAP-022
+  - CAP-023
+  - CAP-048
+  - CAP-072
+depends_on: [C]
+estimated_diff_lines: 2400
+scope:
+  paths:
+    - packages/symbols/src
+    - packages/symbols/package.json
+    - conformance/symbols
+  tech_spec_patchable:
+    - tech-spec/contracts/symbols-tool.meta.yaml
+    - tech-spec/adrs/ADR-0007-material-symbols.md
+tickets:
+  - id: MEW-D001
+    title: "Symbol scanner, font subsetter, fallback font, and emitter"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/symbols/src
+        - packages/symbols/package.json
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering literal and component icon scanning, the manual runtime list, subsetting with axes and glyph substitutions, the blank fallback font, and the code-point stylesheet output of both the CLI and the build plugin."
+    stop_conditions:
+      - "The subset font cannot keep the FILL and wght axes or glyph substitutions per SPK-MEW-OD004 with the pinned tooling: hold the subsetter and escalate to a Stage 3 patch of ADR-0007; do not ship a full-font fallback."
+    description: "Implement the source scanner for literal `data-ui-m3e-symbol` and component `icon` names plus the manual runtime list, the variable font subsetter (`subset-font` keeping the `FILL` and `wght` axes and glyph substitutions per SPK-MEW-OD004), the blank fallback font generator (`opentype.js`), and the code-point pseudo-element stylesheet emitter, exposed as a CLI command and a build plugin, with the `bin` entry and export map wired in `packages/symbols/package.json`."
+    acceptance:
+      mode: contract_test
+      evidence: "Scanning a fixture source tree yields exactly the literal names, component icon names, and manual entries; the subset font keeps both axes and the required substitutions and matches the SPK-MEW-OD004 size class; the fallback font renders blank for every code point; CLI and plugin emit identical stylesheets."
+    flows: [adopt-gradually, operate-by-any-means]
+    certainty: assumed
+    status: planned
+  - id: MEW-D002
+    title: "Development-server symbol loading and failure report"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-D001]
+    scope:
+      in:
+        - packages/symbols/src
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering the development-server loading strategy for names unknown at start-up and the failed-font-load development report."
+    stop_conditions:
+      - "No strategy can serve symbols whose names appear after start-up without a full-font transfer: hold the development-server claim, record the measured cost, and escalate to a Stage 3 patch of ADR-0007 settling Risk 7."
+    description: "Implement the development-server symbol loading strategy (settling Risk 7 when names are not known at start-up) and the development report on failed font load (CAP-072), with the documented WebKit limitation per ADR-0007."
+    acceptance:
+      mode: contract_test
+      evidence: "A symbol first referenced after server start renders without restarting the server; a simulated font-load failure produces exactly one development report naming the symbol; the WebKit limitation matches the ADR-0007 text."
+    flows: [adopt-gradually, operate-by-any-means]
+    certainty: assumed
+    status: planned
+  - id: MEW-D003
+    title: "Symbols fixture conformance"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-D002]
+    scope:
+      in:
+        - conformance/symbols
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the symbols fixture in all three engines, covering subset delivery, the fill transition, failure fallback, and custom icon passthrough."
+    stop_conditions:
+      - "The animated fill transition cannot run in one of the three engines: record the engine and escalate to a Stage 3 patch of ADR-0007 deciding a Deviation entry; do not ship a silent static fill."
+    description: "Build the fixture application under `conformance/symbols` verifying pay-for-use subset delivery, the animated fill transition in three engines, the preserved fixed square and accessible name when font requests fail (CAP-072), and custom non-Material icon passthrough (CAP-022)."
+    acceptance:
+      mode: contract_test
+      evidence: "The fixture downloads only the subset font; the fill transition animates in Chromium, Firefox, and WebKit; with font requests blocked the square geometry and accessible name survive; a custom non-Material icon passes through unchanged."
+    flows: [adopt-gradually, operate-by-any-means]
+    certainty: assumed
+    status: planned

@@ -17,8 +17,8 @@ decisions:
     ruler: Project owner
     waiting_on: "The owner's choice of a name and a check that its package scope is free, before the first public release"
     interim:
-      assumption: "Documents call the product 'the library'; the repository name is a working title."
-      applied_by: [prd/vision.md]
+      assumption: "Documents call the product 'the library'; the repository name is a working title. Working code uses package scope @ui-m3e-sdk/* and attribute prefix data-ui-m3e (centralized, with private: true) until OD-01 closes."
+      applied_by: [prd/vision.md, reports/2026-11-30-interview-tasks.md, tasks/epics/EPIC-A-tooling.yaml, tasks/epics/EPIC-B-foundations.yaml, tasks/epics/EPIC-D-symbols.yaml]
     status: open
     asked: { date: "2026-11-28", in: reports/2026-11-28-interview-prd.md }
   - id: OD-02
@@ -105,7 +105,7 @@ decisions:
     closure: spike
     spike: SPK-MEW-OD006
     interim:
-      assumption: "A service with a free open-source tier, driving the in-page checks through a standard browser-automation driver."
-      applied_by: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md, tech-spec/guidelines.md]
+      assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback), driving the in-page checks through a standard browser-automation driver once OD-01 makes the repository public."
+      applied_by: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md, tech-spec/guidelines.md, tasks/epics/EPIC-H-release-readiness.yaml]
     status: open
     asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }

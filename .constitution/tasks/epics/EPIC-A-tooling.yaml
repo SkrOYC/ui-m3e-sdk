@@ -201,6 +201,10 @@ closeout:
       kind: contract_shape
       paths: [devenv.nix]
       commit: 397cadc069f60c3e5cfbe1c2626830997b219e5c
+    - summary: "pkgs.yarn-berry (Yarn 4.18.1 in the pinned nixpkgs) is used rather than Yarn Classic so the package-manager lane matches the Yarn 4 packaging evidence; Bun, JDK, and Kotlin also come from pinned nixpkgs attributes."
+      kind: dependency
+      paths: [devenv.nix]
+      commit: 40bd437e14c697e3a906d9d4e89f976231873c04
     - summary: "Root typechecking builds the core package first so workspace declaration consumers work in the fixed CI order."
       kind: pattern
       paths: [package.json]

@@ -2,7 +2,7 @@
 
 let
   oldestChromiumPkgs = import inputs.nixpkgs-oldest-chromium {
-    system = pkgs.stdenv.system;
+    system = pkgs.stdenv.hostPlatform.system;
   };
 in
 {
@@ -13,6 +13,7 @@ in
     pnpm.enable = true;
     npm.enable = true;
     yarn.enable = true;
+    yarn.package = pkgs.yarn-berry;
   };
 
   packages = [

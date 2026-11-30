@@ -2,6 +2,9 @@
   "name": "@ui-m3e-sdk/react",
   "version": "0.0.0",
   "private": true,
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,19 +14,9 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json"
-  },
-  "peerDependencies": {
-    "@ui-m3e-sdk/core": "workspace:*",
-    "@ui-sdk/core": "catalog:peers",
-    "@ui-sdk/react": "catalog:peers",
-    "react": "catalog:peers",
-    "react-dom": "catalog:peers"
   },
   "devDependencies": {
     "@ui-m3e-sdk/core": "workspace:*",
@@ -33,5 +26,12 @@
     "react-dom": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-m3e-sdk/core": "workspace:*",
+    "@ui-sdk/core": "catalog:peers",
+    "@ui-sdk/react": "catalog:peers",
+    "react": "catalog:peers",
+    "react-dom": "catalog:peers"
   }
 }

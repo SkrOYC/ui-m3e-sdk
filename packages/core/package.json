@@ -2,6 +2,9 @@
   "name": "@ui-m3e-sdk/core",
   "version": "0.0.0",
   "private": true,
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,19 +14,16 @@
       "import": "./dist/index.js"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json"
-  },
-  "peerDependencies": {
-    "@ui-sdk/core": "catalog:peers"
   },
   "devDependencies": {
     "@ui-sdk/core": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@ui-sdk/core": "catalog:peers"
   }
 }

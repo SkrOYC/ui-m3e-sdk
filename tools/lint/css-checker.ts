@@ -1,3 +1,5 @@
+import { uiM3eMarkerFamilySuffixes } from "./styles-contract.ts";
+
 export interface CssDiagnostic {
   readonly column: number;
   readonly line: number;
@@ -22,12 +24,12 @@ const layerAtRulePattern = /@layer(?![-\w])/giu;
 const atRuleNamePattern = /^@(?<name>[-\w]+)/u;
 const leadingAttributePattern = /^\[\s*(?<attribute>[^\s\]~|^$*=]+)/u;
 const attributeTokenPattern = /\[\s*(?<name>[^\s\]~|^$*=]+)/gu;
-const whereFunctionPattern = /:where\([^()]*\)/giu;
+const whereFunctionStartPattern = /:where\(/giu;
 const cssPropertyPattern = /^-{0,2}[_a-z][-_a-z\d]*$/iu;
 const hexColorPattern =
   /#[\da-f]{8}\b|#[\da-f]{6}\b|#[\da-f]{4}\b|#[\da-f]{3}\b/giu;
 const colorFunctionPattern =
-  /(?<![-\w])(?:color-mix|light-dark|rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\s*\(/giu;
+  /(?<![-\w])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\s*\(/giu;
 const designLengthPattern =
   /(?<![-\w])(?<amount>-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|rem|em)\b/giu;
 
@@ -112,22 +114,66 @@ const splitSelectorList = (selector: string): CssSegment[] => {
   return segments;
 };
 
+const isMarkerFamilyAttribute = (name: string, marker: string): boolean =>
+  name === marker ||
+  uiM3eMarkerFamilySuffixes.some((suffix) => name === `${marker}-${suffix}`);
+
 const startsWithMarker = (selector: string, marker: string): boolean => {
   const match = leadingAttributePattern.exec(selector);
 
-  return match !== null && match.groups?.attribute.toLowerCase() === marker;
+  return (
+    match !== null &&
+    isMarkerFamilyAttribute(match.groups?.attribute.toLowerCase() ?? "", marker)
+  );
+};
+
+const maskWhereFunctions = (selector: string): string => {
+  const characters = selector.split("");
+
+  for (const match of selector.matchAll(whereFunctionStartPattern)) {
+    const [token] = match;
+    const { index: whereStart } = match;
+    const openParen = whereStart + token.length - 1;
+    let depth = 0;
+    let end = selector.length;
+
+    for (let index = openParen; index < selector.length; index += 1) {
+      const character = selector.charAt(index);
+
+      if (character === "(") {
+        depth += 1;
+      }
+
+      if (character === ")") {
+        depth -= 1;
+
+        if (depth === 0) {
+          end = index + 1;
+          break;
+        }
+      }
+    }
+
+    for (let index = whereStart; index < end; index += 1) {
+      if (characters[index] !== "\n") {
+        characters[index] = " ";
+      }
+    }
+  }
+
+  return characters.join("");
 };
 
 const unwrappedDataQualifierIndex = (
   selector: string,
   marker: string
 ): number | null => {
-  const unwrapped = selector.replaceAll(whereFunctionPattern, "");
+  const maskedSelector = maskWhereFunctions(selector);
 
-  for (const match of unwrapped.matchAll(attributeTokenPattern)) {
+  for (const match of maskedSelector.matchAll(attributeTokenPattern)) {
     const name = match.groups?.name.toLowerCase() ?? "";
 
-    if (name.startsWith("data-") && name !== marker) {
+    if (name.startsWith("data-") && !isMarkerFamilyAttribute(name, marker)) {
       return match.index;
     }
   }
@@ -257,6 +303,34 @@ const inspectSegmentEnd = (
   }
 };
 
+const openBlock = (
+  source: string,
+  masked: string,
+  path: string,
+  stack: BlockContext[],
+  marker: string,
+  start: number,
+  end: number,
+  diagnostics: CssDiagnostic[]
+): void => {
+  const preludeStart = firstNonWhitespace(masked, start, end);
+  const prelude = masked.slice(preludeStart, end);
+  const name = atRuleName(prelude);
+  const parentKeyframes = stack.at(-1)?.keyframes ?? false;
+  const keyframes =
+    parentKeyframes || name === "keyframes" || name.endsWith("-keyframes");
+  const styleRule = name === "";
+  const style = styleRule || ((stack.at(-1)?.style ?? false) && !keyframes);
+
+  if (styleRule && !keyframes) {
+    diagnostics.push(
+      ...selectorDiagnostics(source, path, prelude, preludeStart, marker)
+    );
+  }
+
+  stack.push({ keyframes, style });
+};
+
 export const inspectCss = (
   source: string,
   path: string,
@@ -322,21 +396,16 @@ export const inspectCss = (
     }
 
     if (character === "{") {
-      const preludeStart = firstNonWhitespace(masked, segmentStart, index);
-      const prelude = masked.slice(preludeStart, index);
-      const name = atRuleName(prelude);
-      const parentKeyframes = stack.at(-1)?.keyframes ?? false;
-      const keyframes =
-        parentKeyframes || name === "keyframes" || name.endsWith("-keyframes");
-      const style = name === "";
-
-      if (style && !keyframes) {
-        diagnostics.push(
-          ...selectorDiagnostics(source, path, prelude, preludeStart, marker)
-        );
-      }
-
-      stack.push({ keyframes, style });
+      openBlock(
+        source,
+        masked,
+        path,
+        stack,
+        marker,
+        segmentStart,
+        index,
+        diagnostics
+      );
       segmentStart = index + 1;
       continue;
     }

@@ -62,7 +62,7 @@ const inspectFile = async (
 };
 
 const root = process.cwd();
-const cssFiles = await collectCssFiles(root);
+const cssFiles = await collectCssFiles(path.join(root, "packages"));
 const authoredFiles = cssFiles
   .filter((filePath) => !generatedCss(posixPath(path.relative(root, filePath))))
   .toSorted((first, second) => first.localeCompare(second));

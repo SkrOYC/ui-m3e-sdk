@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  wave-1:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: devenv shell -- bash -e {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+      - name: Use the devenv cache
+        uses: cachix/cachix-action@v17
+        with:
+          name: devenv
+          skipPush: true
+      - name: Install devenv at the locked modules revision
+        shell: bash
+        run: |
+          devenv_revision="$(nix eval --impure --raw --expr '(builtins.fromJSON (builtins.readFile ./devenv.lock)).nodes.devenv.locked.rev')"
+          nix profile add "github:cachix/devenv/${devenv_revision}#devenv"
+      - name: pnpm lint
+        run: pnpm lint
+      - name: pnpm format:check
+        run: pnpm format:check
+      - name: pnpm typecheck
+        run: pnpm typecheck
+      - name: pnpm build
+        run: pnpm build
+      - name: pnpm test
+        run: pnpm test
+      - name: pnpm size
+        run: pnpm size

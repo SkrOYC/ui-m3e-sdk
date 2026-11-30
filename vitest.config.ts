@@ -19,7 +19,7 @@ const config: ViteUserConfig = defineConfig({
       {
         test: {
           name: "react",
-          include: ["packages/react/src/**/*.test.ts"],
+          include: ["packages/react/src/**/*.test.{ts,tsx}"],
         },
       },
       {

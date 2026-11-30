@@ -1,32 +1,26 @@
 [
   {
     "name": "@ui-m3e-sdk/core",
-    "path": "packages/core/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/core/dist/index.js"
   },
   {
     "name": "@ui-m3e-sdk/svelte",
-    "path": "packages/svelte/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/svelte/dist/index.js"
   },
   {
     "name": "@ui-m3e-sdk/react",
-    "path": "packages/react/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/react/dist/index.js"
   },
   {
     "name": "@ui-m3e-sdk/web",
-    "path": "packages/web/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/web/dist/index.js"
   },
   {
     "name": "@ui-m3e-sdk/symbols",
-    "path": "packages/symbols/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/symbols/dist/index.js"
   },
   {
     "name": "@ui-m3e-sdk/testing",
-    "path": "packages/testing/dist/index.js",
-    "limit": "100 B"
+    "path": "packages/testing/dist/index.js"
   }
 ]

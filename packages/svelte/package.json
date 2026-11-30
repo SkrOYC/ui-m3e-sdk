@@ -17,7 +17,7 @@
     }
   },
   "scripts": {
-    "build": "svelte-package --input src --output dist",
+    "build": "svelte-package --input src --output dist && find dist -type f '(' -name '*.test.js' -o -name '*.test.ts' -o -name '*.test.d.ts' ')' -delete",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {

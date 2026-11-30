@@ -1,0 +1,47 @@
+import { defineConfig } from "vitest/config";
+import type { ViteUserConfig } from "vitest/config";
+
+const config: ViteUserConfig = defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: "core",
+          include: ["packages/core/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "svelte",
+          include: ["packages/svelte/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "react",
+          include: ["packages/react/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "web",
+          include: ["packages/web/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "symbols",
+          include: ["packages/symbols/src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "testing",
+          include: ["packages/testing/src/**/*.test.ts"],
+        },
+      },
+    ],
+  },
+});
+
+export default config;

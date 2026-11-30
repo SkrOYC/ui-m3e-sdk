@@ -6,15 +6,20 @@
     "build": "pnpm -r build",
     "format:check": "oxfmt --check",
     "lint": "oxlint && node tools/lint/check-css.ts",
+    "size": "pnpm build && size-limit",
+    "test": "vitest run",
     "typecheck": "pnpm --filter @ui-m3e-sdk/core build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && pnpm -r typecheck"
   },
   "devDependencies": {
+    "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "size-limit": "catalog:",
     "typescript": "catalog:",
-    "ultracite": "catalog:"
+    "ultracite": "catalog:",
+    "vitest": "catalog:"
   },
   "packageManager": "pnpm@12.9.0"
 }

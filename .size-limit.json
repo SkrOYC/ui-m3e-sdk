@@ -1,0 +1,32 @@
+[
+  {
+    "name": "@ui-m3e-sdk/core",
+    "path": "packages/core/dist/index.js",
+    "limit": "100 B"
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte",
+    "path": "packages/svelte/dist/index.js",
+    "limit": "100 B"
+  },
+  {
+    "name": "@ui-m3e-sdk/react",
+    "path": "packages/react/dist/index.js",
+    "limit": "100 B"
+  },
+  {
+    "name": "@ui-m3e-sdk/web",
+    "path": "packages/web/dist/index.js",
+    "limit": "100 B"
+  },
+  {
+    "name": "@ui-m3e-sdk/symbols",
+    "path": "packages/symbols/dist/index.js",
+    "limit": "100 B"
+  },
+  {
+    "name": "@ui-m3e-sdk/testing",
+    "path": "packages/testing/dist/index.js",
+    "limit": "100 B"
+  }
+]

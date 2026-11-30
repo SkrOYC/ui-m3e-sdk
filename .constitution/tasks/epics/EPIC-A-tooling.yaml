@@ -1,0 +1,186 @@
+id: A
+name: "Workspace tooling, devenv additions, and CI"
+kind: tooling
+priority: 1
+capabilities: []
+depends_on: []
+estimated_diff_lines: 1800
+scope:
+  paths:
+    - devenv.nix
+    - devenv.yaml
+    - devenv.lock
+    - .gitignore
+    - pnpm-workspace.yaml
+    - package.json
+    - tsconfig.json
+    - tsconfig.base.json
+    - oxlint.config.ts
+    - oxfmt.config.ts
+    - tools/lint
+    - packages/core/package.json
+    - packages/svelte/package.json
+    - packages/react/package.json
+    - packages/web/package.json
+    - packages/symbols/package.json
+    - packages/testing/package.json
+    - pnpm-lock.yaml
+    - packages/core/tsconfig.json
+    - packages/core/tsdown.config.ts
+    - packages/svelte/tsconfig.json
+    - packages/svelte/svelte.config.js
+    - packages/react/tsconfig.json
+    - packages/react/tsdown.config.ts
+    - packages/web/tsconfig.json
+    - packages/web/tsdown.config.ts
+    - packages/symbols/tsconfig.json
+    - packages/symbols/tsdown.config.ts
+    - packages/testing/tsconfig.json
+    - packages/testing/tsdown.config.ts
+    - packages/core/src/index.ts
+    - packages/svelte/src/index.ts
+    - packages/react/src/index.ts
+    - packages/web/src/index.ts
+    - packages/symbols/src/index.ts
+    - packages/testing/src/index.ts
+    - vitest.config.ts
+    - packages/core/src/index.test.ts
+    - packages/svelte/src/index.test.ts
+    - packages/react/src/index.test.ts
+    - packages/web/src/index.test.ts
+    - packages/symbols/src/index.test.ts
+    - packages/testing/src/index.test.ts
+    - .size-limit.json
+    - .github/workflows/ci.yml
+  tech_spec_patchable:
+    - tech-spec/stack.yaml
+    - tech-spec/guidelines.md
+    - tech-spec/adrs/ADR-0002-repository-toolchain.md
+tickets:
+  - id: MEW-A001
+    title: "Workspace, devenv additions, package manifests, and build scaffold"
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - devenv.nix
+        - devenv.yaml
+        - devenv.lock
+        - .gitignore
+        - pnpm-workspace.yaml
+        - package.json
+        - tsconfig.json
+        - tsconfig.base.json
+        - packages/core/package.json
+        - packages/svelte/package.json
+        - packages/react/package.json
+        - packages/web/package.json
+        - packages/symbols/package.json
+        - packages/testing/package.json
+        - pnpm-lock.yaml
+        - packages/core/tsconfig.json
+        - packages/core/tsdown.config.ts
+        - packages/svelte/tsconfig.json
+        - packages/svelte/svelte.config.js
+        - packages/react/tsconfig.json
+        - packages/react/tsdown.config.ts
+        - packages/web/tsconfig.json
+        - packages/web/tsdown.config.ts
+        - packages/symbols/tsconfig.json
+        - packages/symbols/tsdown.config.ts
+        - packages/testing/tsconfig.json
+        - packages/testing/tsdown.config.ts
+        - packages/core/src/index.ts
+        - packages/svelte/src/index.ts
+        - packages/react/src/index.ts
+        - packages/web/src/index.ts
+        - packages/symbols/src/index.ts
+        - packages/testing/src/index.ts
+    verification:
+      command: pnpm build
+      expected: "`pnpm build` (tsdown plus @sveltejs/package) and `pnpm typecheck` (tsc plus svelte-check) exit 0 on the empty package scaffolds, and the devenv shell provides Yarn, Bun, a JVM with Kotlin, and the oldest-Chromium executable path."
+    stop_conditions:
+      - "A nixpkgs attribute named here cannot be found with `devenv search`: hold the devenv additions, keep the rest of the scaffold working, and escalate to the owner with the available attribute names."
+      - "Any package manifest would need to drop `\"private\": true` or rename the `@ui-m3e-sdk/*` scope before OD-01 closes: hold the manifest change and route it to the owner as an OD-01 question."
+      - "The oldest Chromium is not obtainable from any nixpkgs revision: hold that input, keep the rest of the ticket, and escalate to a Stage 3 patch of ADR-0002 and ADR-0008."
+    description: "Extend `devenv.nix`, `devenv.yaml`, and `devenv.lock` with Yarn, Bun, a JVM with Kotlin, and another nixpkgs input carrying the oldest Chromium, verifying each name with `devenv search`. Add `.worktrees/` and build outputs to `.gitignore`. Initialize `pnpm-workspace.yaml` with the version catalog, `tsconfig.base.json` and `tsconfig.json`, and private `@ui-m3e-sdk/*` package manifests with `\"private\": true`, exposing working `pnpm build` and `pnpm typecheck` on empty scaffolds."
+    acceptance:
+      mode: contract_test
+      evidence: "`pnpm build` and `pnpm typecheck` exit 0 in the devenv shell on a clean checkout; each package manifest carries the `@ui-m3e-sdk/*` scope, `\"private\": true`, and catalog-driven dependency versions; `which yarn bun kotlin` resolve inside devenv and the oldest-Chromium input builds."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-A002
+    title: "Oxlint, oxfmt, and repository CSS lint wiring"
+    type: Chore
+    effort: 2
+    depends_on: [MEW-A001]
+    scope:
+      in:
+        - oxlint.config.ts
+        - oxfmt.config.ts
+        - tools/lint
+        - package.json
+    verification:
+      command: pnpm lint
+      expected: "`pnpm lint` and `pnpm format:check` exit 0 on the scaffold; a seeded CSS rule violating ADR-0003 selector shape or carrying a literal design value outside generated files fails the lint."
+    stop_conditions:
+      - "An ultracite or Oxc preset cannot be applied without invoking the ultracite CLI: hold the preset wiring, land the CSS check and format command with plain Oxc configuration, and escalate to a Stage 3 patch of guidelines.md and stack.yaml."
+      - "Type-aware linting requires configuration oxlint-tsgolint cannot express: hold `options.typeAware`, keep the rest, and escalate to a Stage 3 patch."
+    description: "Configure `oxlint.config.ts` extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` through `oxlint-tsgolint`, `oxfmt.config.ts` spreading `ultracite/oxfmt`, and `tools/lint` holding the repository CSS check that enforces the ADR-0003 unlayered marker-first selectors and bans literal design values outside generated stylesheets, wiring `pnpm lint` and `pnpm format:check` without using the `ultracite` CLI. `tools/lint` reads the centralized working attribute prefix (`data-ui-m3e`) from one shared configuration constant so raw CSS selectors and lint rules stay synchronized and rename cleanly when OD-01 closes."
+    acceptance:
+      mode: contract_test
+      evidence: "`pnpm lint` exit 0 on clean source and non-zero on a seeded unlayered-selector or literal-design-value violation; `pnpm format:check` non-zero on an unformatted file and 0 after `oxfmt` formats it; no `ultracite` CLI invocation appears in any script."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-A003
+    title: "Vitest and size-limit wiring"
+    type: Chore
+    effort: 2
+    depends_on: [MEW-A001]
+    scope:
+      in:
+        - package.json
+        - .size-limit.json
+        - vitest.config.ts
+        - packages/core/src/index.test.ts
+        - packages/svelte/src/index.test.ts
+        - packages/react/src/index.test.ts
+        - packages/web/src/index.test.ts
+        - packages/symbols/src/index.test.ts
+        - packages/testing/src/index.test.ts
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 running the scaffold suite across workspace packages, and `pnpm size` reports one measurement per configured entry."
+    stop_conditions:
+      - "Vitest cannot run workspace-wide without a browser driver Stage 3 did not pin: hold the affected package wiring and escalate to a Stage 3 patch of stack.yaml."
+    description: "Configure Vitest as `pnpm test` and size-limit through `.size-limit.json` as `pnpm size` across the workspace packages."
+    acceptance:
+      mode: contract_test
+      evidence: "`pnpm test` exit 0 with at least one passing assertion per scaffolded package; `pnpm size` exit 0 and prints compressed sizes for each configured entry."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-A004
+    title: "CI workflow inside devenv"
+    type: Chore
+    effort: 2
+    depends_on: [MEW-A002, MEW-A003]
+    scope:
+      in:
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm lint
+      expected: "The workflow definition exists and lists exactly the Wave 1 commands (`pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm size`), each matching the guidelines commands; a dry local run of the same command sequence exits 0."
+    stop_conditions:
+      - "GitHub Actions cannot enter the devenv environment with the pinned inputs: hold the workflow and escalate to the owner with the failing setup step; do not fall back to unpinned system tooling."
+      - "Any check beyond the Wave 1 commands would be added here, or `pnpm conformance:cloud` would be wired into CI at all: both are outside the approved envelope (the cloud run is excluded per `guidelines.md`); escalate to the owner. Later commands join `ci.yml` incrementally in the tickets that create them."
+    description: "Add `.github/workflows/ci.yml` running the Wave 1 commands (`pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm size`) inside the devenv environment on every push and pull request, explicitly excluding `pnpm conformance:cloud` per `guidelines.md`; the conformance, intake, site, verify-packages, and release steps join the workflow incrementally in the tickets that create those commands."
+    acceptance:
+      mode: contract_test
+      evidence: "The workflow file declares the devenv setup step and one step per Wave 1 command and no others; the identical command sequence exits 0 locally inside devenv; `pnpm conformance:cloud` appears nowhere in the workflow."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned

@@ -1,0 +1,10 @@
+entries:
+  - version: v0.0.1
+    date: 2026-11-30
+    added:
+      - "First Stage 4 pass (Greenfield) from reports/2026-11-30-interview-tasks.md: eight epics (EPIC-A to EPIC-H) across six waves through First Tier release readiness; no prior completed epics for calibration yet."
+    by: stage
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.3

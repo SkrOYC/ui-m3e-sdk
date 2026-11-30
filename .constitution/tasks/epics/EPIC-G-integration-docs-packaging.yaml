@@ -1,0 +1,178 @@
+id: G
+name: "First Tier integration, documentation, skill, and package verification"
+kind: product
+priority: 5
+capabilities:
+  - CAP-018
+  - CAP-044
+  - CAP-045
+  - CAP-046
+  - CAP-048
+  - CAP-050
+  - CAP-051
+  - CAP-055
+  - CAP-060
+  - CAP-061
+  - CAP-062
+  - CAP-067
+  - CAP-070
+depends_on: [D, E, F]
+estimated_diff_lines: 4400
+scope:
+  paths:
+    - packages/core/src/index.ts
+    - packages/core/src/descriptions/index.ts
+    - packages/core/css/index.css
+    - packages/core/package.json
+    - packages/svelte/src/index.ts
+    - packages/svelte/package.json
+    - packages/react/src/index.ts
+    - packages/react/package.json
+    - packages/web/src/index.ts
+    - packages/web/package.json
+    - packages/symbols/package.json
+    - packages/testing/package.json
+    - conformance/mixed
+    - .size-limit.json
+    - tools/docs
+    - tools/verify-packages
+    - site
+    - skills
+    - package.json
+    - packages/web/src/server/index.ts
+    - packages/core/src/behaviors/index.ts
+    - .github/workflows/ci.yml
+  tech_spec_patchable:
+    - tech-spec/contracts/package-docs.meta.yaml
+    - tech-spec/contracts/documentation.meta.yaml
+    - tech-spec/contracts/assistant-instructions.meta.yaml
+    - tech-spec/contracts/team-checks.meta.yaml
+    - tech-spec/adrs/ADR-0001-packages-and-module-identity.md
+tickets:
+  - id: MEW-G001
+    title: "Package barrels, export maps, mixed conformance, and sizes"
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/index.ts
+        - packages/core/src/descriptions/index.ts
+        - packages/core/css/index.css
+        - packages/core/package.json
+        - packages/svelte/src/index.ts
+        - packages/svelte/package.json
+        - packages/react/src/index.ts
+        - packages/react/package.json
+        - packages/web/src/index.ts
+        - packages/web/package.json
+        - packages/symbols/package.json
+        - packages/testing/package.json
+        - conformance/mixed
+        - .size-limit.json
+        - packages/web/src/server/index.ts
+        - packages/core/src/behaviors/index.ts
+    verification:
+      command: pnpm size
+      expected: "`pnpm size` exits 0 reporting one compressed measurement per entry; the mixed-framework conformance page passes in all three engines; every First Tier family resolves through the subpath export maps."
+    stop_conditions:
+      - "A barrel or export map forces consumers to load families they do not use: hold the export shape and escalate to a Stage 3 patch of ADR-0001 before wiring further entries."
+    description: "Wire all 8 First Tier families and Symbols into the package barrels, subpath export maps, the aggregate `packages/core/css/index.css`, the full mixed-framework conformance page (`conformance/mixed`), and per-entry `pnpm size` measurements as inputs for the B9 deferred download-weight targets, re-exporting all 8 First Tier families' server markup from `@ui-m3e-sdk/web/server` (`packages/web/src/server/index.ts`) and completing the public barrels (`packages/core/src/behaviors/index.ts`)."
+    acceptance:
+      mode: contract_test
+      evidence: "Each family imports through its public subpath in every framework; `@ui-m3e-sdk/web/server` re-exports the server markup of all 8 First Tier families; the mixed page renders all 8 families of all three frameworks on one page and passes the in-page checks; the aggregate stylesheet delivers every component's rules; the size table lists every entry."
+    flows: [one-design-language, adopt-gradually]
+    certainty: assumed
+    status: planned
+  - id: MEW-G002
+    title: "In-package documentation generator"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-G001]
+    scope:
+      in:
+        - tools/docs
+        - package.json
+        - packages/core/package.json
+        - packages/svelte/package.json
+        - packages/react/package.json
+        - packages/web/package.json
+        - packages/symbols/package.json
+        - packages/testing/package.json
+    verification:
+      command: pnpm build
+      expected: "`pnpm build` exits 0 with the documentation generation step emitting `llms.txt` and per-component Markdown pages into every publishable package."
+    stop_conditions:
+      - "A description lacks the information a reference page must carry: hold generation for that family and escalate to a Stage 3 patch of the package-docs contract; do not hand-write the missing content."
+    description: "Build the in-package documentation generator (`tools/docs`) emitting the `llms.txt` index and per-component Markdown reference pages from the descriptions into every publishable package (CAP-044)."
+    acceptance:
+      mode: contract_test
+      evidence: "Every publishable package carries an `llms.txt` listing its components and one Markdown page per component generated solely from its description; regenerating after a description change updates only the affected pages."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-G003
+    title: "Documentation site"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-G002]
+    scope:
+      in:
+        - site
+        - package.json
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm site:build
+      expected: "`pnpm site:build` exits 0 producing the static site with per-component pages, live examples per Launch Framework, the Status Table, the Deviation list, and the setup, theming, and Operating Agent guides."
+    stop_conditions:
+      - "Astro or Starlight cannot render several frameworks' live components on one page as U10 states: hold the live-example pages, record the failure, and escalate to a Stage 3 patch of the documentation contract; do not substitute screenshots for live examples."
+    description: "Build the Astro and Starlight documentation site (`site`) with generated per-component pages showing side-by-side live examples and code per Launch Framework, the generated Status Table (CAP-051), the Deviation list (CAP-055), and the setup (including the Yarn, Vite `NODE_ENV=development`, and Bun `--production` notes from `guidelines.md`), theming (CAP-050), and Operating Agent guides (CAP-060, CAP-061), owning `pnpm site:build` and adding the `pnpm site:build` step to `.github/workflows/ci.yml`."
+    acceptance:
+      mode: contract_test
+      evidence: "The build output contains one page per First Tier component with live rendered examples and matching code for each Launch Framework; the Status Table and Deviation list are generated from component descriptions and reference/deviations.json, not hand-written; the setup guide carries the three package-manager and bundler notes verbatim in substance."
+    flows: [judge-and-upgrade, apply-a-brand, one-design-language]
+    certainty: assumed
+    status: planned
+  - id: MEW-G004
+    title: "Coding Assistant skill"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-G002]
+    scope:
+      in:
+        - skills
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 including the scratch-project installation check of the skill through the `skills` CLI."
+    stop_conditions:
+      - "The skill format cannot express the required references per agentskills.io: hold the skill package and escalate to a Stage 3 patch of the assistant-instructions contract."
+    description: "Author the installable Coding Assistant Agent Skill (`skills/SKILL.md` and references) covering choosing, composing, theming (CAP-045), and designing custom components with Building Blocks (CAP-046), verified by installing into a scratch project with the `skills` CLI."
+    acceptance:
+      mode: contract_test
+      evidence: "The `skills` CLI installs the skill into a scratch project without error; the installed content covers choosing, composing, theming, and Building-Blocks custom component design; every reference file the SKILL.md names exists."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-G005
+    title: "Package verification across package managers"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-G002, MEW-G003, MEW-G004]
+    scope:
+      in:
+        - tools/verify-packages
+        - package.json
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm verify:packages
+      expected: "`pnpm verify:packages` exits 0: tarballs rewrite every internal reference, install with npm, pnpm, Yarn, and Bun with one copy of core and of the Foundation Library, strip development reports in production builds, carry their documentation, pass publint and attw, and the testing package smoke check passes from a consumer project."
+    stop_conditions:
+      - "Any tarball still carries `workspace:` or `catalog:` references: stop; the Release path is broken, escalate to the owner with the offending manifest, and hold all packaging claims."
+      - "A package manager installs duplicate copies of core or the Foundation Library: hold the verification and escalate to a Stage 3 patch of ADR-0001 with the install tree."
+    description: "Implement `pnpm verify:packages`: pack with `pnpm pack`, reject `workspace:` or `catalog:` references, install the tarballs with npm, pnpm, Yarn, and Bun verifying one copy of `core` and of the Foundation Library, verify production builds strip development reports, verify `llms.txt` and per-component documentation in every tarball, run `publint` and `attw`, and smoke-test `packages/testing` from a consumer project (CAP-062), adding the `pnpm verify:packages` step to `.github/workflows/ci.yml`."
+    acceptance:
+      mode: contract_test
+      evidence: "Each of the four package managers installs the tarballs with exactly one copy of core and of the Foundation Library; production builds contain no development report output; every tarball carries its documentation; publint and attw report no errors; the consumer smoke project drives the testing checks successfully."
+    flows: [adopt-gradually, judge-and-upgrade, operate-for-a-person]
+    certainty: assumed
+    status: planned

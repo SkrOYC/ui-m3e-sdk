@@ -1,0 +1,153 @@
+id: E
+name: "First Tier form, selection, and surface families"
+kind: product
+priority: 4
+capabilities:
+  - CAP-007
+  - CAP-008
+  - CAP-017
+  - CAP-018
+  - CAP-019
+  - CAP-020
+  - CAP-021
+  - CAP-024
+  - CAP-030
+  - CAP-031
+  - CAP-034
+  - CAP-035
+  - CAP-037
+  - CAP-038
+  - CAP-039
+  - CAP-040
+  - CAP-041
+  - CAP-047
+  - CAP-049
+  - CAP-067
+  - CAP-068
+  - CAP-071
+depends_on: [C]
+estimated_diff_lines: 5600
+scope:
+  paths:
+    - packages/core/src/descriptions/text-field
+    - packages/core/src/descriptions/switch
+    - packages/core/src/descriptions/card
+    - packages/core/src/behaviors/card
+    - packages/core/css/components/text-field.css
+    - packages/core/css/components/switch.css
+    - packages/core/css/components/card.css
+    - packages/svelte/src/text-field
+    - packages/svelte/src/switch
+    - packages/svelte/src/card
+    - packages/react/src/text-field
+    - packages/react/src/switch
+    - packages/react/src/card
+    - packages/web/src/text-field
+    - packages/web/src/switch
+    - packages/web/src/card
+    - conformance/cases/text-field
+    - conformance/cases/switch
+    - conformance/cases/card
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-E001
+    title: "Text Field across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/text-field
+        - packages/core/css/components/text-field.css
+        - packages/svelte/src/text-field
+        - packages/react/src/text-field
+        - packages/web/src/text-field
+        - conformance/cases/text-field
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Text Field fixtures in all three Launch Frameworks, covering filled and outlined variants, form behavior, validation, density, and locale-formatted character count."
+    stop_conditions:
+      - "Standard form submission, reset, or validation cannot be driven through the shared description in one Launch Framework: hold that framework's adapter, record the missing mechanism, and escalate to a Stage 3 patch of the component-surface contract."
+      - "SSR markup cannot carry the form `name` per Risk 3: hold the web-components form surface and escalate to a Stage 3 patch of the web-server-markup contract."
+    description: "Implement Text Field (filled and outlined; standard form submission, reset, and validation; floating label, supporting text, error text, required mark, locale-formatted character count; leading and trailing icons; compact density), Svelte first per ruling A4, then React and Web, with the form `name` in SSR markup per Risk 3."
+    acceptance:
+      mode: contract_test
+      evidence: "Both variants pass the in-page Release Gate checks in all three frameworks; form submission, reset, and validation participate as native form controls; label, supporting and error text, required mark, character count in the propagated locale, and icons match the Material Reference values at every Density Level."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-E002
+    title: "Switch across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/switch
+        - packages/core/css/components/switch.css
+        - packages/svelte/src/switch
+        - packages/react/src/switch
+        - packages/web/src/switch
+        - conformance/cases/switch
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Switch fixtures in all three Launch Frameworks, covering the spring morph, icon states, form behavior, and touch target at every Density Level."
+    stop_conditions:
+      - "The thumb and track spring morph cannot be driven within the description shape: hold the morph, record the gap, and escalate to a Stage 3 patch of the component-surface contract; do not substitute a non-spring transition silently."
+    description: "Implement Switch (selection control with thumb and track shape and spring morph, optional icon states, form submit and reset, 48px touch target across Density Levels), Svelte first per ruling A4, then React and Web."
+    acceptance:
+      mode: contract_test
+      evidence: "The Switch passes the in-page Release Gate checks in all three frameworks; the shape morph uses the velocity-preserving press spring; icon states match the Material Reference; form submit and reset behave as a native control; the measured touch target stays at least 48px at every Density Level."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-E003
+    title: "Card across the three Launch Frameworks"
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/card
+        - packages/core/src/behaviors/card
+        - packages/core/css/components/card.css
+        - packages/svelte/src/card
+        - packages/react/src/card
+        - packages/web/src/card
+        - conformance/cases/card
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Card fixtures in all three Launch Frameworks, covering the three variants, the clickable behavior, and Agent Bridge actions."
+    stop_conditions:
+      - "The clickable variant cannot expose its action through the Agent Bridge with the Material-only behavior: hold the agent action and escalate to a Stage 3 patch of ADR-0006."
+    description: "Implement Card (elevated, filled, and outlined; static and clickable variants; Material-only behavior plus Agent Bridge actions), Svelte first per ruling A4, then React and Web."
+    acceptance:
+      mode: contract_test
+      evidence: "All three variants match the Material Reference elevation, fill, and outline values; the clickable variant passes the interaction checks; an Operating Agent can list the Card and perform its action through the Agent Bridge in every framework."
+    flows: [one-design-language, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-E004
+    title: "Form, selection, and surface conformance with baselines"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-E001, MEW-E002, MEW-E003]
+    scope:
+      in:
+        - conformance/cases/text-field
+        - conformance/cases/switch
+        - conformance/cases/card
+    verification:
+      command: pnpm conformance:oldest
+      expected: "`pnpm conformance:oldest` exits 0 for Text Field, Switch, and Card; SSR equivalence, RTL, forced colors, and reduced motion all pass; pictures match the devenv baselines with 0 pixel difference."
+    stop_conditions:
+      - "A family fails the oldest-Chromium run: hold that family's released-candidate status, record the failing checks, and escalate to the owner as a CAP-074 question; do not patch around a real incompatibility."
+    description: "Run the full Release Gate conformance, SSR equivalence, RTL, forced colors, reduced motion, the oldest-Chromium check, and capture devenv picture baselines for Text Field, Switch, and Card."
+    acceptance:
+      mode: visual_regression
+      supplementary: [contract_test]
+      evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
+      constraints: [NFC-01, NFC-04, NFC-05]
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    certainty: assumed
+    status: planned

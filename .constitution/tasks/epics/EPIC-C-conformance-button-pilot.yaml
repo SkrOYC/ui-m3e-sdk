@@ -1,0 +1,171 @@
+id: C
+name: "Conformance harness and Button / Icon Button vertical pilot"
+kind: product
+priority: 3
+capabilities:
+  - CAP-007
+  - CAP-008
+  - CAP-017
+  - CAP-018
+  - CAP-019
+  - CAP-022
+  - CAP-024
+  - CAP-030
+  - CAP-031
+  - CAP-034
+  - CAP-035
+  - CAP-037
+  - CAP-040
+  - CAP-041
+  - CAP-042
+  - CAP-043
+  - CAP-047
+  - CAP-049
+  - CAP-052
+  - CAP-059
+  - CAP-065
+  - CAP-067
+  - CAP-068
+  - CAP-070
+  - CAP-071
+  - CAP-073
+  - CAP-076
+depends_on: [B]
+estimated_diff_lines: 4800
+scope:
+  paths:
+    - packages/core/src/descriptions/button
+    - packages/core/src/descriptions/icon-button
+    - packages/core/css/components/button.css
+    - packages/core/css/components/icon-button.css
+    - packages/svelte/src
+    - packages/react/src
+    - packages/web/src
+    - packages/testing/src
+    - conformance
+    - package.json
+    - .github/workflows/ci.yml
+  tech_spec_patchable:
+    - tech-spec/contracts/web-server-markup.meta.yaml
+    - tech-spec/contracts/team-checks.meta.yaml
+    - tech-spec/adrs/ADR-0006-descriptions-and-adapters.md
+    - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+tickets:
+  - id: MEW-C001
+    title: "Server markup renderer and shared thin-adapter helpers"
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/web/src/server
+        - packages/svelte/src
+        - packages/react/src
+        - packages/web/src
+    verification:
+      command: pnpm test
+      expected: "`pnpm test` exits 0 covering escaped light-DOM server markup, ahead-of-time rendering, Node and Bun smoke checks, and the shared adapter helpers."
+    stop_conditions:
+      - "Server markup cannot reproduce the activated element structure within the equivalence rules of SPK-MEW-OD002: hold the web-components server surface and escalate to a Stage 3 patch of ADR-0006 and the web-server-markup contract."
+      - "Bun cannot run the renderer as ADR-0002 requires: record the failure and escalate to a Stage 3 patch; do not drop the Bun smoke check silently."
+    description: "Implement the pure escaped light-DOM server markup and ahead-of-time markup renderer in `packages/web/src/server` (CAP-049, CAP-073) with Node and Bun smoke checks per ADR-0002, plus the shared thin-adapter helpers used by the Svelte, React, and Web adapters."
+    acceptance:
+      mode: contract_test
+      evidence: "Server markup is pure escaped light DOM with no script dependency; rendered markup matches activated elements under the SPK-MEW-OD002 equivalence rules; the smoke checks pass on both Node and Bun; the helpers are the single implementation shared by all three adapters."
+    flows: [one-design-language, adopt-gradually]
+    certainty: assumed
+    status: planned
+  - id: MEW-C002
+    title: "In-page Release Gate checks and Playwright conformance harness"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-C001]
+    scope:
+      in:
+        - packages/testing/src
+        - conformance
+        - package.json
+        - .github/workflows/ci.yml
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 driving fixture pages in Chromium, Firefox, and WebKit, and `pnpm conformance:oldest` runs against the oldest Chromium through the devenv executable path; each in-page check reports pass or fail with its name."
+    stop_conditions:
+      - "The npm playwright version and the nixpkgs driver diverge or browsers cannot launch in devenv: hold the harness and escalate to a Stage 3 patch of ADR-0008 and ADR-0002; do not pin versions outside the catalog."
+      - "An in-page check cannot run inside a real page without framework-specific shortcuts: hold that check and escalate to a Stage 3 patch of the team-checks contract."
+    description: "Implement the in-page Release Gate checks in `packages/testing/src` (WCAG 2.2 AA `axe-core` tags, Theme contrast, the 48px touch target of NFC-04, Operating Agent operability, approval, and veto of CAP-041 to CAP-043 and CAP-076, SSR-versus-activated equivalence, cross-framework Parity, host-style isolation CAP-047, RTL, reduced motion, forced colors) and the Playwright fixture harness under `conformance/` wiring `pnpm conformance` (Chromium, Firefox, WebKit) and `pnpm conformance:oldest` (oldest Chromium through the devenv executable path), adding both steps to `.github/workflows/ci.yml`."
+    acceptance:
+      mode: contract_test
+      evidence: "Each listed check is invocable in-page through the public testing surface and reports a named pass or fail; the harness drives the fixture pages in all three engines and the oldest Chromium; a deliberately broken fixture fails the gate it violates."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-C003
+    title: "Button and Icon Button descriptions, styles, and Svelte adapter"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-C002]
+    scope:
+      in:
+        - packages/core/src/descriptions/button
+        - packages/core/src/descriptions/icon-button
+        - packages/core/css/components/button.css
+        - packages/core/css/components/icon-button.css
+        - packages/svelte/src
+        - conformance
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Button and Icon Button Svelte fixtures, including variants, sizes, toggle, press motion, touch area, and the missing-accessible-name diagnostic."
+    stop_conditions:
+      - "The description contract of MEW-B007 cannot express a Button or Icon Button behavior the Material Reference requires: hold the affected behavior, record the missing field, and escalate to a Stage 3 patch of the component-surface contract before adapting further frameworks."
+    description: "Describe and implement Button (5 variants, 5 sizes, toggle, press shape morph with velocity-preserving press spring and no-script pointer fallback) and Icon Button (custom icon slot, missing accessible-name diagnostic, 48px touch area) in Svelte first per ruling A4, plus their component stylesheets."
+    acceptance:
+      mode: contract_test
+      evidence: "Every variant, size, and toggle state renders through the Svelte adapter matching the Material Reference values; the press morph and spring run on scripted presses of every input type while pointer presses before script load still show pressed appearance; the Icon Button accepts a custom icon, keeps a 48px touch area, and the diagnostic fires when no accessible name is provided."
+    flows: [one-design-language, adopt-gradually, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-C004
+    title: "Button and Icon Button in React and Web, parity fixture"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-C003]
+    scope:
+      in:
+        - packages/react/src
+        - packages/web/src
+        - conformance
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the React and Web fixtures with SSR and hydration equivalence, and the Building-Blocks fixture passes its checks in all three engines."
+    stop_conditions:
+      - "The React adapter cannot hydrate server markup to equal output or grows beyond thin-adapter size: hold the React adapter, record the divergence, and escalate to a Stage 3 patch of ADR-0006; the early-grounding result decides the remaining adapters."
+    description: "Implement the Button and Icon Button adapters in React and Web Components, including server and ahead-of-time markup equivalence, plus a fixture component built strictly from public `packages/core/src/blocks` proving CAP-070. Button and Icon Button settle early grounding for thin React adapter hydration on single-control components; multi-part composed React hydration (Text Field, the other component `SPK-MEW-OD002` tested) is verified later in MEW-E001."
+    acceptance:
+      mode: contract_test
+      evidence: "React and Web fixtures pass the same in-page checks as the Svelte fixtures; server-rendered and hydrated markup are equivalent; the parity fixture uses only public Building Blocks, imports no component internals, and passes the Release Gate checks."
+    flows: [one-design-language, adopt-gradually, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-C005
+    title: "Pilot cross-framework conformance and picture baselines"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-C004]
+    scope:
+      in:
+        - conformance
+    verification:
+      command: pnpm conformance:oldest
+      expected: "`pnpm conformance:oldest` exits 0 on Button and Icon Button; cross-framework pictures show 0 pixel difference; the baseline captured in devenv reproduces identically on GitHub Actions."
+    stop_conditions:
+      - "Pictures differ between frameworks for reasons other than font rasterization noise within the diff threshold: hold the single-baseline layout, record the differing regions, and escalate to a Stage 3 patch of ADR-0008 deciding per-framework baselines."
+      - "Devenv and GitHub Actions pictures are not identical: hold hosted picture checks and escalate to a Stage 3 patch of ADR-0008."
+    description: "Run cross-framework, mixed-framework, and oldest-Chromium conformance on Button and Icon Button, capture the initial devenv picture baselines, and settle early grounding for a single picture baseline across the 3 Launch Frameworks (0 pixel diff) and local versus GitHub Actions picture determinism."
+    acceptance:
+      mode: visual_regression
+      supplementary: [contract_test]
+      evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes for both families in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
+      constraints: [NFC-01, NFC-04, NFC-05]
+    flows: [one-design-language, adopt-gradually, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned

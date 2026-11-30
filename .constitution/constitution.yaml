@@ -12,5 +12,9 @@ surfaces:
   - "packages/core/css/**"
   - "site/**"
   - "skills/**"
-diff_exclusions: ["**/*.lock", "**/package-lock.json", "**/*.snap"]
+diff_exclusions: ["**/*.lock", "**/package-lock.json", "pnpm-lock.yaml", "**/*.snap", "reference/values/**", "conformance/**/*.png"]
 default_branch: master
+concurrency:
+  worktree: .worktrees/epic-<ID>
+  branch: feat/epic-<id>-<slug>
+  merge: rebase

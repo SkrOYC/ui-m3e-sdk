@@ -1,0 +1,185 @@
+id: F
+name: "First Tier adaptive navigation, overlay, and loading indicator families"
+kind: product
+priority: 4
+capabilities:
+  - CAP-008
+  - CAP-017
+  - CAP-018
+  - CAP-019
+  - CAP-024
+  - CAP-027
+  - CAP-028
+  - CAP-030
+  - CAP-031
+  - CAP-034
+  - CAP-035
+  - CAP-037
+  - CAP-039
+  - CAP-040
+  - CAP-041
+  - CAP-047
+  - CAP-049
+  - CAP-067
+  - CAP-068
+  - CAP-071
+depends_on: [C]
+estimated_diff_lines: 6400
+scope:
+  paths:
+    - packages/core/src/descriptions/navigation
+    - packages/core/src/descriptions/menu
+    - packages/core/src/descriptions/dialog
+    - packages/core/src/descriptions/loading-indicator
+    - packages/core/src/behaviors/navigation
+    - packages/core/src/behaviors/loading-indicator
+    - packages/core/css/components/navigation.css
+    - packages/core/css/components/menu.css
+    - packages/core/css/components/dialog.css
+    - packages/core/css/components/loading-indicator.css
+    - packages/svelte/src/navigation
+    - packages/svelte/src/menu
+    - packages/svelte/src/dialog
+    - packages/svelte/src/loading-indicator
+    - packages/react/src/navigation
+    - packages/react/src/menu
+    - packages/react/src/dialog
+    - packages/react/src/loading-indicator
+    - packages/web/src/navigation
+    - packages/web/src/menu
+    - packages/web/src/dialog
+    - packages/web/src/loading-indicator
+    - conformance/cases/navigation
+    - conformance/cases/menu
+    - conformance/cases/dialog
+    - conformance/cases/loading-indicator
+  tech_spec_patchable:
+    - tech-spec/contracts/component-surface.meta.yaml
+tickets:
+  - id: MEW-F001
+    title: "Adaptive Navigation across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/navigation
+        - packages/core/src/behaviors/navigation
+        - packages/core/css/components/navigation.css
+        - packages/svelte/src/navigation
+        - packages/react/src/navigation
+        - packages/web/src/navigation
+        - conformance/cases/navigation
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Adaptive Navigation fixtures in all three Launch Frameworks, with the description `forms` covering compact bar, medium rail, and expanded rail or drawer adaptation across Width Ranges."
+    stop_conditions:
+      - "The description `forms` contract cannot express the Width Range adaptation: hold MEW-F002 through MEW-F004 and every later Tier's descriptions, record the missing field, and escalate to a Stage 3 patch of the component-surface contract; because EPIC-E consumes the same contract concurrently, any component-surface change is reconciled with EPIC-E during EPIC-G integration."
+    description: "Implement Adaptive Navigation first, settling early grounding that the description `forms` covers Width Range adaptation across the compact bar, medium rail, and expanded rail or drawer, with Material-only behavior plus Agent Bridge actions, Svelte first per ruling A4, then React and Web. The result holds MEW-F002 through MEW-F004 and later Tiers; any component-surface contract change it forces is reconciled with the concurrent EPIC-E consumers during EPIC-G."
+    acceptance:
+      mode: contract_test
+      evidence: "No description field is missing for the adaptation; the component switches form at the declared Width Range boundaries in every framework; behavior and Agent Bridge actions pass the in-page checks in all three forms."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-F002
+    title: "Menu across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-F001]
+    scope:
+      in:
+        - packages/core/src/descriptions/menu
+        - packages/core/css/components/menu.css
+        - packages/svelte/src/menu
+        - packages/react/src/menu
+        - packages/web/src/menu
+        - conformance/cases/menu
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Menu fixtures in all three Launch Frameworks, covering anchoring, keyboard navigation, item states, icons, dividers, and agent actions."
+    stop_conditions:
+      - "Anchored popup positioning cannot be kept inside the viewport in one engine: record the engine and case, hold the positioning claim, and escalate to a Stage 3 patch of ADR-0006 deciding a Deviation entry."
+    description: "Implement Menu (anchored popup, keyboard navigation, item states, leading and trailing icons, dividers, agent actions), Svelte first per ruling A4, then React and Web."
+    acceptance:
+      mode: contract_test
+      evidence: "The Menu anchors to its invoker and stays in view; every keyboard interaction of the Material Reference works identically in all three frameworks; item states, icons, and dividers match the reference values; an Operating Agent can list items and invoke actions."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-F003
+    title: "Dialog across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-F001]
+    scope:
+      in:
+        - packages/core/src/descriptions/dialog
+        - packages/core/css/components/dialog.css
+        - packages/svelte/src/dialog
+        - packages/react/src/dialog
+        - packages/web/src/dialog
+        - conformance/cases/dialog
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Dialog fixtures in all three Launch Frameworks, covering the focus trap, dismissal, anatomy, and agent actions."
+    stop_conditions:
+      - "The modal focus trap cannot hold in one framework without framework-specific behavior: hold that framework's Dialog and escalate to a Stage 3 patch of ADR-0006."
+    description: "Implement Dialog (modal focus trap, backdrop and Escape dismissal, headline, body, and actions anatomy, agent actions), Svelte first per ruling A4, then React and Web."
+    acceptance:
+      mode: contract_test
+      evidence: "Focus stays trapped while the Dialog is open and returns to the invoker on close; backdrop and Escape dismissal behave per the Material Reference; the anatomy regions are individually placeable Parts; agent actions are exposed through the Agent Bridge."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-F004
+    title: "Loading Indicator across the three Launch Frameworks"
+    type: Feature
+    effort: 5
+    depends_on: [MEW-F001]
+    scope:
+      in:
+        - packages/core/src/descriptions/loading-indicator
+        - packages/core/src/behaviors/loading-indicator
+        - packages/core/css/components/loading-indicator.css
+        - packages/svelte/src/loading-indicator
+        - packages/react/src/loading-indicator
+        - packages/web/src/loading-indicator
+        - conformance/cases/loading-indicator
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` exits 0 on the Loading Indicator fixtures in all three Launch Frameworks, covering the morphing-polygon animation, the reduced-motion fallback, and progress semantics."
+    stop_conditions:
+      - "The morphing-polygon keyframes cannot be generated at build time from the Kotlin-verified shape math within the supported browsers: hold the morphing indicator, record the failing interpolation, and escalate to a Stage 3 patch of ADR-0005."
+    description: "Implement Loading Indicator (contained and uncontained M3E morphing-polygon indicator using build-time equal-point polygon keyframes from the Kotlin-verified shape math, reduced-motion fade fallback, accessible progress semantics), Svelte first per ruling A4, then React and Web."
+    acceptance:
+      mode: contract_test
+      evidence: "The polygon morph animates continuously in all three engines from the generated keyframes; under reduced motion a fade replaces the morph; progress semantics are exposed to assistive technology in both contained and uncontained forms."
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person]
+    certainty: assumed
+    status: planned
+  - id: MEW-F005
+    title: "Navigation, overlay, and loading conformance with baselines"
+    type: Feature
+    effort: 3
+    depends_on: [MEW-F002, MEW-F003, MEW-F004]
+    scope:
+      in:
+        - conformance/cases/navigation
+        - conformance/cases/menu
+        - conformance/cases/dialog
+        - conformance/cases/loading-indicator
+    verification:
+      command: pnpm conformance:oldest
+      expected: "`pnpm conformance:oldest` exits 0 for Adaptive Navigation, Menu, Dialog, and Loading Indicator; Width Range transitions, SSR equivalence, RTL, forced colors, and reduced motion all pass; pictures match the devenv baselines with 0 pixel difference."
+    stop_conditions:
+      - "A family fails the oldest-Chromium run: hold that family's released-candidate status, record the failing checks, and escalate to the owner as a CAP-074 question; do not patch around a real incompatibility."
+    description: "Run the full Release Gate conformance, Width Range transitions, SSR equivalence, RTL, forced colors, reduced motion, the oldest-Chromium check, and capture devenv picture baselines for Adaptive Navigation, Menu, Dialog, and Loading Indicator."
+    acceptance:
+      mode: visual_regression
+      supplementary: [contract_test]
+      evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), including each Width Range form, captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
+      constraints: [NFC-01, NFC-04, NFC-05]
+    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    certainty: assumed
+    status: planned

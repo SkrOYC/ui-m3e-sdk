@@ -110,7 +110,7 @@ tickets:
       evidence: "`pnpm build` and `pnpm typecheck` exit 0 in the devenv shell on a clean checkout; each package manifest carries the `@ui-m3e-sdk/*` scope, `\"private\": true`, and catalog-driven dependency versions; `which yarn bun kotlin` resolve inside devenv and the oldest-Chromium input builds."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-A002
     title: "Oxlint, oxfmt, and repository CSS lint wiring"
     type: Chore
@@ -134,7 +134,7 @@ tickets:
       evidence: "`pnpm lint` exit 0 on clean source and non-zero on a seeded unlayered-selector or literal-design-value violation; `pnpm format:check` non-zero on an unformatted file and 0 after `oxfmt` formats it; no `ultracite` CLI invocation appears in any script."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-A003
     title: "Vitest and size-limit wiring"
     type: Chore
@@ -162,7 +162,7 @@ tickets:
       evidence: "`pnpm test` exit 0 with at least one passing assertion per scaffolded package; `pnpm size` exit 0 and prints compressed sizes for each configured entry."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-A004
     title: "CI workflow inside devenv"
     type: Chore
@@ -183,4 +183,50 @@ tickets:
       evidence: "The workflow file declares the devenv setup step and one step per Wave 1 command and no others; the identical command sequence exits 0 locally inside devenv; `pnpm conformance:cloud` appears nowhere in the workflow."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+
+closeout:
+  tickets_completed: [MEW-A001, MEW-A002, MEW-A003, MEW-A004]
+  tickets_deferred: []
+  points_completed: 9
+  spec_patches: []
+  changelog_entries: []
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups:
+    - "Remove the exact minimumReleaseAgeExclude entries once the same-day Oxc and Ultracite pins are older than the enforced cooldown; they are inert afterward but unnecessary."
+    - "Consider SHA-pinning GitHub Actions and adding a concurrency group when later epics expand CI; MEW-A004 intentionally kept the workflow minimal."
+  code_decisions:
+    - summary: "The oldest supported Chromium is exposed through OLDEST_CHROMIUM_EXECUTABLE rather than placed on PATH."
+      kind: contract_shape
+      paths: [devenv.nix]
+      commit: 397cadc069f60c3e5cfbe1c2626830997b219e5c
+    - summary: "Root typechecking builds the core package first so workspace declaration consumers work in the fixed CI order."
+      kind: pattern
+      paths: [package.json]
+      commit: 40bd437e14c697e3a906d9d4e89f976231873c04
+    - summary: "@types/node 24.19.4 is a supporting dependency for typechecking the Node-based repository lint tool."
+      kind: dependency
+      paths: [package.json, pnpm-workspace.yaml, tools/lint]
+      commit: 64c4d2d111b23dae9e816ebd5d22d201f60d3a30
+    - summary: "Generated stylesheets are identified by a generated path segment or a .generated.css suffix for the repository CSS lint exemption."
+      kind: convention
+      paths: [tools/lint/check-css.ts]
+      commit: 64c4d2d111b23dae9e816ebd5d22d201f60d3a30
+    - summary: "@size-limit/preset-small-lib 14.3.0 supplies the measurement backend required by the size-limit CLI."
+      kind: dependency
+      paths: [package.json, pnpm-workspace.yaml, .size-limit.json]
+      commit: aef390592d6c2f089562baf9f9fb4e9b1f82c784
+    - summary: "Same-day Oxc and Ultracite pins carry exact locked minimumReleaseAge exceptions rather than broad unversioned binding wildcards."
+      kind: other
+      paths: [pnpm-workspace.yaml]
+      commit: c9f3db44cf6dc6233f7c6daaba3a88208c1375bf
+    - summary: "The Svelte package build deletes emitted test artifacts from dist because @sveltejs/package processes every source file."
+      kind: pattern
+      paths: [packages/svelte/package.json]
+      commit: c9f3db44cf6dc6233f7c6daaba3a88208c1375bf
+    - summary: "CI installs the devenv CLI from the revision already locked in devenv.lock and runs each Wave 1 command through that shell."
+      kind: pattern
+      paths: [.github/workflows/ci.yml]
+      commit: 2c4d01bf78bc1767f7681203ed28c9079c8e92d9
+  settled: []

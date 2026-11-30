@@ -1,0 +1,25 @@
+packages:
+  - "packages/*"
+
+catalog:
+  "@sveltejs/package": "3.0.3"
+  "@ui-sdk/core": "0.1.0-beta.17"
+  "@ui-sdk/react": "0.1.0-beta.17"
+  "@ui-sdk/svelte": "0.1.0-beta.17"
+  "@ui-sdk/web": "0.1.0-beta.17"
+  react: "19.3.1"
+  react-dom: "19.3.1"
+  svelte: "5.59.2"
+  svelte-check: "4.7.8"
+  tsdown: "0.23.7"
+  typescript: "6.0.3"
+
+catalogs:
+  peers:
+    "@ui-sdk/core": "^0.1.0-beta.17"
+    "@ui-sdk/react": "^0.1.0-beta.17"
+    "@ui-sdk/svelte": "^0.1.0-beta.17"
+    "@ui-sdk/web": "^0.1.0-beta.17"
+    react: ">=19"
+    react-dom: ">=19"
+    svelte: ">=5.33"

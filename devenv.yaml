@@ -2,6 +2,8 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
+  nixpkgs-oldest-chromium:
+    url: github:NixOS/nixpkgs/c24bf950ab438d94bd664ef16f62139c152808c2
 
 # If you're using non-OSS software, you can set allow_unfree to true.
 # allow_unfree: true

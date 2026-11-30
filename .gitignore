@@ -8,3 +8,16 @@ devenv.local.yaml
 
 # pre-commit
 .pre-commit-config.yaml
+
+# Worktrees
+.worktrees/
+
+# Dependencies
+node_modules/
+
+# Build outputs
+packages/*/dist/
+
+# Generated local state
+*.tsbuildinfo
+packages/*/.svelte-kit/

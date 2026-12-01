@@ -1,0 +1,24 @@
+# ui-sdk-m3e — Agent Instructions
+
+Instructions for any coding assistant working in this repository. The canonical guidelines live in [`.constitution/tech-spec/guidelines.md`](.constitution/tech-spec/guidelines.md): read it before changing code. Its frontmatter lists every verification command and the repository layout; its body holds the development model, coding standards, and what each check covers. When this file and the guidelines disagree, the guidelines win.
+
+## Ground rules
+
+- ESM only, TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`.
+- Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
+- No literal design value appears in a stylesheet outside generated files; the selector rules live in ADR-0003 under `.constitution/tech-spec/adrs/`.
+- Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
+- Lint and format run through `pnpm lint` (oxlint) and `pnpm format:check` (oxfmt). Never invoke the `ultracite` CLI directly.
+- Never guess a tool's configuration: check its public reference, and verify nixpkgs names with `devenv search` before adding them to `devenv.nix`.
+- A Release is built and published only from GitHub Actions. A Component Family's status changes to released only in a commit that names the passing run and the owner's approval of appearance and motion.
+
+## Environment
+
+The toolchain is [devenv](https://devenv.sh) and loads automatically through direnv (`.envrc`). When the environment isn't loaded — non-interactive shells, scripts, CI, subagents — prefix commands with `direnv exec . <command>` (or `devenv shell -- <command>`).
+
+- Add dependencies to `devenv.nix`, never install tools ad hoc. Never edit `devenv.lock` by hand; run `devenv update`.
+- Before presenting any change, run the verification commands from the guidelines' frontmatter — at minimum `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+
+## Commits
+
+A type prefix (feat, fix, docs, chore, refactor, test) and an imperative subject, then a full body that explains what changed and why. No tool attribution. Prose isn't hard-wrapped.

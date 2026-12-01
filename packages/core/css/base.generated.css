@@ -4,10 +4,12 @@
 
 /* Reference and system constants are scoped to theme and scheme regions
    only: a nested partial region carrying motion, density, or contrast
-   inherits them instead of redeclaring over an ancestor Theme. Shape
-   tuples are in logical top-start, top-end, bottom-end, bottom-start order. */
+   inherits them instead of redeclaring over an ancestor Theme. A scheme
+   region inside a Theme subtree inherits the Theme as well, while a
+   Theme element stays self-contained. Shape tuples are in logical
+   top-start, top-end, bottom-end, bottom-start order. */
 
-[data-ui-m3e-scheme],
+[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
 [data-ui-m3e-theme] {
   --md-ref-palette-black: #000000;
   --md-ref-palette-error0: #000000;
@@ -441,8 +443,8 @@
    reference values, medium and high are derived with the 2025
    specification, exactly as baselineTheme resolves them. */
 
-[data-ui-m3e-scheme]:not([data-ui-m3e-theme]),
-[data-ui-m3e-contrast]:not([data-ui-m3e-theme]) {
+[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
+[data-ui-m3e-contrast]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
   --md-sys-color-background: light-dark(#fef7ff, #141218);
   --md-sys-color-error: light-dark(#b3261e, #f2b8b5);
   --md-sys-color-error-container: light-dark(#f9dedc, #8c1d18);
@@ -493,7 +495,7 @@
   --md-sys-color-tertiary-fixed-dim: light-dark(#efb8c8, #efb8c8);
 }
 
-[data-ui-m3e-contrast="medium"]:not([data-ui-m3e-theme]) {
+[data-ui-m3e-contrast="medium"]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
   --md-sys-color-background: light-dark(#fdf7fe, #0f0d12);
   --md-sys-color-error: light-dark(#821830, #ff9da8);
   --md-sys-color-error-container: light-dark(#c44b5f, #c44b5f);
@@ -544,7 +546,7 @@
   --md-sys-color-tertiary-fixed-dim: light-dark(#855b7a, #e5b2d5);
 }
 
-[data-ui-m3e-contrast="high"]:not([data-ui-m3e-theme]) {
+[data-ui-m3e-contrast="high"]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
   --md-sys-color-background: light-dark(#fdf7fe, #0f0d12);
   --md-sys-color-error: light-dark(#500016, #ffdddf);
   --md-sys-color-error-container: light-dark(#97283e, #ff798c);
@@ -596,8 +598,8 @@
 }
 
 @media (prefers-contrast: more) {
-  [data-ui-m3e-contrast="auto"]:not([data-ui-m3e-theme]),
-  [data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-contrast="standard"]):not([data-ui-m3e-contrast="medium"]):not([data-ui-m3e-contrast="high"]) {
+  [data-ui-m3e-contrast="auto"]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
+  [data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *):not([data-ui-m3e-contrast="standard"]):not([data-ui-m3e-contrast="medium"]):not([data-ui-m3e-contrast="high"]) {
     --md-sys-color-background: light-dark(#fdf7fe, #0f0d12);
     --md-sys-color-error: light-dark(#500016, #ffdddf);
     --md-sys-color-error-container: light-dark(#97283e, #ff798c);

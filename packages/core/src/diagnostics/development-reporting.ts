@@ -1,7 +1,7 @@
 import { createDiagnosticReport, lookupDiagnostic } from "./catalog.js";
 import type {
-  DiagnosticCatalogEntry,
   DiagnosticDetails,
+  DiagnosticId,
   DiagnosticReport,
 } from "./catalog.js";
 import {
@@ -16,9 +16,15 @@ import {
 import type { PageCopyKind, PageCopyRegistration } from "./page-registry.js";
 
 export const reportDiagnostic = (
-  entry: DiagnosticCatalogEntry,
+  id: DiagnosticId,
   details: DiagnosticDetails = {}
-): DiagnosticReport => {
+): DiagnosticReport | undefined => {
+  const entry = lookupDiagnostic(id);
+
+  if (entry === undefined) {
+    return undefined;
+  }
+
   const report = createDiagnosticReport(entry, true, details);
 
   if (report.severity === "error") {
@@ -32,7 +38,7 @@ export const reportDiagnostic = (
   return report;
 };
 
-const duplicateDiagnosticId = (kind: PageCopyKind): string =>
+const duplicateDiagnosticId = (kind: PageCopyKind): DiagnosticId =>
   kind === "library-core"
     ? "library-core.duplicate-copy"
     : "foundation-library.duplicate-copy";
@@ -45,13 +51,7 @@ const reportDuplicateCopy = (
     return;
   }
 
-  const entry = lookupDiagnostic(duplicateDiagnosticId(kind));
-
-  if (entry === undefined) {
-    return;
-  }
-
-  reportDiagnostic(entry, {
+  reportDiagnostic(duplicateDiagnosticId(kind), {
     copyCount: registration.copyCount,
     seenBy:
       registration.sources.length > 0
@@ -113,16 +113,10 @@ export const reportFoundationVersion = (installedVersion: string): boolean => {
     return false;
   }
 
-  const entry = lookupDiagnostic("foundation-library.version-mismatch");
-
-  if (entry === undefined) {
-    return false;
-  }
-
-  reportDiagnostic(entry, {
-    compatibleRange: compatibleFoundationRange,
-    installedVersion,
-  });
-
-  return true;
+  return (
+    reportDiagnostic("foundation-library.version-mismatch", {
+      compatibleRange: compatibleFoundationRange,
+      installedVersion,
+    }) !== undefined
+  );
 };

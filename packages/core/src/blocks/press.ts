@@ -229,6 +229,9 @@ export const bindPress = (
     ["pointerdown", pointerDown],
     ["pointerup", pointerEnd],
     ["pointercancel", pointerEnd],
+    // A release outside the target never reaches it without pointer capture,
+    // so a pointer leaving while pressed cancels the press instead of sticking.
+    ["pointerleave", pointerEnd],
     ["keydown", keyDown],
     ["keyup", keyUp],
     ["blur", cancel],

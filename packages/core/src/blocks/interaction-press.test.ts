@@ -118,6 +118,61 @@ describe("press building block", () => {
     expect(changes).toStrictEqual([true, false]);
   });
 
+  it("cancels a pointer press when the pointer leaves without releasing inside", () => {
+    const target = new FakeTarget();
+    const changes: boolean[] = [];
+    const binding = bindPress(target, {
+      onPressChange: (pressed) => {
+        changes.push(pressed);
+      },
+    });
+
+    target.dispatch("pointerdown", { button: 0 });
+    expect(target.attributes.has(pressAttribute)).toBeTruthy();
+    expect(binding.pressed()).toBeTruthy();
+
+    // The release happens outside the target, so no pointerup ever reaches
+    // it; without the leave handling the press would stick.
+    target.dispatch("pointerleave", {});
+    expect(target.attributes.has(pressAttribute)).toBeFalsy();
+    expect(binding.pressed()).toBeFalsy();
+    expect(changes).toStrictEqual([true, false]);
+
+    // A later unrelated pointerup, inside or outside, must not corrupt state.
+    target.dispatch("pointerup", {});
+    expect(changes).toStrictEqual([true, false]);
+    binding.unbind();
+  });
+
+  it("keeps a keyboard press when the pointer leaves", () => {
+    const target = new FakeTarget();
+    const binding = bindPress(target);
+
+    target.dispatch("keydown", { key: "Enter" });
+    target.dispatch("pointerleave", {});
+    expect(target.attributes.has(pressAttribute)).toBeTruthy();
+    expect(binding.pressed()).toBeTruthy();
+
+    target.dispatch("keyup", { key: "Enter" });
+    expect(target.attributes.has(pressAttribute)).toBeFalsy();
+    binding.unbind();
+  });
+
+  it("ignores a pointer leave while no pointer press is active", () => {
+    const target = new FakeTarget();
+    const changes: boolean[] = [];
+    const binding = bindPress(target, {
+      onPressChange: (pressed) => {
+        changes.push(pressed);
+      },
+    });
+
+    target.dispatch("pointerleave", {});
+    expect(binding.pressed()).toBeFalsy();
+    expect(changes).toStrictEqual([]);
+    binding.unbind();
+  });
+
   it("observes exact pointer-origin fractions and keyboard center origin", () => {
     const target = new FakeTarget();
     const origins: RippleOrigin[] = [];
@@ -200,5 +255,24 @@ describe("elevation and focus indication contracts", () => {
         { pressed: true }
       )
     ).toBe("level1");
+  });
+
+  it("keeps the focus indication visible while a focused control is pressed", () => {
+    const feedback = interactionFeedback({ focused: true, pressed: true });
+
+    expect(feedback.state).toBe("pressed");
+    expect(feedback.stateLayerOpacity).toBe(0.1);
+    expect(feedback.focusIndication).toStrictEqual({
+      color: "var(--md-sys-color-secondary)",
+      stateLayerOpacity: 0.1,
+      visible: true,
+    });
+    expect(
+      interactionFeedback({ focused: true, dragged: true }).focusIndication
+        .visible
+    ).toBeTruthy();
+    expect(
+      interactionFeedback({ pressed: true }).focusIndication.visible
+    ).toBeFalsy();
   });
 });

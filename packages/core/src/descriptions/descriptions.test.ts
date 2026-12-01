@@ -1,0 +1,221 @@
+import { defineComponentDescription } from "@ui-m3e-sdk/core/descriptions";
+import type {
+  AdapterOptionsFor,
+  AdapterOptionsHaveParity,
+} from "@ui-m3e-sdk/core/descriptions";
+import { describe, expect, it } from "vitest";
+
+const validInput = () =>
+  ({
+    agent: [
+      {
+        description: "Activate the example control.",
+        name: "activate",
+        parameters: [],
+      },
+    ],
+    attributes: [
+      {
+        attribute: "data-variant",
+        option: "variant",
+        values: [
+          { attribute: "filled", value: "filled" },
+          { attribute: "outlined", value: "outlined" },
+        ],
+      },
+      {
+        attribute: "data-size",
+        option: "size",
+        values: [
+          { attribute: "medium", value: "medium" },
+          { attribute: "small", value: "small" },
+        ],
+      },
+    ],
+    cases: [
+      {
+        name: "default",
+        options: { size: "medium", variant: "filled" },
+        parts: { root: "Example" },
+      },
+    ],
+    forms: {
+      compact: "control",
+      expanded: "control",
+      medium: "control",
+    },
+    name: "example-control",
+    options: [
+      {
+        default: "filled",
+        name: "variant",
+        values: ["filled", "outlined"],
+      },
+      {
+        default: "medium",
+        name: "size",
+        values: ["medium", "small"],
+      },
+    ],
+    parts: [
+      {
+        marker: "example-control",
+        name: "root",
+        root: true,
+        source: "foundation-library",
+      },
+    ],
+    rules: [
+      {
+        condition: "The variant attribute is not one of the declared values.",
+        name: "known-variant",
+        reportId: "example-control.unknown-variant",
+        safeDefault: "filled",
+      },
+    ],
+    status: "planned",
+  }) as const;
+
+const exampleDescription = defineComponentDescription(validInput());
+
+interface ExampleAdapterOptions {
+  readonly size?: "medium" | "small";
+  readonly variant?: "filled" | "outlined";
+}
+
+interface MissingAdapterOptions {
+  readonly variant?: "filled" | "outlined";
+}
+
+describe("component description schema", () => {
+  it("accepts a complete typed module and freezes its public data", () => {
+    expect(exampleDescription.name).toBe("example-control");
+    expect(exampleDescription.parts[0]?.marker).toBe("example-control");
+    expect(Object.isFrozen(exampleDescription)).toBeTruthy();
+    expect(Object.isFrozen(exampleDescription.options[0])).toBeTruthy();
+    expect(Object.isFrozen(exampleDescription.cases[0]?.options)).toBeTruthy();
+  });
+
+  it("fails typechecking when a required top-level field is missing", () => {
+    const input = validInput();
+    const missingCases = {
+      agent: input.agent,
+      attributes: input.attributes,
+      forms: input.forms,
+      name: input.name,
+      options: input.options,
+      parts: input.parts,
+      rules: input.rules,
+      status: input.status,
+    };
+
+    // @ts-expect-error every description carries generated example cases
+    expect(() => defineComponentDescription(missingCases)).toThrow(TypeError);
+  });
+
+  it("rejects option defaults and attribute mappings outside the declared values", () => {
+    const wrongDefault = validInput();
+
+    expect(() =>
+      defineComponentDescription({
+        ...wrongDefault,
+        options: [
+          {
+            default: "elevated",
+            name: "variant",
+            values: ["filled", "outlined"],
+          },
+          wrongDefault.options[1],
+        ],
+      })
+    ).toThrow("default must be one of its declared values");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        attributes: [validInput().attributes[0]],
+      })
+    ).toThrow("attributes must describe exactly the declared options");
+  });
+
+  it("rejects cases that use undeclared options or unavailable values", () => {
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        cases: [
+          {
+            name: "invalid",
+            options: { unknown: "filled" },
+          },
+        ],
+      })
+    ).toThrow("undeclared option");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        cases: [
+          {
+            name: "invalid",
+            options: { variant: "elevated" },
+          },
+        ],
+      })
+    ).toThrow("unavailable value");
+  });
+});
+
+describe("adapter option parity", () => {
+  it("derives optional adapter options from the description literals", () => {
+    const options: AdapterOptionsFor<typeof exampleDescription> = {
+      size: "small",
+      variant: "outlined",
+    };
+    const parity: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      ExampleAdapterOptions
+    > = true;
+
+    expect(options.variant).toBe("outlined");
+    expect(parity).toBeTruthy();
+  });
+
+  it("fails compile-time parity when an adapter drops a declared option", () => {
+    const missingParity: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      MissingAdapterOptions
+    > = false;
+
+    // @ts-expect-error the size option is declared by the description but missing here
+    const missingParityCannotPass: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      MissingAdapterOptions
+    > = true;
+
+    expect(missingParity).toBeFalsy();
+    expect(missingParityCannotPass).toBeTruthy();
+  });
+
+  it("fails compile-time parity for renamed options and wrong value types", () => {
+    interface RenamedAdapterOptions {
+      readonly size?: "medium" | "small";
+      readonly style?: "filled" | "outlined";
+    }
+    interface WrongValueAdapterOptions {
+      readonly size?: "medium" | "large" | "small";
+      readonly variant?: "filled" | "outlined";
+    }
+
+    const renamedParity: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      RenamedAdapterOptions
+    > = false;
+    const wrongValueParity: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      WrongValueAdapterOptions
+    > = false;
+
+    expect(renamedParity).toBeFalsy();
+    expect(wrongValueParity).toBeFalsy();
+  });
+});

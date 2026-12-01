@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "files": [
+    "css",
     "dist"
   ],
   "type": "module",
@@ -40,7 +41,13 @@
     "./blocks": {
       "types": "./dist/blocks/index.d.ts",
       "import": "./dist/blocks/index.js"
-    }
+    },
+    "./descriptions": {
+      "types": "./dist/descriptions/index.d.ts",
+      "import": "./dist/descriptions/index.js"
+    },
+    "./base.css": "./css/base.css",
+    "./index.css": "./css/index.css"
   },
   "scripts": {
     "build": "tsdown",

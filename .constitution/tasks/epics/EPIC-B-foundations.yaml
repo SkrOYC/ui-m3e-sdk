@@ -229,8 +229,12 @@ tickets:
     certainty: assumed
     status: done
     deviations:
-      - files: [packages/core/package.json, packages/core/tsdown.config.ts, tools/lint/css-checker.ts]
-        justification: "Owner-approved support deviation: expose and build the descriptions and stylesheet entries, and keep lint prefix enforcement synchronized with the canonical runtime prefix."
+      - files: [packages/core/package.json, packages/core/tsdown.config.ts]
+        justification: "Owner-approved support deviation: expose and build the descriptions and stylesheet entries."
+      - files: [reference/supplement.json, reference/values/generated/index.json, reference/values/generated/sys-tokens.json, reference/values/generated/typed-names.json]
+        justification: "Review-authorized provenance repair: density interval and minimum touch-target values are behavior-reference supplements regenerated through intake rather than hand-authored CSS literals."
+      - files: [packages/core/src/theme/base-css.test.ts, packages/core/src/theme/generate-base-css.ts]
+        justification: "Review-authorized generator repair: the persistent base-CSS generator lives beside the Theme baseline generator because it consumes the canonical baseline Theme and spring sampler; it emits the generated artifact owned by this ticket."
 decisions:
   - id: OD-07
     question: "Which graphics-shapes source is the Material Reference for golden shape vectors?"

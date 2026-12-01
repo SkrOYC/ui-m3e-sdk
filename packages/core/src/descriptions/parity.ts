@@ -38,15 +38,21 @@ type OptionalTypeEqual<Actual, Expected> = [Actual] extends [
     : false
   : false;
 
+// A required property typed `T | undefined` is not parity with an optional
+// adapter option: consumers would have to pass the key even though the
+// description declares a default. Only a truly optional property qualifies.
 type OptionValueParity<
   Description extends Pick<ComponentDescription, "options">,
   AdapterOptions extends object,
   Name extends ComponentOptionNames<Description>,
 > = Name extends keyof AdapterOptions
-  ? OptionalTypeEqual<
-      AdapterOptions[Name],
-      ComponentOptionValueFor<Description, Name>
-    >
+  ? // oxlint-disable-next-line typescript/no-empty-object-type, typescript/ban-types
+    {} extends Pick<AdapterOptions, Name>
+    ? OptionalTypeEqual<
+        AdapterOptions[Name],
+        ComponentOptionValueFor<Description, Name>
+      >
+    : false
   : false;
 
 type OptionValueParityUnion<

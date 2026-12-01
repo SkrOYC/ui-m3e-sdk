@@ -1,4 +1,41 @@
 {
-  "values": [],
+  "values": [
+    {
+      "name": "md.sys.density-interval",
+      "provenance": {
+        "evidence": "Density is defined by a scale starting at 0 for default density. The scale moves to negative numbers (-1, -2, -3) as the space between components decreases, resulting in a higher density layout. Each increment also decreases the height of a component by 4px.",
+        "kind": "behavior-reference",
+        "retrievedAt": "2026-12-01",
+        "url": "https://m3.material.io/blog/material-density-web"
+      },
+      "reason": "Compose carries no density tokens, but the region density levels 0 to -3 pinned in contracts/styles-and-settings.md need the per-level adjustment the Material density guidance specifies.",
+      "type": "dimension",
+      "unit": "dp",
+      "value": {
+        "kind": "dimension",
+        "numericValue": 4,
+        "text": "4",
+        "unit": "dp"
+      }
+    },
+    {
+      "name": "md.sys.touch-target-minimum",
+      "provenance": {
+        "evidence": "Touch targets should be at least 48 x 48dp, the Material recommended minimum size for interactive elements, separated by 8dp of space or more. The density guidance likewise requires that targets stay at least 48x48 CSS pixels at every density level.",
+        "kind": "behavior-reference",
+        "retrievedAt": "2026-12-01",
+        "url": "https://m3.material.io/foundations/accessible-design/accessibility-basics"
+      },
+      "reason": "Compose carries no touch-target token, but the 48px coarse-pointer target the base stylesheet enforces is a Material behavior-reference measurement rather than a library invention.",
+      "type": "dimension",
+      "unit": "dp",
+      "value": {
+        "kind": "dimension",
+        "numericValue": 48,
+        "text": "48",
+        "unit": "dp"
+      }
+    }
+  ],
   "version": 1
 }

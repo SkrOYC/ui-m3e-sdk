@@ -6,6 +6,7 @@ import type {
 import { componentStatuses } from "./schema.js";
 
 const dataAttributePattern = /^data-[a-z][a-z\d]*(?:-[a-z\d]+)*$/u;
+const kebabCasePattern = /^[a-z][a-z\d]*(?:-[a-z\d]+)*$/u;
 
 const fail = (message: string): never => {
   throw new TypeError(`invalid component description: ${message}`);
@@ -49,6 +50,16 @@ const validateOption = (option: ComponentOption, index: number): void => {
         `${label}.values must contain only finite strings, numbers, booleans, or null`
       );
     }
+  }
+
+  if (
+    option.values.some(
+      (value, position) =>
+        option.values.findIndex((candidate) => sameScalar(candidate, value)) !==
+        position
+    )
+  ) {
+    fail(`${label}.values must be unique`);
   }
 
   if (
@@ -97,6 +108,11 @@ const validateAttributes = (description: ComponentDescription): void => {
       fail(`${label}.attribute must be a lowercase data-* attribute`);
     }
 
+    requireUnique(
+      attribute.values.map((entry) => entry.attribute),
+      `${label} serialized values`
+    );
+
     for (const entry of attribute.values) {
       requireText(entry.attribute, `${label} serialized value`);
 
@@ -140,6 +156,22 @@ const validateParts = (description: ComponentDescription): void => {
     if (part.source !== "foundation-library" && part.source !== "library") {
       fail(`part ${part.name} has an unknown source`);
     }
+
+    if (!kebabCasePattern.test(part.marker)) {
+      fail(`marker for part ${part.name} must be lowercase kebab-case`);
+    }
+
+    if (part.root === true) {
+      if (part.marker !== description.name) {
+        fail(
+          `root part ${part.name} must carry the component name as its marker`
+        );
+      }
+    } else if (part.marker !== `${description.name}-${part.name}`) {
+      fail(
+        `marker for part ${part.name} must follow the <component>-<part> convention`
+      );
+    }
   }
 
   if (description.parts.filter((part) => part.root === true).length !== 1) {
@@ -148,6 +180,10 @@ const validateParts = (description: ComponentDescription): void => {
 };
 
 const validateCases = (description: ComponentDescription): void => {
+  if (description.cases.length === 0) {
+    fail("cases must not be empty");
+  }
+
   requireUnique(
     description.cases.map((componentCase) => componentCase.name),
     "case names"
@@ -155,6 +191,18 @@ const validateCases = (description: ComponentDescription): void => {
 
   for (const componentCase of description.cases) {
     requireText(componentCase.name, "case name");
+
+    for (const [partName, example] of Object.entries(
+      componentCase.parts ?? {}
+    )) {
+      if (!description.parts.some((part) => part.name === partName)) {
+        fail(`case ${componentCase.name} uses undeclared part ${partName}`);
+      }
+
+      if (typeof example !== "string" || example.trim().length === 0) {
+        fail(`case ${componentCase.name} part ${partName} must not be empty`);
+      }
+    }
 
     for (const [optionName, value] of Object.entries(componentCase.options)) {
       const foundOption = description.options.find(
@@ -236,6 +284,11 @@ const validateAgent = (description: ComponentDescription): void => {
 
 const validateDescription = (description: ComponentDescription): void => {
   requireText(description.name, "component name");
+
+  if (!kebabCasePattern.test(description.name)) {
+    fail("component name must be lowercase kebab-case");
+  }
+
   requireUnique(
     description.options.map((option) => option.name),
     "option names"

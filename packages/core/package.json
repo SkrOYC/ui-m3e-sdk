@@ -46,8 +46,7 @@
       "types": "./dist/descriptions/index.d.ts",
       "import": "./dist/descriptions/index.js"
     },
-    "./base.css": "./css/base.css",
-    "./index.css": "./css/index.css"
+    "./css/*": "./css/*"
   },
   "scripts": {
     "build": "tsdown",

@@ -1,4 +1,24 @@
 entries:
+  - version: v0.0.3
+    date: 2026-12-01
+    changed:
+      - "EPIC-B Foundations, reference intake, and core contracts archived: 7 tickets, 29 points, 44675 diff lines, 0 review rounds"
+    added:
+      - "Follow-up from EPIC-B: OD-07 still needs the owner's final ruling on the graphics-shapes reference source; execution used the proposed published 1.0.1 source under its recorded interim assumption."
+      - "Follow-up from EPIC-B: Wire Theme contrast failures into the diagnostics catalog when description rules expand the catalog for component consumers."
+      - "Follow-up from EPIC-B: Reconcile or document the consumption boundary between applyTheme and applyRegionSettings before adapters use both against the same element."
+      - "Follow-up from EPIC-B: Verify base stylesheet media behavior, density hit areas, and forced colors in the cross-browser conformance harness when MEW-C002 exists."
+      - "Follow-up from EPIC-B: Component stylesheets must use logical corner sub-tokens rather than passing asymmetric shape tuple shorthands to physical border-radius."
+      - "Follow-up from EPIC-B: Shape-vector provenance currently includes host-specific JVM/Kotlin version strings; make it host-neutral if non-Linux devenv reproducibility becomes required."
+      - "Follow-up from EPIC-B: Inside a named Theme, a contrast-only descendant without its own Theme marker inherits its ancestor's resolved colors. Prepared Theme CSS can apply a separate contrast setting to a managed descendant that carries the inherited Theme name. Runtime Theme application writes resolved declarations on its target."
+      - "Follow-up from EPIC-B: Include the Apache 2.0 license text for bundled Material Color Utilities in the package before release verification."
+      - "Follow-up from EPIC-B: Evaluate package sideEffects metadata separately before enabling it, because diagnostics initialization and development duplicate/version registration are intentional module effects."
+    by: reconcile
+    fast_lane_through: 7e18e1c94d35ce393c8c775a111ca6a95d1a31b1
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.6
   - version: v0.0.2
     date: 2026-12-01
     changed:

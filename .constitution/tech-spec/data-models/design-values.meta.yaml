@@ -2,6 +2,10 @@ artifact_path: reference/values
 surface: data-model
 flows: [apply-a-brand, judge-and-upgrade]
 boundaries: [BND-01]
-certainty: assumed
-assumption: "Not written; the saved form follows ADR-0004."
-settles_when: "The drift check regenerates identical output from the pinned sources."
+certainty: settled
+evidence:
+  kind: repository
+  ref: reference/values/generated
+  version: 48b0fe6
+  date: 2026-12-01
+  note: "pnpm intake:check regenerates byte-identical token artifacts from the pinned sources, including supplement provenance."

@@ -1,0 +1,49 @@
+date: 2026-12-01
+commit: 7e18e1c
+epics: [B]
+routed:
+  - stage: tech-spec
+    item: "ADR-0005 still says the devenv has no JVM, while the lane uses its JDK 21 and Kotlin 2.4.21 for pinned shape-vector compilation."
+    from: B
+  - stage: tech-spec
+    item: The pinned androidx commit remains duplicated in intake implementation rather than cross-checked against the stack record.
+    from: B
+  - stage: tech-spec
+    item: Update the planned devenv additions in the guidelines to reflect the tools already provisioned in devenv.nix.
+    from: B
+  - stage: tech-spec
+    item: "code decision (pattern): Diagnostics use a package imports #report development/default conditional rather than a public export condition, matching the measured SPK-MEW-OD005 mechanism. [packages/core/package.json, packages/core/src/diagnostics] at 0a02c35"
+    from: B
+  - stage: tech-spec
+    item: "code decision (convention): The canonical interim attribute prefix lives in runtime code at packages/core/src/diagnostics/prefix.ts and lint tooling re-exports it. [packages/core/src/diagnostics/prefix.ts, tools/lint/styles-contract.ts] at 0a02c35"
+    from: B
+  - stage: tech-spec
+    item: "code decision (pattern): Shape vectors are produced by compiling and running pinned upstream Kotlin sources with published graphics-shapes 1.0.1 and hash-pinned platform glue. [tools/intake/shape-vectors.ts, tools/intake/ShapeVectorRunner.kt, reference/shapes] at 641f3a3"
+    from: B
+  - stage: tech-spec
+    item: "code decision (dependency): Material Color Utilities is a private encapsulated build dependency of the Theme entry, with tree-shaking rather than a consumer runtime dependency. [packages/core/package.json, packages/core/tsdown.config.ts, packages/core/src/theme] at df4a673"
+    from: B
+  - stage: tech-spec
+    item: "code decision (contract_shape): Theme contrast reporting uses a semantic pair inventory rather than a Cartesian product, with surface content, accent content, boundary, focus, active-state, and error-state bases. [packages/core/src/theme/contrast.ts] at df4a673"
+    from: B
+  - stage: tech-spec
+    item: "code decision (contract_shape): Theme preferences support an omission mode so an unchosen theme is consistently absent across server rendering, first-paint scripts, and client binding. [packages/core/src/settings/preferences.ts] at 4088845"
+    from: B
+  - stage: tech-spec
+    item: "code decision (pattern): Shape morphs are ported structurally from graphics-shapes and precomputed as reproducible equal-point linear keyframe data verified against Kotlin golden vectors. [packages/core/src/blocks/shapes] at c3e9c99"
+    from: B
+  - stage: tech-spec
+    item: "code decision (convention): Base design-value CSS is a generated artifact emitted from intake values, baseline Theme data, spring sampling, and the canonical prefix; density and touch-target values are behavior-reference supplements. [packages/core/css/base.generated.css, packages/core/src/theme/generate-base-css.ts, reference/supplement.json] at 48b0fe6"
+    from: B
+  - stage: tech-spec
+    item: "code decision (contract_shape): Component descriptions are runtime-validated deeply frozen data with compile-time exact adapter option parity. [packages/core/src/descriptions] at 48b0fe6"
+    from: B
+  - stage: tech-spec
+    item: "code decision (pattern): Coarse-pointer controls reserve the minimum touch-responsive size in layout. Components can draw a smaller visual on an inner part of that target. [packages/core/css/base.css] at b908b92"
+    from: B
+  - stage: tech-spec
+    item: "code decision (pattern): Base Theme constants are declared on scheme regions outside a Theme and at genuine Theme boundaries. The settings serializer and binding mark inherited Theme names with data-ui-m3e-theme-inherited so managed descendants can retain runtime constants and distinct Themes can restore defaults. [packages/core/src/theme/boundary.ts, packages/core/src/settings/resolve.ts, packages/core/src/settings/region.ts, packages/core/css/base.generated.css] at b908b92"
+    from: B
+proposed_decisions: [OD-07]
+candidate_terms: []
+stale_owners: [".constitution/tech-spec/guidelines.md: MEW-B001"]

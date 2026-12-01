@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.6
+    date: 2026-12-01
+    by: reconcile
+    changed:
+      - "ADR-0004 now records the hybrid baseline: exact pinned reference values at standard contrast and explicit 2025 derivation where derivation applies."
+      - "tech-spec/adrs/ADR-0004-design-values-and-theme.md: Documented the owner-ruled hybrid baseline after measurement proved MCU 2025 cannot reproduce the pinned static Material baseline. (4376157, EPIC-B)"
+      - "tech-spec/guidelines.md: Aligned verification and layout metadata with the foundation commands and directories delivered by the epic. (2a4fff4, EPIC-B)"
   - version: v0.0.5
     date: 2026-12-01
     changed:

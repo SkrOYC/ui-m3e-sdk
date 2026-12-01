@@ -32,6 +32,7 @@ const colorFunctionPattern =
   /(?<![-\w])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\s*\(/giu;
 const designLengthPattern =
   /(?<![-\w])(?<amount>-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|rem|em)\b/giu;
+const urlBodyStartPattern = /(?<![-\w])url\(/giu;
 
 const positionAt = (source: string, index: number) => {
   const before = source.slice(0, index);
@@ -221,6 +222,40 @@ const selectorDiagnostics = (
   return diagnostics;
 };
 
+const maskUrlBodies = (value: string): string => {
+  const characters = value.split("");
+
+  const blank = (position: number): void => {
+    if (characters[position] !== "\n") {
+      characters[position] = " ";
+    }
+  };
+
+  for (const match of value.matchAll(urlBodyStartPattern)) {
+    let index = match.index + match[0].length;
+
+    while (index < value.length) {
+      const character = value.charAt(index);
+
+      if (character === ")") {
+        break;
+      }
+
+      blank(index);
+
+      if (character === "\\" && index + 1 < value.length) {
+        blank(index + 1);
+        index += 2;
+        continue;
+      }
+
+      index += 1;
+    }
+  }
+
+  return characters.join("");
+};
+
 const literalDiagnostics = (
   source: string,
   path: string,
@@ -229,9 +264,10 @@ const literalDiagnostics = (
 ): CssDiagnostic[] => {
   const diagnostics: CssDiagnostic[] = [];
   const patterns = [hexColorPattern, colorFunctionPattern, designLengthPattern];
+  const scanned = maskUrlBodies(value);
 
   for (const pattern of patterns) {
-    for (const match of value.matchAll(pattern)) {
+    for (const match of scanned.matchAll(pattern)) {
       const [literal] = match;
       const amount = match.groups?.amount;
 
@@ -248,7 +284,7 @@ const literalDiagnostics = (
           source,
           path,
           valueStart + match.index,
-          `literal design value "${literal}" is forbidden outside custom properties and generated stylesheets`
+          `literal design value "${literal}" is forbidden outside generated stylesheets`
         )
       );
     }
@@ -274,7 +310,7 @@ const inspectDeclaration = (
 
   const property = masked.slice(first, colon).trim();
 
-  if (!cssPropertyPattern.test(property) || property.startsWith("--")) {
+  if (!cssPropertyPattern.test(property)) {
     return;
   }
 

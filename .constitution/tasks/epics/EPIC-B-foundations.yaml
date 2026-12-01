@@ -280,6 +280,8 @@ closeout:
       item: "ADR-0005 still says the devenv has no JVM, while the lane uses its JDK 21 and Kotlin 2.4.21 for pinned shape-vector compilation."
     - stage: tech-spec
       item: "The pinned androidx commit remains duplicated in intake implementation rather than cross-checked against the stack record."
+    - stage: tech-spec
+      item: "Update the planned devenv additions in the guidelines to reflect the tools already provisioned in devenv.nix."
   follow_ups:
     - "OD-07 still needs the owner's final ruling on the graphics-shapes reference source; execution used the proposed published 1.0.1 source under its recorded interim assumption."
     - "Wire Theme contrast failures into the diagnostics catalog when description rules expand the catalog for component consumers."
@@ -287,8 +289,8 @@ closeout:
     - "Verify base stylesheet media behavior, density hit areas, and forced colors in the cross-browser conformance harness when MEW-C002 exists."
     - "Component stylesheets must use logical corner sub-tokens rather than passing asymmetric shape tuple shorthands to physical border-radius."
     - "Shape-vector provenance currently includes host-specific JVM/Kotlin version strings; make it host-neutral if non-Linux devenv reproducibility becomes required."
-    - "Nested contrast regions inside a named Theme inherit the Theme colors resolved on the Theme element; per-element contrast re-derivation inside those regions is not expressible by the current prepared-CSS contract."
-    - "Include the bundled Material Color Utilities license or notice in the published package before release verification."
+    - "A contrast-only descendant without its own Theme marker inherits its ancestor's resolved colors. Prepared Theme CSS can apply a separate contrast setting to a managed descendant that carries the inherited Theme marker. Runtime Theme application writes resolved declarations on its target."
+    - "Include the Apache 2.0 license text for bundled Material Color Utilities in the package before release verification."
     - "Evaluate package sideEffects metadata separately before enabling it, because diagnostics initialization and development duplicate/version registration are intentional module effects."
   code_decisions:
     - summary: "Diagnostics use a package imports #report development/default conditional rather than a public export condition, matching the measured SPK-MEW-OD005 mechanism."
@@ -327,6 +329,14 @@ closeout:
       kind: contract_shape
       paths: [packages/core/src/descriptions]
       commit: "48b0fe6"
+    - summary: "Coarse-pointer controls reserve the minimum touch-responsive size in layout. Components can draw a smaller visual on an inner part of that target."
+      kind: pattern
+      paths: [packages/core/css/base.css]
+      commit: "6394267"
+    - summary: "Base Theme constants are declared on scheme regions outside a Theme and on the outermost Theme boundary. Managed child regions that repeat an inherited Theme marker retain the ancestor's runtime constants."
+      kind: pattern
+      paths: [packages/core/src/theme/generate-base-css.ts, packages/core/css/base.generated.css]
+      commit: "6394267"
   settled:
     - record: tech-spec/data-models/design-values.meta.yaml
       evidence:

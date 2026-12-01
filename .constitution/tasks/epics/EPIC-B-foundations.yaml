@@ -259,3 +259,73 @@ decisions:
       applied_by: [reference/shapes, packages/core/src/blocks]
     status: proposed
     asked: { date: "2026-11-30", in: EPIC-B }
+closeout:
+  tickets_completed: [MEW-B001, MEW-B002, MEW-B003, MEW-B004, MEW-B005, MEW-B006, MEW-B007]
+  tickets_deferred: []
+  points_completed: 29
+  spec_patches:
+    - path: tech-spec/adrs/ADR-0004-design-values-and-theme.md
+      summary: "Documented the owner-ruled hybrid baseline after measurement proved MCU 2025 cannot reproduce the pinned static Material baseline."
+      commit: "4376157"
+  changelog_entries:
+    - directory: tech-spec
+      type: changed
+      text: "ADR-0004 now records the hybrid baseline: exact pinned reference values at standard contrast and explicit 2025 derivation where derivation applies."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "ADR-0005 still says the devenv has no JVM, while the lane uses its JDK 21 and Kotlin 2.4.21 for pinned shape-vector compilation."
+    - stage: tech-spec
+      item: "The pinned androidx commit remains duplicated in intake implementation rather than cross-checked against the stack record."
+  follow_ups:
+    - "OD-07 still needs the owner's final ruling on the graphics-shapes reference source; execution used the proposed published 1.0.1 source under its recorded interim assumption."
+    - "Wire Theme contrast failures into the diagnostics catalog when description rules expand the catalog for component consumers."
+    - "Reconcile or document the consumption boundary between applyTheme and applyRegionSettings before adapters use both against the same element."
+    - "Verify base stylesheet media behavior, density hit areas, and forced colors in the cross-browser conformance harness when MEW-C002 exists."
+    - "Component stylesheets must use logical corner sub-tokens rather than passing asymmetric shape tuple shorthands to physical border-radius."
+    - "Shape-vector provenance currently includes host-specific JVM/Kotlin version strings; make it host-neutral if non-Linux devenv reproducibility becomes required."
+  code_decisions:
+    - summary: "Diagnostics use a package imports #report development/default conditional rather than a public export condition, matching the measured SPK-MEW-OD005 mechanism."
+      kind: pattern
+      paths: [packages/core/package.json, packages/core/src/diagnostics]
+      commit: "0a02c35"
+    - summary: "The canonical interim attribute prefix lives in runtime code at packages/core/src/diagnostics/prefix.ts and lint tooling re-exports it."
+      kind: convention
+      paths: [packages/core/src/diagnostics/prefix.ts, tools/lint/styles-contract.ts]
+      commit: "0a02c35"
+    - summary: "Shape vectors are produced by compiling and running pinned upstream Kotlin sources with published graphics-shapes 1.0.1 and hash-pinned platform glue."
+      kind: pattern
+      paths: [tools/intake/shape-vectors.ts, tools/intake/ShapeVectorRunner.kt, reference/shapes]
+      commit: "641f3a3"
+    - summary: "Material Color Utilities is a private encapsulated build dependency of the Theme entry, with tree-shaking rather than a consumer runtime dependency."
+      kind: dependency
+      paths: [packages/core/package.json, packages/core/tsdown.config.ts, packages/core/src/theme]
+      commit: "df4a673"
+    - summary: "Theme contrast reporting uses a semantic pair inventory rather than a Cartesian product, with surface content, accent content, boundary, focus, active-state, and error-state bases."
+      kind: contract_shape
+      paths: [packages/core/src/theme/contrast.ts]
+      commit: "df4a673"
+    - summary: "Theme preferences support an omission mode so an unchosen theme is consistently absent across server rendering, first-paint scripts, and client binding."
+      kind: contract_shape
+      paths: [packages/core/src/settings/preferences.ts]
+      commit: "4088845"
+    - summary: "Shape morphs are ported structurally from graphics-shapes and precomputed as reproducible equal-point linear keyframe data verified against Kotlin golden vectors."
+      kind: pattern
+      paths: [packages/core/src/blocks/shapes]
+      commit: "c3e9c99"
+    - summary: "Base design-value CSS is a generated artifact emitted from intake values, baseline Theme data, spring sampling, and the canonical prefix; density and touch-target values are behavior-reference supplements."
+      kind: convention
+      paths: [packages/core/css/base.generated.css, packages/core/src/theme/generate-base-css.ts, reference/supplement.json]
+      commit: "48b0fe6"
+    - summary: "Component descriptions are runtime-validated deeply frozen data with compile-time exact adapter option parity."
+      kind: contract_shape
+      paths: [packages/core/src/descriptions]
+      commit: "48b0fe6"
+  settled:
+    - record: tech-spec/data-models/design-values.meta.yaml
+      evidence:
+        kind: repository
+        ref: reference/values/generated
+        version: 48b0fe6
+        date: "2026-12-01"
+        note: "pnpm intake:check regenerates byte-identical token artifacts from the pinned sources, including supplement provenance."

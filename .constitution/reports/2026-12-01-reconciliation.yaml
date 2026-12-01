@@ -1,0 +1,39 @@
+date: 2026-12-01
+commit: 330277f
+epics: [A]
+routed:
+  - stage: tech-spec
+    item: "code decision (contract_shape): The oldest supported Chromium is exposed through OLDEST_CHROMIUM_EXECUTABLE rather than placed on PATH. [devenv.nix] at 397cadc069f60c3e5cfbe1c2626830997b219e5c"
+    from: A
+  - stage: tech-spec
+    item: "code decision (dependency): pkgs.yarn-berry (Yarn 4.18.1 in the pinned nixpkgs) is used rather than Yarn Classic so the package-manager lane matches the Yarn 4 packaging evidence; Bun, JDK, and Kotlin also come from pinned nixpkgs attributes. [devenv.nix] at 40bd437e14c697e3a906d9d4e89f976231873c04"
+    from: A
+  - stage: tech-spec
+    item: "code decision (pattern): Root typechecking builds the core package first so workspace declaration consumers work in the fixed CI order. [package.json] at 40bd437e14c697e3a906d9d4e89f976231873c04"
+    from: A
+  - stage: tech-spec
+    item: "code decision (dependency): @types/node 24.19.4 is a supporting dependency for typechecking the Node-based repository lint tool. [package.json, pnpm-workspace.yaml, tools/lint] at 64c4d2d111b23dae9e816ebd5d22d201f60d3a30"
+    from: A
+  - stage: tech-spec
+    item: "code decision (convention): Generated stylesheets are identified by a generated path segment or a .generated.css suffix for the repository CSS lint exemption. [tools/lint/check-css.ts] at 64c4d2d111b23dae9e816ebd5d22d201f60d3a30"
+    from: A
+  - stage: tech-spec
+    item: "code decision (dependency): @size-limit/preset-small-lib 14.3.0 supplies the measurement backend required by the size-limit CLI. [package.json, pnpm-workspace.yaml, .size-limit.json] at aef390592d6c2f089562baf9f9fb4e9b1f82c784"
+    from: A
+  - stage: tech-spec
+    item: "code decision (other): Same-day Oxc and Ultracite pins carry exact locked minimumReleaseAge exceptions rather than broad unversioned binding wildcards. [pnpm-workspace.yaml] at c9f3db44cf6dc6233f7c6daaba3a88208c1375bf"
+    from: A
+  - stage: tech-spec
+    item: "code decision (pattern): The Svelte package build deletes emitted test artifacts from dist because @sveltejs/package processes every source file. [packages/svelte/package.json] at c9f3db44cf6dc6233f7c6daaba3a88208c1375bf"
+    from: A
+  - stage: tech-spec
+    item: "code decision (pattern): CI installs the devenv CLI from the revision already locked in devenv.lock and runs each Wave 1 command through that shell. [.github/workflows/ci.yml] at 2c4d01bf78bc1767f7681203ed28c9079c8e92d9"
+    from: A
+  - stage: tech-spec
+    item: "code decision (dependency): @types/react and @types/react-dom 19.3.0 are compile-time dependencies of the React adapter package; at selection time 19.3.0 was the latest @types/react-dom release, the pair satisfied the foundation library's React 19 type peer, and newer @types/react patches were inside the seven-day dependency-age caution window. [packages/react/package.json, pnpm-workspace.yaml, pnpm-lock.yaml] at 7668878c4624a87643b353f84e88709dd49292b2"
+    from: A
+  - stage: tech-spec
+    item: "code decision (pattern): Root lint and test commands build the core package first, matching typecheck, because internal package exports resolve through distribution files before the full workspace build in the fixed CI order. [package.json] at 7668878c4624a87643b353f84e88709dd49292b2"
+    from: A
+proposed_decisions: []
+candidate_terms: []

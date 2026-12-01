@@ -1,4 +1,17 @@
 entries:
+  - version: v0.0.2
+    date: 2026-12-01
+    changed:
+      - "EPIC-A Workspace tooling, devenv additions, and CI archived: 4 tickets, 9 points, 0 diff lines, 0 review rounds"
+    added:
+      - "Follow-up from EPIC-A: Remove the exact minimumReleaseAgeExclude entries once the same-day Oxc and Ultracite pins are older than the enforced cooldown; they are inert afterward but unnecessary."
+      - "Follow-up from EPIC-A: Consider SHA-pinning GitHub Actions and adding a concurrency group when later epics expand CI; MEW-A004 intentionally kept the workflow minimal."
+    by: reconcile
+    fast_lane_through: 330277fe580c2fc7cb86b6e27d5733b9dfa0c9b5
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.4
   - version: v0.0.1
     date: 2026-11-30
     added:

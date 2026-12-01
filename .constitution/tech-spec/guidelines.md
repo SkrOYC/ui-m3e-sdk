@@ -1,39 +1,120 @@
 ---
 verification_commands:
-  - { name: lint, command: pnpm lint, exists: false, owner: MEW-A002 }
-  - { name: format, command: pnpm format:check, exists: false, owner: MEW-A002 }
-  - { name: typecheck, command: pnpm typecheck, exists: false, owner: MEW-A001 }
-  - { name: test, label: no-browser, command: pnpm test, exists: false, owner: MEW-A003 }
-  - { name: build, command: pnpm build, exists: false, owner: MEW-A001 }
-  - { name: other, label: packed-packages, command: pnpm verify:packages, exists: false, owner: MEW-G005 }
-  - { name: other, label: reference-drift, command: pnpm intake:check, exists: false, owner: MEW-B001 }
-  - { name: test, label: browsers, command: pnpm conformance, exists: false, owner: MEW-C002 }
-  - { name: test, label: oldest-chromium, command: pnpm conformance:oldest, exists: false, owner: MEW-C002 }
-  - { name: probe, label: cloud-browsers, command: pnpm conformance:cloud, exists: false, owner: MEW-H003 }
-  - { name: other, label: release-rules, command: pnpm release:check, exists: false, owner: MEW-H001 }
-  - { name: bench, label: size, command: pnpm size, exists: false, owner: MEW-A003 }
-  - { name: docs, command: pnpm site:build, exists: false, owner: MEW-G003 }
+  - name: lint
+    command: pnpm lint
+    exists: true
+  - name: format
+    command: "pnpm format:check"
+    exists: true
+  - name: typecheck
+    command: pnpm typecheck
+    exists: true
+  - name: test
+    label: no-browser
+    command: pnpm test
+    exists: true
+  - name: build
+    command: pnpm build
+    exists: true
+  - name: other
+    label: packed-packages
+    command: "pnpm verify:packages"
+    exists: false
+    owner: MEW-G005
+  - name: other
+    label: reference-drift
+    command: "pnpm intake:check"
+    exists: false
+    owner: MEW-B001
+  - name: test
+    label: browsers
+    command: pnpm conformance
+    exists: false
+    owner: MEW-C002
+  - name: test
+    label: oldest-chromium
+    command: "pnpm conformance:oldest"
+    exists: false
+    owner: MEW-C002
+  - name: probe
+    label: cloud-browsers
+    command: "pnpm conformance:cloud"
+    exists: false
+    owner: MEW-H003
+  - name: other
+    label: release-rules
+    command: "pnpm release:check"
+    exists: false
+    owner: MEW-H001
+  - name: bench
+    label: size
+    command: pnpm size
+    exists: true
+  - name: docs
+    command: "pnpm site:build"
+    exists: false
+    owner: MEW-G003
 layout:
-  - { path: devenv.nix, purpose: "Toolchain and test browsers", exists: true }
-  - { path: pnpm-workspace.yaml, purpose: "Workspace packages and the version catalog", exists: false }
-  - { path: reference, purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)", exists: false }
-  - { path: tools, purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)", exists: false }
-  - { path: packages/core/src/theme, purpose: "Theme generation and contrast checks (BND-02)", exists: false }
-  - { path: packages/core/src/settings, purpose: "Region settings and saved choice (BND-03)", exists: false }
-  - { path: packages/core/css, purpose: "Component stylesheets and custom properties (BND-04)", exists: false }
-  - { path: packages/core/src/blocks, purpose: "Building Blocks and the shape math (BND-05)", exists: false }
-  - { path: packages/core/src/descriptions, purpose: "One description per component (BND-06)", exists: false }
-  - { path: packages/core/src/behaviors, purpose: "Behavior for Material-only components (BND-12)", exists: false }
-  - { path: packages/core/src/diagnostics, purpose: "Report catalog and development reporter (BND-11)", exists: false }
-  - { path: packages/svelte, purpose: "Svelte adapter (BND-07)", exists: false }
-  - { path: packages/react, purpose: "React adapter (BND-07)", exists: false }
-  - { path: packages/web, purpose: "Web components adapter, server markup, and ahead-of-time markup (BND-07)", exists: false }
-  - { path: packages/symbols, purpose: "Symbol scan and font subset (BND-09)", exists: false }
-  - { path: packages/testing, purpose: "Checks teams run (BND-08)", exists: false }
-  - { path: conformance, purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)", exists: false }
-  - { path: site, purpose: "Documentation site (BND-10)", exists: false }
-  - { path: skills, purpose: "Installable instructions for Coding Assistants (BND-10)", exists: false }
-  - { path: .github/workflows, purpose: "GitHub Actions workflows", exists: false }
+  - path: devenv.nix
+    purpose: Toolchain and test browsers
+    exists: true
+  - path: pnpm-workspace.yaml
+    purpose: Workspace packages and the version catalog
+    exists: false
+  - path: reference
+    purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)"
+    exists: false
+  - path: tools
+    purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
+    exists: false
+  - path: packages/core/src/theme
+    purpose: Theme generation and contrast checks (BND-02)
+    exists: false
+  - path: packages/core/src/settings
+    purpose: Region settings and saved choice (BND-03)
+    exists: false
+  - path: packages/core/css
+    purpose: Component stylesheets and custom properties (BND-04)
+    exists: false
+  - path: packages/core/src/blocks
+    purpose: Building Blocks and the shape math (BND-05)
+    exists: false
+  - path: packages/core/src/descriptions
+    purpose: One description per component (BND-06)
+    exists: false
+  - path: packages/core/src/behaviors
+    purpose: Behavior for Material-only components (BND-12)
+    exists: false
+  - path: packages/core/src/diagnostics
+    purpose: Report catalog and development reporter (BND-11)
+    exists: false
+  - path: packages/svelte
+    purpose: Svelte adapter (BND-07)
+    exists: false
+  - path: packages/react
+    purpose: React adapter (BND-07)
+    exists: false
+  - path: packages/web
+    purpose: "Web components adapter, server markup, and ahead-of-time markup (BND-07)"
+    exists: false
+  - path: packages/symbols
+    purpose: Symbol scan and font subset (BND-09)
+    exists: false
+  - path: packages/testing
+    purpose: Checks teams run (BND-08)
+    exists: false
+  - path: conformance
+    purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)"
+    exists: false
+  - path: site
+    purpose: Documentation site (BND-10)
+    exists: false
+  - path: skills
+    purpose: Installable instructions for Coding Assistants (BND-10)
+    exists: false
+  - path: ".github/workflows"
+    purpose: GitHub Actions workflows
+    exists: false
 commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and an imperative subject, then a full body that explains what changed and why. No tool attribution. Prose isn't hard-wrapped."
 ---
 # Guidelines

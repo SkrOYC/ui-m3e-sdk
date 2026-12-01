@@ -10,7 +10,7 @@ scope:
     - devenv.nix
     - devenv.yaml
     - devenv.lock
-    - .gitignore
+    - ".gitignore"
     - pnpm-workspace.yaml
     - package.json
     - tsconfig.json
@@ -50,8 +50,8 @@ scope:
     - packages/web/src/index.test.ts
     - packages/symbols/src/index.test.ts
     - packages/testing/src/index.test.ts
-    - .size-limit.json
-    - .github/workflows/ci.yml
+    - ".size-limit.json"
+    - ".github/workflows/ci.yml"
   tech_spec_patchable:
     - tech-spec/stack.yaml
     - tech-spec/guidelines.md
@@ -67,7 +67,7 @@ tickets:
         - devenv.nix
         - devenv.yaml
         - devenv.lock
-        - .gitignore
+        - ".gitignore"
         - pnpm-workspace.yaml
         - package.json
         - tsconfig.json
@@ -117,11 +117,7 @@ tickets:
     effort: 2
     depends_on: [MEW-A001]
     scope:
-      in:
-        - oxlint.config.ts
-        - oxfmt.config.ts
-        - tools/lint
-        - package.json
+      in: [oxlint.config.ts, oxfmt.config.ts, tools/lint, package.json]
     verification:
       command: pnpm lint
       expected: "`pnpm lint` and `pnpm format:check` exit 0 on the scaffold; a seeded CSS rule violating ADR-0003 selector shape or carrying a literal design value outside generated files fails the lint."
@@ -136,14 +132,14 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-A003
-    title: "Vitest and size-limit wiring"
+    title: Vitest and size-limit wiring
     type: Chore
     effort: 2
     depends_on: [MEW-A001]
     scope:
       in:
         - package.json
-        - .size-limit.json
+        - ".size-limit.json"
         - vitest.config.ts
         - packages/core/src/index.test.ts
         - packages/svelte/src/index.test.ts
@@ -164,13 +160,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-A004
-    title: "CI workflow inside devenv"
+    title: CI workflow inside devenv
     type: Chore
     effort: 2
     depends_on: [MEW-A002, MEW-A003]
     scope:
-      in:
-        - .github/workflows/ci.yml
+      in: [".github/workflows/ci.yml"]
     verification:
       command: pnpm lint
       expected: "The workflow definition exists and lists exactly the Wave 1 commands (`pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm size`), each matching the guidelines commands; a dry local run of the same command sequence exits 0."
@@ -184,7 +179,6 @@ tickets:
     flows: [judge-and-upgrade]
     certainty: assumed
     status: done
-
 closeout:
   tickets_completed: [MEW-A001, MEW-A002, MEW-A003, MEW-A004]
   tickets_deferred: []
@@ -197,7 +191,7 @@ closeout:
     - "Remove the exact minimumReleaseAgeExclude entries once the same-day Oxc and Ultracite pins are older than the enforced cooldown; they are inert afterward but unnecessary."
     - "Consider SHA-pinning GitHub Actions and adding a concurrency group when later epics expand CI; MEW-A004 intentionally kept the workflow minimal."
   code_decisions:
-    - summary: "The oldest supported Chromium is exposed through OLDEST_CHROMIUM_EXECUTABLE rather than placed on PATH."
+    - summary: The oldest supported Chromium is exposed through OLDEST_CHROMIUM_EXECUTABLE rather than placed on PATH.
       kind: contract_shape
       paths: [devenv.nix]
       commit: 397cadc069f60c3e5cfbe1c2626830997b219e5c
@@ -205,7 +199,7 @@ closeout:
       kind: dependency
       paths: [devenv.nix]
       commit: 40bd437e14c697e3a906d9d4e89f976231873c04
-    - summary: "Root typechecking builds the core package first so workspace declaration consumers work in the fixed CI order."
+    - summary: Root typechecking builds the core package first so workspace declaration consumers work in the fixed CI order.
       kind: pattern
       paths: [package.json]
       commit: 40bd437e14c697e3a906d9d4e89f976231873c04
@@ -213,25 +207,25 @@ closeout:
       kind: dependency
       paths: [package.json, pnpm-workspace.yaml, tools/lint]
       commit: 64c4d2d111b23dae9e816ebd5d22d201f60d3a30
-    - summary: "Generated stylesheets are identified by a generated path segment or a .generated.css suffix for the repository CSS lint exemption."
+    - summary: Generated stylesheets are identified by a generated path segment or a .generated.css suffix for the repository CSS lint exemption.
       kind: convention
       paths: [tools/lint/check-css.ts]
       commit: 64c4d2d111b23dae9e816ebd5d22d201f60d3a30
     - summary: "@size-limit/preset-small-lib 14.3.0 supplies the measurement backend required by the size-limit CLI."
       kind: dependency
-      paths: [package.json, pnpm-workspace.yaml, .size-limit.json]
+      paths: [package.json, pnpm-workspace.yaml, ".size-limit.json"]
       commit: aef390592d6c2f089562baf9f9fb4e9b1f82c784
-    - summary: "Same-day Oxc and Ultracite pins carry exact locked minimumReleaseAge exceptions rather than broad unversioned binding wildcards."
+    - summary: Same-day Oxc and Ultracite pins carry exact locked minimumReleaseAge exceptions rather than broad unversioned binding wildcards.
       kind: other
       paths: [pnpm-workspace.yaml]
       commit: c9f3db44cf6dc6233f7c6daaba3a88208c1375bf
-    - summary: "The Svelte package build deletes emitted test artifacts from dist because @sveltejs/package processes every source file."
+    - summary: The Svelte package build deletes emitted test artifacts from dist because @sveltejs/package processes every source file.
       kind: pattern
       paths: [packages/svelte/package.json]
       commit: c9f3db44cf6dc6233f7c6daaba3a88208c1375bf
-    - summary: "CI installs the devenv CLI from the revision already locked in devenv.lock and runs each Wave 1 command through that shell."
+    - summary: CI installs the devenv CLI from the revision already locked in devenv.lock and runs each Wave 1 command through that shell.
       kind: pattern
-      paths: [.github/workflows/ci.yml]
+      paths: [".github/workflows/ci.yml"]
       commit: 2c4d01bf78bc1767f7681203ed28c9079c8e92d9
     - summary: "@types/react and @types/react-dom 19.3.0 are compile-time dependencies of the React adapter package; at selection time 19.3.0 was the latest @types/react-dom release, the pair satisfied the foundation library's React 19 type peer, and newer @types/react patches were inside the seven-day dependency-age caution window."
       kind: dependency
@@ -242,3 +236,23 @@ closeout:
       paths: [package.json]
       commit: 7668878c4624a87643b353f84e88709dd49292b2
   settled: []
+  actuals:
+    diff_lines: 0
+    files_touched: 0
+    milestones: 0
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-A001
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-A002
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-A003
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-A004
+        diff_lines: 0
+        review_rounds: 0
+    merged_commit: 330277f
+    measured_at: 2026-12-01

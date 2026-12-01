@@ -1,111 +1,193 @@
 decisions:
   - id: OD-01
     question: "What are the product name and the package names of the library, given they must contain no Google mark?"
-    blocks: [prd/vision.md, tech-spec/adrs/ADR-0001-packages-and-module-identity.md, tech-spec/contracts/styles-and-settings.md]
+    blocks:
+      - prd/vision.md
+      - tech-spec/adrs/ADR-0001-packages-and-module-identity.md
+      - tech-spec/contracts/styles-and-settings.md
     options:
       - name: Coined name with no reference to Material
-        pros: ["No trademark exposure", "Free to register as a package scope and a domain"]
-        cons: ["Needs explaining; not found by people searching for Material libraries"]
+        pros:
+          - No trademark exposure
+          - Free to register as a package scope and a domain
+        cons:
+          - "Needs explaining; not found by people searching for Material libraries"
       - name: Name built on the m3e abbreviation
-        pros: ["Recognizable to people who know Material 3 Expressive", "Avoids the word Material"]
-        cons: ["The @m3e package scope belongs to another library, so the two would be confused", "Still refers to Google's system"]
+        pros:
+          - Recognizable to people who know Material 3 Expressive
+          - Avoids the word Material
+        cons:
+          - "The @m3e package scope belongs to another library, so the two would be confused"
+          - "Still refers to Google's system"
       - name: Name containing the word Material
-        pros: ["Clearest for search and recognition", "One long-established third-party library does this"]
-        cons: ["Google's position on Material in third-party names was not confirmed", "Excluded by naming ruling B7"]
+        pros:
+          - Clearest for search and recognition
+          - One long-established third-party library does this
+        cons:
+          - "Google's position on Material in third-party names was not confirmed"
+          - Excluded by naming ruling B7
     recommendation: Coined name with no reference to Material
     closure: ruling
     ruler: Project owner
     waiting_on: "The owner's choice of a name and a check that its package scope is free, before the first public release"
     interim:
       assumption: "Documents call the product 'the library'; the repository name is a working title. Working code uses package scope @ui-m3e-sdk/* and attribute prefix data-ui-m3e (centralized, with private: true) until OD-01 closes."
-      applied_by: [prd/vision.md, reports/2026-11-30-interview-tasks.md, tasks/epics/EPIC-A-tooling.yaml, tasks/epics/EPIC-B-foundations.yaml, tasks/epics/EPIC-D-symbols.yaml]
+      applied_by:
+        - prd/vision.md
+        - reports/2026-11-30-interview-tasks.md
+        - tasks/epics/EPIC-A-tooling.yaml
+        - tasks/epics/EPIC-B-foundations.yaml
+        - tasks/epics/EPIC-D-symbols.yaml
     status: open
-    asked: { date: "2026-11-28", in: reports/2026-11-28-interview-prd.md }
+    asked:
+      date: 2026-11-28
+      in: reports/2026-11-28-interview-prd.md
   - id: OD-02
     question: "How does a ready-made web component deliver complete markup from a server, given the Foundation Library's elements build their inner parts only in the browser?"
-    blocks: ["prd/capabilities.yaml#CAP-017", "prd/capabilities.yaml#CAP-018", "prd/capabilities.yaml#CAP-049"]
+    blocks:
+      - "prd/capabilities.yaml#CAP-017"
+      - "prd/capabilities.yaml#CAP-018"
+      - "prd/capabilities.yaml#CAP-049"
     options:
       - name: Library writes the markup on the server
-        pros: ["Ready-made components, Parity, and server rendering all hold", "One shared description of each component's structure also serves Parity"]
-        cons: ["Unproven mechanism on a beta Foundation Library"]
+        pros:
+          - "Ready-made components, Parity, and server rendering all hold"
+          - "One shared description of each component's structure also serves Parity"
+        cons: [Unproven mechanism on a beta Foundation Library]
       - name: Exempt web components from server rendering
-        pros: ["Simple"]
-        cons: ["Weakens CAP-049", "Teams outside the Launch Frameworks lose server rendering"]
+        pros: [Simple]
+        cons:
+          - Weakens CAP-049
+          - Teams outside the Launch Frameworks lose server rendering
       - name: No ready-made web components
-        pros: ["Server rendering works because teams write the markup"]
-        cons: ["Breaks CAP-018 for one Launch Framework", "Teams hand-write accessibility attributes"]
+        pros: [Server rendering works because teams write the markup]
+        cons:
+          - Breaks CAP-018 for one Launch Framework
+          - Teams hand-write accessibility attributes
     recommendation: Library writes the markup on the server
     closure: spike
     spike: SPK-MEW-OD002
     status: closed
-    asked: { date: "2026-11-28", in: reports/2026-11-28-interview-architecture.md }
-    ruling: { ref: SPK-MEW-OD002, date: "2026-11-28", summary: "Server markup written by the library matched the upgraded elements on 15 of 15 elements with 0 differences; the other two options added 13 and 29 differences at activation.", chosen: Library writes the markup on the server }
+    asked:
+      date: 2026-11-28
+      in: reports/2026-11-28-interview-architecture.md
+    ruling:
+      ref: SPK-MEW-OD002
+      date: 2026-11-28
+      summary: "Server markup written by the library matched the upgraded elements on 15 of 15 elements with 0 differences; the other two options added 13 and 29 differences at activation."
+      chosen: Library writes the markup on the server
   - id: OD-03
     question: "Do the library's styles sit in a cascade layer or outside any layer, given a host page's own unlayered styles beat every layered rule?"
     blocks: [tech-spec/adrs/ADR-0003-appearance-delivery.md]
     options:
-      - name: Outside any layer, every selector starting with the library marker
-        pros: ["Beats element resets and every layered host rule", "Beats the Foundation Library's default stylesheet"]
-        cons: ["A team overriding with raw CSS needs matching specificity"]
+      - name: "Outside any layer, every selector starting with the library marker"
+        pros:
+          - Beats element resets and every layered host rule
+          - "Beats the Foundation Library's default stylesheet"
+        cons: [A team overriding with raw CSS needs matching specificity]
       - name: In a declared layer
-        pros: ["Teams override with any unlayered rule", "Predictable order next to the Foundation Library's layer"]
-        cons: ["Any unlayered host rule, such as a button reset, overrides the library"]
-    recommendation: Outside any layer, every selector starting with the library marker
+        pros:
+          - Teams override with any unlayered rule
+          - "Predictable order next to the Foundation Library's layer"
+        cons:
+          - "Any unlayered host rule, such as a button reset, overrides the library"
+    recommendation: "Outside any layer, every selector starting with the library marker"
     closure: spike
     spike: SPK-MEW-OD003
     status: closed
-    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
-    ruling: { ref: SPK-MEW-OD003, date: "2026-11-29", summary: "Of 208 declared properties, unlayered styles lost 0 or 1 to common host resets and layered styles lost up to 58, in four browsers.", chosen: "Outside any layer, every selector starting with the library marker" }
+    asked:
+      date: 2026-11-29
+      in: reports/2026-11-29-interview-techspec.md
+    ruling:
+      ref: SPK-MEW-OD003
+      date: 2026-11-29
+      summary: "Of 208 declared properties, unlayered styles lost 0 or 1 to common host resets and layered styles lost up to 58, in four browsers."
+      chosen: "Outside any layer, every selector starting with the library marker"
   - id: OD-04
     question: "Can a per-application subset of the variable Material Symbols font be delivered with an animated fill, a small size, and nothing stray shown while it loads or if it fails?"
-    blocks: ["prd/capabilities.yaml#CAP-023", "prd/capabilities.yaml#CAP-048", "prd/capabilities.yaml#CAP-072"]
+    blocks:
+      - "prd/capabilities.yaml#CAP-023"
+      - "prd/capabilities.yaml#CAP-048"
+      - "prd/capabilities.yaml#CAP-072"
     options:
       - name: Subset of the variable font
-        pros: ["The fill animates as the Material Reference specifies", "Weight and optical size can follow the Theme"]
-        cons: ["A font-subsetting step in every team's build", "A slow or failed font load can show stray text"]
+        pros:
+          - The fill animates as the Material Reference specifies
+          - Weight and optical size can follow the Theme
+        cons:
+          - "A font-subsetting step in every team's build"
+          - A slow or failed font load can show stray text
       - name: Per-icon image files with a crossfade
-        pros: ["No font download", "Both designers chose it independently"]
-        cons: ["The fill change is a fade, listed as a Deviation", "One stroke weight"]
+        pros: [No font download, Both designers chose it independently]
+        cons:
+          - "The fill change is a fade, listed as a Deviation"
+          - One stroke weight
     recommendation: Per-icon image files with a crossfade
     closure: spike
     spike: SPK-MEW-OD004
     status: closed
-    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
-    ruling: { ref: SPK-MEW-OD004, date: "2026-11-29", summary: "Feasible under seven conditions, chiefly addressing symbols by code point and shipping a blank fallback font: 2,844 bytes for 8 symbols, nothing stray shown on a slow or failed load, and a real fill transition in three engines.", chosen: "Subset of the variable font" }
+    asked:
+      date: 2026-11-29
+      in: reports/2026-11-29-interview-techspec.md
+    ruling:
+      ref: SPK-MEW-OD004
+      date: 2026-11-29
+      summary: "Feasible under seven conditions, chiefly addressing symbols by code point and shipping a blank fallback font: 2,844 bytes for 8 symbols, nothing stray shown on a slow or failed load, and a real fill transition in three engines."
+      chosen: Subset of the variable font
   - id: OD-05
     question: "Does a pnpm workspace produce packages that install correctly with npm, pnpm, Yarn, and Bun, with one copy of the library and of the Foundation Library?"
     blocks: [tech-spec/stack.yaml]
     options:
-      - name: pnpm workspace, published with npm
-        pros: ["Strict layout catches undeclared imports", "One catalog pins shared versions"]
-        cons: ["Two package managers in a Release", "Packing may not rewrite internal references in every field"]
+      - name: "pnpm workspace, published with npm"
+        pros:
+          - Strict layout catches undeclared imports
+          - One catalog pins shared versions
+        cons:
+          - Two package managers in a Release
+          - Packing may not rewrite internal references in every field
       - name: npm workspaces
-        pros: ["One tool installs and publishes", "Ordinary version strings"]
-        cons: ["No shared catalog", "A flat layout hides undeclared imports"]
-    recommendation: pnpm workspace, published with npm
+        pros: [One tool installs and publishes, Ordinary version strings]
+        cons: [No shared catalog, A flat layout hides undeclared imports]
+    recommendation: "pnpm workspace, published with npm"
     closure: spike
     spike: SPK-MEW-OD005
     status: closed
-    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
-    ruling: { ref: SPK-MEW-OD005, date: "2026-11-29", summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library.", chosen: "pnpm workspace, published with npm" }
+    asked:
+      date: 2026-11-29
+      in: reports/2026-11-29-interview-techspec.md
+    ruling:
+      ref: SPK-MEW-OD005
+      date: 2026-11-29
+      summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library."
+      chosen: "pnpm workspace, published with npm"
   - id: OD-06
     question: "Which cloud browser service and which driver check real Safari and the oldest Firefox before a Release, given the main test tool can't drive either?"
     blocks: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md]
     options:
       - name: A cloud service driving the in-page checks through a standard browser-automation driver
-        pros: ["Reaches real desktop Safari and old Firefox releases", "The checks already run inside the page, so only the driver changes"]
-        cons: ["A second connector to maintain", "Which old versions a service carries is unverified"]
+        pros:
+          - Reaches real desktop Safari and old Firefox releases
+          - "The checks already run inside the page, so only the driver changes"
+        cons:
+          - A second connector to maintain
+          - Which old versions a service carries is unverified
       - name: A cloud service through the main test tool
-        pros: ["One connector"]
-        cons: ["Offers Safari on iOS only, and its own current Firefox build, so the oldest Firefox and desktop Safari stay unchecked"]
+        pros: [One connector]
+        cons:
+          - "Offers Safari on iOS only, and its own current Firefox build, so the oldest Firefox and desktop Safari stay unchecked"
       - name: No cloud run during preview
-        pros: ["Nothing to set up"]
-        cons: ["Safari problems reach teams first"]
+        pros: [Nothing to set up]
+        cons: [Safari problems reach teams first]
     recommendation: A cloud service driving the in-page checks through a standard browser-automation driver
     closure: spike
     spike: SPK-MEW-OD006
     interim:
       assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback), driving the in-page checks through a standard browser-automation driver once OD-01 makes the repository public."
-      applied_by: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md, tech-spec/guidelines.md, tasks/epics/EPIC-H-release-readiness.yaml]
+      applied_by:
+        - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+        - tech-spec/guidelines.md
+        - tasks/epics/EPIC-H-release-readiness.yaml
     status: open
-    asked: { date: "2026-11-29", in: reports/2026-11-29-interview-techspec.md }
+    asked:
+      date: 2026-11-29
+      in: reports/2026-11-29-interview-techspec.md

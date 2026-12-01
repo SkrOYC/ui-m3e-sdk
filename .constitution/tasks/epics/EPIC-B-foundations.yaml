@@ -203,7 +203,10 @@ tickets:
       evidence: "Spring samples match the reference equation within tolerance; every ported shape and morph matches the golden Kotlin vectors; an interrupted press resumes with its velocity preserved; under reduced motion the press and morph fall back to non-spring behavior; ripple origin, elevation, and focus indication are observable through the public surface."
     flows: [one-design-language, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/package.json, packages/core/tsdown.config.ts]
+        justification: "Owner-approved support deviation: expose and build the building-blocks entry as a core subpath."
   - id: MEW-B007
     title: "Base stylesheet and description module contracts"
     type: Feature

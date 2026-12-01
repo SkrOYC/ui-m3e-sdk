@@ -8,10 +8,26 @@
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#report": {
+      "development": {
+        "types": "./dist/diagnostics/report-development.d.ts",
+        "default": "./dist/diagnostics/report-development.js"
+      },
+      "default": {
+        "types": "./dist/diagnostics/report-noop.d.ts",
+        "default": "./dist/diagnostics/report-noop.js"
+      }
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./diagnostics": {
+      "types": "./dist/diagnostics/index.d.ts",
+      "import": "./dist/diagnostics/index.js"
     }
   },
   "scripts": {

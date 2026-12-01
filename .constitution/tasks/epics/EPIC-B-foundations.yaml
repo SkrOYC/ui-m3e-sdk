@@ -135,7 +135,7 @@ tickets:
       evidence: "Every catalog entry resolves to a message and severity through the public surface; under the production condition every reporter call is a no-op; the registry reports a duplicate copy of core or of the Foundation Library exactly once per page; a Foundation Library version outside the declared range produces the mismatch report."
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-B004
     title: "Theme module: derivation, overrides, application, contrast"
     type: Feature

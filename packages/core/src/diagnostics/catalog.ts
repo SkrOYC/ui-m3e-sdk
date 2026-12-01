@@ -1,0 +1,97 @@
+import { compatibleFoundationRange } from "./foundation-version.js";
+
+export type DiagnosticSeverity = "error" | "warning" | "info";
+
+export type DiagnosticId =
+  | "foundation-library.duplicate-copy"
+  | "foundation-library.version-mismatch"
+  | "library-core.duplicate-copy";
+
+export interface DiagnosticCatalogEntry {
+  readonly id: DiagnosticId;
+  readonly severity: DiagnosticSeverity;
+  readonly summary: string;
+  readonly remediation: string;
+}
+
+export type DiagnosticDetailValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined;
+
+export type DiagnosticDetails = Readonly<Record<string, DiagnosticDetailValue>>;
+
+export interface DiagnosticReport {
+  readonly id: DiagnosticId;
+  readonly severity: DiagnosticSeverity;
+  readonly summary: string;
+  readonly remediation: string;
+  readonly message: string;
+  readonly emitted: boolean;
+}
+
+export const diagnosticsCatalog: readonly DiagnosticCatalogEntry[] = [
+  {
+    id: "library-core.duplicate-copy",
+    severity: "error",
+    summary: "More than one copy of @ui-m3e-sdk/core is loaded on this page.",
+    remediation:
+      "Dedupe @ui-m3e-sdk/core so every library adapter resolves the same copy, then restart the development server.",
+  },
+  {
+    id: "foundation-library.duplicate-copy",
+    severity: "error",
+    summary: "More than one copy of @ui-sdk/core is loaded on this page.",
+    remediation:
+      "Dedupe @ui-sdk/core so the library and every adapter resolve the same Foundation Library copy, then restart the development server.",
+  },
+  {
+    id: "foundation-library.version-mismatch",
+    severity: "warning",
+    summary: `The installed Foundation Library version is outside the compatible range ${compatibleFoundationRange}.`,
+    remediation:
+      "Install a @ui-sdk/core version that satisfies the compatible range, or upgrade this library to a release verified against the installed Foundation Library.",
+  },
+];
+
+export const lookupDiagnostic = (
+  id: string
+): DiagnosticCatalogEntry | undefined =>
+  diagnosticsCatalog.find((entry) => entry.id === id);
+
+export const formatDiagnosticMessage = (
+  entry: DiagnosticCatalogEntry,
+  details: DiagnosticDetails = {}
+): string => {
+  const baseMessage = `[${entry.id}] ${entry.summary} ${entry.remediation}`;
+  const renderedDetails: string[] = [];
+
+  for (const [name, value] of Object.entries(details).toSorted(
+    ([firstName], [secondName]) => firstName.localeCompare(secondName)
+  )) {
+    if (value !== undefined) {
+      renderedDetails.push(`${name}: ${String(value)}`);
+    }
+  }
+
+  if (renderedDetails.length === 0) {
+    return baseMessage;
+  }
+
+  return `${baseMessage} Details: ${renderedDetails.join(", ")}`;
+};
+
+export const createDiagnosticReport = (
+  entry: DiagnosticCatalogEntry,
+  emitted: boolean,
+  details: DiagnosticDetails = {}
+): DiagnosticReport => ({
+  emitted,
+  id: entry.id,
+  message: formatDiagnosticMessage(entry, details),
+  remediation: entry.remediation,
+  severity: entry.severity,
+  summary: entry.summary,
+});

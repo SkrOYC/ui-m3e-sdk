@@ -59,7 +59,7 @@ describe("base.generated.css artifact", () => {
       "[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),"
     );
     expect(constantsPrelude).toContain(
-      "[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme] *))"
+      "[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited]))"
     );
     expect(constantsPrelude).not.toContain("[data-ui-m3e-motion]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-density]");
@@ -169,7 +169,8 @@ describe("authored base.css cascade", () => {
     expect(coarseCascade).toContain(
       "min-inline-size: var(--md-sys-touch-target-minimum);"
     );
-    expect(coarseCascade).toContain("[data-ui-m3e]:where(a[href])");
+    expect(coarseCascade).toContain('[role="button"]');
+    expect(coarseCascade).toContain(":where(:not([hidden]))");
     expect(coarseCascade).not.toContain("::after");
     expect(coarseCascade).not.toContain("position: absolute");
     expect(authoredCss).not.toContain("--ui-m3e-direction-sign");

@@ -90,12 +90,8 @@ const notifyStorageListeners = (
 
 const createSynchronizedStorages = () => {
   let saved: string | null = null;
-  const firstListeners = new Set<(value: string | null) => void>();
-  const secondListeners = new Set<(value: string | null) => void>();
-  const createStorage = (
-    ownListeners: Set<(value: string | null) => void>,
-    peerListeners: Set<(value: string | null) => void>
-  ): ValueStorage => ({
+  const listeners = new Set<(value: string | null) => void>();
+  const createStorage = (): ValueStorage => ({
     available: () => true,
     get: () => saved,
     id: "m3e-synchronized-theme",
@@ -103,29 +99,29 @@ const createSynchronizedStorages = () => {
     readsOnServer: false,
     remove: () => {
       saved = null;
-      notifyStorageListeners(peerListeners, null);
+      notifyStorageListeners(listeners, null);
 
       return true;
     },
     script: () => "",
     set: (value) => {
       saved = value;
-      notifyStorageListeners(peerListeners, value);
+      notifyStorageListeners(listeners, value);
 
       return true;
     },
     subscribe: (listener) => {
-      ownListeners.add(listener);
+      listeners.add(listener);
 
       return () => {
-        ownListeners.delete(listener);
+        listeners.delete(listener);
       };
     },
   });
 
   return {
-    first: createStorage(firstListeners, secondListeners),
-    second: createStorage(secondListeners, firstListeners),
+    first: createStorage(),
+    second: createStorage(),
   };
 };
 
@@ -349,6 +345,30 @@ describe("region application", () => {
     expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
   });
 
+  it("marks only a repeated inherited theme while preserving the full effective set", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    applyRegionSettings(outer.target, { override: { theme: "brand" } });
+    applyRegionSettings(inner.target, { override: { density: "-1" } });
+
+    expect(attributeMap(inner)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-1",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "auto",
+      "data-ui-m3e-theme": "brand",
+      "data-ui-m3e-theme-inherited": "true",
+    });
+
+    applyRegionSettings(inner.target, {
+      override: { density: "-1", theme: "baseline" },
+    });
+
+    expect(inner.attributes.has("data-ui-m3e-theme-inherited")).toBeFalsy();
+    expect(inner.attributes.get("data-ui-m3e-theme")).toBe("baseline");
+  });
+
   it("returns the resolved settings", () => {
     const element = createElement();
 
@@ -484,6 +504,68 @@ describe("region binding", () => {
       storage: "replacement",
       value: "replacement",
     });
+  });
+
+  it("keeps chained replacements synchronized across peers and later clears", () => {
+    const { first, second } = createSynchronizedStorages();
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage: first, values: ["brand", "second", "third"] },
+    });
+    const peerPreferences = createRegionSettingsPreferences({
+      theme: { storage: second, values: ["brand", "second", "third"] },
+    });
+    const theme = requireValue(preferences.theme);
+    const peerTheme = requireValue(peerPreferences.theme);
+    const replacements = ["second", "third"];
+    const firstRegion = createElement();
+    const secondRegion = createElement();
+
+    bindRegionSettings(firstRegion.target, { preferences });
+    bindRegionSettings(secondRegion.target, { preferences: peerPreferences });
+    peerTheme.subscribe((state) => {
+      if (state.value === undefined && replacements.length > 0) {
+        peerTheme.set(replacements.shift());
+      }
+    });
+    theme.set("brand");
+
+    const collect = () => ({
+      peer: peerTheme.get().value,
+      region: firstRegion.attributes.get("data-ui-m3e-theme"),
+      storage: first.get(),
+      value: theme.get().value,
+    });
+
+    const firstClear = theme.set(undefined);
+    const afterFirst = collect();
+    const secondClear = theme.set(undefined);
+    const afterSecond = collect();
+    const thirdClear = theme.set(undefined);
+    const afterThird = collect();
+    const clears = [firstClear, secondClear, thirdClear];
+    const snapshots = [afterFirst, afterSecond, afterThird];
+
+    expect(clears).toStrictEqual([true, true, true]);
+    expect(snapshots).toStrictEqual([
+      { peer: "second", region: "second", storage: "second", value: "second" },
+      { peer: "third", region: "third", storage: "third", value: "third" },
+      { peer: undefined, region: undefined, storage: null, value: undefined },
+    ]);
+  });
+
+  it("returns true for an ordinary subscribed clear", () => {
+    const { first } = createSynchronizedStorages();
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage: first, values: ["brand"] },
+    });
+    const theme = requireValue(preferences.theme);
+
+    theme.subscribe(() => {});
+    theme.set("brand");
+
+    expect(theme.set(undefined)).toBeTruthy();
+    expect(theme.get().value).toBeUndefined();
+    expect(first.get()).toBeNull();
   });
 
   it("rejects setting the omission sentinel directly", () => {

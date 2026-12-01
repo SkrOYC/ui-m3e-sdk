@@ -1,5 +1,6 @@
 import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
 import { themeColorRoles } from "./baseline.generated.js";
+import { themeInheritedAttribute } from "./boundary.js";
 import type { Theme, ThemeContrastLevel } from "./types.js";
 import { requireHexColor, requireSafeCssCustomValue } from "./validation.js";
 
@@ -9,6 +10,7 @@ export interface ThemeRegionTarget {
     readonly setProperty: (name: string, value: string) => void;
   };
   readonly setAttribute: (name: string, value: string) => void;
+  readonly removeAttribute?: (name: string) => void;
 }
 
 export interface ApplyThemeOptions {
@@ -183,5 +185,6 @@ export const applyTheme = (
   }
 
   region.setAttribute(`${uiM3eAttributePrefix}-theme`, theme.name);
+  region.removeAttribute?.(themeInheritedAttribute);
   appliedThemeProperties.set(region, nextNames);
 };

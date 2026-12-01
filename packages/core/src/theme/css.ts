@@ -109,13 +109,8 @@ const renderDeclarations = (declarations: readonly CssDeclaration[]): string =>
 
 const renderRule = (
   selector: string,
-  declarations: readonly CssDeclaration[],
-  leadingDeclarations: readonly CssDeclaration[] = []
-): string =>
-  `${selector} {\n${renderDeclarations([
-    ...leadingDeclarations,
-    ...declarations,
-  ])}\n}`;
+  declarations: readonly CssDeclaration[]
+): string => `${selector} {\n${renderDeclarations(declarations)}\n}`;
 
 export const prepareThemeCss = (theme: Theme): string => {
   const themeSelector = `[${uiM3eAttributePrefix}-theme=${escapeCssString(
@@ -126,13 +121,7 @@ export const prepareThemeCss = (theme: Theme): string => {
     ...colorCustomProperties(theme, "standard"),
     ...nonColorCustomProperties(theme),
   ];
-  const colorScheme: CssDeclaration = {
-    name: "color-scheme",
-    value: "light dark",
-  };
-  const rules = [
-    renderRule(themeSelector, standardDeclarations, [colorScheme]),
-  ];
+  const rules = [renderRule(themeSelector, standardDeclarations)];
 
   for (const contrastLevel of ["medium", "high"] as const) {
     rules.push(
@@ -143,8 +132,17 @@ export const prepareThemeCss = (theme: Theme): string => {
     );
   }
 
+  // No color-scheme declaration: one here would compete with scheme region
+  // selection at equal specificity, and light-dark() then resolves through
+  // the inherited scheme, defaulting to the device preference.
+  const automaticContrastSelector = [
+    themeSelector,
+    ...(["standard", "medium", "high"] as const).map(
+      (level) => `:not([${contrastAttribute}=${escapeCssString(level)}])`
+    ),
+  ].join("");
   const automaticHighContrastRule = renderRule(
-    `${themeSelector}[${contrastAttribute}="auto"]`,
+    automaticContrastSelector,
     colorCustomProperties(theme, "high")
   )
     .split("\n")
@@ -163,10 +161,11 @@ export const applyTheme = (
   options: ApplyThemeOptions = {}
 ): void => {
   const contrastLevel = options.contrastLevel ?? "standard";
+  // color-scheme is never written inline: an inline declaration beats every
+  // stylesheet scheme region rule, so scheme resolution is left to the cascade.
   const declarations = [
     ...colorCustomProperties(theme, contrastLevel),
     ...nonColorCustomProperties(theme),
-    { name: "color-scheme", value: "light dark" },
   ];
   const nextNames = new Set(
     declarations.map((declaration) => declaration.name)

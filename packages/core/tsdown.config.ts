@@ -18,6 +18,17 @@ const config: UserConfig = defineConfig({
     onlyBundle: ["@material/material-color-utilities"],
   },
   dts: { generator: "oxc" },
+  treeshake: {
+    // material-color-utilities modules are pure color computation: dropping an
+    // unreferenced re-export cannot change behavior, so only the modules the
+    // theme entry actually uses are copied into the unbundled output.
+    moduleSideEffects: [
+      {
+        sideEffects: false,
+        test: /@material[+/]material-color-utilities/u,
+      },
+    ],
+  },
 });
 
 export default config;

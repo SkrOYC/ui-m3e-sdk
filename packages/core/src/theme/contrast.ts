@@ -41,7 +41,23 @@ export interface ThemeContrastReport {
   }>;
 }
 
+// Content surfaces: every role content can sit on, including surface-variant,
+// which fills variant containers (text fields, chips) that carry text.
 const surfaceRoles = [
+  "surface",
+  "surface-dim",
+  "surface-bright",
+  "surface-container-lowest",
+  "surface-container-low",
+  "surface-container",
+  "surface-container-high",
+  "surface-container-highest",
+  "surface-variant",
+] as const satisfies readonly ThemeColorRole[];
+
+// Layout surfaces: what independent controls sit on. surface-variant is a
+// component fill, so control boundaries are measured against layout surfaces.
+const layoutSurfaceRoles = [
   "surface",
   "surface-dim",
   "surface-bright",
@@ -127,6 +143,20 @@ const surfaceVariantTextPairs = surfaceRoles.map((background) =>
   textPair("on-surface-variant", background, "secondary surface content")
 );
 
+// Accent roles carrying text on surfaces. primary is the canonical emphasis
+// color for text actions and links; error is the canonical error text color.
+// secondary and tertiary are fill accents paired with their own on-colors in
+// Material semantics, not surface text colors, so they stay out of the text
+// floor here.
+const surfaceAccentTextPairs = (
+  [
+    ["primary", "primary text action"],
+    ["error", "error text"],
+  ] as const
+).flatMap(([foreground, basis]) =>
+  surfaceRoles.map((background) => textPair(foreground, background, basis))
+);
+
 const nonTextSurfacePairs = (
   [
     ["outline", "control boundary"],
@@ -135,7 +165,9 @@ const nonTextSurfacePairs = (
     ["error", "error state indicator"],
   ] as const
 ).flatMap(([foreground, basis]) =>
-  surfaceRoles.map((background) => nonTextPair(foreground, background, basis))
+  layoutSurfaceRoles.map((background) =>
+    nonTextPair(foreground, background, basis)
+  )
 );
 
 export const requiredThemeContrastPairs: readonly ThemeContrastPair[] =
@@ -144,6 +176,7 @@ export const requiredThemeContrastPairs: readonly ThemeContrastPair[] =
     ...fixedAccentPairs,
     ...surfaceTextPairs,
     ...surfaceVariantTextPairs,
+    ...surfaceAccentTextPairs,
     ...nonTextSurfacePairs,
   ]);
 

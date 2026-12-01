@@ -30,7 +30,7 @@ interface ProbeReport {
 
 interface ConditionalProbeOutput {
   readonly prefix: string;
-  readonly report: ProbeReport;
+  readonly report: ProbeReport | null;
 }
 
 const corePackageRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -56,7 +56,7 @@ const parseConditionalProbeOutput = (
   if (
     !isObjectRecord(value) ||
     typeof value.prefix !== "string" ||
-    !isProbeReport(value.report)
+    (value.report !== null && !isProbeReport(value.report))
   ) {
     throw new Error("conditional probe produced an unexpected shape");
   }
@@ -67,7 +67,7 @@ const parseConditionalProbeOutput = (
 const conditionalProbeScript = [
   'const diagnostics = await import("@ui-m3e-sdk/core/diagnostics");',
   'const report = diagnostics.reportDiagnostic("foundation-library.version-mismatch", { installedVersion: "probe" });',
-  "console.log(JSON.stringify({ prefix: diagnostics.uiM3eAttributePrefix, report }));",
+  "console.log(JSON.stringify({ prefix: diagnostics.uiM3eAttributePrefix, report: report ?? null }));",
 ].join("\n");
 
 const runConditionalProbe = (
@@ -103,34 +103,22 @@ describe("built diagnostics conditional resolution", () => {
     const production = runConditionalProbe(false);
     const development = runConditionalProbe(true);
 
-    expect(production).toMatchObject({
+    expect(production).toStrictEqual({
       prefix: "data-ui-m3e",
-      report: { emitted: false },
+      report: null,
       stderr: "",
     });
-    expect(development).toMatchObject({
-      prefix: "data-ui-m3e",
-      report: { emitted: true },
+    expect(development.report).toMatchObject({
+      emitted: true,
+      id: "foundation-library.version-mismatch",
     });
+    expect(development.prefix).toBe("data-ui-m3e");
     expect(development.stderr).toMatch(
       /foundation-library\.version-mismatch[\s\S]*installedVersion: probe/u
     );
-    expect({
-      id: development.report.id,
-      message: development.report.message,
-      remediation: development.report.remediation,
-      severity: development.report.severity,
-      summary: development.report.summary,
-    }).toStrictEqual({
-      id: production.report.id,
-      message: production.report.message,
-      remediation: production.report.remediation,
-      severity: production.report.severity,
-      summary: production.report.summary,
-    });
   });
 
-  it("keeps development implementation out of the default entry graph", () => {
+  it("keeps catalog, formatting, and development implementation out of the production reporter graph", () => {
     const diagnosticsEntry = readFileSync(
       path.join(diagnosticsDist, "index.js"),
       "utf-8"
@@ -144,9 +132,65 @@ describe("built diagnostics conditional resolution", () => {
     expect([
       diagnosticsEntry.includes("@ui-sdk/core"),
       diagnosticsEntry.includes("report-development"),
+      noopReporter.includes("import"),
+      noopReporter.includes("catalog"),
       noopReporter.includes("console."),
+      noopReporter.includes("createDiagnosticReport"),
       noopReporter.includes("@ui-sdk/core"),
-    ]).toStrictEqual([false, false, false, false]);
+    ]).toStrictEqual([false, false, false, false, false, false, false]);
+  });
+
+  it("shakes catalog prose and reporting work out of a production bundle", async () => {
+    const temporaryDirectory = mkdtempSync(
+      path.join(tmpdir(), "ui-m3e-diagnostics-bundle-")
+    );
+
+    try {
+      const entryPath = path.join(temporaryDirectory, "bundle-entry.mjs");
+      const diagnosticsEntryUrl = pathToFileURL(
+        path.join(diagnosticsDist, "index.js")
+      ).href;
+      writeFileSync(
+        entryPath,
+        [
+          `import { reportDiagnostic, uiM3eAttributePrefix } from ${JSON.stringify(diagnosticsEntryUrl)};`,
+          'const report = reportDiagnostic("foundation-library.version-mismatch", { installedVersion: "probe" });',
+          "console.log(uiM3eAttributePrefix, report);",
+        ].join("\n")
+      );
+
+      const outDirectory = path.join(temporaryDirectory, "out");
+      const { build } = await import("tsdown");
+      await build({
+        config: false,
+        dts: false,
+        entry: [entryPath],
+        format: "esm",
+        logLevel: "silent",
+        minify: false,
+        outDir: outDirectory,
+      });
+
+      const bundle = readFileSync(
+        path.join(outDirectory, "bundle-entry.mjs"),
+        "utf-8"
+      );
+
+      // The probe entry itself uses console.log, so only reporting severities
+      // and catalog content prove retention.
+      expect([
+        bundle.includes("More than one copy"),
+        bundle.includes("Dedupe"),
+        bundle.includes("compatible range"),
+        bundle.includes("console.warn"),
+        bundle.includes("console.error"),
+        bundle.includes("@ui-sdk/core"),
+        bundle.includes("diagnostics-registry"),
+        bundle.includes("data-ui-m3e"),
+      ]).toStrictEqual([false, false, false, false, false, false, false, true]);
+    } finally {
+      rmSync(temporaryDirectory, { force: true, recursive: true });
+    }
   });
 
   it("reports duplicate package copies once across real module copies", () => {

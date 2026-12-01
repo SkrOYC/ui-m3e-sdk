@@ -138,12 +138,24 @@ const createOmissionThemePreference = (
     global: inner.global,
     initialState: { value: expose(inner.initialState.value) },
     set: (value) => {
+      // The sentinel marks "no choice" inside the underlying preference only;
+      // it can never be a Theme name, so setting it directly is rejected
+      // rather than persisted.
+      if (value === themeOmissionSentinel) {
+        return false;
+      }
+
       if (value !== undefined) {
         return inner.set(value);
       }
 
-      const changed = inner.set(themeOmissionSentinel);
-      // Clearing the choice removes the stored value rather than keeping the sentinel.
+      // Clearing the choice removes the stored value rather than keeping the
+      // sentinel. The storage-sync reason keeps the underlying preference
+      // from writing the sentinel first: an imperative change saves, and the
+      // storage contract notifies subscribers synchronously on every write.
+      const changed = inner.set(themeOmissionSentinel, {
+        reason: "storage-sync",
+      });
       inner.storage?.remove();
 
       return changed;

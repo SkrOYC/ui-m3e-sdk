@@ -7,6 +7,7 @@ import {
   resolveRegionLocale,
 } from "@ui-m3e-sdk/core/settings";
 import type { RegionTargetElement } from "@ui-m3e-sdk/core/settings";
+import type { ValueStorage } from "@ui-sdk/core";
 import { describe, expect, it } from "vitest";
 
 interface FakeElement {
@@ -48,6 +49,34 @@ const requireValue = <Value>(value: Value | undefined): Value => {
   }
 
   return value;
+};
+
+const createRecordingStorage = () => {
+  let saved: string | null = null;
+  const operations: (readonly [string, string | null])[] = [];
+  const storage: ValueStorage = {
+    available: () => true,
+    get: () => saved,
+    id: "m3e-test-theme",
+    kind: "local",
+    readsOnServer: false,
+    remove: () => {
+      operations.push(["remove", null]);
+      saved = null;
+
+      return true;
+    },
+    script: () => "",
+    set: (value) => {
+      operations.push(["set", value]);
+      saved = value;
+
+      return true;
+    },
+    subscribe: () => () => {},
+  };
+
+  return { operations, storage };
 };
 
 describe("region reading", () => {
@@ -354,6 +383,36 @@ describe("region binding", () => {
     theme.set(undefined);
 
     expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("never writes the omission sentinel to storage when clearing a choice", () => {
+    const { operations, storage } = createRecordingStorage();
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage, values: ["brand"] },
+    });
+    const theme = requireValue(preferences.theme);
+
+    expect(theme.set("brand")).toBeTruthy();
+    expect(theme.set(undefined)).toBeTruthy();
+    expect(theme.get().value).toBeUndefined();
+    expect(operations).toStrictEqual([
+      ["set", "brand"],
+      ["remove", null],
+    ]);
+  });
+
+  it("rejects setting the omission sentinel directly", () => {
+    const { operations, storage } = createRecordingStorage();
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage, values: ["brand"] },
+    });
+    const theme = requireValue(preferences.theme);
+
+    // The sentinel can never be a Theme name, so setting it directly is
+    // rejected rather than accepted or persisted.
+    expect(theme.set(" ")).toBeFalsy();
+    expect(theme.get().value).toBeUndefined();
+    expect(operations).toStrictEqual([]);
   });
 
   it("keeps the region theme attribute absent on a fresh load without a default", () => {

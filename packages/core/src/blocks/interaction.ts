@@ -65,13 +65,15 @@ export const interactionFeedback = (
   input: InteractionFeedbackInput
 ): InteractionFeedback => {
   const state = interactionState(input);
-  const focused = state === "focused";
 
   return {
     focusIndication: {
       color: "var(--md-sys-color-secondary)",
       stateLayerOpacity: interactionStateLayerOpacities.focused,
-      visible: focused,
+      // Pressing never removes focus, and the indication follows focus, not
+      // the state-layer precedence: Material's focus ring stays visible while
+      // a focused control is pressed.
+      visible: input.focused === true,
     },
     state,
     stateLayerOpacity:

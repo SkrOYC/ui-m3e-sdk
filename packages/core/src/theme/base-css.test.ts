@@ -55,13 +55,40 @@ describe("base.generated.css artifact", () => {
     const constantsRule = generatedCss.split("}")[0] ?? "";
     const constantsPrelude = generatedCss.slice(0, generatedCss.indexOf("{"));
 
-    expect(constantsPrelude).toContain("[data-ui-m3e-scheme],");
+    expect(constantsPrelude).toContain(
+      "[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),"
+    );
     expect(constantsPrelude).toContain("[data-ui-m3e-theme]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-motion]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-density]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-contrast]");
     expect(constantsRule).toContain("--md-sys-density-interval: 4px;");
     expect(constantsRule).toContain("--md-sys-touch-target-minimum: 48px;");
+  });
+
+  it("excludes elements inside a Theme subtree from every baseline color rule", () => {
+    const themeBoundary =
+      ":not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *)";
+    const baselineColorPreludes = [
+      ...generatedCss.matchAll(
+        /^(?<selector>[^\n{}@/][^\n{}]*)\s*\{\s*\n\s*--md-sys-color-/gmu
+      ),
+    ].map((match) => match.groups?.selector ?? "");
+
+    expect(baselineColorPreludes.length).toBeGreaterThanOrEqual(3);
+
+    for (const prelude of baselineColorPreludes) {
+      for (const part of prelude.split(",")) {
+        expect(part.trim()).toContain(themeBoundary);
+      }
+    }
+
+    const [, automaticHighContrast] = generatedCss.split(
+      "@media (prefers-contrast: more)"
+    );
+
+    expect(automaticHighContrast).toBeDefined();
+    expect(automaticHighContrast).toContain(themeBoundary);
   });
 
   it("keeps every selector marker-first and never touches the page root", () => {
@@ -128,5 +155,17 @@ describe("authored base.css cascade", () => {
     expect(
       authoredCss.startsWith('@import "./base.generated.css";')
     ).toBeTruthy();
+  });
+
+  it("centers the coarse-pointer overlay through the direction sign", () => {
+    // Logical inset-inline-start measures from the right in RTL while
+    // translate percentages are physical, so the centering correction must
+    // carry the direction sign or the overlay lands a full width off.
+    expect(authoredCss).toContain(
+      "translate: calc(-50% * var(--ui-m3e-direction-sign)) -50%;"
+    );
+    expect(authoredCss).toContain(
+      "[data-ui-m3e]:dir(rtl) {\n  --ui-m3e-direction-sign: -1;"
+    );
   });
 });

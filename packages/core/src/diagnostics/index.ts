@@ -4,7 +4,6 @@ import {
   reportDiagnostic as reportInternalDiagnostic,
 } from "#report";
 
-import { lookupDiagnostic } from "./catalog.js";
 import type {
   DiagnosticDetails,
   DiagnosticId,
@@ -25,18 +24,13 @@ export type {
 } from "./catalog.js";
 export { uiM3eAttributePrefix } from "./prefix.js";
 
+// The identifier is the whole boundary: catalog lookup and message formatting
+// happen inside the development reporter, so the production no-op resolves to
+// `undefined` without touching the catalog.
 export const reportDiagnostic = (
   id: DiagnosticId,
   details: DiagnosticDetails = {}
-): DiagnosticReport | undefined => {
-  const entry = lookupDiagnostic(id);
-
-  if (entry === undefined) {
-    return undefined;
-  }
-
-  return reportInternalDiagnostic(entry, details);
-};
+): DiagnosticReport | undefined => reportInternalDiagnostic(id, details);
 
 export const registerFoundationCopy = (copy: object, source?: string): void => {
   reportFoundationCopy(copy, source);

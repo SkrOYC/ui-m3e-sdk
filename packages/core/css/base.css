@@ -102,7 +102,14 @@
      full inline size. It stays behind component stylesheets in import order
      and inside :where(), so a component that draws its own ::after wins every
      conflicting declaration; components that clip overflow or style the
-     pseudo-element must size their own hit area to the target minimum. */
+     pseudo-element must size their own hit area to the target minimum.
+     When adjacent controls sit closer than the target minimum the overlays
+     must overlap, and hit testing is winner-take-all in paint order: the
+     later control's overlay covers the overlap, including part of the earlier
+     control's own box. CSS has no arbitration that preserves both targets —
+     shrinking or clipping the overlay would break the minimum — so dense
+     layouts that pack controls closer than the target minimum accept the
+     overlap, the same resolution the target guidance itself reaches. */
   [data-ui-m3e]:where(
     a[href],
     button,
@@ -142,7 +149,11 @@
     inset-inline-start: 50%;
     inline-size: max(var(--md-sys-touch-target-minimum), 100%);
     block-size: max(var(--md-sys-touch-target-minimum), 100%);
-    translate: -50% -50%;
+    /* The logical inset places the inline-start edge at the center, so the
+       centering correction runs toward inline-end in LTR and toward
+       inline-start in RTL; translate percentages are physical, so the
+       direction sign carries the correction across. */
+    translate: calc(-50% * var(--ui-m3e-direction-sign)) -50%;
     pointer-events: auto;
   }
 

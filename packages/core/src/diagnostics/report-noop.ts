@@ -1,7 +1,6 @@
-import { createDiagnosticReport } from "./catalog.js";
 import type {
-  DiagnosticCatalogEntry,
   DiagnosticDetails,
+  DiagnosticId,
   DiagnosticReport,
 } from "./catalog.js";
 
@@ -12,7 +11,9 @@ export const registerFoundationCopy = (
   _source?: string
 ): boolean => false;
 
+// Production reporting is a no-op by contract: no catalog lookup, no message
+// formatting, no report object.
 export const reportDiagnostic = (
-  entry: DiagnosticCatalogEntry,
-  details: DiagnosticDetails = {}
-): DiagnosticReport => createDiagnosticReport(entry, false, details);
+  _id: DiagnosticId,
+  _details?: DiagnosticDetails
+): DiagnosticReport | undefined => undefined;

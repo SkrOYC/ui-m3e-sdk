@@ -1,0 +1,235 @@
+import { baselineColorRoles, themeColorRoles } from "./baseline.generated.js";
+import { deriveThemeColorRoles } from "./derive.js";
+import type {
+  CreateThemeInput,
+  Theme,
+  ThemeColorRole,
+  ThemeColorRoleOverride,
+  ThemeColorRoleValues,
+  ThemeComponentOverrides,
+  ThemeContrastLevel,
+  ThemeHexColor,
+  ThemeScheme,
+  ThemeSchemeStyle,
+  ThemeSourceColors,
+  ThemeSystemOverrides,
+} from "./types.js";
+import {
+  requireComponentProperty,
+  requireHexColor,
+  requireSafeCssCustomValue,
+  requireSystemProperty,
+  requireThemeName,
+} from "./validation.js";
+
+const schemeStyles = [
+  "tonal-spot",
+  "expressive",
+  "neutral",
+  "vibrant",
+] as const satisfies readonly ThemeSchemeStyle[];
+const colorRoleSet: ReadonlySet<string> = new Set(themeColorRoles);
+const systemColorPrefix = "--md-sys-color-";
+
+const isThemeColorRole = (value: string): value is ThemeColorRole =>
+  colorRoleSet.has(value);
+
+const isThemeSchemeStyle = (value: string): value is ThemeSchemeStyle =>
+  (schemeStyles as readonly string[]).includes(value);
+
+const normalizeSourceColors = (
+  sourceColors: ThemeSourceColors
+): Readonly<ThemeSourceColors> => {
+  const normalized: {
+    primary: ThemeHexColor;
+    secondary?: ThemeHexColor;
+    tertiary?: ThemeHexColor;
+    neutral?: ThemeHexColor;
+    neutralVariant?: ThemeHexColor;
+    error?: ThemeHexColor;
+  } = {
+    primary: requireHexColor(sourceColors.primary, "sourceColors.primary"),
+  };
+
+  for (const key of [
+    "secondary",
+    "tertiary",
+    "neutral",
+    "neutralVariant",
+    "error",
+  ] as const) {
+    const value = sourceColors[key];
+
+    if (value !== undefined) {
+      normalized[key] = requireHexColor(value, `sourceColors.${key}`);
+    }
+  }
+
+  return Object.freeze(normalized);
+};
+
+const resolveRoleOverride = (
+  override: ThemeColorRoleOverride,
+  scheme: ThemeScheme,
+  contrastLevel: ThemeContrastLevel
+): ThemeHexColor | undefined => {
+  if (typeof override === "string") {
+    return requireHexColor(override, "color role override");
+  }
+
+  const schemeOverride = override[scheme];
+
+  if (typeof schemeOverride === "string") {
+    return requireHexColor(schemeOverride, "color role scheme override");
+  }
+
+  const contrastOverride = schemeOverride?.[contrastLevel];
+
+  if (contrastOverride !== undefined) {
+    return requireHexColor(contrastOverride, "color role contrast override");
+  }
+
+  return undefined;
+};
+
+const applyColorOverrides = (
+  derived: ThemeColorRoleValues,
+  input: CreateThemeInput,
+  scheme: ThemeScheme,
+  contrastLevel: ThemeContrastLevel
+): ThemeColorRoleValues => {
+  const values: Record<ThemeColorRole, ThemeHexColor> = { ...derived };
+
+  for (const [role, override] of Object.entries(input.colorRoles ?? {})) {
+    if (!isThemeColorRole(role)) {
+      throw new TypeError(`unknown theme color role override: ${role}`);
+    }
+
+    if (override === undefined) {
+      continue;
+    }
+
+    const explicit = resolveRoleOverride(override, scheme, contrastLevel);
+
+    if (explicit !== undefined) {
+      values[role] = explicit;
+    }
+  }
+
+  for (const [name, value] of Object.entries(input.system ?? {})) {
+    if (value === undefined || !name.startsWith(systemColorPrefix)) {
+      continue;
+    }
+
+    const role = name.slice(systemColorPrefix.length);
+
+    if (isThemeColorRole(role)) {
+      values[role] = requireHexColor(value, name);
+    }
+  }
+
+  return Object.freeze(values);
+};
+
+const copySystemOverrides = (
+  overrides: ThemeSystemOverrides | undefined
+): ThemeSystemOverrides => {
+  const copy: Record<string, string> = {};
+
+  for (const [name, value] of Object.entries(overrides ?? {}).toSorted(
+    ([first], [second]) => first.localeCompare(second)
+  )) {
+    if (value === undefined) {
+      continue;
+    }
+
+    requireSystemProperty(name);
+
+    copy[name] = name.startsWith(systemColorPrefix)
+      ? requireHexColor(value, name)
+      : requireSafeCssCustomValue(value, name);
+  }
+
+  return Object.freeze(copy) as ThemeSystemOverrides;
+};
+
+const copyComponentOverrides = (
+  overrides: ThemeComponentOverrides | undefined
+): ThemeComponentOverrides => {
+  const copy: Record<string, string> = {};
+
+  for (const [name, value] of Object.entries(overrides ?? {}).toSorted(
+    ([first], [second]) => first.localeCompare(second)
+  )) {
+    if (value === undefined) {
+      continue;
+    }
+
+    requireComponentProperty(name);
+    copy[name] = requireSafeCssCustomValue(value, name);
+  }
+
+  return Object.freeze(copy) as ThemeComponentOverrides;
+};
+
+export const createTheme = (input: CreateThemeInput): Theme => {
+  const name = requireThemeName(input.name);
+  const schemeStyle = input.schemeStyle ?? "tonal-spot";
+
+  if (!isThemeSchemeStyle(schemeStyle)) {
+    throw new TypeError(
+      `unsupported 2025 scheme style: ${String(schemeStyle)}`
+    );
+  }
+
+  const sourceColors = normalizeSourceColors(input.sourceColors);
+  const deriveFor = (
+    contrastLevel: ThemeContrastLevel,
+    scheme: ThemeScheme
+  ): ThemeColorRoleValues =>
+    applyColorOverrides(
+      deriveThemeColorRoles(sourceColors, schemeStyle, contrastLevel, scheme),
+      input,
+      scheme,
+      contrastLevel
+    );
+  const deriveSchemes = (
+    contrastLevel: ThemeContrastLevel
+  ): Readonly<Record<ThemeScheme, ThemeColorRoleValues>> =>
+    Object.freeze({
+      dark: deriveFor(contrastLevel, "dark"),
+      light: deriveFor(contrastLevel, "light"),
+    });
+
+  return Object.freeze({
+    colors: Object.freeze({
+      high: deriveSchemes("high"),
+      medium: deriveSchemes("medium"),
+      standard: deriveSchemes("standard"),
+    }),
+    components: copyComponentOverrides(input.components),
+    name,
+    schemeStyle,
+    sourceColors,
+    specVersion: "2025",
+    system: copySystemOverrides(input.system),
+  });
+};
+
+const derivedBaselineTheme = createTheme({
+  name: "baseline",
+  schemeStyle: "tonal-spot",
+  sourceColors: { primary: baselineColorRoles.light.primary },
+});
+const baselineStandardSchemes = Object.freeze({
+  dark: Object.freeze({ ...baselineColorRoles.dark }),
+  light: Object.freeze({ ...baselineColorRoles.light }),
+});
+
+export const baselineTheme: Theme = Object.freeze({
+  ...derivedBaselineTheme,
+  colors: Object.freeze({
+    ...derivedBaselineTheme.colors,
+    standard: baselineStandardSchemes,
+  }),
+});

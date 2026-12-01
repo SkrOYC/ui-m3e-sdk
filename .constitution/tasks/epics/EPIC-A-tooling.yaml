@@ -233,7 +233,7 @@ closeout:
       kind: pattern
       paths: [.github/workflows/ci.yml]
       commit: 2c4d01bf78bc1767f7681203ed28c9079c8e92d9
-    - summary: "@types/react and @types/react-dom 19.3.0 are compile-time dependencies of the React adapter package, chosen as the newest coherent pair satisfying the foundation library's React 19 type peer while respecting the dependency-age floor."
+    - summary: "@types/react and @types/react-dom 19.3.0 are compile-time dependencies of the React adapter package; at selection time 19.3.0 was the latest @types/react-dom release, the pair satisfied the foundation library's React 19 type peer, and newer @types/react patches were inside the seven-day dependency-age caution window."
       kind: dependency
       paths: [packages/react/package.json, pnpm-workspace.yaml, pnpm-lock.yaml]
       commit: 7668878c4624a87643b353f84e88709dd49292b2

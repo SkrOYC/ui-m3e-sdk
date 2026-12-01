@@ -3,13 +3,13 @@
    Pinned Material Reference commit 919e948eaa351c590e7e6fc89d4014fad7a6e78c, aggregate bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381. */
 
 /* Reference and system constants are scoped to scheme regions outside a
-   Theme and to the outermost Theme boundary: a nested partial region
-   inherits them even when it repeats the inherited Theme attribute as
-   part of its full effective settings. Shape tuples are in logical
+   Theme boundary. Managed regions that only inherit a Theme repeat
+   its name with an inheritance marker, so nested distinct Theme boundaries
+   restore the generated constants. Shape tuples are in logical
    top-start, top-end, bottom-end, bottom-start order. */
 
 [data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
-[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme] *)) {
+[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited])) {
   --md-ref-palette-black: #000000;
   --md-ref-palette-error0: #000000;
   --md-ref-palette-error10: #410e0b;

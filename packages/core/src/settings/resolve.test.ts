@@ -248,6 +248,29 @@ describe("region attribute preparation", () => {
     expect(withTheme["data-ui-m3e-theme"]).toBe("brand");
   });
 
+  it("serializes an inherited theme marker without marking an explicit theme", () => {
+    expect(
+      prepareRegionAttributes({
+        inherited: { theme: "brand" },
+        override: { density: "-1" },
+      })
+    ).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-1",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "auto",
+      "data-ui-m3e-theme": "brand",
+      "data-ui-m3e-theme-inherited": "true",
+    });
+    expect(
+      "data-ui-m3e-theme-inherited" in
+        prepareRegionAttributes({
+          inherited: { theme: "brand" },
+          override: { theme: "baseline" },
+        })
+    ).toBeFalsy();
+  });
+
   it("produces SSR output reflecting the saved choice before first paint", () => {
     expect(
       prepareRegionAttributes({

@@ -70,6 +70,25 @@ export interface PrepareSavedChoiceScriptOptions {
 // preference, which requires some default of its own.
 const themeOmissionSentinel = " ";
 
+// Foundation finishes an older synchronous listener loop after a nested write,
+// so a payload is meaningful only while it still matches current storage.
+const latestStorage = (storage: ValueStorage): ValueStorage => ({
+  available: storage.available,
+  get: storage.get,
+  id: storage.id,
+  kind: storage.kind,
+  readsOnServer: storage.readsOnServer,
+  remove: storage.remove,
+  script: storage.script,
+  set: storage.set,
+  subscribe: (listener) =>
+    storage.subscribe((value) => {
+      if (value === storage.get()) {
+        listener(value);
+      }
+    }),
+});
+
 const checkThemeValues = (values: readonly string[]): void => {
   for (const value of values) {
     if (value.trim().length === 0) {
@@ -105,11 +124,13 @@ const createDefaultThemePreference = (
 const createOmissionThemePreference = (
   config: RegionThemePreferenceConfig
 ): RegionThemePreference => {
+  const storage =
+    config.storage === undefined ? undefined : latestStorage(config.storage);
   const inner = createPreference({
     attribute: regionAttributes.theme,
     defaultValue: themeOmissionSentinel,
     global: config.global,
-    storage: config.storage,
+    storage,
     values: [themeOmissionSentinel, ...config.values],
   });
   const expose = (value: string): string | undefined =>
@@ -120,8 +141,7 @@ const createOmissionThemePreference = (
   let exposed: { readonly value: string | undefined } = {
     value: expose(witnessed.value),
   };
-  let clearDepth = 0;
-  let reentrantTheme: string | undefined;
+  let choiceWrites = 0;
   const get = (): { readonly value: string | undefined } => {
     const current = inner.get();
 
@@ -150,42 +170,37 @@ const createOmissionThemePreference = (
       if (value !== undefined) {
         const changed = inner.set(value);
 
-        if (clearDepth > 0 && changed) {
-          reentrantTheme = value;
+        if (changed) {
+          choiceWrites += 1;
         }
 
         return changed;
       }
 
-      // Storage is removed before the synchronous omission notice; the
-      // underlying preference then resumes omission after a reentrant
-      // listener returns, so the last replacement is selected again.
-      clearDepth += 1;
-      let changed = false;
+      const hadChoice = get().value !== undefined;
+      const writesBeforeClear = choiceWrites;
 
-      try {
-        inner.storage?.remove();
-        changed = inner.set(themeOmissionSentinel, {
+      const removed = inner.storage?.remove() ?? false;
+      const storedAfterClear = removed ? inner.storage?.get() : null;
+      const replacementCommitted =
+        storedAfterClear !== null &&
+        storedAfterClear !== undefined &&
+        config.values.includes(storedAfterClear);
+
+      if (choiceWrites === writesBeforeClear && !replacementCommitted) {
+        inner.set(themeOmissionSentinel, {
           reason: "storage-sync",
         });
-      } finally {
-        clearDepth -= 1;
       }
 
-      if (reentrantTheme !== undefined) {
-        const replacement = reentrantTheme;
-        reentrantTheme = undefined;
-        inner.set(replacement, { reason: "storage-sync" });
-
-        return true;
-      }
-
-      return changed;
+      return hadChoice || get().value !== undefined;
     },
     storage: inner.storage,
     subscribe: (listener) =>
       inner.subscribe((state) => {
-        listener({ value: expose(state.value) });
+        if (state.value === inner.get().value) {
+          listener({ value: expose(state.value) });
+        }
       }),
     values: config.values,
   };

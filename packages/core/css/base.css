@@ -111,8 +111,20 @@
     min-inline-size: var(--md-sys-touch-target-minimum);
   }
 
-  /* Minimum sizes do not apply to a non-replaced inline anchor's box. */
-  [data-ui-m3e]:where(a[href]) {
+  /* Minimum sizes do not apply to a non-replaced inline box. */
+  [data-ui-m3e]:where(
+      a[href],
+      [role="button"],
+      [role="checkbox"],
+      [role="link"],
+      [role="menuitem"],
+      [role="option"],
+      [role="radio"],
+      [role="slider"],
+      [role="switch"],
+      [role="tab"],
+      [role="textbox"]
+    ):where(:not([hidden])) {
     display: inline-block;
   }
 }

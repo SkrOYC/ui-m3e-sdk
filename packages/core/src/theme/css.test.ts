@@ -24,6 +24,9 @@ const createTarget = () => {
     attributes,
     properties,
     target: {
+      removeAttribute: (name: string): void => {
+        attributes.delete(name);
+      },
       setAttribute: (name: string, value: string): void => {
         attributes.set(name, value);
       },
@@ -175,6 +178,16 @@ describe("runtime theme application", () => {
       siblingPropertyCount: 0,
       system: "4px",
     });
+  });
+
+  it("marks runtime application as a genuine boundary rather than inherited repetition", () => {
+    const region = createTarget();
+
+    region.attributes.set("data-ui-m3e-theme-inherited", "true");
+    applyTheme(region.target, themedInput());
+
+    expect(region.attributes.get("data-ui-m3e-theme")).toBe("brand theme");
+    expect(region.attributes.has("data-ui-m3e-theme-inherited")).toBeFalsy();
   });
 
   it("uses the requested contrast level and removes stale owned values on reapplication", () => {

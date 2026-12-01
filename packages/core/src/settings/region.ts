@@ -1,5 +1,6 @@
 import { toLocale } from "@ui-sdk/core";
 
+import { themeInheritedAttribute } from "../theme/boundary.js";
 import {
   asRegionContrast,
   asRegionDensity,
@@ -8,7 +9,7 @@ import {
   asThemeName,
   regionAttributes,
 } from "./attributes.js";
-import { resolveRegionSettings } from "./resolve.js";
+import { resolveRegionSettings, resolvesInheritedTheme } from "./resolve.js";
 import type {
   RegionContrastSetting,
   RegionDensityLevel,
@@ -162,7 +163,8 @@ const regionWriteListeners = new Set<(origin: RegionTargetElement) => void>();
 
 const writeRegionAttributes = (
   target: RegionTargetElement,
-  resolved: ResolvedRegionSettings
+  resolved: ResolvedRegionSettings,
+  inheritedTheme: boolean
 ): void => {
   let changed = false;
   const entries: readonly (readonly [string, string])[] = [
@@ -186,6 +188,16 @@ const writeRegionAttributes = (
     }
   } else if (target.getAttribute(regionAttributes.theme) !== resolved.theme) {
     target.setAttribute(regionAttributes.theme, resolved.theme);
+    changed = true;
+  }
+
+  if (inheritedTheme) {
+    if (target.getAttribute(themeInheritedAttribute) !== "true") {
+      target.setAttribute(themeInheritedAttribute, "true");
+      changed = true;
+    }
+  } else if (target.getAttribute(themeInheritedAttribute) !== null) {
+    target.removeAttribute(themeInheritedAttribute);
     changed = true;
   }
 
@@ -225,14 +237,15 @@ export const applyRegionSettings = (
   target: RegionTargetElement,
   options: ApplyRegionSettingsOptions = {}
 ): ResolvedRegionSettings => {
-  const resolved = resolveRegionSettings({
+  const input = {
     inherited: inheritedSettings(target),
     override: options.override,
     providedThemes: options.providedThemes,
     saved: options.saved,
-  });
+  };
+  const resolved = resolveRegionSettings(input);
 
-  writeRegionAttributes(target, resolved);
+  writeRegionAttributes(target, resolved, resolvesInheritedTheme(input));
 
   return resolved;
 };

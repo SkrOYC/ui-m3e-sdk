@@ -1,3 +1,4 @@
+import { themeInheritedAttribute } from "../theme/boundary.js";
 import type { RegionAttribute } from "./attributes.js";
 import {
   asRegionContrast,
@@ -18,7 +19,7 @@ import type {
 } from "./types.js";
 
 export type RegionAttributeMap = Readonly<
-  Partial<Record<RegionAttribute, string>>
+  Partial<Record<RegionAttribute | typeof themeInheritedAttribute, string>>
 >;
 
 const pickScheme = (
@@ -65,6 +66,12 @@ const pickSavedTheme = (
   return theme;
 };
 
+export const resolvesInheritedTheme = (
+  input: ResolveRegionSettingsInput
+): boolean =>
+  pickTheme(input.override) === undefined &&
+  pickTheme(input.inherited) !== undefined;
+
 export const resolveRegionSettings = (
   input: ResolveRegionSettingsInput = {}
 ): ResolvedRegionSettings => {
@@ -102,7 +109,9 @@ export const prepareRegionAttributes = (
   input: ResolveRegionSettingsInput = {}
 ): RegionAttributeMap => {
   const resolved = resolveRegionSettings(input);
-  const attributes: Partial<Record<RegionAttribute, string>> = {
+  const attributes: Partial<
+    Record<RegionAttribute | typeof themeInheritedAttribute, string>
+  > = {
     [regionAttributes.contrast]: resolved.contrast,
     [regionAttributes.density]: resolved.density,
     [regionAttributes.motion]: resolved.motion,
@@ -111,6 +120,10 @@ export const prepareRegionAttributes = (
 
   if (resolved.theme !== undefined) {
     attributes[regionAttributes.theme] = resolved.theme;
+
+    if (resolvesInheritedTheme(input)) {
+      attributes[themeInheritedAttribute] = "true";
+    }
   }
 
   return attributes;

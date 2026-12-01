@@ -1,0 +1,346 @@
+import {
+  applyRegionSettings,
+  bindRegionSettings,
+  createRegionSettingsPreferences,
+  readRegionSettings,
+  resolveRegionDirection,
+  resolveRegionLocale,
+} from "@ui-m3e-sdk/core/settings";
+import type { RegionTargetElement } from "@ui-m3e-sdk/core/settings";
+import { describe, expect, it } from "vitest";
+
+interface FakeElement {
+  readonly attributes: Map<string, string>;
+  readonly target: RegionTargetElement;
+  readonly children: FakeElement[];
+}
+
+const createElement = (parent?: FakeElement): FakeElement => {
+  const attributes = new Map<string, string>();
+  const children: FakeElement[] = [];
+  const element: FakeElement = {
+    attributes,
+    children,
+    target: {
+      getAttribute: (name: string): string | null =>
+        attributes.get(name) ?? null,
+      parentElement: parent === undefined ? null : parent.target,
+      removeAttribute: (name: string): void => {
+        attributes.delete(name);
+      },
+      setAttribute: (name: string, value: string): void => {
+        attributes.set(name, value);
+      },
+    },
+  };
+
+  parent?.children.push(element);
+
+  return element;
+};
+
+const attributeMap = (element: FakeElement): Record<string, string> =>
+  Object.fromEntries(element.attributes);
+
+const requireValue = <Value>(value: Value | undefined): Value => {
+  if (value === undefined) {
+    throw new Error("expected a value");
+  }
+
+  return value;
+};
+
+describe("region reading", () => {
+  it("reports device-following defaults on a bare element", () => {
+    expect(readRegionSettings(createElement().target)).toStrictEqual({
+      contrast: "auto",
+      density: "0",
+      direction: "ltr",
+      locale: undefined,
+      motion: "auto",
+      scheme: "auto",
+      theme: undefined,
+    });
+  });
+
+  it("merges attributes across nested regions with the nearest winning", () => {
+    const outer = createElement();
+    const middle = createElement(outer);
+    const inner = createElement(middle);
+
+    outer.attributes.set("data-ui-m3e-scheme", "dark");
+    outer.attributes.set("data-ui-m3e-density", "-2");
+    middle.attributes.set("data-ui-m3e-density", "-1");
+    middle.attributes.set("data-ui-m3e-motion", "reduced");
+
+    expect(readRegionSettings(inner.target)).toStrictEqual({
+      contrast: "auto",
+      density: "-1",
+      direction: "ltr",
+      locale: undefined,
+      motion: "reduced",
+      scheme: "dark",
+      theme: undefined,
+    });
+  });
+
+  it("reads region attributes written on any ancestor, not only region roots", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    outer.attributes.set("data-ui-m3e-contrast", "high");
+    inner.attributes.set("data-ui-m3e-contrast", "medium");
+
+    expect(readRegionSettings(inner.target).contrast).toBe("medium");
+    expect(readRegionSettings(outer.target).contrast).toBe("high");
+  });
+
+  it("ignores attribute values outside the contract", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    inner.attributes.set("data-ui-m3e-scheme", "neon");
+    outer.attributes.set("data-ui-m3e-scheme", "dark");
+
+    expect(readRegionSettings(inner.target).scheme).toBe("dark");
+  });
+
+  it("ignores empty and invalid theme attributes", () => {
+    const element = createElement();
+
+    element.attributes.set("data-ui-m3e-theme", "   ");
+
+    expect(readRegionSettings(element.target).theme).toBeUndefined();
+
+    element.attributes.set("data-ui-m3e-theme", "brand");
+
+    expect(readRegionSettings(element.target).theme).toBe("brand");
+  });
+});
+
+describe("direction and locale", () => {
+  it("resolves direction from the nearest explicit dir attribute", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    outer.target.setAttribute("dir", "rtl");
+
+    expect(resolveRegionDirection(inner.target)).toBe("rtl");
+    expect(readRegionSettings(inner.target).direction).toBe("rtl");
+
+    inner.target.setAttribute("dir", "ltr");
+
+    expect(resolveRegionDirection(inner.target)).toBe("ltr");
+  });
+
+  it("treats dir auto as absent and keeps walking", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    outer.target.setAttribute("dir", "rtl");
+    inner.target.setAttribute("dir", "auto");
+
+    expect(resolveRegionDirection(inner.target)).toBe("rtl");
+  });
+
+  it("resolves locale from the nearest non-empty lang attribute", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    expect(resolveRegionLocale(inner.target)).toBeUndefined();
+
+    outer.target.setAttribute("lang", "en-US");
+
+    expect(resolveRegionLocale(inner.target)).toBe("en-US");
+    expect(readRegionSettings(inner.target).locale).toBe("en-US");
+
+    inner.target.setAttribute("lang", "fr-CA");
+
+    expect(resolveRegionLocale(inner.target)).toBe("fr-CA");
+
+    inner.target.setAttribute("lang", "");
+
+    expect(resolveRegionLocale(inner.target)).toBe("en-US");
+  });
+
+  it("canonicalizes locale tags and ignores invalid ones", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    outer.target.setAttribute("lang", "en_us");
+
+    expect(resolveRegionLocale(inner.target)).toBe("en-US");
+
+    inner.target.setAttribute("lang", "not a locale");
+
+    expect(resolveRegionLocale(inner.target)).toBe("en-US");
+  });
+});
+
+describe("region application", () => {
+  it("writes the full effective set on the target", () => {
+    const element = createElement();
+
+    applyRegionSettings(element.target, {
+      override: { scheme: "dark", density: "-2" },
+    });
+
+    expect(attributeMap(element)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-2",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "dark",
+    });
+  });
+
+  it("inherits the effective settings of ancestor regions", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    applyRegionSettings(outer.target, { override: { scheme: "dark" } });
+    applyRegionSettings(inner.target, { override: { density: "-3" } });
+
+    expect(attributeMap(inner)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-3",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "dark",
+    });
+  });
+
+  it("removes the theme attribute when resolution has no theme", () => {
+    const element = createElement();
+
+    applyRegionSettings(element.target, { override: { theme: "brand" } });
+
+    expect(element.attributes.get("data-ui-m3e-theme")).toBe("brand");
+
+    applyRegionSettings(element.target, {});
+
+    expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("returns the resolved settings", () => {
+    const element = createElement();
+
+    expect(
+      applyRegionSettings(element.target, { override: { scheme: "dark" } })
+        .scheme
+    ).toBe("dark");
+  });
+});
+
+describe("region binding", () => {
+  it("applies saved choices from preferences and follows their changes", () => {
+    const element = createElement();
+    const preferences = createRegionSettingsPreferences({
+      density: {},
+      scheme: {},
+    });
+    const scheme = requireValue(preferences.scheme);
+    const density = requireValue(preferences.density);
+    const binding = bindRegionSettings(element.target, { preferences });
+
+    expect(element.attributes.get("data-ui-m3e-scheme")).toBe("auto");
+
+    scheme.set("dark");
+
+    expect(element.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+    expect(element.attributes.get("data-ui-m3e-density")).toBe("0");
+
+    density.set("-2");
+
+    expect(element.attributes.get("data-ui-m3e-density")).toBe("-2");
+
+    binding.unbind();
+    scheme.set("light");
+
+    expect(element.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+  });
+
+  it("keeps the override above the saved choice as both change", () => {
+    const element = createElement();
+    const preferences = createRegionSettingsPreferences({ scheme: {} });
+
+    bindRegionSettings(element.target, {
+      override: { scheme: "light" },
+      preferences,
+    });
+    requireValue(preferences.scheme).set("dark");
+
+    expect(element.attributes.get("data-ui-m3e-scheme")).toBe("light");
+  });
+
+  it("validates a saved theme against the preference values", () => {
+    const element = createElement();
+    const preferences = createRegionSettingsPreferences({
+      theme: { defaultValue: "baseline", values: ["baseline", "brand"] },
+    });
+
+    bindRegionSettings(element.target, { preferences });
+    requireValue(preferences.theme).set("brand");
+
+    expect(element.attributes.get("data-ui-m3e-theme")).toBe("brand");
+  });
+
+  it("propagates ancestor resolution changes to nested bindings", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+    const preferences = createRegionSettingsPreferences({ scheme: {} });
+    const outerBinding = bindRegionSettings(outer.target, {
+      override: { scheme: "light" },
+      preferences,
+    });
+
+    bindRegionSettings(inner.target, { preferences });
+
+    expect(attributeMap(inner)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "0",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "light",
+    });
+
+    requireValue(preferences.scheme).set("dark");
+
+    expect(inner.attributes.get("data-ui-m3e-scheme")).toBe("light");
+
+    outerBinding.update(undefined);
+
+    expect(outer.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+    expect(inner.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+  });
+
+  it("converges nested regions regardless of binding order", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    bindRegionSettings(inner.target, {});
+    bindRegionSettings(outer.target, { override: { scheme: "dark" } });
+
+    expect(inner.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+  });
+
+  it("refreshes after unmanaged ancestor changes", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+    const binding = bindRegionSettings(inner.target, {});
+
+    expect(inner.attributes.get("data-ui-m3e-scheme")).toBe("auto");
+
+    outer.attributes.set("data-ui-m3e-scheme", "dark");
+    binding.refresh();
+
+    expect(inner.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+  });
+
+  it("supports imperative re-application outside bindings", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    bindRegionSettings(inner.target, {});
+    applyRegionSettings(outer.target, { override: { motion: "reduced" } });
+
+    expect(inner.attributes.get("data-ui-m3e-motion")).toBe("reduced");
+  });
+});

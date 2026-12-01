@@ -180,7 +180,10 @@ tickets:
       evidence: "Resolution order holds for every combination of override, saved choice, and Device Preference, including nested regions; SSR output reflects the saved choice before first paint; Width Range and compact Density Level outputs match the design values; locale propagates through the settings surface."
     flows: [apply-a-brand, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/package.json, packages/core/tsdown.config.ts]
+        justification: "Owner-approved support deviation: expose the settings entry and build it as a package subpath."
   - id: MEW-B006
     title: "Building Blocks: springs, shapes, press, ripple, elevation, focus"
     type: Feature

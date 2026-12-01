@@ -9,6 +9,7 @@ export type {
   RegionSettingsDimensionConfig,
   RegionSettingsPreferences,
   RegionSettingsPreferencesConfig,
+  RegionThemePreference,
   RegionThemePreferenceConfig,
 } from "./preferences.js";
 export {

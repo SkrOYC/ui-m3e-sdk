@@ -43,7 +43,9 @@ export interface RegionSettings extends ResolvedRegionSettings {
 }
 
 export interface ResolveRegionSettingsInput {
-  readonly inherited?: ResolvedRegionSettings;
+  // Inherited carries only attributes ancestors actually carry: a dimension
+  // an ancestor never set stays absent so the saved choice still applies.
+  readonly inherited?: RegionSettingsInput;
   readonly override?: RegionSettingsInput;
   readonly saved?: RegionSettingsInput;
   readonly providedThemes?: readonly string[];

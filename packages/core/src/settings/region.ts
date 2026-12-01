@@ -33,9 +33,11 @@ export interface RegionTargetElement extends RegionElementLike {
 
 export interface RegionPreferenceChannel {
   readonly values: readonly string[];
-  readonly get: () => { readonly value: string };
+  // The value is undefined when the dimension has no choice yet, which only
+  // a Theme without a configured default can be.
+  readonly get: () => { readonly value: string | undefined };
   readonly subscribe: (
-    listener: (state: { readonly value: string }) => void
+    listener: (state: { readonly value: string | undefined }) => void
   ) => () => void;
 }
 
@@ -72,8 +74,11 @@ interface ChainInspection {
 }
 
 const asDirection = (value: string | null): RegionDirection | undefined => {
-  if (value === "ltr" || value === "rtl") {
-    return value;
+  // The dir attribute is case-insensitive in HTML, so "RTL" is as explicit as "rtl".
+  const lowered = value?.toLowerCase();
+
+  if (lowered === "ltr" || lowered === "rtl") {
+    return lowered;
   }
 
   return undefined;
@@ -191,16 +196,29 @@ const writeRegionAttributes = (
   }
 };
 
+// Inherited resolution inspects the ancestors' own attributes only. Reading
+// them through readRegionSettings would synthesize the device-following
+// defaults for ancestors that carry nothing — ordinary html, body, and
+// application shell elements — and those invented values would then win over
+// the saved choice, so no saved preference would ever reach a nested region.
 const inheritedSettings = (
   target: RegionElementLike
-): ResolvedRegionSettings | undefined => {
+): RegionSettingsInput | undefined => {
   const parent = target.parentElement;
 
   if (parent === null) {
     return undefined;
   }
 
-  return readRegionSettings(parent);
+  const inspection = inspectChain(parent);
+
+  return {
+    contrast: inspection.contrast,
+    density: inspection.density,
+    motion: inspection.motion,
+    scheme: inspection.scheme,
+    theme: inspection.theme,
+  };
 };
 
 export const applyRegionSettings = (

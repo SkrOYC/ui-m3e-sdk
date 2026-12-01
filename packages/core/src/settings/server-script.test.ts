@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 interface FakeScriptTarget {
   readonly attributes: Map<string, string>;
+  readonly removeAttribute: (name: string) => void;
   readonly setAttribute: (name: string, value: string) => void;
 }
 
@@ -20,6 +21,9 @@ const createScriptTarget = (): FakeScriptTarget => {
 
   return {
     attributes,
+    removeAttribute: (name: string): void => {
+      attributes.delete(name);
+    },
     setAttribute: (name: string, value: string): void => {
       attributes.set(name, value);
     },
@@ -219,6 +223,118 @@ describe("inline script execution", () => {
   });
 });
 
+const omissionPreferences = () =>
+  createRegionSettingsPreferences({
+    theme: {
+      storage: createLocalStorage("m3e-test-theme"),
+      values: ["brand"],
+    },
+  });
+
+describe("inline script execution without a default theme", () => {
+  it("leaves the theme attribute absent when nothing is saved", () => {
+    const script = requireScript(
+      prepareSavedChoiceScript(omissionPreferences())
+    );
+    const { region } = runInlineScript(script);
+
+    expect(region.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("writes the saved theme choice and nothing else", () => {
+    const script = requireScript(
+      prepareSavedChoiceScript(omissionPreferences())
+    );
+    const { region } = runInlineScript(script, {
+      local: { "m3e-test-theme": "brand" },
+    });
+
+    expect(region.attributes.get("data-ui-m3e-theme")).toBe("brand");
+  });
+
+  it("removes the attribute when the saved value is no longer provided", () => {
+    const script = requireScript(
+      prepareSavedChoiceScript(omissionPreferences())
+    );
+    const { region } = runInlineScript(script, {
+      local: { "m3e-test-theme": "removed-brand" },
+    });
+
+    expect(region.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("clears a stale theme attribute the server render left behind", () => {
+    const script = requireScript(
+      prepareSavedChoiceScript(omissionPreferences())
+    );
+    const region = createScriptTarget();
+    const documentElement = createScriptTarget();
+    region.attributes.set("data-ui-m3e-theme", "brand");
+
+    vm.runInNewContext(script, {
+      document: {
+        cookie: "",
+        currentScript: { parentElement: region },
+        documentElement,
+      },
+      localStorage: storageArea({}),
+      sessionStorage: storageArea({}),
+      window: {},
+    });
+
+    expect(region.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("combines with the other dimensions in one self-executing script", () => {
+    const preferences = createRegionSettingsPreferences({
+      scheme: { storage: createLocalStorage("m3e-test-scheme") },
+      theme: {
+        storage: createLocalStorage("m3e-test-theme"),
+        values: ["brand"],
+      },
+    });
+    const script = requireScript(prepareSavedChoiceScript(preferences));
+    const { region } = runInlineScript(script, {
+      local: { "m3e-test-scheme": "dark", "m3e-test-theme": "brand" },
+    });
+
+    expect(region.attributes.get("data-ui-m3e-scheme")).toBe("dark");
+    expect(region.attributes.get("data-ui-m3e-theme")).toBe("brand");
+  });
+
+  it("reads a cookie-saved theme when area storage is absent", () => {
+    const preferences = createRegionSettingsPreferences({
+      theme: {
+        storage: createCookieStorage("m3e-test-theme"),
+        values: ["brand"],
+      },
+    });
+    const script = requireScript(prepareSavedChoiceScript(preferences));
+    const { region } = runInlineScript(script, {
+      cookie: "m3e-test-theme=brand",
+    });
+
+    expect(region.attributes.get("data-ui-m3e-theme")).toBe("brand");
+  });
+
+  it("writes a global theme on the document element", () => {
+    const preferences = createRegionSettingsPreferences({
+      theme: {
+        global: true,
+        storage: createLocalStorage("m3e-test-theme"),
+        values: ["brand"],
+      },
+    });
+    const script = requireScript(prepareSavedChoiceScript(preferences));
+    const { documentElement, region } = runInlineScript(script, {
+      local: { "m3e-test-theme": "brand" },
+    });
+
+    expect(documentElement.attributes.get("data-ui-m3e-theme")).toBe("brand");
+    expect(region.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+});
+
 describe("server render with a saved choice", () => {
   it("reflects a cookie-saved choice in the rendered attributes", () => {
     const storage = createCookieStorage("m3e-test-scheme", {
@@ -255,6 +371,40 @@ describe("server render with a saved choice", () => {
     });
 
     expect(preferences.scheme?.initialState.value).toBe("auto");
+  });
+
+  it("omits the theme attribute on the server until a choice exists", () => {
+    const storage = createCookieStorage("m3e-test-theme", { cookie: "" });
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage, values: ["brand"] },
+    });
+
+    expect(preferences.theme?.initialState.value).toBeUndefined();
+
+    const attributes = prepareRegionAttributes({
+      providedThemes: preferences.theme?.values,
+      saved: { theme: preferences.theme?.initialState.value },
+    });
+
+    expect("data-ui-m3e-theme" in attributes).toBeFalsy();
+  });
+
+  it("reflects a cookie-saved theme on the server without a default", () => {
+    const storage = createCookieStorage("m3e-test-theme", {
+      cookie: "m3e-test-theme=brand",
+    });
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage, values: ["brand"] },
+    });
+
+    expect(preferences.theme?.initialState.value).toBe("brand");
+
+    const attributes = prepareRegionAttributes({
+      providedThemes: preferences.theme?.values,
+      saved: { theme: preferences.theme?.initialState.value },
+    });
+
+    expect(attributes["data-ui-m3e-theme"]).toBe("brand");
   });
 
   it("keeps the application override above the cookie-saved choice", () => {

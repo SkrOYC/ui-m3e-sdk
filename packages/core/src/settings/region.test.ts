@@ -133,6 +133,19 @@ describe("direction and locale", () => {
     expect(resolveRegionDirection(inner.target)).toBe("ltr");
   });
 
+  it("reads uppercase dir values as their lowercase form", () => {
+    const outer = createElement();
+    const inner = createElement(outer);
+
+    outer.target.setAttribute("dir", "RTL");
+
+    expect(resolveRegionDirection(inner.target)).toBe("rtl");
+
+    inner.target.setAttribute("dir", "LTR");
+
+    expect(resolveRegionDirection(inner.target)).toBe("ltr");
+  });
+
   it("treats dir auto as absent and keeps walking", () => {
     const outer = createElement();
     const inner = createElement(outer);
@@ -205,6 +218,43 @@ describe("region application", () => {
       "data-ui-m3e-density": "-3",
       "data-ui-m3e-motion": "auto",
       "data-ui-m3e-scheme": "dark",
+    });
+  });
+
+  it("applies the saved choice through ordinary html, body, and app ancestors", () => {
+    const html = createElement();
+    const body = createElement(html);
+    const app = createElement(body);
+    const region = createElement(app);
+
+    applyRegionSettings(region.target, {
+      saved: { density: "-2", scheme: "dark" },
+    });
+
+    expect(attributeMap(region)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-2",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "dark",
+    });
+  });
+
+  it("keeps explicit ancestor attributes above the saved choice", () => {
+    const html = createElement();
+    const body = createElement(html);
+    const app = createElement(body);
+    const region = createElement(app);
+
+    body.attributes.set("data-ui-m3e-scheme", "light");
+    applyRegionSettings(region.target, {
+      saved: { density: "-2", scheme: "dark" },
+    });
+
+    expect(attributeMap(region)).toStrictEqual({
+      "data-ui-m3e-contrast": "auto",
+      "data-ui-m3e-density": "-2",
+      "data-ui-m3e-motion": "auto",
+      "data-ui-m3e-scheme": "light",
     });
   });
 
@@ -281,6 +331,40 @@ describe("region binding", () => {
     requireValue(preferences.theme).set("brand");
 
     expect(element.attributes.get("data-ui-m3e-theme")).toBe("brand");
+  });
+
+  it("omits the theme attribute until a choice exists when no default is configured", () => {
+    const element = createElement();
+    const preferences = createRegionSettingsPreferences({
+      theme: { values: ["brand"] },
+    });
+    const theme = requireValue(preferences.theme);
+
+    expect(theme.initialState.value).toBeUndefined();
+    expect(theme.get().value).toBeUndefined();
+
+    bindRegionSettings(element.target, { preferences });
+
+    expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+
+    theme.set("brand");
+
+    expect(element.attributes.get("data-ui-m3e-theme")).toBe("brand");
+
+    theme.set(undefined);
+
+    expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("keeps the region theme attribute absent on a fresh load without a default", () => {
+    const element = createElement();
+    const preferences = createRegionSettingsPreferences({
+      theme: { values: ["brand"] },
+    });
+
+    bindRegionSettings(element.target, { preferences });
+
+    expect(readRegionSettings(element.target).theme).toBeUndefined();
   });
 
   it("propagates ancestor resolution changes to nested bindings", () => {

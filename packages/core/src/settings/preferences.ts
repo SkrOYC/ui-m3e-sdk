@@ -23,7 +23,12 @@ export interface RegionSettingsDimensionConfig {
 
 export interface RegionThemePreferenceConfig extends RegionSettingsDimensionConfig {
   readonly values: readonly string[];
-  readonly defaultValue: string;
+  // Omitting the default gives the Theme dimension omission semantics: until
+  // a person chooses, no theme attribute appears anywhere — not in the server
+  // render, not from the inline script, not from a client binding — and the
+  // baseline Theme (CAP-065) applies. A default instead names the Theme
+  // everyone starts with, written consistently by all three.
+  readonly defaultValue?: string;
 }
 
 export interface RegionSettingsPreferencesConfig {
@@ -34,8 +39,22 @@ export interface RegionSettingsPreferencesConfig {
   readonly density?: RegionSettingsDimensionConfig;
 }
 
+export interface RegionThemePreference {
+  readonly attribute: `data-${string}`;
+  readonly global: boolean;
+  readonly values: readonly string[];
+  readonly defaultValue: string | undefined;
+  readonly storage: ValueStorage | undefined;
+  readonly initialState: { readonly value: string | undefined };
+  readonly get: () => { readonly value: string | undefined };
+  readonly set: (value: string | undefined) => boolean;
+  readonly subscribe: (
+    listener: (state: { readonly value: string | undefined }) => void
+  ) => () => void;
+}
+
 export interface RegionSettingsPreferences {
-  readonly theme?: Preference;
+  readonly theme?: RegionThemePreference;
   readonly scheme?: Preference<RegionSchemeSetting>;
   readonly contrast?: Preference<RegionContrastSetting>;
   readonly motion?: Preference<RegionMotionSetting>;
@@ -46,6 +65,98 @@ export interface PrepareSavedChoiceScriptOptions {
   readonly excluding?: readonly RegionSettingsDimension[];
 }
 
+// A blank string can never be a Theme name — asThemeName rejects whitespace
+// everywhere — so it safely marks "no choice" inside the underlying
+// preference, which requires some default of its own.
+const themeOmissionSentinel = " ";
+
+const checkThemeValues = (values: readonly string[]): void => {
+  for (const value of values) {
+    if (value.trim().length === 0) {
+      throw new Error("A Theme name cannot be empty or whitespace.");
+    }
+  }
+};
+
+const createDefaultThemePreference = (
+  config: RegionThemePreferenceConfig & { readonly defaultValue: string }
+): RegionThemePreference => {
+  const inner = createPreference({
+    attribute: regionAttributes.theme,
+    defaultValue: config.defaultValue,
+    global: config.global,
+    storage: config.storage,
+    values: config.values,
+  });
+
+  return {
+    attribute: inner.attribute,
+    defaultValue: inner.defaultValue,
+    get: inner.get,
+    global: inner.global,
+    initialState: inner.initialState,
+    set: (value) => inner.set(value ?? inner.defaultValue),
+    storage: inner.storage,
+    subscribe: inner.subscribe,
+    values: inner.values,
+  };
+};
+
+const createOmissionThemePreference = (
+  config: RegionThemePreferenceConfig
+): RegionThemePreference => {
+  const inner = createPreference({
+    attribute: regionAttributes.theme,
+    defaultValue: themeOmissionSentinel,
+    global: config.global,
+    storage: config.storage,
+    values: [themeOmissionSentinel, ...config.values],
+  });
+  const expose = (value: string): string | undefined =>
+    value === themeOmissionSentinel ? undefined : value;
+  // The mapped state is memoized on the underlying state object, which the
+  // preference itself keeps stable until the value changes.
+  let witnessed: { readonly value: string } = inner.get();
+  let exposed: { readonly value: string | undefined } = {
+    value: expose(witnessed.value),
+  };
+  const get = (): { readonly value: string | undefined } => {
+    const current = inner.get();
+
+    if (current !== witnessed) {
+      witnessed = current;
+      exposed = { value: expose(current.value) };
+    }
+
+    return exposed;
+  };
+
+  return {
+    attribute: inner.attribute,
+    defaultValue: undefined,
+    get,
+    global: inner.global,
+    initialState: { value: expose(inner.initialState.value) },
+    set: (value) => {
+      if (value !== undefined) {
+        return inner.set(value);
+      }
+
+      const changed = inner.set(themeOmissionSentinel);
+      // Clearing the choice removes the stored value rather than keeping the sentinel.
+      inner.storage?.remove();
+
+      return changed;
+    },
+    storage: inner.storage,
+    subscribe: (listener) =>
+      inner.subscribe((state) => {
+        listener({ value: expose(state.value) });
+      }),
+    values: config.values,
+  };
+};
+
 export const createRegionSettingsPreferences = (
   config: RegionSettingsPreferencesConfig
 ): RegionSettingsPreferences => {
@@ -54,7 +165,7 @@ export const createRegionSettingsPreferences = (
     density?: Preference<RegionDensityLevel>;
     motion?: Preference<RegionMotionSetting>;
     scheme?: Preference<RegionSchemeSetting>;
-    theme?: Preference;
+    theme?: RegionThemePreference;
   } = {};
 
   if (config.scheme !== undefined) {
@@ -98,16 +209,40 @@ export const createRegionSettingsPreferences = (
   }
 
   if (config.theme !== undefined) {
-    preferences.theme = createPreference({
-      attribute: regionAttributes.theme,
-      defaultValue: config.theme.defaultValue,
-      global: config.theme.global,
-      storage: config.theme.storage,
-      values: config.theme.values,
-    });
+    checkThemeValues(config.theme.values);
+    preferences.theme =
+      config.theme.defaultValue === undefined
+        ? createOmissionThemePreference(config.theme)
+        : createDefaultThemePreference({
+            ...config.theme,
+            defaultValue: config.theme.defaultValue,
+          });
   }
 
   return preferences;
+};
+
+// The inline script strings embedded here run before first paint with nothing
+// but parser globals, matching the Foundation Library's own generated script.
+const scriptLiteral = (value: unknown): string =>
+  JSON.stringify(value).replaceAll("<", "\\u003c");
+
+// With omission semantics the script writes the attribute only when a valid
+// choice is saved and removes it otherwise, so the pre-hydration DOM matches
+// the server render, which omits the attribute unless a cookie saved one.
+const themeOmissionScript = (theme: RegionThemePreference): string => {
+  const { storage } = theme;
+
+  if (storage === undefined) {
+    return "";
+  }
+
+  const read =
+    storage.kind === "cookie"
+      ? `var m=("; "+document.cookie).split("; "+encodeURIComponent(${scriptLiteral(storage.id)})+"=");if(m.length>1)s=decodeURIComponent(m[1].split(";")[0]);`
+      : `s=${storage.kind === "local" ? "localStorage" : "sessionStorage"}.getItem(${scriptLiteral(storage.id)});`;
+
+  return `(function(){try{var t=document.currentScript,e=t&&t.parentElement,o=${theme.global ? "document.documentElement" : "e"};if(!o)return;var s=null;${read}var v=${scriptLiteral([...theme.values])},a=${scriptLiteral(theme.attribute)};if(s!==null&&v.indexOf(s)>-1)o.setAttribute(a,s);else o.removeAttribute(a)}catch(n){}})()`;
 };
 
 export const prepareSavedChoiceScript = (
@@ -116,9 +251,9 @@ export const prepareSavedChoiceScript = (
 ): string | undefined => {
   const excluding = new Set<RegionSettingsDimension>(options.excluding);
   const managed: PreferenceLike[] = [];
+  let omissionScript = "";
 
   for (const dimension of [
-    "theme",
     "scheme",
     "contrast",
     "motion",
@@ -131,9 +266,44 @@ export const prepareSavedChoiceScript = (
     }
   }
 
-  if (managed.length === 0) {
+  const { theme } = preferences;
+
+  if (theme !== undefined && !excluding.has("theme")) {
+    const { defaultValue } = theme;
+
+    if (defaultValue === undefined) {
+      omissionScript = themeOmissionScript(theme);
+    } else {
+      // With a default the value is never undefined at runtime; the fallbacks
+      // only reconcile the wider omission-aware type with PreferenceLike.
+      managed.push({
+        attribute: theme.attribute,
+        defaultValue,
+        get: () => ({ value: theme.get().value ?? defaultValue }),
+        global: theme.global,
+        initialState: { value: theme.initialState.value ?? defaultValue },
+        storage: theme.storage,
+        subscribe: theme.subscribe,
+        values: theme.values,
+      });
+    }
+  }
+
+  const parts: string[] = [];
+
+  if (managed.length > 0) {
+    parts.push(preferencesScript(managed));
+  }
+
+  if (omissionScript.length > 0) {
+    parts.push(omissionScript);
+  }
+
+  if (parts.length === 0) {
     return undefined;
   }
 
-  return preferencesScript(managed);
+  // Self-executing scripts must be separated: without the semicolon the second
+  // opening parenthesis would parse as a call of the first script's result.
+  return parts.join(";");
 };

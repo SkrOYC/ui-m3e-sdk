@@ -157,7 +157,7 @@ tickets:
       constraints: [NFC-02, NFC-03]
     flows: [apply-a-brand, adopt-gradually]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-B005
     title: "Region settings, width, density, and locale plumbing"
     type: Feature

@@ -28,6 +28,10 @@
     "./diagnostics": {
       "types": "./dist/diagnostics/index.d.ts",
       "import": "./dist/diagnostics/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "import": "./dist/theme/index.js"
     }
   },
   "scripts": {
@@ -35,6 +39,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@material/material-color-utilities": "catalog:",
     "@ui-sdk/core": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"

@@ -1,0 +1,188 @@
+import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
+import { themeColorRoles } from "./baseline.generated.js";
+import type { Theme, ThemeContrastLevel } from "./types.js";
+import { requireHexColor, requireSafeCssCustomValue } from "./validation.js";
+
+export interface ThemeRegionTarget {
+  readonly style: {
+    readonly removeProperty: (name: string) => void;
+    readonly setProperty: (name: string, value: string) => void;
+  };
+  readonly setAttribute: (name: string, value: string) => void;
+}
+
+export interface ApplyThemeOptions {
+  readonly contrastLevel?: ThemeContrastLevel;
+}
+
+interface CssDeclaration {
+  readonly name: string;
+  readonly value: string;
+}
+
+const appliedThemeProperties = new WeakMap<object, ReadonlySet<string>>();
+const systemColorPrefix = "--md-sys-color-";
+const colorRoleSet: ReadonlySet<string> = new Set(themeColorRoles);
+
+const escapeCssString = (value: string): string => {
+  const escaped: string[] = [];
+
+  for (const character of value) {
+    const codePoint = character.codePointAt(0) ?? 0;
+
+    if (character === "\\" || character === '"') {
+      escaped.push(`\\${character}`);
+    } else if (codePoint < 0x20 || codePoint === 0x7f) {
+      escaped.push(`\\${codePoint.toString(16)} `);
+    } else {
+      escaped.push(character);
+    }
+  }
+
+  return `"${escaped.join("")}"`;
+};
+
+const colorCustomProperties = (
+  theme: Theme,
+  contrastLevel: ThemeContrastLevel
+): readonly CssDeclaration[] =>
+  themeColorRoles.map((role) => {
+    const light = requireHexColor(
+      theme.colors[contrastLevel].light[role],
+      `theme color ${role} light`
+    );
+    const dark = requireHexColor(
+      theme.colors[contrastLevel].dark[role],
+      `theme color ${role} dark`
+    );
+
+    return {
+      name: `--md-sys-color-${role}`,
+      value: `light-dark(${light}, ${dark})`,
+    };
+  });
+
+const nonColorCustomProperties = (theme: Theme): readonly CssDeclaration[] => {
+  const declarations: CssDeclaration[] = [];
+
+  for (const [name, value] of Object.entries(theme.system).toSorted(
+    ([first], [second]) => first.localeCompare(second)
+  )) {
+    if (value === undefined) {
+      continue;
+    }
+
+    const colorRole = name.startsWith(systemColorPrefix)
+      ? name.slice(systemColorPrefix.length)
+      : undefined;
+
+    if (colorRole !== undefined && colorRoleSet.has(colorRole)) {
+      continue;
+    }
+
+    declarations.push({
+      name,
+      value: requireSafeCssCustomValue(value, name),
+    });
+  }
+
+  for (const [name, value] of Object.entries(theme.components).toSorted(
+    ([first], [second]) => first.localeCompare(second)
+  )) {
+    if (value === undefined) {
+      continue;
+    }
+
+    declarations.push({
+      name,
+      value: requireSafeCssCustomValue(value, name),
+    });
+  }
+
+  return declarations;
+};
+
+const renderDeclarations = (declarations: readonly CssDeclaration[]): string =>
+  declarations
+    .map((declaration) => `  ${declaration.name}: ${declaration.value};`)
+    .join("\n");
+
+const renderRule = (
+  selector: string,
+  declarations: readonly CssDeclaration[],
+  leadingDeclarations: readonly CssDeclaration[] = []
+): string =>
+  `${selector} {\n${renderDeclarations([
+    ...leadingDeclarations,
+    ...declarations,
+  ])}\n}`;
+
+export const prepareThemeCss = (theme: Theme): string => {
+  const themeSelector = `[${uiM3eAttributePrefix}-theme=${escapeCssString(
+    theme.name
+  )}]`;
+  const contrastAttribute = `${uiM3eAttributePrefix}-contrast`;
+  const standardDeclarations = [
+    ...colorCustomProperties(theme, "standard"),
+    ...nonColorCustomProperties(theme),
+  ];
+  const colorScheme: CssDeclaration = {
+    name: "color-scheme",
+    value: "light dark",
+  };
+  const rules = [
+    renderRule(themeSelector, standardDeclarations, [colorScheme]),
+  ];
+
+  for (const contrastLevel of ["medium", "high"] as const) {
+    rules.push(
+      renderRule(
+        `${themeSelector}[${contrastAttribute}=${escapeCssString(contrastLevel)}]`,
+        colorCustomProperties(theme, contrastLevel)
+      )
+    );
+  }
+
+  const automaticHighContrastRule = renderRule(
+    `${themeSelector}[${contrastAttribute}="auto"]`,
+    colorCustomProperties(theme, "high")
+  )
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+  rules.push(
+    `@media (prefers-contrast: more) {\n${automaticHighContrastRule}\n}`
+  );
+
+  return `${rules.join("\n\n")}\n`;
+};
+
+export const applyTheme = (
+  region: ThemeRegionTarget,
+  theme: Theme,
+  options: ApplyThemeOptions = {}
+): void => {
+  const contrastLevel = options.contrastLevel ?? "standard";
+  const declarations = [
+    ...colorCustomProperties(theme, contrastLevel),
+    ...nonColorCustomProperties(theme),
+    { name: "color-scheme", value: "light dark" },
+  ];
+  const nextNames = new Set(
+    declarations.map((declaration) => declaration.name)
+  );
+  const previousNames = appliedThemeProperties.get(region) ?? new Set<string>();
+
+  for (const name of previousNames) {
+    if (!nextNames.has(name)) {
+      region.style.removeProperty(name);
+    }
+  }
+
+  for (const declaration of declarations) {
+    region.style.setProperty(declaration.name, declaration.value);
+  }
+
+  region.setAttribute(`${uiM3eAttributePrefix}-theme`, theme.name);
+  appliedThemeProperties.set(region, nextNames);
+};

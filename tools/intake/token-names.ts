@@ -242,3 +242,17 @@ export const inferTokenValueType = (
   tokenTypeRules.find((rule) =>
     rule.matches(objectName, property, declaredType, name)
   )?.type ?? "number";
+
+const resolvedKindTypes: Readonly<Record<string, TokenValueType>> = {
+  color: "color",
+  "corner-size": "corner-size",
+  "cubic-bezier": "easing",
+  dimension: "dimension",
+  "rounded-shape": "shape",
+  "shape-constant": "shape",
+  "text-style": "typography",
+};
+
+export const tokenValueTypeForResolvedKind = (
+  kind: string
+): TokenValueType | null => resolvedKindTypes[kind] ?? null;

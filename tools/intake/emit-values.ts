@@ -13,6 +13,7 @@ import {
   canonicalTokenName,
   customPropertyName,
   inferTokenValueType,
+  tokenValueTypeForResolvedKind,
   typedTokenName,
   tokenFamily,
 } from "./token-names.ts";
@@ -566,6 +567,76 @@ const attachResolvedReferences = (tokens: readonly TokenDraft[]): void => {
   }
 };
 
+// Kotlin declarations without an explicit type annotation fall back to
+// "number" in rule-based inference, so tokens holding shape, dimension, or
+// corner-size values are retyped here from the resolved value, following
+// references to the target token's type.
+const refineInferredTypes = (tokens: readonly TokenDraft[]): void => {
+  const byName = new Map<string, TokenDraft>();
+
+  for (const token of tokens) {
+    byName.set(token.name, token);
+  }
+
+  const memo = new Map<string, TokenValueType>();
+  const inProgress = new Set<string>();
+
+  const typeForValue = (value: unknown): TokenValueType => {
+    if (!isRecordValue(value) || typeof value.kind !== "string") {
+      return "number";
+    }
+
+    if (value.kind === "reference" && typeof value.target === "string") {
+      const target = byName.get(value.target);
+
+      return target === undefined ? "number" : typeForToken(target);
+    }
+
+    if (value.kind === "elvis") {
+      for (const branch of [value.value, value.fallback]) {
+        const branchType = typeForValue(branch);
+
+        if (branchType !== "number") {
+          return branchType;
+        }
+      }
+
+      return "number";
+    }
+
+    return tokenValueTypeForResolvedKind(value.kind) ?? "number";
+  };
+
+  const typeForToken = (token: TokenDraft): TokenValueType => {
+    if (token.type !== "number") {
+      return token.type;
+    }
+
+    const remembered = memo.get(token.name);
+
+    if (remembered !== undefined) {
+      return remembered;
+    }
+
+    if (inProgress.has(token.name)) {
+      return token.type;
+    }
+
+    inProgress.add(token.name);
+    const refined = typeForValue(token.value);
+    inProgress.delete(token.name);
+    memo.set(token.name, refined);
+    return refined;
+  };
+
+  for (const token of tokens) {
+    token.type = typeForToken(token);
+  }
+};
+
+const isRecordValue = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 const sortedTokens = (tokens: readonly TokenDraft[]): TokenDraft[] =>
   [...tokens].toSorted((first, second) =>
     compareStrings(first.name, second.name)
@@ -612,6 +683,7 @@ export const emitIntakeArtifacts = (
   const allTokens = [...reference, ...system, ...component, ...supplemental];
 
   attachResolvedReferences(allTokens);
+  refineInferredTypes(allTokens);
 
   for (const token of supplemental) {
     let target = component;

@@ -260,6 +260,34 @@ const sourceChecksumMessages = (
   return messages;
 };
 
+const structuralDiffMessages = (
+  artifactPath: string,
+  savedBytes: Buffer,
+  generatedContent: string
+): string[] => {
+  let saved: unknown;
+  let generated: unknown;
+
+  try {
+    saved = JSON.parse(savedBytes.toString("utf-8"));
+    generated = JSON.parse(generatedContent);
+  } catch {
+    return [
+      `${artifactPath}: byte content differs and saved JSON cannot be parsed`,
+    ];
+  }
+
+  const diffPaths = jsonDiffPaths(saved, generated, "");
+
+  if (diffPaths.length === 0) {
+    return [
+      `${artifactPath}: byte content differs but both parse to identical JSON (whitespace or formatting difference)`,
+    ];
+  }
+
+  return [`${artifactPath}: JSON content differs at ${diffPaths.join(", ")}`];
+};
+
 const artifactDiffMessages = (
   artifact: IntakeArtifact,
   savedBytes: Buffer,
@@ -272,16 +300,26 @@ const artifactDiffMessages = (
   }
 
   if (artifact.path === "sources.json") {
-    return sourceChecksumMessages(savedBytes, source);
+    const checksumMessages = sourceChecksumMessages(savedBytes, source);
+
+    if (checksumMessages.length > 0) {
+      return checksumMessages;
+    }
+
+    return structuralDiffMessages(artifact.path, savedBytes, artifact.content);
   }
 
   if (artifact.path.endsWith("tokens.json")) {
     try {
-      return tokenDiffMessages(
+      const tokenMessages = tokenDiffMessages(
         artifact.path,
         JSON.parse(savedBytes.toString("utf-8")),
         JSON.parse(artifact.content)
       );
+
+      if (tokenMessages.length > 0) {
+        return tokenMessages;
+      }
     } catch {
       return [
         `${artifact.path}: byte content differs and saved JSON cannot be parsed`,
@@ -289,7 +327,7 @@ const artifactDiffMessages = (
     }
   }
 
-  return [`${artifact.path}: byte content differs`];
+  return structuralDiffMessages(artifact.path, savedBytes, artifact.content);
 };
 
 export const checkIntakeArtifacts = async (

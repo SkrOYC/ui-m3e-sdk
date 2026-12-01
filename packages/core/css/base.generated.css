@@ -9,7 +9,7 @@
    top-start, top-end, bottom-end, bottom-start order. */
 
 [data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
-[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited])) {
+[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited="true"])) {
   --md-ref-palette-black: #000000;
   --md-ref-palette-error0: #000000;
   --md-ref-palette-error10: #410e0b;

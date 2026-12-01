@@ -7,7 +7,7 @@ import {
   resolveRegionLocale,
 } from "@ui-m3e-sdk/core/settings";
 import type { RegionTargetElement } from "@ui-m3e-sdk/core/settings";
-import type { ValueStorage } from "@ui-sdk/core";
+import type { StorageScriptOptions, ValueStorage } from "@ui-sdk/core";
 import { describe, expect, it } from "vitest";
 
 interface FakeElement {
@@ -124,6 +124,60 @@ const createSynchronizedStorages = () => {
     second: createStorage(),
   };
 };
+
+class ReceiverBackedStorage implements ValueStorage {
+  readonly id = "m3e-receiver-backed-theme";
+  readonly kind = "local" as const;
+  readonly readsOnServer = false;
+  readonly #available = true;
+  readonly #listeners = new Set<(value: string | null) => void>();
+  #saved: string | null;
+  readonly #scriptPrefix = "receiver";
+
+  constructor(saved: string | null = null) {
+    this.#saved = saved;
+  }
+
+  available(): boolean {
+    return this.#available;
+  }
+
+  get(): string | null {
+    return this.#saved;
+  }
+
+  remove(): boolean {
+    this.#write(null);
+
+    return true;
+  }
+
+  script(options: StorageScriptOptions): string {
+    return `${this.#scriptPrefix}:${options.attribute}`;
+  }
+
+  set(value: string): boolean {
+    this.#write(value);
+
+    return true;
+  }
+
+  subscribe(listener: (value: string | null) => void): () => void {
+    this.#listeners.add(listener);
+
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  }
+
+  #write(value: string | null): void {
+    this.#saved = value;
+
+    for (const listener of this.#listeners) {
+      listener(value);
+    }
+  }
+}
 
 describe("region reading", () => {
   it("reports device-following defaults on a bare element", () => {
@@ -453,6 +507,60 @@ describe("region binding", () => {
     theme.set(undefined);
 
     expect(element.attributes.has("data-ui-m3e-theme")).toBeFalsy();
+  });
+
+  it("delegates omission storage callbacks to receiver-backed implementations", () => {
+    const storage = new ReceiverBackedStorage("brand");
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage, values: ["brand"] },
+    });
+    const theme = requireValue(preferences.theme);
+    const seen: (string | undefined)[] = [];
+    const initialValue = theme.initialState.value;
+    const lazyValue = theme.get().value;
+    const unsubscribe = theme.subscribe((state) => {
+      seen.push(state.value);
+    });
+    const restoredValue = theme.get().value;
+    const firstClear = theme.set(undefined);
+    const clearedValue = theme.get().value;
+    const storageAfterClear = storage.get();
+    const rewrite = theme.set("brand");
+    const rewrittenValue = theme.get().value;
+    const secondClear = theme.set(undefined);
+
+    unsubscribe();
+
+    expect({
+      available: theme.storage?.available(),
+      clearedValue,
+      firstClear,
+      initialValue,
+      lazyValue,
+      restoredValue,
+      rewrite,
+      rewrittenValue,
+      script: theme.storage?.script({
+        attribute: theme.attribute,
+        values: theme.values,
+      }),
+      secondClear,
+      seen,
+      storageAfterClear,
+    }).toStrictEqual({
+      available: true,
+      clearedValue: undefined,
+      firstClear: true,
+      initialValue: undefined,
+      lazyValue: "brand",
+      restoredValue: "brand",
+      rewrite: true,
+      rewrittenValue: "brand",
+      script: "receiver:data-ui-m3e-theme",
+      secondClear: true,
+      seen: ["brand", undefined, "brand", undefined],
+      storageAfterClear: null,
+    });
   });
 
   it("never writes the omission sentinel to storage when clearing a choice", () => {

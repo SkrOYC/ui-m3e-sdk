@@ -1,5 +1,7 @@
+import { prepareRegionAttributes } from "@ui-m3e-sdk/core/settings";
 import {
   applyTheme,
+  baselineTheme,
   createTheme,
   prepareThemeCss,
 } from "@ui-m3e-sdk/core/theme";
@@ -188,6 +190,27 @@ describe("runtime theme application", () => {
 
     expect(region.attributes.get("data-ui-m3e-theme")).toBe("brand theme");
     expect(region.attributes.has("data-ui-m3e-theme-inherited")).toBeFalsy();
+  });
+
+  it("neutralizes a serialized inherited marker without requiring removeAttribute", () => {
+    const region = createTarget();
+    const target = {
+      setAttribute: region.target.setAttribute,
+      style: region.target.style,
+    };
+
+    for (const [name, value] of Object.entries(
+      prepareRegionAttributes({ inherited: { theme: "outer" } })
+    )) {
+      target.setAttribute(name, value);
+    }
+
+    expect(region.attributes.get("data-ui-m3e-theme-inherited")).toBe("true");
+
+    applyTheme(target, baselineTheme);
+
+    expect(region.attributes.get("data-ui-m3e-theme")).toBe("baseline");
+    expect(region.attributes.get("data-ui-m3e-theme-inherited")).toBe("false");
   });
 
   it("uses the requested contrast level and removes stale owned values on reapplication", () => {

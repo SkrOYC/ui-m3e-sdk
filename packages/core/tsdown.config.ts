@@ -2,11 +2,17 @@ import { defineConfig } from "tsdown";
 import type { UserConfig } from "tsdown";
 
 const config: UserConfig = defineConfig({
-  entry: "src/index.ts",
+  entry: {
+    index: "src/index.ts",
+    "diagnostics/index": "src/diagnostics/index.ts",
+    "diagnostics/report-development": "src/diagnostics/report-development.ts",
+    "diagnostics/report-noop": "src/diagnostics/report-noop.ts",
+  },
   format: "esm",
   platform: "neutral",
   unbundle: true,
   fixedExtension: false,
+  deps: { neverBundle: ["#report"] },
   dts: { generator: "oxc" },
 });
 

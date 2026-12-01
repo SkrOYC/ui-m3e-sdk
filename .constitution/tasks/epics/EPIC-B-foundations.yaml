@@ -219,3 +219,27 @@ tickets:
     flows: [one-design-language, adopt-gradually, apply-a-brand, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
     status: planned
+decisions:
+  - id: OD-07
+    question: "Which graphics-shapes source is the Material Reference for golden shape vectors?"
+    blocks: [MEW-B002, MEW-B006]
+    options:
+      - name: "Use the published graphics-shapes 1.0.1 source"
+        pros:
+          - "Matches the dependency Compose Material3 1.5.0 declares at the pinned commit and in its published POM, so vectors measure the behavior Material3 1.5.0 actually consumes."
+          - "The pinned 1.0.1 sources artifact is immutable and available from Maven, preserving reproducible reference truth."
+        cons:
+          - "Does not follow the stack file's literal wording that the graphics-shapes source comes from the same androidx commit, so the spec needs a corrective patch."
+      - name: "Use in-tree graphics-shapes at the pinned androidx commit"
+        pros:
+          - "Follows the stack file's literal wording and keeps every androidx input at one commit."
+        cons:
+          - "At the pinned commit the in-tree graphics-shapes version is 1.2.0-alpha01 while Compose Material3 declares 1.0.1, so the vectors would measure different/future shape behavior rather than Material3 1.5.0 behavior."
+    recommendation: "Use the published graphics-shapes 1.0.1 source"
+    closure: ruling
+    ruler: owner
+    interim:
+      assumption: "MEW-B002 uses the immutable published androidx.graphics:graphics-shapes 1.0.1 sources for graphics-shape behavior, while still using the pinned androidx commit for Compose Material3 token files and MaterialShapes.kt."
+      applied_by: [reference/shapes, packages/core/src/blocks]
+    status: proposed
+    asked: { date: "2026-11-30", in: EPIC-B }

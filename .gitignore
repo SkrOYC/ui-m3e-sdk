@@ -12,6 +12,9 @@ devenv.local.yaml
 # Worktrees
 .worktrees/
 
+# Devin CLI local state
+.devin/
+
 # Dependencies
 node_modules/
 

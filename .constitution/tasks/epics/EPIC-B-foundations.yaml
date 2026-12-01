@@ -227,7 +227,10 @@ tickets:
       evidence: "The base stylesheet passes the repository CSS check with zero literal design values outside generated sections and every selector marker-first and unlayered; the media queries, RTL, forced-colors, density, and touch-target rules are present; a description module missing a required field fails typechecking, and an adapter dropping a declared option fails the compile-time parity check."
     flows: [one-design-language, adopt-gradually, apply-a-brand, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/package.json, packages/core/tsdown.config.ts, tools/lint/css-checker.ts]
+        justification: "Owner-approved support deviation: expose and build the descriptions and stylesheet entries, and keep lint prefix enforcement synchronized with the canonical runtime prefix."
 decisions:
   - id: OD-07
     question: "Which graphics-shapes source is the Material Reference for golden shape vectors?"

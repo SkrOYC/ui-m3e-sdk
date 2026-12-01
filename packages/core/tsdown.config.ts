@@ -10,6 +10,7 @@ const config: UserConfig = defineConfig({
     "theme/index": "src/theme/index.ts",
     "settings/index": "src/settings/index.ts",
     "blocks/index": "src/blocks/index.ts",
+    "descriptions/index": "src/descriptions/index.ts",
   },
   format: "esm",
   platform: "neutral",

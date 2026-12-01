@@ -59,7 +59,7 @@ describe("base.generated.css artifact", () => {
       "[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),"
     );
     expect(constantsPrelude).toContain(
-      "[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited]))"
+      '[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme-inherited="true"]))'
     );
     expect(constantsPrelude).not.toContain("[data-ui-m3e-motion]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-density]");

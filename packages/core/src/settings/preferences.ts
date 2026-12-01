@@ -73,14 +73,14 @@ const themeOmissionSentinel = " ";
 // Foundation finishes an older synchronous listener loop after a nested write,
 // so a payload is meaningful only while it still matches current storage.
 const latestStorage = (storage: ValueStorage): ValueStorage => ({
-  available: storage.available,
-  get: storage.get,
+  available: () => storage.available(),
+  get: () => storage.get(),
   id: storage.id,
   kind: storage.kind,
   readsOnServer: storage.readsOnServer,
-  remove: storage.remove,
-  script: storage.script,
-  set: storage.set,
+  remove: () => storage.remove(),
+  script: (options) => storage.script(options),
+  set: (value) => storage.set(value),
   subscribe: (listener) =>
     storage.subscribe((value) => {
       if (value === storage.get()) {

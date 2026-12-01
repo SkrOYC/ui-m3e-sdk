@@ -185,6 +185,12 @@ export const applyTheme = (
   }
 
   region.setAttribute(`${uiM3eAttributePrefix}-theme`, theme.name);
-  region.removeAttribute?.(themeInheritedAttribute);
+
+  if (region.removeAttribute === undefined) {
+    region.setAttribute(themeInheritedAttribute, "false");
+  } else {
+    region.removeAttribute(themeInheritedAttribute);
+  }
+
   appliedThemeProperties.set(region, nextNames);
 };

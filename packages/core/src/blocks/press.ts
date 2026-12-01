@@ -75,6 +75,7 @@ interface PressEventLike {
   readonly clientX?: number;
   readonly clientY?: number;
   readonly key?: string;
+  readonly pointerId?: number;
   readonly repeat?: boolean;
 }
 
@@ -125,6 +126,11 @@ export interface PressBinding {
 
 const isActivationKey = (key: string | undefined): boolean =>
   key === " " || key === "Spacebar" || key === "Enter";
+
+const pointerKey = (event: PressEventLike): string =>
+  typeof event.pointerId === "number"
+    ? `pointer:${String(event.pointerId)}`
+    : "pointer";
 
 export const bindPress = (
   target: PressTarget,
@@ -185,12 +191,12 @@ export const bindPress = (
       return;
     }
 
-    active.add("pointer");
+    active.add(pointerKey(event));
     ripple(event, "pointer");
     update();
   };
-  const pointerEnd = (): void => {
-    if (!active.delete("pointer")) {
+  const pointerEnd = (event: PressEventLike): void => {
+    if (!active.delete(pointerKey(event))) {
       return;
     }
 

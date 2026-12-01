@@ -2,15 +2,14 @@
    Regenerate with: node packages/core/src/theme/generate-base-css.ts
    Pinned Material Reference commit 919e948eaa351c590e7e6fc89d4014fad7a6e78c, aggregate bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381. */
 
-/* Reference and system constants are scoped to theme and scheme regions
-   only: a nested partial region carrying motion, density, or contrast
-   inherits them instead of redeclaring over an ancestor Theme. A scheme
-   region inside a Theme subtree inherits the Theme as well, while a
-   Theme element stays self-contained. Shape tuples are in logical
+/* Reference and system constants are scoped to scheme regions outside a
+   Theme and to the outermost Theme boundary: a nested partial region
+   inherits them even when it repeats the inherited Theme attribute as
+   part of its full effective settings. Shape tuples are in logical
    top-start, top-end, bottom-end, bottom-start order. */
 
 [data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),
-[data-ui-m3e-theme] {
+[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme] *)) {
   --md-ref-palette-black: #000000;
   --md-ref-palette-error0: #000000;
   --md-ref-palette-error10: #410e0b;

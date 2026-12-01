@@ -58,7 +58,9 @@ describe("base.generated.css artifact", () => {
     expect(constantsPrelude).toContain(
       "[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *),"
     );
-    expect(constantsPrelude).toContain("[data-ui-m3e-theme]");
+    expect(constantsPrelude).toContain(
+      "[data-ui-m3e-theme]:where(:not([data-ui-m3e-theme] *))"
+    );
     expect(constantsPrelude).not.toContain("[data-ui-m3e-motion]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-density]");
     expect(constantsPrelude).not.toContain("[data-ui-m3e-contrast]");
@@ -157,15 +159,19 @@ describe("authored base.css cascade", () => {
     ).toBeTruthy();
   });
 
-  it("centers the coarse-pointer overlay through the direction sign", () => {
-    // Logical inset-inline-start measures from the right in RTL while
-    // translate percentages are physical, so the centering correction must
-    // carry the direction sign or the overlay lands a full width off.
-    expect(authoredCss).toContain(
-      "translate: calc(-50% * var(--ui-m3e-direction-sign)) -50%;"
+  it("reserves the coarse-pointer target minimum in layout without an overlay", () => {
+    const [, coarseCascade] = authoredCss.split("@media (any-pointer: coarse)");
+
+    expect(coarseCascade).toBeDefined();
+    expect(coarseCascade).toContain(
+      "min-block-size: var(--md-sys-touch-target-minimum);"
     );
-    expect(authoredCss).toContain(
-      "[data-ui-m3e]:dir(rtl) {\n  --ui-m3e-direction-sign: -1;"
+    expect(coarseCascade).toContain(
+      "min-inline-size: var(--md-sys-touch-target-minimum);"
     );
+    expect(coarseCascade).toContain("[data-ui-m3e]:where(a[href])");
+    expect(coarseCascade).not.toContain("::after");
+    expect(coarseCascade).not.toContain("position: absolute");
+    expect(authoredCss).not.toContain("--ui-m3e-direction-sign");
   });
 });

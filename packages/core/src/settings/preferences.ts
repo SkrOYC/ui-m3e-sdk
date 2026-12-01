@@ -120,6 +120,8 @@ const createOmissionThemePreference = (
   let exposed: { readonly value: string | undefined } = {
     value: expose(witnessed.value),
   };
+  let clearDepth = 0;
+  let reentrantTheme: string | undefined;
   const get = (): { readonly value: string | undefined } => {
     const current = inner.get();
 
@@ -146,17 +148,37 @@ const createOmissionThemePreference = (
       }
 
       if (value !== undefined) {
-        return inner.set(value);
+        const changed = inner.set(value);
+
+        if (clearDepth > 0 && changed) {
+          reentrantTheme = value;
+        }
+
+        return changed;
       }
 
-      // Clearing the choice removes the stored value rather than keeping the
-      // sentinel. The storage-sync reason keeps the underlying preference
-      // from writing the sentinel first: an imperative change saves, and the
-      // storage contract notifies subscribers synchronously on every write.
-      const changed = inner.set(themeOmissionSentinel, {
-        reason: "storage-sync",
-      });
-      inner.storage?.remove();
+      // Storage is removed before the synchronous omission notice; the
+      // underlying preference then resumes omission after a reentrant
+      // listener returns, so the last replacement is selected again.
+      clearDepth += 1;
+      let changed = false;
+
+      try {
+        inner.storage?.remove();
+        changed = inner.set(themeOmissionSentinel, {
+          reason: "storage-sync",
+        });
+      } finally {
+        clearDepth -= 1;
+      }
+
+      if (reentrantTheme !== undefined) {
+        const replacement = reentrantTheme;
+        reentrantTheme = undefined;
+        inner.set(replacement, { reason: "storage-sync" });
+
+        return true;
+      }
 
       return changed;
     },

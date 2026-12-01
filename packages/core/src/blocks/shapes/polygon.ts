@@ -39,8 +39,15 @@ export const sampleCubicsAsPolygon = (
   return points;
 };
 
+const cssPercentage = (value: number): string =>
+  String(Math.round(value * 100 * 10 ** 3) / 10 ** 3);
+
+// CSS polygon() coordinates are <length-percentage> values; the normalized
+// 0..1 shape space maps onto percentages of the reference box.
 export const polygonCss = (points: readonly ShapePoint[]): string =>
-  `polygon(${points.map((point) => `${point.x} ${point.y}`).join(", ")})`;
+  `polygon(${points
+    .map((point) => `${cssPercentage(point.x)}% ${cssPercentage(point.y)}%`)
+    .join(", ")})`;
 
 export interface MorphPolygonKeyframe {
   readonly easing: string;
@@ -66,7 +73,10 @@ export const createMorphPolygonKeyframes = (
 
   for (let frame = 0; frame < frameCount; frame += 1) {
     const offset = frame / (frameCount - 1);
-    const points = sampleCubicsAsPolygon(morph.asCubics(offset), options);
+    // ADR-0005: reduced motion removes movement and keeps fades, so the morph
+    // jumps to its endpoint immediately instead of animating the shape.
+    const progress = motion === "reduced" ? 1 : offset;
+    const points = sampleCubicsAsPolygon(morph.asCubics(progress), options);
     frames.push({
       easing,
       offset,

@@ -89,6 +89,35 @@ describe("press building block", () => {
     binding.unbind();
   });
 
+  it("notifies press changes only when the pressed state flips", () => {
+    const target = new FakeTarget();
+    const motion = { setPressed: vi.fn<(pressed: boolean) => void>() };
+    const changes: boolean[] = [];
+    const binding = bindPress(target, {
+      motion,
+      onPressChange: (pressed) => {
+        changes.push(pressed);
+      },
+    });
+
+    target.dispatch("keydown", { key: "Enter" });
+    target.dispatch("keydown", { key: " " });
+    target.dispatch("pointerdown", { button: 0 });
+    expect(changes).toStrictEqual([true]);
+    target.dispatch("keyup", { key: "Enter" });
+    target.dispatch("keyup", { key: " " });
+    expect(changes).toStrictEqual([true]);
+    binding.release();
+    expect(changes).toStrictEqual([true]);
+    target.dispatch("pointerup", {});
+    expect(changes).toStrictEqual([true, false]);
+    binding.release();
+    expect(changes).toStrictEqual([true, false]);
+    expect(motion.setPressed).toHaveBeenCalledTimes(2);
+    binding.unbind();
+    expect(changes).toStrictEqual([true, false]);
+  });
+
   it("observes exact pointer-origin fractions and keyboard center origin", () => {
     const target = new FakeTarget();
     const origins: RippleOrigin[] = [];

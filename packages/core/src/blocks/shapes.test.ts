@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 
 import {
+  cornerRounding,
   createMorph,
   createMorphPolygonKeyframes,
+  createRoundedPolygon,
   materialShapeNames,
   materialShapes,
+  polygonCss,
   sampleSpringLinear,
   motionSprings,
   precomputedMorphSequences,
@@ -206,6 +209,38 @@ describe("material shape building blocks", () => {
     expect(frames[0]?.polygon.startsWith("polygon(")).toBeTruthy();
   });
 
+  it("emits valid CSS length-percentage polygon coordinates", () => {
+    const morph = createMorph(materialShapes.Circle, materialShapes.SoftBurst);
+    const coordinate = "-?\\d+(?:\\.\\d+)?%";
+    const pair = new RegExp(`^${coordinate} ${coordinate}$`, "u");
+    const frames = createMorphPolygonKeyframes(morph, { frameCount: 4 });
+
+    for (const frame of frames) {
+      expect(frame.polygon.startsWith("polygon(")).toBeTruthy();
+      expect(frame.polygon.endsWith(")")).toBeTruthy();
+
+      const pairs = frame.polygon.slice("polygon(".length, -1).split(", ");
+
+      expect(pairs).toHaveLength(frame.points.length);
+
+      for (const value of pairs) {
+        expect(value).toMatch(pair);
+      }
+    }
+
+    expect(polygonCss([{ x: 0.5, y: 1 }])).toBe("polygon(50% 100%)");
+    expect(polygonCss([{ x: -0.25, y: 0 }])).toBe("polygon(-25% 0%)");
+  });
+
+  it("keeps polygon bounds negative when every coordinate is negative", () => {
+    const polygon = createRoundedPolygon([-4, -4, -2, -4, -2, -2, -4, -2], {
+      rounding: cornerRounding(0),
+    });
+
+    expect(polygon.calculateBounds()).toStrictEqual([-4, -4, -2, -2]);
+    expect(polygon.calculateBounds(false)[2]).toBeLessThan(0);
+  });
+
   it("ships build-time equal-point polygons for the pinned fixed morph sequences", () => {
     const indeterminate = precomputedMorphSequences.find(
       (sequence) => sequence.name === "indeterminate"
@@ -233,14 +268,20 @@ describe("material shape building blocks", () => {
     expect(determinate?.morphs[0]?.end).toBe("SoftBurst");
   });
 
-  it("uses immediate linear keyframes for reduced-motion morphs", () => {
+  it("removes shape movement for reduced-motion morphs", () => {
     const morph = createMorph(materialShapes.Circle, materialShapes.SoftBurst);
-    const frames = createMorphPolygonKeyframes(morph, {
+    const reduced = createMorphPolygonKeyframes(morph, {
       easing: "spring",
       motion: "reduced",
     });
+    const full = createMorphPolygonKeyframes(morph, { easing: "spring" });
 
-    expect(frames.every((frame) => frame.easing === "linear")).toBeTruthy();
-    expect(frames[0]?.polygon).not.toBe(frames.at(-1)?.polygon);
+    expect(reduced.every((frame) => frame.easing === "linear")).toBeTruthy();
+
+    // ADR-0005: reduced motion keeps fades but never animates the shape, so
+    // every keyframe already sits at the morph endpoint.
+    expect(new Set(reduced.map((frame) => frame.polygon)).size).toBe(1);
+    expect(reduced[0]?.polygon).toBe(full.at(-1)?.polygon);
+    expect(full[0]?.polygon).not.toBe(full.at(-1)?.polygon);
   });
 });

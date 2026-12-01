@@ -186,7 +186,7 @@ export const sampleSpringLinear = (
   const distance = to - from;
 
   if (Math.abs(distance) < 1e-9) {
-    return { css: "linear", durationSeconds: 0, samples: [0, 1] };
+    return { css: "linear(0 0%, 1 100%)", durationSeconds: 0, samples: [0, 1] };
   }
 
   const solver = createSpring(parameters, from - to, 0);
@@ -200,17 +200,32 @@ export const sampleSpringLinear = (
     });
   const step = options.sampleStepSeconds ?? 1 / 120;
   const precision = options.precision ?? 4;
+
+  if (!(duration > 0) || !(step > 0)) {
+    return { css: "linear(0 0%, 1 100%)", durationSeconds: 0, samples: [0, 1] };
+  }
+
   const samples: number[] = [];
   const stops: string[] = [];
 
-  for (let time = 0; time < duration; time += step) {
+  // Each stop carries its exact percentage of the duration: the samples are
+  // not evenly spaced once the endpoint is appended, so implicit CSS stop
+  // timing would misplace every value.
+  for (let index = 0; index * step < duration; index += 1) {
+    const time = index * step;
+    const percentage = Number(rounded((time / duration) * 100, 4));
+
+    if (percentage >= 100) {
+      break;
+    }
+
     const progress = 1 + solver.position(time) / distance;
     samples.push(progress);
-    stops.push(rounded(progress, precision));
+    stops.push(`${rounded(progress, precision)} ${String(percentage)}%`);
   }
 
   samples.push(1);
-  stops.push("1");
+  stops.push("1 100%");
 
   return {
     css: `linear(${stops.join(", ")})`,

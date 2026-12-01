@@ -80,6 +80,7 @@ interface PressEventLike {
 
 export interface PressSpring {
   readonly setPressed: (pressed: boolean) => void;
+  readonly setReducedMotion: (reducedMotion: boolean) => void;
   readonly snapshot: () => VelocitySpringSnapshot;
 }
 
@@ -104,6 +105,7 @@ export const createPressSpring = (options: PressSpringOptions): PressSpring => {
     setPressed: (pressed) => {
       spring.setTarget(pressed ? options.pressedValue : options.restValue);
     },
+    setReducedMotion: spring.setReducedMotion,
     snapshot: spring.snapshot,
   };
 };
@@ -157,8 +159,16 @@ export const bindPress = (
     );
   };
 
+  let notified = false;
+
   const update = (): void => {
     const pressed = active.size > 0;
+
+    if (pressed === notified) {
+      return;
+    }
+
+    notified = pressed;
 
     if (pressed) {
       target.setAttribute(pressAttribute, "");

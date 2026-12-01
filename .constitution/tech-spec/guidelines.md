@@ -24,7 +24,7 @@ verification_commands:
   - name: other
     label: reference-drift
     command: "pnpm intake:check"
-    exists: false
+    exists: true
     owner: MEW-B001
   - name: test
     label: browsers
@@ -62,30 +62,30 @@ layout:
     purpose: Workspace packages and the version catalog
   - path: reference
     purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)"
-    exists: false
+    exists: true
   - path: tools
     purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
   - path: packages/core/src/theme
     purpose: Theme generation and contrast checks (BND-02)
-    exists: false
+    exists: true
   - path: packages/core/src/settings
     purpose: Region settings and saved choice (BND-03)
-    exists: false
+    exists: true
   - path: packages/core/css
     purpose: Component stylesheets and custom properties (BND-04)
-    exists: false
+    exists: true
   - path: packages/core/src/blocks
     purpose: Building Blocks and the shape math (BND-05)
-    exists: false
+    exists: true
   - path: packages/core/src/descriptions
     purpose: One description per component (BND-06)
-    exists: false
+    exists: true
   - path: packages/core/src/behaviors
     purpose: Behavior for Material-only components (BND-12)
     exists: false
   - path: packages/core/src/diagnostics
     purpose: Report catalog and development reporter (BND-11)
-    exists: false
+    exists: true
   - path: packages/svelte
     purpose: Svelte adapter (BND-07)
   - path: packages/react

@@ -17,12 +17,6 @@ interface BlockContext {
   readonly style: boolean;
 }
 
-interface GeneratedSection {
-  readonly end: number;
-  readonly name: string;
-  readonly start: number;
-}
-
 const hiddenTextPattern =
   /\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/gu;
 const whitespacePattern = /\S/u;
@@ -39,8 +33,6 @@ const colorFunctionPattern =
 const designLengthPattern =
   /(?<![-\w])(?<amount>-?(?:\d+(?:\.\d+)?|\.\d+))(?:px|rem|em)\b/giu;
 const urlBodyStartPattern = /(?<![-\w])url\(/giu;
-const generatedMarkerPattern =
-  /\/\*\s*ui-m3e:generated\s+(?<action>start|end)\s+(?<name>[-a-z\d]+)\s*\*\//gu;
 
 const positionAt = (source: string, index: number) => {
   const before = source.slice(0, index);
@@ -61,77 +53,6 @@ const diagnosticAt = (
 
   return { column: position.column, line: position.line, message, path };
 };
-
-const generatedSections = (
-  source: string,
-  path: string,
-  diagnostics: CssDiagnostic[]
-): readonly GeneratedSection[] => {
-  const sections: GeneratedSection[] = [];
-  const open = new Map<string, number>();
-
-  for (const match of source.matchAll(generatedMarkerPattern)) {
-    const action = match.groups?.action;
-    const name = match.groups?.name ?? "";
-
-    if (action === "start") {
-      if (open.size > 0) {
-        diagnostics.push(
-          diagnosticAt(
-            source,
-            path,
-            match.index,
-            "generated sections must not nest"
-          )
-        );
-      } else {
-        open.set(name, match.index);
-      }
-
-      continue;
-    }
-
-    const start = open.get(name);
-
-    if (start === undefined) {
-      diagnostics.push(
-        diagnosticAt(
-          source,
-          path,
-          match.index,
-          `generated section "${name}" ends without a matching start`
-        )
-      );
-      continue;
-    }
-
-    open.delete(name);
-    sections.push({
-      end: match.index + match[0].length,
-      name,
-      start,
-    });
-  }
-
-  for (const [name, start] of open) {
-    diagnostics.push(
-      diagnosticAt(
-        source,
-        path,
-        start,
-        `generated section "${name}" starts without a matching end`
-      )
-    );
-  }
-
-  return sections;
-};
-
-const inGeneratedSection = (
-  sections: readonly GeneratedSection[],
-  index: number
-): boolean =>
-  sections.some((section) => index >= section.start && index < section.end);
 
 const maskCss = (source: string): string =>
   source.replaceAll(hiddenTextPattern, (text) =>
@@ -339,8 +260,7 @@ const literalDiagnostics = (
   source: string,
   path: string,
   value: string,
-  valueStart: number,
-  generated: readonly GeneratedSection[]
+  valueStart: number
 ): CssDiagnostic[] => {
   const diagnostics: CssDiagnostic[] = [];
   const patterns = [hexColorPattern, colorFunctionPattern, designLengthPattern];
@@ -350,13 +270,11 @@ const literalDiagnostics = (
     for (const match of scanned.matchAll(pattern)) {
       const [literal] = match;
       const amount = match.groups?.amount;
-      const literalStart = valueStart + match.index;
 
       if (
-        inGeneratedSection(generated, literalStart) ||
-        (pattern === designLengthPattern &&
-          typeof amount === "string" &&
-          Number(amount) === 0)
+        pattern === designLengthPattern &&
+        typeof amount === "string" &&
+        Number(amount) === 0
       ) {
         continue;
       }
@@ -365,8 +283,8 @@ const literalDiagnostics = (
         diagnosticAt(
           source,
           path,
-          literalStart,
-          `literal design value "${literal}" is forbidden outside generated sections`
+          valueStart + match.index,
+          `literal design value "${literal}" is forbidden outside generated stylesheets`
         )
       );
     }
@@ -381,8 +299,7 @@ const inspectDeclaration = (
   path: string,
   start: number,
   end: number,
-  diagnostics: CssDiagnostic[],
-  generated: readonly GeneratedSection[]
+  diagnostics: CssDiagnostic[]
 ): void => {
   const first = firstNonWhitespace(masked, start, end);
   const colon = masked.indexOf(":", first);
@@ -398,13 +315,7 @@ const inspectDeclaration = (
   }
 
   diagnostics.push(
-    ...literalDiagnostics(
-      source,
-      path,
-      masked.slice(colon + 1, end),
-      colon + 1,
-      generated
-    )
+    ...literalDiagnostics(source, path, masked.slice(colon + 1, end), colon + 1)
   );
 };
 
@@ -421,19 +332,10 @@ const inspectSegmentEnd = (
   stack: readonly BlockContext[],
   start: number,
   end: number,
-  diagnostics: CssDiagnostic[],
-  generated: readonly GeneratedSection[]
+  diagnostics: CssDiagnostic[]
 ): void => {
   if (stack.at(-1)?.style === true) {
-    inspectDeclaration(
-      source,
-      masked,
-      path,
-      start,
-      end,
-      diagnostics,
-      generated
-    );
+    inspectDeclaration(source, masked, path, start, end, diagnostics);
   }
 };
 
@@ -471,7 +373,6 @@ export const inspectCss = (
   marker: string
 ): CssDiagnostic[] => {
   const diagnostics: CssDiagnostic[] = [];
-  const generated = generatedSections(source, path, diagnostics);
   const masked = maskCss(source);
   const stack: BlockContext[] = [];
   let roundDepth = 0;
@@ -524,8 +425,7 @@ export const inspectCss = (
         stack,
         segmentStart,
         index,
-        diagnostics,
-        generated
+        diagnostics
       );
       segmentStart = index + 1;
       continue;
@@ -554,8 +454,7 @@ export const inspectCss = (
         stack,
         segmentStart,
         index,
-        diagnostics,
-        generated
+        diagnostics
       );
       stack.pop();
       segmentStart = index + 1;

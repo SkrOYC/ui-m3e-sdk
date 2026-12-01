@@ -1,0 +1,132 @@
+// oxlint-disable vitest/max-expects
+import { readFileSync } from "node:fs";
+
+import { baselineTheme } from "@ui-m3e-sdk/core/theme";
+import { describe, expect, it } from "vitest";
+
+import { serializeBaseCss } from "./generate-base-css.js";
+
+const generatedCss = readFileSync(
+  "packages/core/css/base.generated.css",
+  "utf-8"
+);
+const authoredCss = readFileSync("packages/core/css/base.css", "utf-8");
+
+const roleValues = (
+  level: "high" | "medium" | "standard",
+  scheme: "dark" | "light",
+  role: string
+): string => {
+  const values: Readonly<Record<string, string>> =
+    baselineTheme.colors[level][scheme];
+
+  return values[role] ?? "";
+};
+
+const selectorsOf = (css: string): string[] =>
+  [...css.matchAll(/^(?<selector>[^\n{}@/][^\n{}]*)\s*\{/gmu)]
+    .map((match) => match.groups?.selector ?? "")
+    .filter((selector) => selector.trim().length > 0);
+
+describe("base.generated.css artifact", () => {
+  it("is byte-for-byte reproducible through the persistent generator", () => {
+    expect(generatedCss).toBe(serializeBaseCss());
+  });
+
+  it("carries every baseline color role at every contrast level", () => {
+    const roles = Object.keys(baselineTheme.colors.standard.light);
+    const standard =
+      generatedCss.split('[data-ui-m3e-contrast="medium"]')[0] ?? "";
+
+    for (const role of roles) {
+      const declaration = `--md-sys-color-${role}: light-dark(${roleValues("standard", "light", role)}, ${roleValues("standard", "dark", role)});`;
+
+      expect(standard).toContain(declaration);
+
+      for (const level of ["medium", "high"] as const) {
+        expect(generatedCss).toContain(
+          `--md-sys-color-${role}: light-dark(${roleValues(level, "light", role)}, ${roleValues(level, "dark", role)});`
+        );
+      }
+    }
+  });
+
+  it("scopes reference and system constants to theme and scheme regions only", () => {
+    const constantsRule = generatedCss.split("}")[0] ?? "";
+    const constantsPrelude = generatedCss.slice(0, generatedCss.indexOf("{"));
+
+    expect(constantsPrelude).toContain("[data-ui-m3e-scheme],");
+    expect(constantsPrelude).toContain("[data-ui-m3e-theme]");
+    expect(constantsPrelude).not.toContain("[data-ui-m3e-motion]");
+    expect(constantsPrelude).not.toContain("[data-ui-m3e-density]");
+    expect(constantsPrelude).not.toContain("[data-ui-m3e-contrast]");
+    expect(constantsRule).toContain("--md-sys-density-interval: 4px;");
+    expect(constantsRule).toContain("--md-sys-touch-target-minimum: 48px;");
+  });
+
+  it("keeps every selector marker-first and never touches the page root", () => {
+    for (const selector of selectorsOf(generatedCss)) {
+      for (const part of selector.split(",")) {
+        expect(part.trim().startsWith("[data-ui-m3e")).toBeTruthy();
+      }
+    }
+
+    expect(generatedCss).not.toMatch(/(?:^|\s)(?::root|html|body)\b/u);
+    expect(
+      (generatedCss.match(/\{/gu) ?? []).length ===
+        (generatedCss.match(/\}/gu) ?? []).length
+    ).toBeTruthy();
+  });
+});
+
+describe("authored base.css cascade", () => {
+  it("declares color-scheme for scheme regions only", () => {
+    const colorSchemeRules = [
+      ...authoredCss.matchAll(
+        /^(?<selector>[^\n{}@/][^\n{}]*)\s*\{\s*\n\s*color-scheme:/gmu
+      ),
+    ].map((match) => match.groups?.selector ?? "");
+
+    expect(colorSchemeRules.length).toBeGreaterThan(0);
+
+    for (const selector of colorSchemeRules) {
+      expect(selector).toContain("[data-ui-m3e-scheme");
+      expect(selector).not.toContain("[data-ui-m3e-theme]");
+      expect(selector).not.toContain("[data-ui-m3e-contrast]");
+      expect(selector).not.toContain("[data-ui-m3e-motion]");
+      expect(selector).not.toContain("[data-ui-m3e-density]");
+    }
+  });
+
+  it("scopes motion and density wiring to the dimension's own attribute", () => {
+    const motionDefault = /--ui-m3e-motion-easing-default-spatial: var\(/u;
+    const motionRulePrelude = authoredCss.slice(
+      0,
+      authoredCss.search(motionDefault)
+    );
+    const motionSelector = motionRulePrelude.trimEnd().split("\n").at(-1) ?? "";
+
+    expect(motionSelector).toContain("[data-ui-m3e-motion]");
+
+    const densityRule =
+      /\[data-ui-m3e-density\] \{\s*\n\s*--ui-m3e-density-adjustment: 0px;/u;
+
+    expect(authoredCss).toMatch(densityRule);
+
+    for (const [level, multiplier] of [
+      ["-1", -1],
+      ["-2", -2],
+      ["-3", -3],
+    ] as const) {
+      expect(authoredCss).toContain(
+        `[data-ui-m3e-density="${level}"] {\n  --ui-m3e-density-adjustment: calc(var(--md-sys-density-interval) * ${String(multiplier)});`
+      );
+    }
+  });
+
+  it("imports the generated artifact before its authored rules", () => {
+    expect(
+      authoredCss.startsWith('@import "./base.generated.css";')
+    ).toBeTruthy();
+  });
+});

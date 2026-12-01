@@ -163,6 +163,134 @@ describe("component description schema", () => {
       })
     ).toThrow("unavailable value");
   });
+
+  it("rejects empty case lists and cases that misuse parts", () => {
+    const emptyCases = { ...validInput(), cases: [] };
+
+    expect(() =>
+      // @ts-expect-error the tuple type already rejects empty case lists at compile time
+      defineComponentDescription(emptyCases)
+    ).toThrow("cases must not be empty");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        cases: [
+          {
+            name: "invalid",
+            options: { variant: "filled" },
+            parts: { unknown: "Example" },
+          },
+        ],
+      })
+    ).toThrow("undeclared part");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        cases: [
+          {
+            name: "invalid",
+            options: { variant: "filled" },
+            parts: { root: "  " },
+          },
+        ],
+      })
+    ).toThrow("must not be empty");
+  });
+
+  it("rejects duplicate option values and duplicate serialized attribute values", () => {
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        options: [
+          {
+            default: "filled",
+            name: "variant",
+            values: ["filled", "outlined", "filled"],
+          },
+          validInput().options[1],
+        ],
+      })
+    ).toThrow("values must be unique");
+
+    const duplicatedSerialization = validInput();
+
+    expect(() =>
+      defineComponentDescription({
+        ...duplicatedSerialization,
+        attributes: [
+          {
+            attribute: "data-variant",
+            option: "variant",
+            values: [
+              { attribute: "filled", value: "filled" },
+              { attribute: "filled", value: "outlined" },
+            ],
+          },
+          duplicatedSerialization.attributes[1],
+        ],
+      })
+    ).toThrow("serialized values");
+  });
+
+  it("enforces the <component>[-<part>] marker convention", () => {
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        parts: [
+          {
+            marker: "wrong-root",
+            name: "root",
+            root: true,
+            source: "foundation-library",
+          },
+        ],
+      })
+    ).toThrow("root part");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        parts: [
+          validInput().parts[0],
+          {
+            marker: "example-control-wrong",
+            name: "label",
+            source: "library",
+          },
+        ],
+      })
+    ).toThrow("convention");
+
+    expect(() =>
+      defineComponentDescription({
+        ...validInput(),
+        parts: [
+          {
+            marker: "Example-Control",
+            name: "root",
+            root: true,
+            source: "foundation-library",
+          },
+        ],
+      })
+    ).toThrow("kebab-case");
+
+    expect(
+      defineComponentDescription({
+        ...validInput(),
+        parts: [
+          validInput().parts[0],
+          {
+            marker: "example-control-label",
+            name: "label",
+            source: "library",
+          },
+        ],
+      }).parts[1]?.marker
+    ).toBe("example-control-label");
+  });
 });
 
 describe("adapter option parity", () => {
@@ -217,5 +345,26 @@ describe("adapter option parity", () => {
 
     expect(renamedParity).toBeFalsy();
     expect(wrongValueParity).toBeFalsy();
+  });
+
+  it("fails compile-time parity when a required key hides behind undefined", () => {
+    interface RequiredUndefinedAdapterOptions {
+      readonly size: "medium" | "small" | undefined;
+      readonly variant?: "filled" | "outlined";
+    }
+
+    const requiredParity: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      RequiredUndefinedAdapterOptions
+    > = false;
+
+    // @ts-expect-error a required `T | undefined` key is not an optional adapter option
+    const requiredParityCannotPass: AdapterOptionsHaveParity<
+      typeof exampleDescription,
+      RequiredUndefinedAdapterOptions
+    > = true;
+
+    expect(requiredParity).toBeFalsy();
+    expect(requiredParityCannotPass).toBeTruthy();
   });
 });

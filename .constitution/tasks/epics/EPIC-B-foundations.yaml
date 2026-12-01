@@ -267,6 +267,9 @@ closeout:
     - path: tech-spec/adrs/ADR-0004-design-values-and-theme.md
       summary: "Documented the owner-ruled hybrid baseline after measurement proved MCU 2025 cannot reproduce the pinned static Material baseline."
       commit: "4376157"
+    - path: tech-spec/guidelines.md
+      summary: "Aligned verification and layout metadata with the foundation commands and directories delivered by the epic."
+      commit: "2a4fff4"
   changelog_entries:
     - directory: tech-spec
       type: changed
@@ -284,6 +287,9 @@ closeout:
     - "Verify base stylesheet media behavior, density hit areas, and forced colors in the cross-browser conformance harness when MEW-C002 exists."
     - "Component stylesheets must use logical corner sub-tokens rather than passing asymmetric shape tuple shorthands to physical border-radius."
     - "Shape-vector provenance currently includes host-specific JVM/Kotlin version strings; make it host-neutral if non-Linux devenv reproducibility becomes required."
+    - "Nested contrast regions inside a named Theme inherit the Theme colors resolved on the Theme element; per-element contrast re-derivation inside those regions is not expressible by the current prepared-CSS contract."
+    - "Include the bundled Material Color Utilities license or notice in the published package before release verification."
+    - "Evaluate package sideEffects metadata separately before enabling it, because diagnostics initialization and development duplicate/version registration are intentional module effects."
   code_decisions:
     - summary: "Diagnostics use a package imports #report development/default conditional rather than a public export condition, matching the measured SPK-MEW-OD005 mechanism."
       kind: pattern

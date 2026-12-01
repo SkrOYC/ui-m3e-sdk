@@ -144,6 +144,30 @@ describe("press building block", () => {
     binding.unbind();
   });
 
+  it("ends only the pointer that owns an active press", () => {
+    const target = new FakeTarget();
+    const binding = bindPress(target);
+
+    target.dispatch("pointerdown", { button: 0, pointerId: 2 });
+    target.dispatch("pointerleave", { pointerId: 1 });
+    target.dispatch("pointerup", { pointerId: 1 });
+    target.dispatch("pointercancel", { pointerId: 1 });
+    expect(binding.pressed()).toBeTruthy();
+
+    target.dispatch("pointerdown", { button: 0, pointerId: 1 });
+    target.dispatch("pointerup", { pointerId: 2 });
+    expect(binding.pressed()).toBeTruthy();
+
+    target.dispatch("pointerleave", { pointerId: 1 });
+    expect(binding.pressed()).toBeFalsy();
+
+    target.dispatch("pointerdown", { button: 0, pointerId: 2 });
+    expect(binding.pressed()).toBeTruthy();
+    target.dispatch("pointerup", { pointerId: 2 });
+    expect(binding.pressed()).toBeFalsy();
+    binding.unbind();
+  });
+
   it("keeps a keyboard press when the pointer leaves", () => {
     const target = new FakeTarget();
     const binding = bindPress(target);

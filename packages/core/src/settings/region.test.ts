@@ -79,6 +79,56 @@ const createRecordingStorage = () => {
   return { operations, storage };
 };
 
+const notifyStorageListeners = (
+  listeners: ReadonlySet<(value: string | null) => void>,
+  value: string | null
+): void => {
+  for (const listener of listeners) {
+    listener(value);
+  }
+};
+
+const createSynchronizedStorages = () => {
+  let saved: string | null = null;
+  const firstListeners = new Set<(value: string | null) => void>();
+  const secondListeners = new Set<(value: string | null) => void>();
+  const createStorage = (
+    ownListeners: Set<(value: string | null) => void>,
+    peerListeners: Set<(value: string | null) => void>
+  ): ValueStorage => ({
+    available: () => true,
+    get: () => saved,
+    id: "m3e-synchronized-theme",
+    kind: "local",
+    readsOnServer: false,
+    remove: () => {
+      saved = null;
+      notifyStorageListeners(peerListeners, null);
+
+      return true;
+    },
+    script: () => "",
+    set: (value) => {
+      saved = value;
+      notifyStorageListeners(peerListeners, value);
+
+      return true;
+    },
+    subscribe: (listener) => {
+      ownListeners.add(listener);
+
+      return () => {
+        ownListeners.delete(listener);
+      };
+    },
+  });
+
+  return {
+    first: createStorage(firstListeners, secondListeners),
+    second: createStorage(secondListeners, firstListeners),
+  };
+};
+
 describe("region reading", () => {
   it("reports device-following defaults on a bare element", () => {
     expect(readRegionSettings(createElement().target)).toStrictEqual({
@@ -399,6 +449,41 @@ describe("region binding", () => {
       ["set", "brand"],
       ["remove", null],
     ]);
+  });
+
+  it("keeps a reentrant replacement selected while clearing persisted and synchronized", () => {
+    const { first, second } = createSynchronizedStorages();
+    const preferences = createRegionSettingsPreferences({
+      theme: { storage: first, values: ["brand", "replacement"] },
+    });
+    const peerPreferences = createRegionSettingsPreferences({
+      theme: { storage: second, values: ["brand", "replacement"] },
+    });
+    const theme = requireValue(preferences.theme);
+    const peerTheme = requireValue(peerPreferences.theme);
+    let replacementAttempted = false;
+
+    peerTheme.subscribe(() => {});
+    theme.subscribe((state) => {
+      if (state.value === undefined && !replacementAttempted) {
+        replacementAttempted = true;
+        theme.set("replacement");
+      }
+    });
+
+    expect(theme.set("brand")).toBeTruthy();
+    expect(theme.set(undefined)).toBeTruthy();
+    expect({
+      peer: peerTheme.get().value,
+      replacementAttempted,
+      storage: first.get(),
+      value: theme.get().value,
+    }).toStrictEqual({
+      peer: "replacement",
+      replacementAttempted: true,
+      storage: "replacement",
+      value: "replacement",
+    });
   });
 
   it("rejects setting the omission sentinel directly", () => {

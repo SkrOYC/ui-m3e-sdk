@@ -1,29 +1,53 @@
-import type { Dirent } from "node:fs";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import {
+  compareArtifactDirectory,
+  isRecord,
+  isUnknownArray,
+  jsonDiffPaths,
+  structuralJsonDiffMessages,
+  writeArtifactDirectory,
+} from "./artifact-diff.ts";
+import type { CheckMismatch, IntakeArtifact } from "./artifact-diff.ts";
 import { emitIntakeArtifacts } from "./emit-values.ts";
-import type { EmissionResult, IntakeArtifact } from "./emit-values.ts";
+import type { EmissionResult } from "./emit-values.ts";
 import { parseTokenFile } from "./kotlin-token-parser.ts";
 import type { ParsedTokenFile } from "./kotlin-token-parser.ts";
 import { fetchPinnedTokenSource } from "./pinned-source.ts";
 import type { PinnedTokenSource } from "./pinned-source.ts";
+import {
+  checkShapeVectorArtifacts,
+  generateShapeVectorArtifacts,
+  writeShapeVectorArtifacts,
+} from "./shape-vectors.ts";
+import type {
+  ShapeVectorCheckResult,
+  ShapeVectorGeneration,
+} from "./shape-vectors.ts";
 import { readReferenceRegistries } from "./supplement.ts";
 import { buildTokenCorpus } from "./token-corpus.ts";
+
+export type { CheckMismatch, IntakeArtifact } from "./artifact-diff.ts";
 
 export interface IntakeGeneration {
   readonly emission: EmissionResult;
   readonly source: PinnedTokenSource;
 }
 
-export interface CheckMismatch {
-  readonly artifact: string;
-  readonly message: string;
-}
-
 export interface IntakeCheckResult {
   readonly generation: IntakeGeneration;
   readonly mismatches: readonly CheckMismatch[];
+}
+
+export interface CompleteIntakeGeneration {
+  readonly shapes: ShapeVectorGeneration;
+  readonly values: IntakeGeneration;
+}
+
+export interface CompleteIntakeCheckResult {
+  readonly generation: CompleteIntakeGeneration;
+  readonly shapeResult: ShapeVectorCheckResult;
+  readonly valueResult: IntakeCheckResult;
 }
 
 const valuesDirectory = (referenceRoot: string): string =>
@@ -68,78 +92,7 @@ export const writeIntakeArtifacts = async (
   referenceRoot: string,
   artifacts: readonly IntakeArtifact[]
 ): Promise<void> => {
-  const outputDirectory = valuesDirectory(referenceRoot);
-
-  await rm(outputDirectory, { force: true, recursive: true });
-  await mkdir(outputDirectory, { recursive: true });
-
-  await Promise.all(
-    artifacts.map(async (artifact) => {
-      await writeFile(
-        path.join(outputDirectory, artifact.path),
-        artifact.content,
-        "utf-8"
-      );
-    })
-  );
-};
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const isUnknownArray = (value: unknown): value is unknown[] =>
-  Array.isArray(value);
-
-const jsonDiffPaths = (
-  saved: unknown,
-  generated: unknown,
-  currentPath: string
-): string[] => {
-  if (Object.is(saved, generated)) {
-    return [];
-  }
-
-  if (isUnknownArray(saved) && isUnknownArray(generated)) {
-    if (saved.length !== generated.length) {
-      return [`${currentPath}.length`];
-    }
-
-    for (let index = 0; index < saved.length; index += 1) {
-      const nested = jsonDiffPaths(
-        saved[index],
-        generated[index],
-        `${currentPath}[${String(index)}]`
-      );
-
-      if (nested.length > 0) {
-        return nested;
-      }
-    }
-
-    return [];
-  }
-
-  if (isRecord(saved) && isRecord(generated)) {
-    const keys = [
-      ...new Set([...Object.keys(saved), ...Object.keys(generated)]),
-    ].toSorted((first, second) => first.localeCompare(second));
-
-    for (const key of keys) {
-      const nested = jsonDiffPaths(
-        saved[key],
-        generated[key],
-        currentPath === "" ? key : `${currentPath}.${key}`
-      );
-
-      if (nested.length > 0) {
-        return nested;
-      }
-    }
-
-    return [];
-  }
-
-  return [currentPath === "" ? "$" : currentPath];
+  await writeArtifactDirectory(valuesDirectory(referenceRoot), artifacts);
 };
 
 const tokenDiffMessages = (
@@ -260,34 +213,6 @@ const sourceChecksumMessages = (
   return messages;
 };
 
-const structuralDiffMessages = (
-  artifactPath: string,
-  savedBytes: Buffer,
-  generatedContent: string
-): string[] => {
-  let saved: unknown;
-  let generated: unknown;
-
-  try {
-    saved = JSON.parse(savedBytes.toString("utf-8"));
-    generated = JSON.parse(generatedContent);
-  } catch {
-    return [
-      `${artifactPath}: byte content differs and saved JSON cannot be parsed`,
-    ];
-  }
-
-  const diffPaths = jsonDiffPaths(saved, generated, "");
-
-  if (diffPaths.length === 0) {
-    return [
-      `${artifactPath}: byte content differs but both parse to identical JSON (whitespace or formatting difference)`,
-    ];
-  }
-
-  return [`${artifactPath}: JSON content differs at ${diffPaths.join(", ")}`];
-};
-
 const artifactDiffMessages = (
   artifact: IntakeArtifact,
   savedBytes: Buffer,
@@ -306,7 +231,11 @@ const artifactDiffMessages = (
       return checksumMessages;
     }
 
-    return structuralDiffMessages(artifact.path, savedBytes, artifact.content);
+    return structuralJsonDiffMessages(
+      artifact.path,
+      savedBytes,
+      artifact.content
+    );
   }
 
   if (artifact.path.endsWith("tokens.json")) {
@@ -327,65 +256,60 @@ const artifactDiffMessages = (
     }
   }
 
-  return structuralDiffMessages(artifact.path, savedBytes, artifact.content);
+  return structuralJsonDiffMessages(
+    artifact.path,
+    savedBytes,
+    artifact.content
+  );
 };
 
 export const checkIntakeArtifacts = async (
   referenceRoot: string
 ): Promise<IntakeCheckResult> => {
   const generation = await generateIntakeArtifacts(referenceRoot);
-  const outputDirectory = valuesDirectory(referenceRoot);
-  const mismatches: CheckMismatch[] = [];
-  const artifactNames = new Set(
-    generation.emission.artifacts.map((artifact) => artifact.path)
-  );
-  let entries: Dirent[];
-
-  try {
-    entries = await readdir(outputDirectory, { withFileTypes: true });
-  } catch {
-    entries = [];
-  }
-
-  for (const entry of entries) {
-    if (!entry.isFile() || !artifactNames.has(entry.name)) {
-      mismatches.push({
-        artifact: entry.name,
-        message: `reference/values contains unexpected entry ${entry.name}`,
-      });
-    }
-  }
-
-  const savedArtifacts = await Promise.all(
-    generation.emission.artifacts.map(async (artifact) => {
-      try {
-        return {
-          artifact,
-          bytes: await readFile(path.join(outputDirectory, artifact.path)),
-        };
-      } catch {
-        return { artifact, bytes: null };
-      }
-    })
-  );
-
-  for (const { artifact, bytes } of savedArtifacts) {
-    if (bytes === null) {
-      mismatches.push({
-        artifact: artifact.path,
-        message: `${artifact.path}: saved artifact is missing`,
-      });
-      continue;
-    }
-
-    for (const message of artifactDiffMessages(
-      artifact,
-      bytes,
-      generation.source
-    )) {
-      mismatches.push({ artifact: artifact.path, message });
-    }
-  }
+  const mismatches = await compareArtifactDirectory({
+    artifacts: generation.emission.artifacts,
+    diagnostic: (artifact, savedBytes) =>
+      artifactDiffMessages(artifact, savedBytes, generation.source),
+    outputDirectory: valuesDirectory(referenceRoot),
+    unexpectedEntryLabel: "reference/values",
+  });
 
   return { generation, mismatches };
+};
+
+export const generateCompleteIntakeArtifacts = async (
+  referenceRoot: string
+): Promise<CompleteIntakeGeneration> => {
+  const values = await generateIntakeArtifacts(referenceRoot);
+  const shapes = await generateShapeVectorArtifacts();
+
+  return { shapes, values };
+};
+
+export const writeCompleteIntakeArtifacts = async (
+  referenceRoot: string,
+  generation: CompleteIntakeGeneration
+): Promise<void> => {
+  await writeIntakeArtifacts(
+    referenceRoot,
+    generation.values.emission.artifacts
+  );
+  await writeShapeVectorArtifacts(referenceRoot, generation.shapes.artifacts);
+};
+
+export const checkCompleteIntakeArtifacts = async (
+  referenceRoot: string
+): Promise<CompleteIntakeCheckResult> => {
+  const valueResult = await checkIntakeArtifacts(referenceRoot);
+  const shapeResult = await checkShapeVectorArtifacts(referenceRoot);
+
+  return {
+    generation: {
+      shapes: shapeResult.generation,
+      values: valueResult.generation,
+    },
+    shapeResult,
+    valueResult,
+  };
 };

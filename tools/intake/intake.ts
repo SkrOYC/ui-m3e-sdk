@@ -2,11 +2,11 @@ import path from "node:path";
 import process from "node:process";
 
 import {
-  checkIntakeArtifacts,
-  generateIntakeArtifacts,
-  writeIntakeArtifacts,
+  checkCompleteIntakeArtifacts,
+  generateCompleteIntakeArtifacts,
+  writeCompleteIntakeArtifacts,
 } from "./intake-core.ts";
-import type { IntakeGeneration } from "./intake-core.ts";
+import type { CompleteIntakeGeneration } from "./intake-core.ts";
 
 interface CliOptions {
   readonly command: "check" | "generate" | "help";
@@ -15,8 +15,8 @@ interface CliOptions {
 
 const usage = [
   "usage: node tools/intake/intake.ts <generate|check> [--reference-root <path>]",
-  "  generate  fetch the pinned sources and rewrite reference/values",
-  "  check     fetch the pinned sources and compare reference/values byte for byte",
+  "  generate  fetch the pinned sources and rewrite reference/values and reference/shapes",
+  "  check     fetch the pinned sources and compare reference/values and reference/shapes byte for byte",
 ].join("\n");
 
 const parseArguments = (arguments_: readonly string[]): CliOptions => {
@@ -58,15 +58,30 @@ const parseArguments = (arguments_: readonly string[]): CliOptions => {
   return { command, referenceRoot };
 };
 
-const printSummary = (generation: IntakeGeneration): void => {
-  const { counts } = generation.emission;
+const printSummary = (generation: CompleteIntakeGeneration): void => {
+  const valueCounts = generation.values.emission.counts;
+  const shapeCounts = generation.shapes.counts;
 
-  console.log(`pinned commit: ${generation.source.commit}`);
-  console.log(`token files: ${String(counts.sourceFiles)}`);
-  console.log(`parsed declarations: ${String(counts.declarations)}`);
-  console.log(`unknown token forms: ${String(counts.unknownTokenForms)}`);
-  console.log(`source aggregate sha256: ${generation.source.aggregateSha256}`);
-  console.log(`output tokens: ${String(counts.outputTokens)}`);
+  console.log(`pinned commit: ${generation.values.source.commit}`);
+  console.log(`token files: ${String(valueCounts.sourceFiles)}`);
+  console.log(`parsed declarations: ${String(valueCounts.declarations)}`);
+  console.log(`unknown token forms: ${String(valueCounts.unknownTokenForms)}`);
+  console.log(
+    `source aggregate sha256: ${generation.values.source.aggregateSha256}`
+  );
+  console.log(`output tokens: ${String(valueCounts.outputTokens)}`);
+  console.log(
+    `shape upstream source files: ${String(shapeCounts.upstreamSourceFiles)}`
+  );
+  console.log(`shapes: ${String(shapeCounts.shapes)}`);
+  console.log(`shape cubics: ${String(shapeCounts.shapeCubics)}`);
+  console.log(`morph sequences: ${String(shapeCounts.morphSequences)}`);
+  console.log(`morph pairs: ${String(shapeCounts.morphPairs)}`);
+  console.log(
+    `progress samples per morph: ${String(shapeCounts.progressSamplesPerMorph)}`
+  );
+  console.log(`morph samples: ${String(shapeCounts.morphSamples)}`);
+  console.log(`morph sample cubics: ${String(shapeCounts.morphSampleCubics)}`);
 };
 
 try {
@@ -75,30 +90,43 @@ try {
   if (options.command === "help") {
     console.log(usage);
   } else if (options.command === "generate") {
-    const generation = await generateIntakeArtifacts(options.referenceRoot);
-    await writeIntakeArtifacts(
-      options.referenceRoot,
-      generation.emission.artifacts
+    const generation = await generateCompleteIntakeArtifacts(
+      options.referenceRoot
     );
+    await writeCompleteIntakeArtifacts(options.referenceRoot, generation);
     printSummary(generation);
     console.log(
-      `wrote ${String(generation.emission.artifacts.length)} artifacts to ${path.join(options.referenceRoot, "values", "generated")}`
+      `wrote ${String(generation.values.emission.artifacts.length)} artifacts to ${path.join(options.referenceRoot, "values", "generated")}`
+    );
+    console.log(
+      `wrote ${String(generation.shapes.artifacts.length)} artifacts to ${path.join(options.referenceRoot, "shapes", "generated")}`
     );
   } else {
-    const result = await checkIntakeArtifacts(options.referenceRoot);
+    const result = await checkCompleteIntakeArtifacts(options.referenceRoot);
     printSummary(result.generation);
+    const mismatchCount =
+      result.valueResult.mismatches.length +
+      result.shapeResult.mismatches.length;
 
-    if (result.mismatches.length === 0) {
+    if (mismatchCount === 0) {
       console.log(
-        `byte-for-byte agreement: ${String(result.generation.emission.artifacts.length)} artifacts in reference/values/generated`
+        `byte-for-byte agreement: ${String(result.generation.values.emission.artifacts.length)} artifacts in reference/values/generated`
       );
+      console.log(
+        `byte-for-byte agreement: ${String(result.generation.shapes.artifacts.length)} artifacts in reference/shapes/generated`
+      );
+      console.log("byte-for-byte agreement: token values and shape vectors");
     } else {
-      for (const mismatch of result.mismatches) {
-        console.error(mismatch.message);
+      for (const mismatch of result.valueResult.mismatches) {
+        console.error(`reference/values/generated: ${mismatch.message}`);
+      }
+
+      for (const mismatch of result.shapeResult.mismatches) {
+        console.error(`reference/shapes/generated: ${mismatch.message}`);
       }
 
       console.error(
-        `intake check failed: ${String(result.mismatches.length)} mismatch${result.mismatches.length === 1 ? "" : "es"}`
+        `intake check failed: ${String(mismatchCount)} mismatch${mismatchCount === 1 ? "" : "es"}`
       );
       process.exitCode = 1;
     }

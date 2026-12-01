@@ -1,0 +1,294 @@
+{
+  "compilation": {
+    "arguments": [
+      "-jvm-target",
+      "11",
+      "-Xmulti-platform",
+      "-Xcommon-sources=<extracted graphics-shapes commonMain Format.kt>",
+      "-Xplugin=<kotlin-distribution>/lib/compose-compiler-plugin.jar",
+      "-classpath",
+      "<verified platform glue classpath>",
+      "-d",
+      "<temporary classes directory>",
+      "<13 extracted graphics-shapes source files>",
+      "<3 pinned Compose Material3 source files>",
+      "tools/intake/ShapeVectorRunner.kt"
+    ],
+    "commonFormatUse": "Format.kt is both a normal input and the -Xcommon-sources entry so the expect declaration is visible to the JVM actual declaration",
+    "compilerOutput": "",
+    "jvmTarget": "11",
+    "mainClass": "uim3e.intake.ShapeVectorRunnerKt",
+    "runtimeArguments": [
+      "-cp",
+      "<temporary classes directory plus verified platform glue classpath plus Kotlin stdlib>",
+      "uim3e.intake.ShapeVectorRunnerKt",
+      "<temporary vector output directory>"
+    ],
+    "sourceOrder": [
+      "commonMain/androidx/graphics/shapes/CornerRounding.kt",
+      "commonMain/androidx/graphics/shapes/Cubic.kt",
+      "commonMain/androidx/graphics/shapes/FeatureMapping.kt",
+      "commonMain/androidx/graphics/shapes/Features.kt",
+      "commonMain/androidx/graphics/shapes/FloatMapping.kt",
+      "commonMain/androidx/graphics/shapes/Format.kt",
+      "commonMain/androidx/graphics/shapes/Morph.kt",
+      "commonMain/androidx/graphics/shapes/Point.kt",
+      "commonMain/androidx/graphics/shapes/PolygonMeasure.kt",
+      "commonMain/androidx/graphics/shapes/RoundedPolygon.kt",
+      "commonMain/androidx/graphics/shapes/Shapes.kt",
+      "commonMain/androidx/graphics/shapes/Utils.kt",
+      "jvmMain/androidx/graphics/shapes/Format.jvm.kt",
+      "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ExperimentalMaterial3ExpressiveApi.kt",
+      "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt",
+      "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/ShapeUtil.kt",
+      "tools/intake/ShapeVectorRunner.kt"
+    ]
+  },
+  "formatVersion": 1,
+  "inputs": {
+    "composeMaterial3": {
+      "commit": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+      "files": [
+        {
+          "bytes": 879,
+          "path": "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ExperimentalMaterial3ExpressiveApi.kt",
+          "role": "compiled",
+          "sha256": "5259cb96283e0f601ea6109c7baa2e00e80c90c6f30496fd30b71935f8463627",
+          "url": "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ExperimentalMaterial3ExpressiveApi.kt"
+        },
+        {
+          "bytes": 30988,
+          "path": "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt",
+          "role": "compiled",
+          "sha256": "08c29828003344914ee0d6783f213b37caae650175cd004ba321eaf3a7d6e434",
+          "url": "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/MaterialShapes.kt"
+        },
+        {
+          "bytes": 6532,
+          "path": "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/ShapeUtil.kt",
+          "role": "compiled",
+          "sha256": "894f8cc0121eb13b92e7f28aaa06c04a06b89bfbb7d423f09c8787d68b02c0d5",
+          "url": "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/ShapeUtil.kt"
+        },
+        {
+          "bytes": 30032,
+          "path": "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt",
+          "role": "morph-coverage",
+          "sha256": "5b369a09cf80401620e49387116dad4d49dd785eb086bd917a1d1f52142ce8b9",
+          "url": "https://raw.githubusercontent.com/androidx/androidx/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt"
+        }
+      ],
+      "repository": "https://github.com/androidx/androidx.git"
+    },
+    "graphicsShapes": {
+      "artifact": "androidx.graphics:graphics-shapes:1.0.1",
+      "compiledSources": [
+        {
+          "bytes": 3349,
+          "path": "commonMain/androidx/graphics/shapes/CornerRounding.kt",
+          "role": "common",
+          "sha256": "58c42ec0cc20ada8bef18f675d5fd2ed57e8668a93178b1f33c8d7197ed55a28"
+        },
+        {
+          "bytes": 15264,
+          "path": "commonMain/androidx/graphics/shapes/Cubic.kt",
+          "role": "common",
+          "sha256": "396750a1e9023fc9f6a840a79318aac2ea25743ed1a3dcccbc505b963bf24791"
+        },
+        {
+          "bytes": 5369,
+          "path": "commonMain/androidx/graphics/shapes/FeatureMapping.kt",
+          "role": "common",
+          "sha256": "ff7fe4d0482ce6b7482b644a915abd5e55246cce2e1b5cbf24171af83592babb"
+        },
+        {
+          "bytes": 3179,
+          "path": "commonMain/androidx/graphics/shapes/Features.kt",
+          "role": "common",
+          "sha256": "6219a48be2097fbac70818682706ad5637c72848e93175ec92d75de96ff3fffd"
+        },
+        {
+          "bytes": 4753,
+          "path": "commonMain/androidx/graphics/shapes/FloatMapping.kt",
+          "role": "common",
+          "sha256": "dcc0b57be306fe8c45f2b51a204b28d83055ca97c2db709035905f9e3cfbea24"
+        },
+        {
+          "bytes": 713,
+          "path": "commonMain/androidx/graphics/shapes/Format.kt",
+          "role": "common",
+          "sha256": "84af7e6d833b8dee690520cd076b732c6ada0c331ea157686cab94826f8c1504"
+        },
+        {
+          "bytes": 16827,
+          "path": "commonMain/androidx/graphics/shapes/Morph.kt",
+          "role": "common",
+          "sha256": "8046358386abd3edd31cf91b7f9b060a2e5160550563f96f1d4e00d2f4d80621"
+        },
+        {
+          "bytes": 5048,
+          "path": "commonMain/androidx/graphics/shapes/Point.kt",
+          "role": "common",
+          "sha256": "8001571066738237348f244b3a79c35c4124ccaea02cc5f4350c76ff67ef878f"
+        },
+        {
+          "bytes": 15234,
+          "path": "commonMain/androidx/graphics/shapes/PolygonMeasure.kt",
+          "role": "common",
+          "sha256": "3f13998c003b0394103d4f22c4a7438b7dc4c85ab9d363639e752c39ea885781"
+        },
+        {
+          "bytes": 31345,
+          "path": "commonMain/androidx/graphics/shapes/RoundedPolygon.kt",
+          "role": "common",
+          "sha256": "6a6018e3612fc0dd6dc7668a48471511144cd23c06406e2cbf577b05be6f8f61"
+        },
+        {
+          "bytes": 22271,
+          "path": "commonMain/androidx/graphics/shapes/Shapes.kt",
+          "role": "common",
+          "sha256": "65ab0333c6a9900b5a616aa119d768700e026247661236b41f6449e4f9885b83"
+        },
+        {
+          "bytes": 3653,
+          "path": "commonMain/androidx/graphics/shapes/Utils.kt",
+          "role": "common",
+          "sha256": "25b801c9d7199fdee2d836280ffd6e0900ffe0970c4ee6fe25b7e1a37762723f"
+        },
+        {
+          "bytes": 748,
+          "path": "jvmMain/androidx/graphics/shapes/Format.jvm.kt",
+          "role": "jvm",
+          "sha256": "162536d6546d70309d9cecb2a7656271004cfa20c85bba8689a856a541390dd9"
+        }
+      ],
+      "sourceJar": {
+        "bytes": 47849,
+        "sha256": "80389b7bbb3447bb8a35e92eb9a04c027ee07d9c2f490a153733a908845ee241",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/graphics/graphics-shapes/1.0.1/graphics-shapes-1.0.1-sources.jar"
+      },
+      "unusedSources": [
+        {
+          "bytes": 744,
+          "path": "nativeMain/androidx/graphics/shapes/Format.native.kt",
+          "role": "native-unused",
+          "sha256": "12ee5cf7f62769b11cf8b61107d467e51f189ad0abd66468f578b39b6de49c03"
+        }
+      ]
+    },
+    "platformGlue": [
+      {
+        "artifact": "androidx.compose.runtime:runtime-android:1.12.0",
+        "bytes": 1997054,
+        "extractedClassesJar": {
+          "bytes": 1972426,
+          "sha256": "97db61153f3a0be95868d5b23ac78e1d3901d0b810f0fdcc908ff30475f16bb0"
+        },
+        "kind": "aar",
+        "sha256": "4002a4a17696cd182f080fe3663490e4f327f285c569ed844f1c435b8b772ba7",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/runtime/runtime-android/1.12.0/runtime-android-1.12.0.aar"
+      },
+      {
+        "artifact": "androidx.compose.ui:ui-geometry-android:1.12.0",
+        "bytes": 59373,
+        "extractedClassesJar": {
+          "bytes": 56773,
+          "sha256": "06c39bd4d8d6412d8d7f3be38db883b25287ab608d87406bcfb7c37b31a14452"
+        },
+        "kind": "aar",
+        "sha256": "dbcff0026da04ace1871b5dbeb97fd83e15de310bd0bbb0b0aea031fe29c4c7a",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-geometry-android/1.12.0/ui-geometry-android-1.12.0.aar"
+      },
+      {
+        "artifact": "androidx.compose.ui:ui-graphics-android:1.12.0",
+        "bytes": 755768,
+        "extractedClassesJar": {
+          "bytes": 742989,
+          "sha256": "a045b80ac87854a7217824fb8394e8e113fcddcba8eb853a409d8ff8f808fb67"
+        },
+        "kind": "aar",
+        "sha256": "87e7a805779720bf13a6f46a5a75ad80526d0300dbd3acbf48d2a689f71a1c41",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-graphics-android/1.12.0/ui-graphics-android-1.12.0.aar"
+      },
+      {
+        "artifact": "androidx.compose.ui:ui-unit-android:1.12.0",
+        "bytes": 100428,
+        "extractedClassesJar": {
+          "bytes": 101048,
+          "sha256": "b92d8a63ca4a5c06742f8791d8f2b7b96573490afeae43ecdf9513c880acabc2"
+        },
+        "kind": "aar",
+        "sha256": "932d22c193caa0f7121e705abe8c1d45ecb6505cc1a9981956da4c1fbd5030ee",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-unit-android/1.12.0/ui-unit-android-1.12.0.aar"
+      },
+      {
+        "artifact": "androidx.compose.ui:ui-util-android:1.12.0",
+        "bytes": 22858,
+        "extractedClassesJar": {
+          "bytes": 18504,
+          "sha256": "492fcf994f68cf4bbe3ffaa97c9e7ed2ed4ea217e942f855d2d4a953bdbd6bc4"
+        },
+        "kind": "aar",
+        "sha256": "e7bec48411ba8d894bfcda4e3590b07b4aff5702a8e67b3a6e48eba8e5e531a5",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-util-android/1.12.0/ui-util-android-1.12.0.aar"
+      },
+      {
+        "artifact": "androidx.annotation:annotation-jvm:1.8.1",
+        "bytes": 56126,
+        "kind": "jar",
+        "sha256": "9aab326d9492800991854360ac248f493ce7f7c3183519309b78ace9e240f6f6",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation-jvm/1.8.1/annotation-jvm-1.8.1.jar"
+      },
+      {
+        "artifact": "androidx.collection:collection-jvm:1.4.2",
+        "bytes": 775789,
+        "kind": "jar",
+        "sha256": "984ce9bd780055eafb8a105aca3f514686bf7b1b6272ec7c645a98ce40fc7db4",
+        "url": "https://dl.google.com/dl/android/maven2/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.jar"
+      }
+    ],
+    "runner": {
+      "bytes": 18801,
+      "path": "tools/intake/ShapeVectorRunner.kt",
+      "sha256": "7f55410596bb31396b23c1bd7904ab42404d6afa9d6e41809a2078e85081e969"
+    }
+  },
+  "morphCoverage": {
+    "determinateShapeNames": [
+      "Circle",
+      "SoftBurst"
+    ],
+    "indeterminateShapeNames": [
+      "SoftBurst",
+      "Cookie9Sided",
+      "Pentagon",
+      "Pill",
+      "Sunny",
+      "Cookie4Sided",
+      "Oval"
+    ],
+    "normalization": "every Morph is constructed as Morph(start.normalized(), end.normalized()) exactly as the pinned LoadingIndicator.kt morphSequence does"
+  },
+  "tools": {
+    "jar": {
+      "versionOutput": "jar 21.0.13.0.2"
+    },
+    "java": {
+      "versionOutput": "openjdk version \"21.0.13.0.2\" 2026-10-22\nOpenJDK Runtime Environment (build 21.0.13.0.2+1-nixos)\nOpenJDK 64-Bit Server VM (build 21.0.13.0.2+1-nixos, mixed mode, sharing)"
+    },
+    "kotlin": {
+      "composeCompilerPlugin": {
+        "bytes": 865068,
+        "fileName": "compose-compiler-plugin.jar",
+        "sha256": "a53ea73d82469e29372f6eeaad3138b3cb45edd0ca400d0c6b91ceb26a08b3a9"
+      },
+      "distributionDiscovery": "kotlinc is resolved from PATH; the plugin and stdlib are read from ../lib relative to that resolved binary",
+      "stdlib": {
+        "bytes": 1853315,
+        "fileName": "kotlin-stdlib.jar",
+        "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
+      },
+      "versionOutput": "info: kotlinc-jvm 2.4.21 (JRE 21.0.13.0.2+1-nixos)"
+    }
+  }
+}

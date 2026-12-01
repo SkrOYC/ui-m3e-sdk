@@ -68,6 +68,36 @@ const normalizeSourceColors = (
   return Object.freeze(normalized);
 };
 
+const overrideSchemes: ReadonlySet<string> = new Set(["dark", "light"]);
+const overrideContrastLevels: ReadonlySet<string> = new Set([
+  "high",
+  "medium",
+  "standard",
+]);
+
+const requireOverrideKeys = (
+  value: object,
+  allowed: ReadonlySet<string>,
+  label: string
+): void => {
+  for (const key of Object.keys(value)) {
+    if (!allowed.has(key)) {
+      throw new TypeError(`unknown key ${key} in ${label}`);
+    }
+  }
+};
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const requireHexOverride = (value: unknown, label: string): ThemeHexColor => {
+  if (typeof value !== "string") {
+    throw new TypeError(`${label} must be a hex color string`);
+  }
+
+  return requireHexColor(value, label);
+};
+
 const resolveRoleOverride = (
   override: ThemeColorRoleOverride,
   scheme: ThemeScheme,
@@ -77,16 +107,40 @@ const resolveRoleOverride = (
     return requireHexColor(override, "color role override");
   }
 
+  if (!isPlainObject(override)) {
+    throw new TypeError(
+      "color role override must be a hex color or a scheme override object"
+    );
+  }
+
+  requireOverrideKeys(override, overrideSchemes, "color role override");
+
   const schemeOverride = override[scheme];
+
+  if (schemeOverride === undefined) {
+    return undefined;
+  }
 
   if (typeof schemeOverride === "string") {
     return requireHexColor(schemeOverride, "color role scheme override");
   }
 
-  const contrastOverride = schemeOverride?.[contrastLevel];
+  if (!isPlainObject(schemeOverride)) {
+    throw new TypeError(
+      "color role scheme override must be a hex color or a contrast override object"
+    );
+  }
+
+  requireOverrideKeys(
+    schemeOverride,
+    overrideContrastLevels,
+    "color role contrast override"
+  );
+
+  const contrastOverride = schemeOverride[contrastLevel];
 
   if (contrastOverride !== undefined) {
-    return requireHexColor(contrastOverride, "color role contrast override");
+    return requireHexOverride(contrastOverride, "color role contrast override");
   }
 
   return undefined;

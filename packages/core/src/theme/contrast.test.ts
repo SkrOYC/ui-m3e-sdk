@@ -13,13 +13,28 @@ const sampleSourceColors = [
   "#006e1c",
 ] as const;
 
+const textOn = (foreground: string, background: string): boolean =>
+  requiredThemeContrastPairs.some(
+    (pair) =>
+      pair.kind === "text" &&
+      pair.foreground === foreground &&
+      pair.background === background
+  );
+const nonTextOn = (foreground: string, background: string): boolean =>
+  requiredThemeContrastPairs.some(
+    (pair) =>
+      pair.kind === "non-text" &&
+      pair.foreground === foreground &&
+      pair.background === background
+  );
+
 describe("theme contrast reporting", () => {
   it("uses a bounded semantic pair set rather than a Cartesian role product", () => {
     const keys = requiredThemeContrastPairs.map(
       (pair) => `${pair.kind}:${pair.foreground}/${pair.background}`
     );
 
-    expect(requiredThemeContrastPairs).toHaveLength(71);
+    expect(requiredThemeContrastPairs).toHaveLength(91);
     expect(new Set(keys).size).toBe(requiredThemeContrastPairs.length);
     expect(
       requiredThemeContrastPairs.every(
@@ -33,6 +48,28 @@ describe("theme contrast reporting", () => {
     ).toBeTruthy();
   });
 
+  it("covers surface-variant and accent text semantics without a role product", () => {
+    expect({
+      errorTextOnSurface: textOn("error", "surface"),
+      errorTextOnSurfaceVariant: textOn("error", "surface-variant"),
+      onSurfaceOnSurfaceVariant: textOn("on-surface", "surface-variant"),
+      outlineBoundaryOnSurface: nonTextOn("outline", "surface"),
+      primaryTextOnSurface: textOn("primary", "surface"),
+      primaryTextOnSurfaceVariant: textOn("primary", "surface-variant"),
+      secondaryTextOnSurface: textOn("secondary", "surface"),
+      tertiaryTextOnSurface: textOn("tertiary", "surface"),
+    }).toStrictEqual({
+      errorTextOnSurface: true,
+      errorTextOnSurfaceVariant: true,
+      onSurfaceOnSurfaceVariant: true,
+      outlineBoundaryOnSurface: true,
+      primaryTextOnSurface: true,
+      primaryTextOnSurfaceVariant: true,
+      secondaryTextOnSurface: false,
+      tertiaryTextOnSurface: false,
+    });
+  });
+
   it("passes the pinned baseline at standard contrast in both schemes", () => {
     const report = reportThemeContrast(baselineTheme, {
       contrastLevel: "standard",
@@ -40,7 +77,7 @@ describe("theme contrast reporting", () => {
 
     expect(report.passes).toBeTruthy();
     expect(report.failures).toStrictEqual([]);
-    expect(report.pairsChecked).toBe(142);
+    expect(report.pairsChecked).toBe(182);
     expect(report.lowestRatios.text).toBeGreaterThanOrEqual(4.5);
     expect(report.lowestRatios.nonText).toBeGreaterThanOrEqual(3);
   });
@@ -81,7 +118,7 @@ describe("theme contrast reporting", () => {
     );
 
     expect(report.passes).toBeFalsy();
-    expect(report.pairsChecked).toBe(71);
+    expect(report.pairsChecked).toBe(91);
     expect(failures).toHaveLength(1);
     expect(failures[0]).toMatchObject({
       background: "#123456",

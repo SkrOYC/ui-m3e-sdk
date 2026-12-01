@@ -158,6 +158,9 @@ tickets:
     flows: [apply-a-brand, adopt-gradually]
     certainty: assumed
     status: done
+    deviations:
+      - files: [packages/core/package.json, packages/core/tsdown.config.ts, pnpm-lock.yaml]
+        justification: "Owner-approved support deviation: the Theme entry must depend on and encapsulate Material Color Utilities 0.4.0 so its extensionless internal ESM imports execute under plain Node without making MCU a public runtime dependency."
   - id: MEW-B005
     title: "Region settings, width, density, and locale plumbing"
     type: Feature

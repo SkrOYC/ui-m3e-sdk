@@ -49,7 +49,7 @@ describe("built theme entry", () => {
 
     expect(entry).not.toMatch(/(?:from|import)\s*["']@material\//u);
     expect(derive).not.toMatch(/(?:from|import)\s*["']@material\//u);
+    expect(derive).not.toMatch(/material-color-utilities\/index\.js/u);
     expect(declarations).not.toContain("@material/material-color-utilities");
-    expect(derive).toContain("node_modules/");
   });
 });

@@ -44,7 +44,6 @@ describe("prepared theme CSS", () => {
     const css = prepareThemeCss(themedInput());
 
     expect({
-      colorScheme: css.includes("color-scheme: light dark;"),
       component: css.includes("--md-button-container-shape: 8px;"),
       pageWideSelector: /(?:^|\s)(?::root|html|body)\b/u.test(css),
       primary: css.includes(
@@ -55,7 +54,6 @@ describe("prepared theme CSS", () => {
       system: css.includes("--md-sys-shape-corner-small: 4px;"),
       themeSelector: css.includes('[data-ui-m3e-theme="brand theme"] {'),
     }).toStrictEqual({
-      colorScheme: true,
       component: true,
       pageWideSelector: false,
       primary: true,
@@ -63,6 +61,13 @@ describe("prepared theme CSS", () => {
       system: true,
       themeSelector: true,
     });
+  });
+
+  it("never declares color-scheme, leaving scheme selection to the region cascade", () => {
+    const css = prepareThemeCss(themedInput());
+
+    expect(css).not.toContain("color-scheme");
+    expect(css).not.toContain("data-ui-m3e-scheme");
   });
 
   it("prepares explicit contrast levels and automatic high contrast without page-wide selectors", () => {
@@ -73,7 +78,7 @@ describe("prepared theme CSS", () => {
 
     expect({
       automaticHighContrast: css.includes(
-        '[data-ui-m3e-theme="brand theme"][data-ui-m3e-contrast="auto"]'
+        '[data-ui-m3e-theme="brand theme"]:not([data-ui-m3e-contrast="standard"]):not([data-ui-m3e-contrast="medium"]):not([data-ui-m3e-contrast="high"])'
       ),
       balancedBraces:
         (css.match(/\{/gu) ?? []).length === (css.match(/\}/gu) ?? []).length,
@@ -100,6 +105,48 @@ describe("prepared theme CSS", () => {
       rootSelector: false,
     });
   });
+
+  it("applies automatic high contrast whether the contrast attribute is omitted or auto", () => {
+    const mediaBlock =
+      prepareThemeCss(themedInput()).split(
+        "@media (prefers-contrast: more)"
+      )[1] ?? "";
+    const automaticSelector = /^\s*(?<selector>\S.*?) \{/mu.exec(mediaBlock)
+      ?.groups?.selector;
+
+    expect(automaticSelector).toBeDefined();
+
+    const matches = (contrast: string | undefined): boolean => {
+      if (automaticSelector === undefined) {
+        return false;
+      }
+
+      const exclusions = [
+        ...automaticSelector.matchAll(
+          /:not\(\[data-ui-m3e-contrast="(?<level>\w+)"\]\)/gu
+        ),
+      ].map((match) => match.groups?.level);
+
+      return (
+        automaticSelector.startsWith('[data-ui-m3e-theme="brand theme"]') &&
+        (contrast === undefined || !exclusions.includes(contrast))
+      );
+    };
+
+    expect({
+      auto: matches("auto"),
+      high: matches("high"),
+      medium: matches("medium"),
+      omitted: matches(undefined),
+      standard: matches("standard"),
+    }).toStrictEqual({
+      auto: true,
+      high: false,
+      medium: false,
+      omitted: true,
+      standard: false,
+    });
+  });
 });
 
 describe("runtime theme application", () => {
@@ -119,11 +166,11 @@ describe("runtime theme application", () => {
       siblingPropertyCount: sibling.properties.size,
       system: region.properties.get("--md-sys-shape-corner-small"),
     }).toStrictEqual({
-      colorScheme: "light dark",
+      colorScheme: undefined,
       component: "8px",
       marker: "brand theme",
       primary: "light-dark(#123456, #123456)",
-      propertyCount: 51,
+      propertyCount: 50,
       siblingAttributeCount: 0,
       siblingPropertyCount: 0,
       system: "4px",
@@ -148,6 +195,6 @@ describe("runtime theme application", () => {
     expect(region.attributes.get("data-ui-m3e-theme")).toBe("replacement");
     expect(region.properties.has("--md-button-container-shape")).toBeFalsy();
     expect(region.properties.has("--md-sys-shape-corner-small")).toBeFalsy();
-    expect(region.properties.size).toBe(49);
+    expect(region.properties.size).toBe(48);
   });
 });

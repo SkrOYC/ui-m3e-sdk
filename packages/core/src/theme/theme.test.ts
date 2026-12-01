@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { baselineTheme, createTheme } from "@ui-m3e-sdk/core/theme";
+import type { CreateThemeInput } from "@ui-m3e-sdk/core/theme";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -33,6 +34,14 @@ const referenceIndexValue = readJson("index.json");
 if (!isReferenceIndex(referenceIndexValue)) {
   throw new TypeError("index.json is not a valid reference index");
 }
+
+// Deliberately malformed runtime input: the widening assertion to object keeps
+// the spread out of the static input type, as it would be for untyped callers.
+const malformedInput = (colorRoles: unknown): CreateThemeInput => ({
+  name: "bad",
+  sourceColors: { primary: "#006874" },
+  ...({ colorRoles } as object),
+});
 
 const referenceIndex = referenceIndexValue;
 const referenceTokens = requireTokenArray(
@@ -214,5 +223,48 @@ describe("theme derivation and baseline provenance", () => {
         system: { "--md-sys-shape-corner-small": "calc(4px" },
       })
     ).toThrow(TypeError);
+  });
+
+  it("rejects values that open or close CSS comments", () => {
+    for (const value of ["4px /*", "/* 4px", "4px */", "4px /* nested */"]) {
+      expect(() =>
+        createTheme({
+          name: "bad",
+          sourceColors: { primary: "#006874" },
+          system: { "--md-sys-shape-corner-small": value },
+        })
+      ).toThrow(TypeError);
+      expect(() =>
+        createTheme({
+          components: { "--md-button-container-shape": value },
+          name: "bad",
+          sourceColors: { primary: "#006874" },
+        })
+      ).toThrow(TypeError);
+    }
+  });
+
+  it("rejects unknown keys and malformed values in structured color role overrides", () => {
+    expect(() =>
+      createTheme(
+        malformedInput({ primary: { light: { standard: "#111111" } } })
+      )
+    ).not.toThrow();
+
+    for (const colorRoles of [
+      { primary: { lightest: "#111111" } },
+      { primary: { light: { extreme: "#111111" } } },
+      { primary: 42 },
+      { primary: null },
+      { primary: ["#111111"] },
+      { primary: { light: 42 } },
+      { primary: { light: { standard: 42 } } },
+    ]) {
+      expect(() => createTheme(malformedInput(colorRoles))).toThrow(TypeError);
+    }
+  });
+
+  it("freezes the exported baseline provenance metadata", () => {
+    expect(Object.isFrozen(baselineReferenceProvenance)).toBeTruthy();
   });
 });

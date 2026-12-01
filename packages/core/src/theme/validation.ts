@@ -5,6 +5,7 @@ const systemPropertyPattern = /^--md-sys(?:-[a-z\d]+)+$/u;
 const componentPropertyPattern =
   /^--md(?!-sys(?:-|$))(?!-ref(?:-|$))(?:-[a-z\d]+){2,}$/u;
 const unsafeCssValuePattern = /[;{}]/u;
+const cssCommentTokenPattern = /\/\*|\*\//u;
 
 const isThemeHexColor = (value: string): value is ThemeHexColor =>
   hexColorPattern.test(value);
@@ -105,6 +106,7 @@ export const requireSafeCssCustomValue = (
   if (
     value.trim().length === 0 ||
     unsafeCssValuePattern.test(value) ||
+    cssCommentTokenPattern.test(value) ||
     hasControlCharacter(value) ||
     !hasBalancedCssTokens(value)
   ) {

@@ -114,7 +114,7 @@ tickets:
       evidence: "One shape and one morph produce vectors written under `reference/shapes`; re-running the runner reproduces the same bytes; the vector files cover every shape and morph pair the pinned source declares."
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-B003
     title: "Diagnostics catalog and development reporter"
     type: Feature

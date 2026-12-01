@@ -1,3 +1,4 @@
+import type { IntakeArtifact } from "./artifact-diff.ts";
 import { stableArrayJson, stableJson } from "./json.ts";
 import type { PropertyDeclaration } from "./kotlin-token-parser.ts";
 import type { PinnedTokenSource } from "./pinned-source.ts";
@@ -18,6 +19,8 @@ import {
   tokenFamily,
 } from "./token-names.ts";
 import type { TokenFamily, TokenValueType } from "./token-names.ts";
+
+export type { IntakeArtifact } from "./artifact-diff.ts";
 
 export interface ColorSchemesValue {
   readonly dark: ResolvedValue;
@@ -82,11 +85,6 @@ interface TokenDraft {
   typedName: string;
   unit?: string | null;
   value: unknown;
-}
-
-export interface IntakeArtifact {
-  readonly content: string;
-  readonly path: string;
 }
 
 export interface EmissionCounts {

@@ -1,0 +1,58 @@
+{
+  "artifacts": [
+    "index.json",
+    "morphs.json",
+    "provenance.json",
+    "shapes.json"
+  ],
+  "counts": {
+    "composeCompiledSourceFiles": 3,
+    "composeCoverageSourceFiles": 1,
+    "glueArtifacts": 7,
+    "graphicsSourceFiles": 13,
+    "morphPairs": 8,
+    "morphSampleCubics": 1610,
+    "morphSamples": 40,
+    "morphSequences": 2,
+    "progressSamplesPerMorph": 5,
+    "shapeCubics": 943,
+    "shapes": 35,
+    "upstreamSourceFiles": 17,
+    "verifiedPinnedDownloads": 12
+  },
+  "formatVersion": 1,
+  "inputs": {
+    "composeMaterial3Commit": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+    "graphicsShapes": "androidx.graphics:graphics-shapes:1.0.1",
+    "loadingIndicatorSha256": "5b369a09cf80401620e49387116dad4d49dd785eb086bd917a1d1f52142ce8b9",
+    "materialShapesSha256": "08c29828003344914ee0d6783f213b37caae650175cd004ba321eaf3a7d6e434"
+  },
+  "morphCoverage": {
+    "determinateShapeNames": [
+      "Circle",
+      "SoftBurst"
+    ],
+    "indeterminateShapeNames": [
+      "SoftBurst",
+      "Cookie9Sided",
+      "Pentagon",
+      "Pill",
+      "Sunny",
+      "Cookie4Sided",
+      "Oval"
+    ],
+    "sequences": [
+      "indeterminate",
+      "determinate"
+    ]
+  },
+  "numberSerialization": "IEEE-754 binary32 values serialized as Kotlin Float.toString shortest round-trip decimal JSON numbers",
+  "progressSamples": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "schema": "reference/shapes/schema.md"
+}

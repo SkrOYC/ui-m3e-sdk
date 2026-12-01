@@ -8,6 +8,8 @@ import process from "node:process";
 import type { Readable } from "node:stream";
 import { text } from "node:stream/consumers";
 
+import { sha256Hex } from "./hash.ts";
+
 export const pinnedAndroidxCommit = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 export const pinnedTokenDirectory =
   "compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens";
@@ -30,9 +32,6 @@ export interface PinnedTokenSource {
   readonly repository: string;
   readonly tree: string;
 }
-
-const sha256 = (value: string | Buffer): string =>
-  createHash("sha256").update(value).digest("hex");
 
 const requireReadable = (stream: Readable | null, label: string): Readable => {
   if (stream === null) {
@@ -194,7 +193,7 @@ export const fetchPinnedTokenSource = async (): Promise<PinnedTokenSource> => {
           bytes: bytes.byteLength,
           content: bytes.toString("utf-8"),
           path: relativePath,
-          sha256: sha256(bytes),
+          sha256: sha256Hex(bytes),
         };
       })
     );

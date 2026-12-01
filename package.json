@@ -5,9 +5,9 @@
   "scripts": {
     "build": "pnpm -r build",
     "format:check": "oxfmt --check",
-    "lint": "oxlint && node tools/lint/check-css.ts",
+    "lint": "pnpm --filter @ui-m3e-sdk/core build && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
-    "test": "vitest run",
+    "test": "pnpm --filter @ui-m3e-sdk/core build && vitest run",
     "typecheck": "pnpm --filter @ui-m3e-sdk/core build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && pnpm -r typecheck"
   },
   "devDependencies": {

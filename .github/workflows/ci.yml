@@ -30,12 +30,16 @@ jobs:
         run: |
           devenv_revision="$(nix eval --impure --raw --expr '(builtins.fromJSON (builtins.readFile ./devenv.lock)).nodes.devenv.locked.rev')"
           nix profile add "github:cachix/devenv/${devenv_revision}#devenv"
+      - name: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: pnpm lint
         run: pnpm lint
       - name: pnpm format:check
         run: pnpm format:check
       - name: pnpm typecheck
         run: pnpm typecheck
+      - name: pnpm intake:check
+        run: pnpm intake:check
       - name: pnpm build
         run: pnpm build
       - name: pnpm test

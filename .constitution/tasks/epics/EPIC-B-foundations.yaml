@@ -93,7 +93,7 @@ tickets:
       evidence: "The reader parses all of the pinned token files with zero unknown forms; the generated JSON matches the checked-in sorted files exactly; perturbing one saved value makes `pnpm intake:check` fail naming that value."
     flows: [apply-a-brand, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-B002
     title: "Kotlin shape and morph vector generation"
     type: Feature

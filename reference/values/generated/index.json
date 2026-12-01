@@ -1,0 +1,27 @@
+{
+  "artifacts": [
+    "comp-tokens.json",
+    "index.json",
+    "ref-tokens.json",
+    "sources.json",
+    "sys-tokens.json",
+    "typed-names.json"
+  ],
+  "counts": {
+    "componentTokens": 2116,
+    "declarations": 2673,
+    "deviations": 0,
+    "outputTokens": 2506,
+    "referenceTokens": 96,
+    "sourceFiles": 120,
+    "supplementTokens": 0,
+    "systemTokens": 294,
+    "unknownTokenForms": 0
+  },
+  "formatVersion": 1,
+  "source": {
+    "aggregateSha256": "bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381",
+    "commit": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+    "tree": "919249718364ef3cdf0fed98346f88e76a958a40"
+  }
+}

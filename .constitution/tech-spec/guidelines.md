@@ -60,13 +60,11 @@ layout:
     exists: true
   - path: pnpm-workspace.yaml
     purpose: Workspace packages and the version catalog
-    exists: false
   - path: reference
     purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)"
     exists: false
   - path: tools
     purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
-    exists: false
   - path: packages/core/src/theme
     purpose: Theme generation and contrast checks (BND-02)
     exists: false
@@ -90,19 +88,14 @@ layout:
     exists: false
   - path: packages/svelte
     purpose: Svelte adapter (BND-07)
-    exists: false
   - path: packages/react
     purpose: React adapter (BND-07)
-    exists: false
   - path: packages/web
     purpose: "Web components adapter, server markup, and ahead-of-time markup (BND-07)"
-    exists: false
   - path: packages/symbols
     purpose: Symbol scan and font subset (BND-09)
-    exists: false
   - path: packages/testing
     purpose: Checks teams run (BND-08)
-    exists: false
   - path: conformance
     purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)"
     exists: false
@@ -114,7 +107,6 @@ layout:
     exists: false
   - path: ".github/workflows"
     purpose: GitHub Actions workflows
-    exists: false
 commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and an imperative subject, then a full body that explains what changed and why. No tool attribution. Prose isn't hard-wrapped."
 ---
 # Guidelines

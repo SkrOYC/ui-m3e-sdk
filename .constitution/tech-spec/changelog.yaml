@@ -1,4 +1,16 @@
 entries:
+  - version: v0.0.5
+    date: 2026-12-01
+    changed:
+      - "guidelines.md: layout pnpm-workspace.yaml now exists"
+      - "guidelines.md: layout tools now exists"
+      - "guidelines.md: layout packages/svelte now exists"
+      - "guidelines.md: layout packages/react now exists"
+      - "guidelines.md: layout packages/web now exists"
+      - "guidelines.md: layout packages/symbols now exists"
+      - "guidelines.md: layout packages/testing now exists"
+      - "guidelines.md: layout .github/workflows now exists"
+    by: derive
   - version: v0.0.4
     date: 2026-12-01
     by: reconcile

@@ -157,13 +157,10 @@
 [data-ui-m3e="dialog-action"] {
   --ui-m3e-dialog-action-state: 0;
 
+  position: relative;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-extra-large);
-  background: color-mix(
-    in srgb,
-    currentColor calc(var(--ui-m3e-dialog-action-state) * 100%),
-    transparent
-  );
+  border-radius: 0;
+  background: transparent;
   color: var(--md-dialog-action-label-text-color, var(--md-sys-color-primary));
   font: var(
     --md-dialog-action-label-text-font,
@@ -173,6 +170,19 @@
   min-inline-size: var(--md-sys-touch-target-minimum);
   padding-inline: var(--ui-m3e-dialog-action-gap);
   cursor: pointer;
+}
+
+[data-ui-m3e="dialog-action"]::before {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: color-mix(
+    in srgb,
+    currentColor calc(var(--ui-m3e-dialog-action-state) * 100%),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
 }
 
 [data-ui-m3e="dialog-action"]:where(:hover) {
@@ -207,6 +217,11 @@
   [data-ui-m3e="dialog-content"],
   [data-ui-m3e="dialog-trigger"] {
     outline: thin solid CanvasText;
+  }
+
+  [data-ui-m3e="dialog-action"],
+  [data-ui-m3e="dialog-action"]:where(:hover, :focus-visible, :active) {
+    color: ButtonText;
   }
 }
 

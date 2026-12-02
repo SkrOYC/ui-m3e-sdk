@@ -20,9 +20,6 @@ import type { ReactElement } from "react";
 import {
   Dialog,
   DialogAction,
-  DialogActions,
-  DialogBody,
-  DialogHeadline,
 } from "../../../packages/react/src/dialog/index.js";
 import { body, confirmation, headline, triggerLabel } from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
@@ -31,21 +28,47 @@ interface Props extends FixtureOptions {
   readonly onReady?: () => void;
 }
 
-export const DialogFixture = ({ onReady, ...options }: Props): ReactElement => {
+export const DialogFixture = ({
+  onReady,
+  omitBody,
+  multipleBodies,
+  ...options
+}: Props): ReactElement => {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
 
   return (
-    <Dialog trigger={triggerLabel} {...options}>
-      <DialogHeadline>{headline}</DialogHeadline>
-      <DialogBody>{body}</DialogBody>
-      <DialogActions>
-        <DialogAction value="cancel">Cancel</DialogAction>
-        <DialogAction value="share" data-agent-confirm={confirmation}>
-          Share
-        </DialogAction>
-      </DialogActions>
-    </Dialog>
+    <Dialog
+      trigger={triggerLabel}
+      {...options}
+      parts={[
+        { key: "headline", part: "headline", content: headline },
+        ...(omitBody === true
+          ? []
+          : [{ key: "body", part: "body" as const, content: body }]),
+        ...(multipleBodies === true
+          ? [
+              {
+                key: "extra-body",
+                part: "body" as const,
+                content: "Additional context.",
+              },
+            ]
+          : []),
+        {
+          key: "actions",
+          part: "actions",
+          content: (
+            <>
+              <DialogAction value="cancel">Cancel</DialogAction>
+              <DialogAction value="share" data-agent-confirm={confirmation}>
+                Share
+              </DialogAction>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 };

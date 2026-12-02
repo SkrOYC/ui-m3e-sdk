@@ -191,7 +191,11 @@ export const menuMarkup = ({
       children: [
         {
           tag: "ui-menu-trigger",
-          attributes: { "data-ui-m3e": "menu-trigger-wrapper", role: "none" },
+          attributes: {
+            "data-ui-m3e": "menu-trigger-wrapper",
+            "data-ui-m3e-wrapper": "",
+            role: "none",
+          },
           children: [
             {
               tag: "button",

@@ -51,6 +51,8 @@ const agent = createAgent({
 
 const options: FixtureOptions = {
   defaultOpen: target.dataset.defaultOpen === "true",
+  omitBody: target.dataset.omitBody === "true",
+  multipleBodies: target.dataset.multipleBodies === "true",
   onOpenChange: (open, details) => {
     target.dataset.open = String(open);
     target.dataset.source = details.source;
@@ -86,8 +88,20 @@ if (target.dataset.dialogFixture === "react") {
 }
 
 const normalize = (root: ParentNode): void => {
-  // Foundation adds the hidden backdrop and viewport values when the browser attaches.
+  // Foundation adds viewport values and browser-managed modal isolation when attaching.
   root.querySelector('[data-ui-m3e="dialog-backdrop"][hidden]')?.remove();
+  root
+    .querySelector('[data-ui-m3e="dialog-trigger"][inert]')
+    ?.removeAttribute("inert");
+  root
+    .querySelector('[data-ui-m3e="dialog-trigger-wrapper"][inert]')
+    ?.removeAttribute("inert");
+  root
+    .querySelector('[data-ui-m3e="dialog-backdrop"][popover="manual"]')
+    ?.removeAttribute("popover");
+  root
+    .querySelector('[data-ui-m3e="dialog-content"][popover="manual"]')
+    ?.removeAttribute("popover");
   const content = root.querySelector<HTMLElement>(
     '[data-ui-m3e="dialog-content"]'
   );

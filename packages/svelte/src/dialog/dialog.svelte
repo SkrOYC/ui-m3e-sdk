@@ -20,9 +20,15 @@
   import type { Snippet } from "svelte";
   import type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
 
+  export interface DialogPart {
+    readonly key: string;
+    readonly part: "headline" | "body" | "actions";
+    readonly content: Snippet;
+  }
+
   export interface DialogProps extends DialogOptions {
     readonly trigger: Snippet;
-    readonly children: Snippet;
+    readonly parts: readonly DialogPart[];
   }
 </script>
 
@@ -33,23 +39,23 @@
     DialogContent,
     DialogTrigger,
   } from "@ui-sdk/svelte/dialog";
-  import { setContext } from "svelte";
-
   import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
-  import { dialogBodyContext } from "./context.js";
+  import DialogHeadline from "./headline.svelte";
+  import DialogBody from "./body.svelte";
+  import DialogActions from "./actions.svelte";
 
   const id = $props.id();
-  const descriptionId = `${id}-description`;
-  setContext(dialogBodyContext, descriptionId);
 
   let {
     trigger,
-    children,
+    parts,
     open = $bindable(),
     defaultOpen,
     dismissible,
     onOpenChange,
   }: DialogProps = $props();
+  const lastBody = $derived(parts.findLastIndex((part) => part.part === "body"));
+  const descriptionId = $derived(lastBody === -1 ? undefined : `${id}-description-${lastBody}`);
 </script>
 
 <div {...dialogParts.root}>
@@ -59,7 +65,15 @@
     <DialogContent {...dialogParts.content} keepMounted>
       {#snippet render({ props })}
         <div {...props} aria-describedby={descriptionId}>
-          {@render children()}
+          {#each parts as part, index (part.key)}
+            {#if part.part === "headline"}
+              <DialogHeadline>{@render part.content()}</DialogHeadline>
+            {:else if part.part === "body"}
+              <DialogBody id={`${id}-description-${index}`}>{@render part.content()}</DialogBody>
+            {:else}
+              <DialogActions>{@render part.content()}</DialogActions>
+            {/if}
+          {/each}
         </div>
       {/snippet}
     </DialogContent>

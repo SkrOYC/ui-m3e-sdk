@@ -17,21 +17,17 @@
 -->
 
 <script lang="ts">
-  import { getContext } from "svelte";
   import type { Snippet } from "svelte";
   import { DialogDescription } from "@ui-sdk/svelte/dialog";
 
   import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
 
-  import { dialogBodyContext } from "./context.js";
-
-  const id = getContext<string>(dialogBodyContext);
-
   interface Props {
     readonly children: Snippet;
+    readonly id?: string;
   }
 
-  let { children }: Props = $props();
+  let { children, id }: Props = $props();
 </script>
 
 <DialogDescription {...dialogParts.body}>

@@ -26,6 +26,48 @@ const triggerAt = (page: Page) =>
 const dialogAt = (page: Page) => page.getByRole("dialog", { name: headline });
 
 for (const framework of frameworks) {
+  test(`${framework} Dialog keeps distinct body IDs and a stable description`, async ({
+    baseURL,
+    browser,
+    page,
+  }) => {
+    const path = `/cases/dialog/${framework}?body=multiple&open=true`;
+    const serverContext = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+    });
+    try {
+      const serverPage = await serverContext.newPage();
+      await serverPage.goto(path);
+      const check = async (target: Page) => {
+        const dialog = dialogAt(target);
+        const bodies = dialog.locator('[data-ui-m3e="dialog-body"]');
+        await expect(bodies).toHaveCount(2);
+        const ids = await bodies.evaluateAll((elements) =>
+          elements.map((element) => element.id)
+        );
+        expect(ids[0]).toBeTruthy();
+        expect(ids[1]).toBeTruthy();
+        expect(ids[0]).not.toBe(ids[1]);
+        await expect(dialog).toHaveAttribute("aria-describedby", ids[1] ?? "");
+        await expect(dialog).toHaveAccessibleDescription("Additional context.");
+      };
+      await check(serverPage);
+      await page.goto(path);
+      await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+      await check(page);
+      expect(await page.evaluate(() => window.dialogFixture.keepsNodes())).toBe(
+        true
+      );
+      const equivalence = await page.evaluate(() =>
+        window.dialogFixture.equivalence()
+      );
+      expect(equivalence.failures).toEqual([]);
+    } finally {
+      await serverContext.close();
+    }
+  });
+
   test(`${framework} Dialog traps keyboard focus and restores it after both dismissal methods`, async ({
     page,
   }) => {
@@ -186,4 +228,63 @@ for (const framework of frameworks) {
       await serverContext.close();
     }
   });
+
+  for (const open of [false, true]) {
+    test(`${framework} Dialog omits its description relationship when no body is supplied (open=${open})`, async ({
+      baseURL,
+      browser,
+      page,
+    }) => {
+      const path = `/cases/dialog/${framework}?body=false&open=${open}`;
+      const serverContext = await browser.newContext({
+        baseURL,
+        javaScriptEnabled: false,
+      });
+      try {
+        const serverPage = await serverContext.newPage();
+        await serverPage.goto(path);
+        const serverContent = serverPage.locator(
+          '[data-ui-m3e="dialog-content"]'
+        );
+        await expect(serverContent).not.toHaveAttribute("aria-describedby");
+        await expect(
+          serverContent.locator('[data-ui-m3e="dialog-body"]')
+        ).toHaveCount(0);
+        await page.goto(path);
+        await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+        const content = page.locator('[data-ui-m3e="dialog-content"]');
+        await expect(content).not.toHaveAttribute("aria-describedby");
+        await expect(
+          content.locator('[data-ui-m3e="dialog-body"]')
+        ).toHaveCount(0);
+        expect(
+          await page.evaluate(() => window.dialogFixture.keepsNodes())
+        ).toBe(true);
+        const equivalence = await page.evaluate(() =>
+          window.dialogFixture.equivalence()
+        );
+        expect(equivalence.failures).toEqual([]);
+        if (!open) {
+          await triggerAt(page).click();
+          await expect(dialogAt(page)).toBeVisible();
+          await expect(content).not.toHaveAttribute("aria-describedby");
+        }
+        await expect(dialogAt(page)).toHaveAccessibleDescription("");
+        if (open) {
+          expect(await dialogAt(page).ariaSnapshot()).toBe(
+            await serverPage
+              .getByRole("dialog", { name: headline })
+              .ariaSnapshot()
+          );
+          expect(await dialogAt(page).boundingBox()).toEqual(
+            await serverPage
+              .getByRole("dialog", { name: headline })
+              .boundingBox()
+          );
+        }
+      } finally {
+        await serverContext.close();
+      }
+    });
+  }
 }

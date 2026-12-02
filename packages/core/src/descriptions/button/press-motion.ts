@@ -49,6 +49,7 @@ export const attachButtonPress = (control: HTMLButtonElement): (() => void) => {
   };
 
   let frame: number | undefined;
+  let releaseFrame: number | undefined;
   let spring: PressSpring | undefined;
   const unavailable = (): boolean =>
     control.matches(":disabled, [aria-disabled='true']");
@@ -106,8 +107,32 @@ export const attachButtonPress = (control: HTMLButtonElement): (() => void) => {
     },
   });
 
+  const scriptedClick = (event: MouseEvent): void => {
+    if (
+      event.isTrusted ||
+      event.detail !== 0 ||
+      unavailable() ||
+      binding.pressed()
+    ) {
+      return;
+    }
+    if (releaseFrame !== undefined) {
+      view.cancelAnimationFrame(releaseFrame);
+    }
+    binding.press();
+    releaseFrame = view.requestAnimationFrame(() => {
+      releaseFrame = undefined;
+      binding.release();
+    });
+  };
+  control.addEventListener("click", scriptedClick);
+
   return () => {
+    control.removeEventListener("click", scriptedClick);
     binding.unbind();
+    if (releaseFrame !== undefined) {
+      view.cancelAnimationFrame(releaseFrame);
+    }
     if (frame !== undefined) {
       view.cancelAnimationFrame(frame);
     }

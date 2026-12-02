@@ -18,6 +18,7 @@
     children,
     defaultPressed,
     disabled,
+    focusableWhenDisabled,
     onclick,
     onPressedChange,
     pressed = $bindable(),
@@ -40,7 +41,7 @@
 </script>
 
 {#snippet root(props: Record<string, unknown>)}
-  <button {...nativeAttributes(props)} {@attach attach}>
+  <button {...nativeAttributes(props)} type={disabled && focusableWhenDisabled || toggle ? "button" : (type ?? "button")} {value} {@attach attach}>
     {@render children()}
   </button>
 {/snippet}
@@ -50,6 +51,7 @@
     {...attributes}
     {defaultPressed}
     disabled={disabled ?? undefined}
+    {focusableWhenDisabled}
     {onPressedChange}
     bind:pressed
     value={typeof value === "string" ? value : undefined}
@@ -64,7 +66,7 @@
     {/snippet}
   </FoundationToggle>
 {:else}
-  <FoundationButton {...attributes} disabled={disabled ?? undefined} {onclick} type={type ?? undefined} {value}>
+  <FoundationButton {...attributes} disabled={disabled ?? undefined} {focusableWhenDisabled} {onclick} type={disabled && focusableWhenDisabled ? "button" : (type ?? undefined)} {value}>
     {#snippet render({ props })}
       {@render root(props)}
     {/snippet}

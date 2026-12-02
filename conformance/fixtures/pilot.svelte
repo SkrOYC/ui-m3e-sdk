@@ -51,7 +51,18 @@
   </div>
   {#if broken}
     <IconButton id="unnamed-icon" icon={glyph} />
+    <span id="empty-icon-label"><img alt="" /></span>
+    <IconButton id="empty-labelled-icon" aria-labelledby="empty-icon-label" icon={glyph} />
     <Button variant="text" toggle>Text toggle request</Button>
+    <form id="disabled-form">
+      <input name="draft" value="original" />
+      <Button id="disabled-submit" type="submit" disabled focusableWhenDisabled>Disabled submit</Button>
+      <IconButton id="disabled-reset" type="reset" disabled focusableWhenDisabled icon={glyph} aria-label="Disabled reset" />
+      <Button id="disabled-button-reset" type="reset" disabled focusableWhenDisabled>Disabled button reset</Button>
+      <IconButton id="disabled-icon-submit" type="submit" disabled focusableWhenDisabled icon={glyph} aria-label="Disabled icon submit" />
+      <Button id="valued-toggle" toggle value={42}>Valued toggle</Button>
+      <IconButton id="valued-icon-toggle" toggle value="icon-value" icon={glyph} aria-label="Valued icon toggle" />
+    </form>
   {/if}
 </section>
 

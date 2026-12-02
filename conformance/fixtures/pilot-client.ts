@@ -6,13 +6,11 @@ import {
   checkServerEquivalence,
   checkTouchTargets,
 } from "@ui-m3e-sdk/testing";
-import type { ReleaseGateResult } from "@ui-m3e-sdk/testing";
+import type { ParitySnapshot, ReleaseGateResult } from "@ui-m3e-sdk/testing";
 import { createAgent } from "@ui-sdk/web/agent";
 import { hydrate, tick } from "svelte";
 
 import Pilot from "./pilot.svelte";
-import { frameworks } from "./shared.js";
-import type { Framework } from "./shared.js";
 
 declare global {
   interface Window {
@@ -23,12 +21,10 @@ declare global {
         root?: Element
       ) => ReleaseGateResult;
       readonly keepsNodes: () => boolean;
-      readonly parity: (
-        pilots: Readonly<
-          Record<Framework, { readonly markup: string; readonly tree: string }>
-        >
-      ) => ReleaseGateResult;
+      readonly paritySnapshot: (name: string, tree: string) => ParitySnapshot;
+      readonly parity: (pilots: readonly ParitySnapshot[]) => ReleaseGateResult;
       readonly operability: () => Promise<ReleaseGateResult>;
+      readonly bareAgent: () => Promise<boolean>;
       readonly touchTarget: () => ReleaseGateResult;
     };
   }
@@ -79,30 +75,17 @@ window.buttonPilot = {
       parts.every((part, index) => part === originalParts[index])
     );
   },
-  parity: (pilots) =>
-    checkParity(
-      frameworks.map((name) => {
-        const page = document.createElement("template");
-        const { markup, tree } = pilots[name];
-        page.innerHTML = markup;
-        const wrapper = document.createElement("div");
-        wrapper.append(page.content);
-        if (name === "web") {
-          for (const host of wrapper.querySelectorAll(
-            "ui-m3e-button, ui-m3e-icon-button"
-          )) {
-            const control = host.querySelector(
-              ":scope > :is(ui-button, ui-toggle) > button"
-            );
-            if (control === null) {
-              throw new TypeError("Missing the native pilot control.");
-            }
-            host.replaceWith(control);
-          }
-        }
-        return captureParity(name, wrapper, tree);
-      })
-    ),
+  paritySnapshot: (name, tree) => captureParity(name, target, tree),
+  parity: checkParity,
+  bareAgent: async () => {
+    const result = await bridge.act({
+      steps: [
+        { ref: "Bare publish", action: "press" },
+        { ref: "Bare favorite", action: "setPressed", args: [false] },
+      ],
+    });
+    return result.ok;
+  },
   operability: async () =>
     await checkAgentOperability({
       action: "setPressed",

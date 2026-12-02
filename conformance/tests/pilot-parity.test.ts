@@ -103,10 +103,12 @@ test("Button and Icon Button match across the Launch Frameworks", async ({
       await candidate.goto(`/fixtures/buttons-${framework}`);
       const controls = candidate.locator(pilot);
       await expect(controls).toHaveAttribute("data-ready", "");
-      return {
-        markup: await controls.innerHTML(),
-        tree: await controls.ariaSnapshot(),
-      };
+      const tree = await controls.ariaSnapshot();
+      return await candidate.evaluate(
+        ({ name, tree: accessibilityTree }) =>
+          window.buttonPilot.paritySnapshot(name, accessibilityTree),
+        { name: framework, tree }
+      );
     };
     const [svelte, react, web] = await Promise.all([
       capture("svelte"),
@@ -117,7 +119,7 @@ test("Button and Icon Button match across the Launch Frameworks", async ({
     await expect(page.locator(pilot)).toHaveAttribute("data-ready", "");
     const gate = await page.evaluate(
       (pilots) => window.buttonPilot.parity(pilots),
-      { react, svelte, web }
+      [svelte, react, web]
     );
     expect(gate.failures, gate.name).toEqual([]);
   } finally {

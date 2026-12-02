@@ -56,13 +56,23 @@ const controlMarkup = (
     defaultPressed,
     type,
   } = options;
+  const normalizedAttributes = Object.fromEntries(
+    Object.entries(attributes ?? {}).map(([name, value]) => [
+      name.toLowerCase(),
+      value,
+    ])
+  );
   const primitiveOptions = {
     disabled,
     focusableWhenDisabled,
-    id: attributes?.id ?? "ui-m3e-control",
+    id: normalizedAttributes.id ?? "ui-m3e-control",
   };
   const instance: FoundationControl = usesToggle
-    ? toggle({ ...primitiveOptions, defaultPressed, pressed })
+    ? toggle({
+        ...primitiveOptions,
+        defaultPressed: pressed === undefined ? defaultPressed : undefined,
+        pressed,
+      })
     : button({
         ...primitiveOptions,
         type:
@@ -76,7 +86,7 @@ const controlMarkup = (
     }
   })();
   const controlAttributes: Readonly<Record<string, string | undefined>> = {
-    ...attributes,
+    ...normalizedAttributes,
     ...Object.fromEntries(
       Object.entries(foundationAttributes).filter(
         ([, value]) => value !== undefined

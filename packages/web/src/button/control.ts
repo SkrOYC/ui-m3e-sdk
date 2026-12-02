@@ -3,16 +3,24 @@ import "@ui-sdk/web/button";
 import "@ui-sdk/web/toggle";
 import type { ToggleEvents, UiToggleElement } from "@ui-sdk/web/toggle";
 
+import { fillButton } from "./fill.js";
+
 export abstract class ButtonControl extends HTMLElement {
   static readonly observedAttributes: readonly string[] = ["pressed"];
 
   #unbind: (() => void) | undefined;
   #observer: MutationObserver | undefined;
+  #fillTimer: ReturnType<typeof setTimeout> | undefined;
   #toggle: UiToggleElement | null = null;
   #proposing = false;
   #syncing = false;
 
   connectedCallback(): void {
+    if (Object.hasOwn(this, "pressed")) {
+      const value: unknown = Reflect.get(this, "pressed");
+      Reflect.deleteProperty(this, "pressed");
+      this.pressed = Boolean(value);
+    }
     if (this.#connect()) {
       return;
     }
@@ -23,10 +31,26 @@ export abstract class ButtonControl extends HTMLElement {
       }
     });
     this.#observer.observe(this, { childList: true, subtree: true });
+    this.#fillTimer = setTimeout(() => {
+      this.#fillTimer = undefined;
+      if (
+        !this.isConnected ||
+        this.querySelector(":scope > :is(ui-button, ui-toggle)") !== null
+      ) {
+        return;
+      }
+      this.dataset.uiM3e =
+        this.localName === "ui-m3e-icon-button"
+          ? "icon-button-wrapper"
+          : "button-wrapper";
+      fillButton(this, this.localName === "ui-m3e-icon-button");
+    }, 0);
   }
 
   disconnectedCallback(): void {
     this.#observer?.disconnect();
+    clearTimeout(this.#fillTimer);
+    this.#fillTimer = undefined;
     this.#observer = undefined;
     this.#unbind?.();
     this.#unbind = undefined;
@@ -98,6 +122,15 @@ export abstract class ButtonControl extends HTMLElement {
     const unbind = attachButtonPress(control);
     const toggle = this.querySelector<UiToggleElement>(":scope > ui-toggle");
     this.#toggle = toggle;
+    const requested = this.#requestedPressed();
+    if (toggle !== null && requested !== undefined) {
+      this.#syncing = true;
+      try {
+        toggle.pressed = requested;
+      } finally {
+        this.#syncing = false;
+      }
+    }
     toggle?.addEventListener("pressedchange", this.#onPressedChange);
     const blockDisabled = (event: MouseEvent): void => {
       if (

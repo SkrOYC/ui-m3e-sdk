@@ -152,10 +152,16 @@ export const captureParity = (
     name,
     parts: [
       ...wrapper.querySelectorAll(`[data-slot], [${uiM3eAttributePrefix}]`),
-    ].map((part) => ({
-      attributes: attributes(part),
-      tag: part.localName,
-    })),
+    ]
+      .filter(
+        (part) =>
+          part.matches("[data-slot]") ||
+          getComputedStyle(part).display !== "contents"
+      )
+      .map((part) => ({
+        attributes: attributes(part),
+        tag: part.localName,
+      })),
   };
 };
 

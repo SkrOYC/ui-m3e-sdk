@@ -179,6 +179,8 @@ closeout:
   routed_upstream:
     - stage: tech-spec
       item: Record the Switch press behavior as a Material Reference Deviation. Compose Switch.kt at 919e948eaa351c590e7e6fc89d4014fad7a6e78c keeps the track shape fixed and snaps the pressed thumb. The SDK uses the velocity-preserving spring required by MEW-E002, keeps the pinned resting geometry and pressed thumb size, and brings the track to the Theme's medium corner shape at full press.
+    - stage: tech-spec
+      item: Record the Text Field server locale contract. A caller passes the server-selected locale to preserve the initial character count through activation. The browser can resolve an ancestor language when that explicit input is omitted. Automatic server propagation would require a Region context in the rendering contract.
   follow_ups: []
   code_decisions:
     - summary: Derive Text Field's local CSS defaults from pinned component tokens and checksum-verified Compose layout declarations. Ordinary generation runs offline.
@@ -217,4 +219,18 @@ closeout:
         - conformance/cases/text-field/family-release.test.ts
         - conformance/cases/text-field/ssr-states.test.ts
       commit: "5ed14d0"
+    - summary: Reflect the Web Text Field's native form attributes synchronously so the input's validity and form data are available in the same task.
+      kind: convention
+      paths:
+        - packages/web/src/text-field/text-field.ts
+        - conformance/cases/text-field/text-field.test.ts
+      commit: "73cfc19"
+    - summary: Fill Web Switch and Card native Parts from their structured markup in client-only pages. Preserve prepared node identity and let the pinned Foundation lifecycle rebind when the Card target changes.
+      kind: convention
+      paths:
+        - packages/web/src/switch/index.ts
+        - packages/web/src/card/index.ts
+        - conformance/cases/card/card.test.ts
+        - conformance/cases/switch/switch.test.ts
+      commit: "14de697"
   settled: []

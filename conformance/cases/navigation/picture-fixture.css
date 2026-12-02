@@ -1,0 +1,84 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+@font-face {
+  font-family: "Fixture Roboto";
+  src: url("/fixtures/pilot-font-regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Fixture Roboto";
+  src: url("/fixtures/pilot-font-medium.ttf") format("truetype");
+  font-weight: 500;
+}
+
+:root[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
+  --md-ref-typeface-brand: "Fixture Roboto";
+  --md-ref-typeface-plain: "Fixture Roboto";
+  font-family: "Fixture Roboto";
+}
+
+[data-ui-m3e="navigation-icon"]::before {
+  content: "";
+  inline-size: 75%;
+  block-size: 75%;
+  background-color: currentColor;
+}
+
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="home"]::before {
+  clip-path: polygon(
+    50% 0,
+    100% 45%,
+    88% 55%,
+    82% 49%,
+    82% 100%,
+    59% 100%,
+    59% 70%,
+    41% 70%,
+    41% 100%,
+    18% 100%,
+    18% 49%,
+    12% 55%,
+    0 45%
+  );
+}
+
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="search"]::before {
+  box-sizing: border-box;
+  inline-size: 58%;
+  block-size: 58%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  transform: translate(-15%, -15%);
+}
+
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="search"]::after {
+  content: "";
+  inline-size: 32%;
+  block-size: 2px;
+  background-color: currentColor;
+  transform: translate(86%, 74%) rotate(45deg);
+}
+
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="search"]::before,
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="search"]::after {
+  grid-area: 1 / 1;
+}
+
+[data-ui-m3e="navigation-icon"][data-ui-m3e-symbol="bookmark"]::before {
+  clip-path: polygon(14% 0, 86% 0, 86% 100%, 50% 75%, 14% 100%);
+}

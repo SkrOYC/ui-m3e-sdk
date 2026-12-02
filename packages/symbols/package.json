@@ -7,7 +7,8 @@
     "ui-m3e-symbols": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "type": "module",
   "main": "./dist/index.js",

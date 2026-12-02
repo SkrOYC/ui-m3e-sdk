@@ -1,0 +1,284 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "./card.generated.css";
+
+[data-ui-m3e="card-wrapper"] {
+  display: contents;
+}
+
+[data-ui-m3e="card"] {
+  --ui-m3e-card-fill: var(
+    --md-filled-card-container-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-card-shape: var(
+    --md-filled-card-container-shape,
+    var(--md-sys-shape-corner-medium)
+  );
+  --ui-m3e-card-rest-elevation: var(
+    --md-filled-card-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-focus-elevation: var(
+    --md-filled-card-focus-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-hover-elevation: var(
+    --md-filled-card-hover-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-pressed-elevation: var(
+    --md-filled-card-pressed-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-disabled-elevation: var(
+    --md-filled-card-disabled-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-disabled-fill: var(
+    --md-filled-card-disabled-container-color,
+    var(--md-sys-color-surface-variant)
+  );
+  --ui-m3e-card-disabled-opacity: var(
+    --md-filled-card-disabled-container-opacity,
+    var(--ui-m3e-ref-filled-card-disabled-container-opacity)
+  );
+  --ui-m3e-card-focus-ring: var(
+    --md-filled-card-focus-indicator-color,
+    var(--md-sys-color-secondary, Highlight)
+  );
+  --ui-m3e-card-outline: transparent;
+  --ui-m3e-card-outline-width: 0;
+  --ui-m3e-card-elevation: var(--ui-m3e-card-rest-elevation);
+  --ui-m3e-card-state-opacity: 0;
+
+  background: var(--ui-m3e-card-fill);
+  border: var(--ui-m3e-card-outline-width) solid var(--ui-m3e-card-outline);
+  border-radius: var(--ui-m3e-card-shape);
+  box-shadow: 0 var(--ui-m3e-card-elevation)
+    calc(var(--ui-m3e-card-elevation) * 2)
+    color-mix(
+      in srgb,
+      var(--md-sys-color-shadow, var(--md-ref-palette-black, black))
+        calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
+  box-sizing: border-box;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  text-align: start;
+}
+
+[data-ui-m3e="card"]:where(:not([hidden])) {
+  display: block;
+}
+
+[data-ui-m3e="card"]:where([data-variant="elevated"]) {
+  --ui-m3e-card-fill: var(
+    --md-elevated-card-container-color,
+    var(--md-sys-color-surface-container-low)
+  );
+  --ui-m3e-card-shape: var(
+    --md-elevated-card-container-shape,
+    var(--md-sys-shape-corner-medium)
+  );
+  --ui-m3e-card-rest-elevation: var(
+    --md-elevated-card-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-focus-elevation: var(
+    --md-elevated-card-focus-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-hover-elevation: var(
+    --md-elevated-card-hover-container-elevation,
+    var(--md-sys-elevation-level2)
+  );
+  --ui-m3e-card-pressed-elevation: var(
+    --md-elevated-card-pressed-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-disabled-elevation: var(
+    --md-elevated-card-disabled-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-disabled-fill: var(
+    --md-elevated-card-disabled-container-color,
+    var(--md-sys-color-surface)
+  );
+  --ui-m3e-card-disabled-opacity: var(
+    --md-elevated-card-disabled-container-opacity,
+    var(--ui-m3e-ref-elevated-card-disabled-container-opacity)
+  );
+  --ui-m3e-card-focus-ring: var(
+    --md-elevated-card-focus-indicator-color,
+    var(--md-sys-color-secondary, Highlight)
+  );
+}
+
+[data-ui-m3e="card"]:where([data-variant="outlined"]) {
+  --ui-m3e-card-fill: var(
+    --md-outlined-card-container-color,
+    var(--md-sys-color-surface)
+  );
+  --ui-m3e-card-shape: var(
+    --md-outlined-card-container-shape,
+    var(--md-sys-shape-corner-medium)
+  );
+  --ui-m3e-card-rest-elevation: var(
+    --md-outlined-card-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-focus-elevation: var(
+    --md-outlined-card-focus-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-hover-elevation: var(
+    --md-outlined-card-hover-container-elevation,
+    var(--md-sys-elevation-level1)
+  );
+  --ui-m3e-card-pressed-elevation: var(
+    --md-outlined-card-pressed-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-disabled-elevation: var(
+    --md-outlined-card-disabled-container-elevation,
+    var(--md-sys-elevation-level0)
+  );
+  --ui-m3e-card-disabled-opacity: var(
+    --md-outlined-card-disabled-outline-opacity,
+    var(--ui-m3e-ref-outlined-card-disabled-outline-opacity)
+  );
+  --ui-m3e-card-focus-ring: var(--md-sys-color-secondary, Highlight);
+  --ui-m3e-card-outline: var(
+    --md-outlined-card-outline-color,
+    var(--md-sys-color-outline-variant)
+  );
+  --ui-m3e-card-outline-width: var(
+    --md-outlined-card-outline-width,
+    var(--ui-m3e-ref-outlined-card-outline-width)
+  );
+}
+
+[data-ui-m3e="card"]:where([data-clickable="true"]:not(:disabled)) {
+  cursor: pointer;
+  transition: box-shadow var(--md-sys-motion-spring-fast-effects-duration, 0s)
+    var(--md-sys-motion-spring-fast-effects, ease-out);
+}
+
+[data-ui-m3e="card"]:where([data-clickable="true"])::before {
+  background: currentColor;
+  border-radius: inherit;
+  content: "";
+  inset-block: 0;
+  inset-inline: 0;
+  opacity: var(--ui-m3e-card-state-opacity);
+  pointer-events: none;
+  position: absolute;
+  transition: opacity var(--md-sys-motion-spring-fast-effects-duration, 0s)
+    var(--md-sys-motion-spring-fast-effects, ease-out);
+  z-index: -1;
+}
+
+@media (any-hover: hover) {
+  [data-ui-m3e="card"]:where([data-clickable="true"]:hover:not(:disabled)) {
+    --ui-m3e-card-elevation: var(--ui-m3e-card-hover-elevation);
+    --ui-m3e-card-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
+  }
+
+  [data-ui-m3e="card"]:where(
+    [data-variant="outlined"][data-clickable="true"]:hover:not(:disabled)
+  ) {
+    --ui-m3e-card-outline: var(
+      --md-outlined-card-hover-outline-color,
+      var(--md-sys-color-outline-variant)
+    );
+  }
+}
+
+[data-ui-m3e="card"]:where([data-clickable="true"]:focus-visible) {
+  --ui-m3e-card-elevation: var(--ui-m3e-card-focus-elevation);
+  --ui-m3e-card-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
+  outline: medium solid var(--ui-m3e-card-focus-ring);
+  outline-offset: var(--ui-m3e-card-outline-width);
+}
+
+[data-ui-m3e="card"]:where(
+  [data-variant="outlined"][data-clickable="true"]:focus-visible
+) {
+  --ui-m3e-card-outline: var(
+    --md-outlined-card-focus-outline-color,
+    var(--md-sys-color-on-surface)
+  );
+}
+
+[data-ui-m3e="card"]:where([data-clickable="true"]:not(:disabled)):where(
+    :active,
+    [data-ui-m3e-pressed]
+  ) {
+  --ui-m3e-card-elevation: var(--ui-m3e-card-pressed-elevation);
+  --ui-m3e-card-state-opacity: var(--md-sys-state-pressed-state-layer-opacity);
+}
+
+[data-ui-m3e="card"]:where(
+    [data-variant="outlined"][data-clickable="true"]:not(:disabled)
+  ):where(:active, [data-ui-m3e-pressed]) {
+  --ui-m3e-card-outline: var(
+    --md-outlined-card-pressed-outline-color,
+    var(--md-sys-color-outline-variant)
+  );
+}
+
+[data-ui-m3e="card"]:where(:disabled) {
+  --ui-m3e-card-elevation: var(--ui-m3e-card-disabled-elevation);
+}
+
+[data-ui-m3e="card"]:where(:disabled:not([data-variant="outlined"])) {
+  background: color-mix(
+    in srgb,
+    var(--ui-m3e-card-disabled-fill)
+      calc(var(--ui-m3e-card-disabled-opacity) * 100%),
+    var(--ui-m3e-card-fill)
+  );
+}
+
+[data-ui-m3e="card"]:where(:disabled[data-variant="outlined"]) {
+  --ui-m3e-card-outline: color-mix(
+    in srgb,
+    var(--md-outlined-card-disabled-outline-color, var(--md-sys-color-outline))
+      calc(var(--ui-m3e-card-disabled-opacity) * 100%),
+    transparent
+  );
+}
+
+@media (forced-colors: active) {
+  [data-ui-m3e="card"]:where([data-variant="outlined"]) {
+    border-color: CanvasText;
+  }
+
+  [data-ui-m3e="card"]:where(:disabled) {
+    color: GrayText;
+  }
+
+  [data-ui-m3e="card"]:where([data-clickable="true"]:focus-visible) {
+    outline-color: Highlight;
+  }
+}

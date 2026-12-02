@@ -103,7 +103,10 @@ tickets:
       evidence: "The Switch passes the in-page Release Gate checks in all three frameworks; the shape morph uses the velocity-preserving press spring; icon states match the Material Reference; form submit and reset behave as a native control; the measured touch target stays at least 48px at every Density Level."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/switch.generated.css]
+        justification: Generate local Switch numeric fallbacks from pinned component token values while preserving Theme overrides.
   - id: MEW-E003
     title: "Card across the three Launch Frameworks"
     type: Feature
@@ -129,7 +132,12 @@ tickets:
       evidence: "All three variants match the Material Reference elevation, fill, and outline values; the clickable variant passes the interaction checks; an Operating Agent can list the Card and perform its action through the Agent Bridge in every framework."
     flows: [one-design-language, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files:
+          - packages/core/css/components/card.generated.css
+          - packages/core/src/descriptions/switch/generate-css.ts
+        justification: Generate the Card numeric fallbacks from the same pinned token extraction as Switch.
   - id: MEW-E004
     title: "Form, selection, and surface conformance with baselines"
     type: Feature

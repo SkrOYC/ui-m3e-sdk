@@ -216,8 +216,8 @@ closeout:
       evidence:
         kind: repository
         date: "2026-12-02"
-        ref: conformance/tests/pilot-buttons.test.ts
-        note: "Current Chromium, Firefox, WebKit, and oldest Chromium exercise motion preferences, compact-density hit areas, and forced colors."
+        ref: conformance/tests/pilot-gates.test.ts
+        note: "Both families exercise coarse-pointer hit areas at density levels 0, -1, -2 and -3 and device motion preferences in each framework across all four pinned browsers. The pilot Button suite also exercises forced colors."
   code_decisions:
     - summary: "Use shared description-driven marker and option serialization, plus an escaped DOM-free markup tree for live server rendering and ahead-of-time rendering."
       kind: contract_shape

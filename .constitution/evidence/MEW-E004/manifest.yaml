@@ -1,0 +1,110 @@
+owner: MEW-E004
+mode: visual_regression
+produced:
+  date: "2026-12-02"
+  commit: 6703691ef377e1add69ccb8682c26336935f0d1d
+  command: "Run pnpm conformance and pnpm conformance:oldest in devenv with PLAYWRIGHT_MESA_EGL_VENDOR supplied as __EGL_VENDOR_LIBRARY_FILENAMES."
+  host: "Local Linux devenv and GitHub Actions run 46851693120 on ubuntu-latest."
+result: pass
+pass_criteria: "Zero changed decoded RGBA pixels for Svelte, React, and Web independently against six committed Svelte cases in each pinned browser, locally and on GitHub Actions."
+files:
+  - path: ../../../conformance/cases/card/baselines/chromium/variants-and-states.png
+    sha256: 0f9a15d136b37c3aa352bd0b38977955037e60089b0d5c67522de2eab692b44d
+    bytes: 9557
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/firefox/variants-and-states.png
+    sha256: 06d49ca25f6be4100aad23de2fbad6eee7337269dde6de46b44309b086dd2bc7
+    bytes: 14025
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/oldest-chromium/variants-and-states.png
+    sha256: 3d7a47c7ce59c6fd69957119dbd20f9430946e01d32495504ef8825b965d5a73
+    bytes: 10114
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/webkit/variants-and-states.png
+    sha256: ec9ce458e55345f718d0842534fd816e822f02ba4e238245a6cfa766ca08b645
+    bytes: 12467
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/chromium/densities-and-icons.png
+    sha256: 5b7e4c246628c27297c17667ebe333b02482bcddc3643f3dd4cb3edb100cf3cf
+    bytes: 25427
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/firefox/densities-and-icons.png
+    sha256: c282f29b18e6c9ba681ff5f949e73207ae2981c11f594a56a0190f0a7c4b4938
+    bytes: 29820
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/oldest-chromium/densities-and-icons.png
+    sha256: 59b468e5f887bb35ce4ecfd6d38db35d81396d9b3b42e4e86fab29cd4125ef23
+    bytes: 26351
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/webkit/densities-and-icons.png
+    sha256: 8f17755426cc2dcaf0f55104a0267b4539d0c286bd9ad5fe6dc269ef6922c065
+    bytes: 30890
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/density-0.png
+    sha256: d3109cae8f1158a2081f18e41c6e461612349e19667a7b6b621753a132f0dd45
+    bytes: 14883
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/density-minus-1.png
+    sha256: ae16ebc9521db53c395be6c72a56ce331017d34a6747bbb6660c803e35940240
+    bytes: 14818
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/density-minus-2.png
+    sha256: 70ce7bb3b7c16288e1b52a728d22afce1e5df1f54f67015a85abaed017096cf0
+    bytes: 14747
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/density-minus-3.png
+    sha256: fbe90bf57a994528e5882f0da6ff4c46af60fad83d84891b346c81839d51f686
+    bytes: 14679
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/density-0.png
+    sha256: 73adaad3003b78873db7b7f838e10e3d2e6b917d8678c486e6929bf8e29007cf
+    bytes: 20815
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/density-minus-1.png
+    sha256: 7939e88bd7c7700214b183e12672a11e24a3c0d5576b65fb9815368a7b938224
+    bytes: 20709
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/density-minus-2.png
+    sha256: 032bcafee7104248b0f173e5fa99ce3c829ab8e2cebb888c86a6e3a74ae93631
+    bytes: 20603
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/density-minus-3.png
+    sha256: 5b617194e2600db2ab10d402f83b081ac0622e1ceca27bea29cbace39fb0defa
+    bytes: 20483
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/density-0.png
+    sha256: 2a3e627a9bdedae2965c1fb2ec040b8249e55958f9ee855bb71f3f5bf7c03947
+    bytes: 15702
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/density-minus-1.png
+    sha256: 5d18c68ea63a7cd6c99c9fc76c73ff232c7b287fdf6dd0337d55e00628316752
+    bytes: 15634
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/density-minus-2.png
+    sha256: 25cb97a177cd10e1938de4282d1d52dd1f0bd18c76b13acc5e683ceae84af088
+    bytes: 15562
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/density-minus-3.png
+    sha256: a1602fad8f547ea52c8663fb888c267d6f7cd3fc7b6e48e54f01ac5ded7dca2a
+    bytes: 15494
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/density-0.png
+    sha256: b5179ba135d71804601c5b74478eb3e9ce1a8713bef88f5649d60657071086b1
+    bytes: 21585
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/density-minus-1.png
+    sha256: 1b85bd404ad604580b06f1be07c7c1dd50465518a71e8e9b3823ca45ef82924e
+    bytes: 21504
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/density-minus-2.png
+    sha256: af77e6219cd9deb1e7d7bdb6211c2d0418d0e85607c9948f621c70e6ce8d6474
+    bytes: 21417
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/density-minus-3.png
+    sha256: 161f7e6025187f142fa98ec45bfa3f9b82e389d10ad5577bb4fe5b83acc92018
+    bytes: 21322
+    role: baseline
+  - path: verification.md
+    sha256: 3d1ba7c5e6e5bb7d47259d70895c962c4fa6db3bfa7b49ff3db01dcaee47d36e
+    bytes: 1632
+    role: summary

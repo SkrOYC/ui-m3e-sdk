@@ -20,9 +20,10 @@ test("bare loading indicator paints a single accessible shape", async ({
   page,
 }) => {
   await page.goto("/cases/loading-indicator/web");
-  await expect(
-    page.locator("[data-loading-fixture]")
-  ).toHaveAttribute("data-ready", "");
+  await expect(page.locator("[data-loading-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
   await page.evaluate(() => {
     const indicator = document.createElement("ui-m3e-loading-indicator");
     indicator.setAttribute("label", "Bare progress");

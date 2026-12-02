@@ -1,0 +1,25 @@
+[
+  {
+    "path": "TextFieldDefaults.kt",
+    "sha256": "862b2e5705f879402c62c6dc30844ff2e40b0dcbcf56b868c0f84bffe3d32a41",
+    "declarations": [
+      "public val MinWidth: Dp = 280.dp",
+      "public val MinWidth: Dp = 280.dp"
+    ]
+  },
+  {
+    "path": "internal/TextFieldImpl.kt",
+    "sha256": "6490160723b2e07790cbcae86db014b494aa45b4f5f13402ebfc5597d94b2253",
+    "declarations": [
+      "internal val TextFieldPadding\n    get() = 16.dp",
+      "internal val SupportingTopPadding\n    get() = 4.dp"
+    ]
+  },
+  {
+    "path": "OutlinedTextField.kt",
+    "sha256": "41426cc018ae1ec5d4cf590d550e3e9d1e072bb69c8096935f07556a5965c86d",
+    "declarations": [
+      "private val OutlinedTextFieldInnerPadding\n    get() = 4.dp"
+    ]
+  }
+]

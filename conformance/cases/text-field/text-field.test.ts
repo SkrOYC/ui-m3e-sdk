@@ -176,4 +176,63 @@ test("web adopts equivalent server markup in place", async ({ page }) => {
     window.textFieldFixture.equivalence()
   );
   expect(result.failures).toEqual([]);
+  const parity = await page.evaluate(() => window.textFieldFixture.parity());
+  expect(parity.parts.length).toBeGreaterThan(0);
+  expect(parity.parts.map((part) => part.tag)).not.toContain(
+    "ui-m3e-text-field"
+  );
+  expect(parity.parts.map((part) => part.tag)).not.toContain("ui-input");
+  expect(
+    parity.parts.filter((part) => part.tag === "ui-field-label")
+  ).toHaveLength(2);
+});
+
+test("web upgrades a bare field with a value assigned before definition", async ({
+  page,
+}) => {
+  await page.goto("/cases/text-field/web?probe=bare");
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  const host = page.locator("ui-m3e-text-field");
+  const input = page.getByRole("textbox", { name: "Bare field" });
+  await expect(input).toHaveValue("before upgrade");
+  await expect(page.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+    "14 / 20"
+  );
+  await host.evaluate((element) => {
+    Reflect.set(element, "value", "after upgrade");
+  });
+  await expect(input).toHaveValue("after upgrade");
+
+  await page.goto("/cases/text-field/web?probe=upgrade");
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  await expect(page.getByRole("textbox", { name: "Display name" })).toHaveValue(
+    "before upgrade"
+  );
+  expect(await page.evaluate(() => window.textFieldFixture.keepsInputs())).toBe(
+    true
+  );
+});
+
+test("web preserves disabled, readonly and invalid server fields", async ({
+  page,
+}) => {
+  await page.goto("/cases/text-field/web?probe=states");
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  await expect(
+    page.getByRole("textbox", { name: "Disabled field" })
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("textbox", { name: "Readonly field" })
+  ).toHaveAttribute("readonly", "");
+  await expect(
+    page.getByRole("textbox", { name: "Invalid field" })
+  ).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("Invalid value")).toBeVisible();
+  const equivalence = await page.evaluate(() =>
+    window.textFieldFixture.equivalence()
+  );
+  expect(equivalence.failures).toEqual([]);
+  expect(await page.evaluate(() => window.textFieldFixture.keepsInputs())).toBe(
+    true
+  );
 });

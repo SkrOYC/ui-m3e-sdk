@@ -15,6 +15,7 @@
  */
 
 import {
+  captureParity,
   checkAccessibility,
   checkServerEquivalence,
 } from "@ui-m3e-sdk/testing";
@@ -75,6 +76,7 @@ declare global {
       readonly accessibility: typeof checkAccessibility;
       readonly equivalence: () => ReturnType<typeof checkServerEquivalence>;
       readonly keepsInputs: () => boolean;
+      readonly parity: () => ReturnType<typeof captureParity>;
       readonly setName: (
         value: string
       ) => ReturnType<ReturnType<typeof createAgent>["act"]>;
@@ -89,6 +91,7 @@ window.textFieldFixture = {
     originalInputs.every(
       (input) => input === root.querySelector(`#${CSS.escape(input.id)}`)
     ),
+  parity: () => captureParity("web", root, "text fields"),
   setName: async (value) =>
     await agent.act({
       steps: [{ action: "setValue", args: [value], ref: "Display name" }],

@@ -2,4 +2,13 @@
   import { LoadingIndicator } from "@ui-m3e-sdk/svelte/loading-indicator";
 </script>
 
-<LoadingIndicator label="Uploading" value={0.5} />
+<div class="specimen-indicators">
+  <div>
+    <LoadingIndicator label="Uncontained upload" />
+    <span aria-hidden="true" class="specimen-detail">Uncontained</span>
+  </div>
+  <div>
+    <LoadingIndicator contained label="Contained upload" />
+    <span aria-hidden="true" class="specimen-detail">Contained</span>
+  </div>
+</div>

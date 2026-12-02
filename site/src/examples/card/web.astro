@@ -1,11 +1,42 @@
 ---
 import { renderCard } from "@ui-m3e-sdk/web/server";
 
-const markup = renderCard({ children: ["Project summary"], variant: "outlined" });
+const markup = renderCard({
+  attributes: { "aria-label": "Pin project", "aria-pressed": "false" },
+  children: [
+    {
+      tag: "span",
+      attributes: { class: "specimen-card-content" },
+      children: [
+        { tag: "strong", children: ["Project summary"] },
+        { tag: "span", children: ["Pin project"] },
+      ],
+    },
+  ],
+  clickable: true,
+  variant: "elevated",
+});
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-demo" data-card-example>
+  <Fragment set:html={markup} />
+  <span aria-hidden="true" class="specimen-detail">Project unpinned</span>
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/card";
+
+  for (const example of document.querySelectorAll("[data-card-example]")) {
+    const card = example.querySelector("ui-m3e-card");
+    const button = card?.querySelector("button");
+    const status = example.querySelector(".specimen-detail");
+
+    if (card && button && status) {
+      card.addEventListener("activate", () => {
+        const pinned = button.getAttribute("aria-pressed") !== "true";
+        button.setAttribute("aria-pressed", String(pinned));
+        status.textContent = pinned ? "Project pinned" : "Project unpinned";
+      });
+    }
+  }
 </script>

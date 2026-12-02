@@ -1,10 +1,23 @@
 ---
 import { renderLoadingIndicator } from "@ui-m3e-sdk/web/server";
 
-const markup = renderLoadingIndicator({ label: "Uploading", value: 0.5 });
+const uncontained = renderLoadingIndicator({ label: "Uncontained upload" });
+const contained = renderLoadingIndicator({
+  contained: true,
+  label: "Contained upload",
+});
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-indicators">
+  <div>
+    <Fragment set:html={uncontained} />
+    <span aria-hidden="true" class="specimen-detail">Uncontained</span>
+  </div>
+  <div>
+    <Fragment set:html={contained} />
+    <span aria-hidden="true" class="specimen-detail">Contained</span>
+  </div>
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/loading-indicator";

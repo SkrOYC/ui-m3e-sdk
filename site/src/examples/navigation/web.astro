@@ -2,15 +2,43 @@
 import { renderNavigation } from "@ui-m3e-sdk/web/server";
 
 const destinations = [
-  { icon: "home", label: "Home", value: "home" },
-  { icon: "search", label: "Search", value: "search" },
+  { icon: "home", label: "Home", value: "Home" },
+  { icon: "search", label: "Search", value: "Search" },
 ] as const;
 
-const markup = renderNavigation({ destinations, label: "Project navigation" });
+const markup = renderNavigation({
+  defaultValue: "Home",
+  destinations,
+  label: "Project navigation",
+});
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-demo" data-navigation-example>
+  <Fragment set:html={markup} />
+  <output class="specimen-detail">Current destination: Home</output>
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/navigation";
+
+  for (const example of document.querySelectorAll("[data-navigation-example]")) {
+    const navigation = example.querySelector("ui-m3e-navigation");
+    const output = example.querySelector("output");
+
+    if (navigation && output) {
+      navigation.addEventListener("valuechange", (event) => {
+        const detail: unknown =
+          event instanceof CustomEvent ? event.detail : undefined;
+
+        if (
+          typeof detail === "object" &&
+          detail !== null &&
+          "value" in detail &&
+          typeof detail.value === "string"
+        ) {
+          output.value = `Current destination: ${detail.value}`;
+        }
+      });
+    }
+  }
 </script>

@@ -49,6 +49,14 @@ const focusable = renderIconButton({ attributes: { disabled: "", "aria-disabled"
 assert.ok(focusable.includes('aria-disabled="true"'));
 assert.ok(focusable.includes('type="button"'));
 assert.doesNotMatch(focusable, /<button[^>]* disabled=/);
+for (const node of [
+  buttonMarkup({ disabled: true, focusableWhenDisabled: true, label: ["Save"], type: "submit" }),
+  iconButtonMarkup({ disabled: true, focusableWhenDisabled: true, icon: ["+"], toggle: true }),
+]) {
+  const markup = renderMarkup(node);
+  assert.match(markup, /^<ui-m3e-[^>]* disabled="" focusable-when-disabled=""/);
+  assert.equal(renderAheadOfTime([node]), markup);
+}
 assert.throws(() => renderButton({ attributes: { onClick: "alert(1)" }, label: ["Save"] }), TypeError);
 
 const description = defineComponentDescription({

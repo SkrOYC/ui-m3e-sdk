@@ -75,6 +75,19 @@ const controlMarkup = (
       instance.destroy();
     }
   })();
+  const controlAttributes: Readonly<Record<string, string | undefined>> = {
+    ...attributes,
+    ...Object.fromEntries(
+      Object.entries(foundationAttributes).filter(
+        ([, value]) => value !== undefined
+      )
+    ),
+    ...part,
+    disabled:
+      disabled === true && focusableWhenDisabled === true
+        ? undefined
+        : foundationAttributes.disabled,
+  };
 
   return {
     tag: usesToggle ? "ui-toggle" : "ui-button",
@@ -90,12 +103,10 @@ const controlMarkup = (
       {
         tag: "button",
         attributes: {
-          ...attributes,
-          ...foundationAttributes,
-          ...part,
+          ...controlAttributes,
           "aria-disabled":
-            foundationAttributes.disabled === undefined
-              ? foundationAttributes["aria-disabled"]
+            controlAttributes.disabled === undefined
+              ? controlAttributes["aria-disabled"]
               : undefined,
         },
         children: [surface],

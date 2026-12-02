@@ -38,7 +38,10 @@ tickets:
       evidence: "Scanning a fixture source tree yields exactly the literal names, component icon names, and manual entries; the subset font keeps both axes and the required substitutions and matches the SPK-MEW-OD004 size class; the fallback font renders blank for every code point; CLI and plugin emit identical stylesheets."
     flows: [adopt-gradually, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/symbols/tsdown.config.ts, pnpm-lock.yaml, .size-limit.json]
+        justification: "Build the CLI and Vite tool entries, lock their dependencies, and measure the emitted Node tool with the existing Size Limit file plugin."
   - id: MEW-D002
     title: "Development-server symbol loading and failure report"
     type: Feature
@@ -58,7 +61,10 @@ tickets:
       evidence: "A symbol first referenced after server start renders without restarting the server; a simulated font-load failure produces exactly one development report naming the symbol; the WebKit limitation matches the ADR-0007 text."
     flows: [adopt-gradually, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/src/diagnostics/catalog.ts, packages/core/src/diagnostics/catalog.test.ts, packages/symbols/package.json, pnpm-lock.yaml]
+        justification: "Register the symbol load warning with the shared diagnostics catalog and resolve its development reporter through the existing core workspace package."
   - id: MEW-D003
     title: "Symbols fixture conformance"
     type: Feature
@@ -78,4 +84,47 @@ tickets:
       evidence: "The fixture downloads only the subset font; the fill transition animates in Chromium, Firefox, and WebKit; with font requests blocked the square geometry and accessible name survive; a custom non-Material icon passes through unchanged."
     flows: [adopt-gradually, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [conformance/playwright.config.ts, conformance/vite.config.ts, conformance/package.json, pnpm-lock.yaml]
+        justification: "Discover the symbols and family-local browser tests, route family fixture modules, and build the symbols fixture through its workspace package."
+closeout:
+  tickets_completed: [MEW-D001, MEW-D002, MEW-D003]
+  tickets_deferred: []
+  points_completed: 11
+  spec_patches: []
+  changelog_entries:
+    - directory: tech-spec
+      type: added
+      text: "Added the Material Symbols CLI and Vite plugin, development delivery for symbols first seen after startup, and browser conformance for font transfer, FILL animation, blank fallback, and custom icons."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "Document source and manual-name inputs, the CLI and Vite entry points, the emitted assets, and the on-demand development strategy in the symbols tool contract and ADR-0007."
+    - stage: architecture
+      item: "Use the Vite browser observations to revisit Risk 7. A symbol first referenced after startup rendered in Chromium, Firefox, and WebKit after a 1,348-byte WOFF2 transfer."
+  follow_ups: []
+  code_decisions:
+    - summary: "Discover family tests under conformance/cases and symbols tests under conformance/symbols. Let a family-local server.ts render its extensionless fixture routes through the existing Vite harness."
+      kind: convention
+      paths: [conformance/playwright.config.ts, conformance/vite.config.ts]
+      commit: 706b9423a0573d29940e39f0a1aad5f4c4a69f49
+    - summary: "Expose a build-only CLI and Vite plugin that emit identical CSS and WOFF2 from literal source names and a manual list. Use a code-point table checked against the pinned Outlined face."
+      kind: contract_shape
+      paths: [packages/symbols/package.json, packages/symbols/src/index.ts, packages/symbols/src/codepoints.generated.ts]
+      commit: ded8011f0bd3fdec619b03efddcd223e9384c86f
+    - summary: "Serve per-name subsets on first use during development and send one symbol.load-failure report per affected name through the shared core catalog where browser font reporting is reliable."
+      kind: pattern
+      paths: [packages/symbols/src/vite.ts, packages/symbols/src/development.ts, packages/core/src/diagnostics/catalog.ts]
+      commit: ded8011f0bd3fdec619b03efddcd223e9384c86f
+    - summary: "Measure emitted Node tool JavaScript with the Size Limit file plugin."
+      kind: convention
+      paths: [.size-limit.json]
+      commit: ded8011f0bd3fdec619b03efddcd223e9384c86f
+  settled:
+    - record: tech-spec/contracts/symbols-tool.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: conformance/symbols/symbols.test.ts
+        note: "A fixture built with the public Vite tool loads only one small font subset, paints an interpolated FILL midpoint, and retains an empty 24 by 24 icon square and accessible name when the font fails in all four browser projects."

@@ -24,7 +24,7 @@ It exists for teams that run several applications in different frameworks and wa
 These are the owner's technical preferences and the facts the interview gathered, as input for Stages 2 and 3. They bind nothing except the Foundation Library and Launch Framework entries, which rulings A5 and A33 fixed.
 
 - **Foundation Library:** ui-sdk (`@ui-sdk/core` and its framework packages), `0.1.0-beta.17` at the interview, Apache-2.0, from the `vercel-labs/ui` repository.
-- **Launch Frameworks:** Svelte (where each component is built and verified first), React, and web components. Vue and Solid might be promoted later.
+- **Launch Frameworks:** Svelte (where each component is built and verified first), React, and web components. Vue, Solid, and Angular might be promoted later.
 - **Numeric reference:** Jetpack Compose Material3 `1.5.0` (stable 2026-11-18), pinned to an androidx commit: its generated token files, `MaterialShapes`, and the androidx `graphics-shapes` source. No `1.5.0` git tag was found, so take the commit from the release notes' commit range.
 - **Color reference:** `@material/material-color-utilities` `0.4.0`, which covers the 2025 color specification.
 - **Behavior reference:** m3.material.io, read with a rendering fetch on a recorded date. It can't be pinned, and its token tables didn't come through.

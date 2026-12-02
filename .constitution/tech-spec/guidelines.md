@@ -112,7 +112,7 @@ commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and a
 Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`, and K8 and K12 in `reports/2026-11-30-interview-tasks.md`.
 
 - The owner and the agents the owner directs change the code. Issues are welcome; outside pull requests aren't solicited during preview.
-- Every check except the cloud run runs locally in devenv and on GitHub Actions for every change. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
+- Run local checks in devenv. GitHub Actions runs the checks configured in the CI workflow. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
 - A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
 - The documentation site deploys to GitHub Pages (github.io); Cloudflare remains a future option (K8).
 - GitHub hosts the public `SkrOYC/ui-m3e-sdk` repository (OD-01).
@@ -127,6 +127,12 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification
+
+Choose local checks in proportion to the change. Cover the behavior, packages, and artifacts the change can affect, including downstream callers of shared code. Scope tests and other checks to those areas.
+
+- For prose-only edits, review the diff and run `git diff --check`.
+- For changes to executable examples, structured documentation, or generated output, run the relevant test, validator, or build.
+- For code and configuration changes, use the relevant lint, type, test, build, and browser checks for the affected areas. Use workspace-wide checks when the change has workspace-wide effects.
 
 ADR-0008 holds the browser strategy. What each command covers:
 

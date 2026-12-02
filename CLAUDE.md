@@ -17,7 +17,7 @@ Instructions for any coding assistant working in this repository. The canonical 
 The toolchain is [devenv](https://devenv.sh) and loads automatically through direnv (`.envrc`). When the environment isn't loaded — non-interactive shells, scripts, CI, subagents — prefix commands with `direnv exec . <command>` (or `devenv shell -- <command>`).
 
 - Add dependencies to `devenv.nix`, never install tools ad hoc. Never edit `devenv.lock` by hand; run `devenv update`.
-- Before presenting any change, run the verification commands from the guidelines' frontmatter — at minimum `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+- Before presenting a change, run the checks that cover the affected areas. For prose-only edits, review the diff and run `git diff --check`. See the guidelines for choosing checks for other changes.
 
 ## Commits
 

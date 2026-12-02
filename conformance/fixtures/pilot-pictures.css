@@ -1,12 +1,19 @@
 @font-face {
-  font-family: "Pilot Sans";
-  src: url("/fixtures/pilot-font.ttf") format("truetype");
+  font-family: "Pilot Roboto";
+  src: url("/fixtures/pilot-font-regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Pilot Roboto";
+  src: url("/fixtures/pilot-font-medium.ttf") format("truetype");
+  font-weight: 500;
 }
 
 :root[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
-  --md-ref-typeface-brand: "Pilot Sans";
-  --md-ref-typeface-plain: "Pilot Sans";
-  font-family: "Pilot Sans";
+  --md-ref-typeface-brand: "Pilot Roboto";
+  --md-ref-typeface-plain: "Pilot Roboto";
+  font-family: "Pilot Roboto";
 }
 
 [data-button-pilot] section {

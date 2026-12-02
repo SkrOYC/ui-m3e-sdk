@@ -20,11 +20,15 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           const path = new URL(request.url ?? "/", "http://localhost");
-          if (path.pathname === "/fixtures/pilot-font.ttf") {
-            const font = process.env.PILOT_VISUAL_FONT;
+          const fonts: Record<string, string | undefined> = {
+            "/fixtures/pilot-font-regular.ttf": process.env.PILOT_VISUAL_FONT_REGULAR,
+            "/fixtures/pilot-font-medium.ttf": process.env.PILOT_VISUAL_FONT_MEDIUM,
+          };
+          if (path.pathname in fonts) {
+            const font = fonts[path.pathname];
             if (font === undefined) {
               response.statusCode = 500;
-              response.end("devenv must provide PILOT_VISUAL_FONT.");
+              response.end("devenv must provide the pilot fixture fonts.");
               return;
             }
             response.setHeader("Content-Type", "font/ttf");

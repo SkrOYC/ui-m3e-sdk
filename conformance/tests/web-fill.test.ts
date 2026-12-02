@@ -1,3 +1,7 @@
+/* oxlint-disable no-await-in-loop, promise/avoid-new */
+import { createServer } from "node:http";
+import type { ServerResponse } from "node:http";
+
 import { expect, test } from "@playwright/test";
 import { renderButton, renderIconButton } from "@ui-m3e-sdk/web/server";
 
@@ -264,6 +268,13 @@ test("live parity excludes display wrappers and detects changed Parts", async ({
       "before",
       accessibilityTree
     );
+    const style = document.createElement("style");
+    style.textContent = '[data-ui-m3e="button-label"] { display: contents; }';
+    document.head.append(style);
+    const styled = window.buttonPilot.paritySnapshot(
+      "styled",
+      accessibilityTree
+    );
     const surface = document.querySelector('[data-ui-m3e="button-surface"]');
     if (!(surface instanceof HTMLElement)) {
       throw new TypeError("Missing surface");
@@ -273,10 +284,260 @@ test("live parity excludes display wrappers and detects changed Parts", async ({
     return {
       wrappers: before.parts.filter((part) => part.tag.startsWith("ui-")),
       nativeParts: before.parts.filter((part) => part.tag === "button").length,
+      styledParts: styled.parts.filter((part) =>
+        part.attributes.some(
+          ([name, value]) => name === "data-ui-m3e" && value === "button-label"
+        )
+      ).length,
+      originalParts: before.parts.filter((part) =>
+        part.attributes.some(
+          ([name, value]) => name === "data-ui-m3e" && value === "button-label"
+        )
+      ).length,
+      styledFailures: window.buttonPilot.parity([before, styled]).failures,
       failures: window.buttonPilot.parity([before, after]).failures,
     };
   }, tree);
   expect(result.wrappers).toEqual([]);
   expect(result.nativeParts).toBeGreaterThan(0);
+  expect(result.originalParts).toBeGreaterThan(0);
+  expect(result.styledParts).toBe(result.originalParts);
+  expect(result.styledFailures).toEqual([]);
   expect(result.failures).toContain("after differs from before in its Parts.");
+});
+
+test("streamed prepared and bare controls wait for parsing to finish", async ({
+  page,
+}) => {
+  let response: ServerResponse | undefined;
+  const server = createServer((_request, reply) => {
+    response = reply;
+    reply.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    reply.write(
+      `<html><head><script>import("http://127.0.0.1:4173/fixtures/pilot-web-client.ts").then(m => m.setupWebPilot(document.documentElement)).then(() => window.registered = true).catch(error => window.registrationError = String(error))</script></head><body><!--${" ".repeat(4096)}-->`
+    );
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  try {
+    const address = server.address();
+    if (address === null || typeof address === "string") {
+      throw new TypeError("Missing stream address");
+    }
+    await page.goto(`http://127.0.0.1:${address.port}`, {
+      waitUntil: "commit",
+    });
+    await page.waitForFunction(
+      () =>
+        Reflect.get(window, "registered") === true ||
+        Reflect.get(window, "registrationError") !== undefined,
+      undefined,
+      { polling: 100 }
+    );
+    expect(
+      await page.evaluate(() => {
+        const error: unknown = Reflect.get(window, "registrationError");
+        return typeof error === "string" ? error : null;
+      })
+    ).toBeNull();
+    const prepared = [
+      renderButton({ label: ["Streamed prepared"] }),
+      renderIconButton({
+        attributes: { "aria-label": "Streamed icon" },
+        icon: ["+"],
+      }),
+    ];
+    for (const [index, source] of prepared.entries()) {
+      const boundary = source.indexOf(">");
+      response?.write(
+        `${source.slice(0, boundary + 1)}<!--${" ".repeat(4096)}-->`
+      );
+      await expect
+        .poll(
+          async () =>
+            await page.locator("ui-m3e-button, ui-m3e-icon-button").count()
+        )
+        .toBe(index + 1);
+      await page.waitForTimeout(100);
+      expect(
+        await page
+          .locator("ui-m3e-button, ui-m3e-icon-button")
+          .last()
+          .locator("button")
+          .count()
+      ).toBe(0);
+      response?.write(source.slice(boundary + 1));
+    }
+    response?.write(
+      `<ui-m3e-button id="bare-stream"><!--${" ".repeat(4096)}-->`
+    );
+    await expect(page.locator("#bare-stream")).toHaveCount(1);
+    await page.waitForTimeout(100);
+    response?.write(
+      `Bare stream</ui-m3e-button><ui-m3e-icon-button id="bare-icon-stream" aria-label="Bare icon stream"><!--${" ".repeat(4096)}-->`
+    );
+    await expect(page.locator("#bare-icon-stream")).toHaveCount(1);
+    await page.waitForTimeout(100);
+    response?.end(
+      `★</ui-m3e-icon-button><script>window.streamNodes = [...document.querySelectorAll("ui-m3e-button button, ui-m3e-icon-button button")]</script></body></html>`
+    );
+    await page.waitForLoadState("load");
+    await expect(page.getByRole("button", { name: "Bare stream" })).toHaveCount(
+      1
+    );
+    await expect(
+      page.getByRole("button", { name: "Bare icon stream" })
+    ).toHaveCount(1);
+    expect(
+      await page
+        .locator("ui-m3e-button button, ui-m3e-icon-button button")
+        .count()
+    ).toBe(4);
+    expect(
+      await page.evaluate(() => {
+        const nodes: unknown = Reflect.get(window, "streamNodes");
+        const controls = [
+          ...document.querySelectorAll(
+            "ui-m3e-button button, ui-m3e-icon-button button"
+          ),
+        ];
+        return (
+          Array.isArray(nodes) &&
+          nodes.length === 2 &&
+          nodes.every((node, index) => node === controls[index])
+        );
+      })
+    ).toBe(true);
+  } finally {
+    response?.end();
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve();
+        }
+      });
+    });
+  }
+});
+
+test("mounted disabled state updates both families and protects form actions", async ({
+  page,
+}) => {
+  await page.goto("/fixtures/buttons-web");
+  await expect(page.locator("[data-button-pilot]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.id = "state-form";
+    form.innerHTML = `<input value="initial"><ui-m3e-button type="submit">Live submit</ui-m3e-button><ui-m3e-icon-button type="reset" aria-label="Live reset">↺</ui-m3e-icon-button>`;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.dataset.submits = String(Number(form.dataset.submits ?? 0) + 1);
+    });
+    form.addEventListener("reset", () => {
+      form.dataset.resets = String(Number(form.dataset.resets ?? 0) + 1);
+    });
+    document.body.append(form);
+  });
+  const form = page.locator("#state-form");
+  const input = form.locator("input");
+  const submit = page.getByRole("button", { name: "Live submit" });
+  const reset = page.getByRole("button", { name: "Live reset" });
+  await expect(submit).toHaveAttribute("type", "submit");
+  await expect(reset).toHaveAttribute("type", "reset");
+  await page.evaluate(() =>
+    Reflect.set(window, "stateControls", [
+      ...document.querySelectorAll("#state-form button"),
+    ])
+  );
+  await form
+    .locator("ui-m3e-button, ui-m3e-icon-button")
+    .evaluateAll((hosts) => {
+      for (const host of hosts) {
+        host.setAttribute("focusable-when-disabled", "");
+        host.setAttribute("disabled", "");
+        host.querySelector("button")?.click();
+      }
+    });
+  await expect(submit).toHaveAttribute("aria-disabled", "true");
+  await expect(reset).toHaveAttribute("aria-disabled", "true");
+  await expect(submit).toHaveAttribute("type", "button");
+  await expect(reset).toHaveAttribute("type", "button");
+  await input.fill("edited");
+  await submit.click({ force: true });
+  await reset.click({ force: true });
+  const agent = await page.evaluate(async () => {
+    const gates = await import("../fixtures/pilot-gates-client.js");
+    return await gates.agentPress("Live submit");
+  });
+  expect(agent.ok).toBe(false);
+  const iconAgent = await page.evaluate(async () => {
+    const gates = await import("../fixtures/pilot-gates-client.js");
+    return await gates.agentPress("Live reset");
+  });
+  expect(iconAgent.ok).toBe(false);
+  await expect(input).toHaveValue("edited");
+  await expect(form).not.toHaveAttribute("data-submits");
+  await expect(form).not.toHaveAttribute("data-resets");
+  await form
+    .locator("ui-m3e-button, ui-m3e-icon-button")
+    .evaluateAll((hosts) => {
+      for (const host of hosts) {
+        host.removeAttribute("focusable-when-disabled");
+      }
+    });
+  await expect(submit).toBeDisabled();
+  await expect(reset).toBeDisabled();
+  await form
+    .locator("ui-m3e-button, ui-m3e-icon-button")
+    .evaluateAll((hosts) => {
+      for (const host of hosts) {
+        host.setAttribute("disabled", "false");
+      }
+    });
+  await expect(submit).toBeEnabled();
+  await expect(reset).toBeEnabled();
+  await form
+    .locator("ui-m3e-button, ui-m3e-icon-button")
+    .evaluateAll((hosts) => {
+      for (const host of hosts) {
+        host.removeAttribute("disabled");
+      }
+    });
+  await expect(submit).toBeEnabled();
+  await expect(reset).toBeEnabled();
+  await expect(submit).toHaveAttribute("type", "submit");
+  await expect(reset).toHaveAttribute("type", "reset");
+  await submit.click();
+  await reset.click();
+  await expect(form).toHaveAttribute("data-submits", "1");
+  await expect(form).toHaveAttribute("data-resets", "1");
+  await expect(input).toHaveValue("initial");
+  await form.locator("ui-m3e-button").evaluate((host) => {
+    host.setAttribute("focusable-when-disabled", "");
+    host.setAttribute("disabled", "");
+    host.remove();
+    host.removeAttribute("disabled");
+    document.querySelector("#state-form")?.append(host);
+  });
+  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveAttribute("type", "submit");
+  expect(
+    await page.evaluate(() => {
+      const original: unknown = Reflect.get(window, "stateControls");
+      const current = [...document.querySelectorAll("#state-form button")];
+      return (
+        Array.isArray(original) &&
+        original.length === current.length &&
+        original.every(
+          (node: unknown) => node instanceof Element && current.includes(node)
+        )
+      );
+    })
+  ).toBe(true);
 });

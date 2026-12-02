@@ -103,6 +103,7 @@ const controlMarkup = (
     tag: usesToggle ? "ui-toggle" : "ui-button",
     attributes: {
       [uiM3eAttributePrefix]: "button-foundation-wrapper",
+      "data-ui-m3e-wrapper": "",
       "default-pressed":
         usesToggle && (pressed ?? defaultPressed) === true ? "" : undefined,
       disabled: disabled === true ? "" : undefined,
@@ -167,12 +168,17 @@ export const buttonMarkup = (props: ButtonProps): MarkupElement => {
     tag: "ui-m3e-button",
     attributes: {
       [uiM3eAttributePrefix]: "button-wrapper",
+      "data-ui-m3e-wrapper": "",
       pressed:
         usesToggle && props.pressed !== undefined
           ? String(props.pressed)
           : undefined,
       toggle: props.toggle === true ? "" : undefined,
       variant: props.variant,
+      type:
+        props.disabled === true && props.focusableWhenDisabled === true
+          ? props.type
+          : undefined,
     },
     children: [
       controlMarkup(props, usesToggle, root, {
@@ -188,9 +194,14 @@ export const iconButtonMarkup = (props: IconButtonProps): MarkupElement => ({
   tag: "ui-m3e-icon-button",
   attributes: {
     [uiM3eAttributePrefix]: "icon-button-wrapper",
+    "data-ui-m3e-wrapper": "",
     pressed:
       props.toggle === true && props.pressed !== undefined
         ? String(props.pressed)
+        : undefined,
+    type:
+      props.disabled === true && props.focusableWhenDisabled === true
+        ? props.type
         : undefined,
   },
   children: [

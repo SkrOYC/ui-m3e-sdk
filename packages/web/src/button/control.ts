@@ -6,11 +6,19 @@ import type { ToggleEvents, UiToggleElement } from "@ui-sdk/web/toggle";
 import { fillButton } from "./fill.js";
 
 export abstract class ButtonControl extends HTMLElement {
-  static readonly observedAttributes: readonly string[] = ["pressed"];
+  static readonly observedAttributes: readonly string[] = [
+    "pressed",
+    "disabled",
+    "focusable-when-disabled",
+  ];
 
   #unbind: (() => void) | undefined;
   #observer: MutationObserver | undefined;
   #fillTimer: ReturnType<typeof setTimeout> | undefined;
+  #foundation: HTMLElement | null = null;
+  #control: HTMLButtonElement | null = null;
+  #controlType: HTMLButtonElement["type"] | undefined;
+  readonly #pendingOptions = new Set<string>();
   #toggle: UiToggleElement | null = null;
   #proposing = false;
   #syncing = false;
@@ -31,6 +39,18 @@ export abstract class ButtonControl extends HTMLElement {
       }
     });
     this.#observer.observe(this, { childList: true, subtree: true });
+    if (this.ownerDocument.readyState === "loading") {
+      this.ownerDocument.addEventListener(
+        "DOMContentLoaded",
+        this.#scheduleFill,
+        { once: true }
+      );
+    } else {
+      this.#scheduleFill();
+    }
+  }
+
+  readonly #scheduleFill = (): void => {
     this.#fillTimer = setTimeout(() => {
       this.#fillTimer = undefined;
       if (
@@ -43,18 +63,25 @@ export abstract class ButtonControl extends HTMLElement {
         this.localName === "ui-m3e-icon-button"
           ? "icon-button-wrapper"
           : "button-wrapper";
+      this.dataset.uiM3eWrapper = "";
       fillButton(this, this.localName === "ui-m3e-icon-button");
     }, 0);
-  }
+  };
 
   disconnectedCallback(): void {
     this.#observer?.disconnect();
+    this.ownerDocument.removeEventListener(
+      "DOMContentLoaded",
+      this.#scheduleFill
+    );
     clearTimeout(this.#fillTimer);
     this.#fillTimer = undefined;
     this.#observer = undefined;
     this.#unbind?.();
     this.#unbind = undefined;
     this.#toggle = null;
+    this.#foundation = null;
+    this.#control = null;
   }
 
   get pressed(): boolean {
@@ -66,10 +93,23 @@ export abstract class ButtonControl extends HTMLElement {
   }
 
   attributeChangedCallback(
-    _name: string,
+    name: string,
     _previous: string | null,
     next: string | null
   ): void {
+    if (name !== "pressed") {
+      if (this.#foundation === null) {
+        this.#pendingOptions.add(name);
+      } else {
+        if (next === null || next === "false") {
+          this.#foundation.removeAttribute(name);
+        } else {
+          this.#foundation.setAttribute(name, next);
+        }
+        this.#syncDisabled();
+      }
+      return;
+    }
     if (!this.#proposing && next !== null && this.#toggle !== null) {
       this.#syncing = true;
       try {
@@ -81,6 +121,18 @@ export abstract class ButtonControl extends HTMLElement {
   }
 
   protected abstract checkControl(control: HTMLButtonElement): void;
+
+  #syncDisabled(): void {
+    const foundation = this.#foundation;
+    const control = this.#control;
+    if (foundation === null || control === null) {
+      return;
+    }
+    const disabled = foundation.hasAttribute("disabled");
+    const focusable = foundation.hasAttribute("focusable-when-disabled");
+    control.type =
+      disabled && focusable ? "button" : (this.#controlType ?? control.type);
+  }
 
   #requestedPressed(): boolean | undefined {
     const value = this.getAttribute("pressed");
@@ -118,6 +170,37 @@ export abstract class ButtonControl extends HTMLElement {
     if (!(control instanceof HTMLButtonElement)) {
       return false;
     }
+    const foundation = control.parentElement;
+    if (foundation === null) {
+      return false;
+    }
+    this.#foundation = foundation;
+    this.#control = control;
+    const requestedType = this.getAttribute("type");
+    this.#controlType ??=
+      requestedType === "submit" ||
+      requestedType === "reset" ||
+      requestedType === "button"
+        ? requestedType
+        : control.type;
+    for (const name of ["disabled", "focusable-when-disabled"]) {
+      if (this.hasAttribute(name) || this.#pendingOptions.has(name)) {
+        const value = this.getAttribute(name);
+        if (value === null || value === "false") {
+          foundation.removeAttribute(name);
+        } else {
+          foundation.setAttribute(name, value);
+        }
+      }
+    }
+    this.#pendingOptions.clear();
+    this.#syncDisabled();
+    this.ownerDocument.removeEventListener(
+      "DOMContentLoaded",
+      this.#scheduleFill
+    );
+    clearTimeout(this.#fillTimer);
+    this.#fillTimer = undefined;
     this.checkControl(control);
     const unbind = attachButtonPress(control);
     const toggle = this.querySelector<UiToggleElement>(":scope > ui-toggle");

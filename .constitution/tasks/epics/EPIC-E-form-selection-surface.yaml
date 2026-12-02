@@ -163,4 +163,4 @@ tickets:
       constraints: [NFC-01, NFC-04, NFC-05]
     flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress

@@ -19,12 +19,12 @@ import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
 import { renderTextField } from "../../../packages/web/src/text-field/server.js";
-import { fields } from "./fields.js";
+import { authoredDescription, fixtureFields } from "./fields.js";
 import { TextFields } from "./fixture.js";
 import SvelteTextFields from "./fixture.svelte";
 
-const webTextFields = (): string =>
-  fields
+const webTextFields = (ssrStates: boolean): string =>
+  fixtureFields(ssrStates)
     .map((field) =>
       renderTextField({
         ...field,
@@ -46,18 +46,19 @@ export const renderFixture = (
   if (framework === undefined) {
     return undefined;
   }
+  const ssrStates = params.get("probe") === "ssr-states";
   let markup: string;
   switch (framework) {
     case "react": {
-      markup = renderToString(createElement(TextFields));
+      markup = renderToString(createElement(TextFields, { ssrStates }));
       break;
     }
     case "svelte": {
-      markup = render(SvelteTextFields).body;
+      markup = render(SvelteTextFields, { props: { ssrStates } }).body;
       break;
     }
     case "web": {
-      markup = webTextFields();
+      markup = webTextFields(ssrStates);
       break;
     }
     default: {
@@ -108,7 +109,12 @@ export const renderFixture = (
 <body>
   <main>
     <form aria-label="Profile">
-      <div id="fields" data-framework="${framework}">${markup}</div>
+      <div id="fields" data-framework="${framework}"${ssrStates ? " data-ssr-states" : ""}>${markup}</div>${
+        ssrStates && framework !== "web"
+          ? `
+      <p id="${authoredDescription.id}">${authoredDescription.text}</p>`
+          : ""
+      }
       <button type="submit">Save profile</button>
       <button type="reset">Reset profile</button>
     </form>

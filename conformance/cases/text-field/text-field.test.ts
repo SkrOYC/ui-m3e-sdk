@@ -48,8 +48,26 @@ for (const framework of ["svelte", "react", "web"]) {
     await expect(filled).toBeFocused();
     await expect(filled).toHaveAttribute("aria-invalid", "true");
     await expect(outlined).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText("Enter your display name.")).toBeVisible();
-    await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+    const errorParts = page.locator('[data-ui-m3e="text-field-error-text"]');
+    await Promise.all(
+      [
+        { input: filled, message: "Enter your display name." },
+        { input: outlined, message: "Enter a valid email address." },
+      ].map(async ({ input, message }) => {
+        const error = errorParts.filter({ hasText: message });
+        await expect(error).toBeVisible();
+        await expect(error).toHaveText(message);
+        await expect(error).toHaveAttribute("id", /\S/u);
+        await expect(input).toHaveAccessibleDescription(
+          new RegExp(message.replace(".", "\\."), "u")
+        );
+        const [id, describedBy] = await Promise.all([
+          error.getAttribute("id"),
+          input.getAttribute("aria-describedby"),
+        ]);
+        expect(describedBy?.split(/\s+/u)).toContain(id);
+      })
+    );
 
     await page.getByRole("button", { name: "Reset profile" }).click();
     await expect(filled).toHaveValue("Ada");
@@ -155,6 +173,13 @@ for (const framework of ["svelte", "react", "web"]) {
       const email = page.getByRole("textbox", { name: "Email address" });
       await expect(name).toHaveAttribute("name", "display-name");
       await expect(email).toHaveAttribute("name", "email");
+      const label = page
+        .locator('label[data-ui-m3e="text-field-label"]')
+        .filter({
+          hasText: "Display name",
+        });
+      await label.click();
+      await expect(name).toBeFocused();
       await name.fill("Renée");
       await page.getByRole("button", { name: "Save profile" }).click();
       await expect(page).toHaveURL(

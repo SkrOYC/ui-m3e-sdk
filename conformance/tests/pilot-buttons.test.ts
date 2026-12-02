@@ -548,7 +548,12 @@ for (const framework of frameworks) {
         reports.filter((report) =>
           report.includes("icon-button.missing-accessible-name")
         )
-      ).toHaveLength(1);
+      ).toHaveLength(framework === "svelte" ? 2 : 1);
+      if (framework === "svelte") {
+        await expect(page.locator("#empty-labelled-icon")).toHaveAccessibleName(
+          ""
+        );
+      }
       expect(
         reports.filter((report) => report.includes("button.text-toggle"))
       ).toHaveLength(1);

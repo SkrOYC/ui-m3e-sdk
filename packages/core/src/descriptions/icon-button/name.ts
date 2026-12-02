@@ -11,7 +11,12 @@ const hasLabel = (label: Element | null): boolean =>
     hasText(label.getAttribute("aria-label")) ||
     hasText(label.getAttribute("alt")) ||
     hasText(label.getAttribute("title")) ||
-    label.querySelector("[aria-label], img[alt], svg > title") !== null);
+    [...label.querySelectorAll("[aria-label], img[alt], svg > title")].some(
+      (child) =>
+        hasText(child.getAttribute("aria-label")) ||
+        hasText(child.getAttribute("alt")) ||
+        hasText(child.textContent)
+    ));
 
 export const reportUnnamedIconButton = (control: HTMLButtonElement): void => {
   const labelledBy =

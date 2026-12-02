@@ -211,6 +211,53 @@ test("bare dialog keeps host identity and forwards live open state", async ({
   await expect(host.locator("..")).not.toHaveAttribute("data-changes");
 });
 
+test("filled dialog assigns distinct IDs when authored IDs are unsafe", async ({
+  page,
+}) => {
+  await page.goto("/cases/dialog/web");
+  await expect(page.locator("[data-dialog-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.style.margin = "200px";
+    area.innerHTML =
+      '<div id="taken-part"></div><ui-m3e-dialog><button>Open ID test</button><template><ui-dialog-content keep-mounted><ui-dialog-title id="taken-part">First</ui-dialog-title><ui-dialog-description>First body</ui-dialog-description><ui-dialog-title>Last</ui-dialog-title><ui-dialog-description id="bad id">Last body</ui-dialog-description></ui-dialog-content></template></ui-m3e-dialog>';
+    document.body.append(area);
+  });
+  const host = page
+    .locator("ui-m3e-dialog")
+    .filter({ hasText: "Open ID test" });
+  await host.getByRole("button", { name: "Open ID test" }).click();
+  const dialog = host.getByRole("dialog", { name: "Last" });
+  await expect(dialog).toHaveAccessibleDescription("Last body");
+  const ids = await dialog
+    .locator("ui-dialog-title, ui-dialog-description")
+    .evaluateAll((parts) => parts.map((part) => part.id));
+  expect(ids.every((id) => id !== "" && !/\s/u.test(id))).toBe(true);
+  expect(new Set(ids).size).toBe(4);
+  expect(ids).not.toContain("taken-part");
+  await expect(dialog).toHaveAttribute("aria-labelledby", ids[2]);
+  await expect(dialog).toHaveAttribute("aria-describedby", ids[3]);
+  const shadowIds = await page.evaluate(() => {
+    const outside = document.createElement("div");
+    outside.id = "shadow-unique";
+    document.body.append(outside);
+    const container = document.createElement("div");
+    const shadow = container.attachShadow({ mode: "open" });
+    shadow.innerHTML =
+      '<div id="shadow-taken"></div><ui-m3e-dialog><button>Shadow</button><template><ui-dialog-content><ui-dialog-title id="shadow-unique">Title</ui-dialog-title><ui-dialog-description id="shadow-taken">Body</ui-dialog-description></ui-dialog-content></template></ui-m3e-dialog>';
+    document.body.append(container);
+    return [
+      ...shadow.querySelectorAll("ui-dialog-title, ui-dialog-description"),
+    ].map((part) => part.id);
+  });
+  expect(shadowIds[0]).toBe("shadow-unique");
+  expect(shadowIds[1]).not.toBe("shadow-taken");
+  expect(shadowIds[1]).toBeTruthy();
+});
+
 test("filled dialog preserves host boundaries, repeated labels and action order", async ({
   page,
 }) => {
@@ -223,9 +270,18 @@ test("filled dialog preserves host boundaries, repeated labels and action order"
     const area = document.createElement("div");
     area.style.margin = "200px";
     area.innerHTML =
-      '<ui-m3e-dialog id="boundary-dialog" inert onclick="this.dataset.clicks = String(Number(this.dataset.clicks || 0) + 1)"><button>Boundary dialog</button><template><ui-dialog-content keep-mounted><ui-dialog-title><em>First title</em></ui-dialog-title><ui-dialog-description>First body</ui-dialog-description><ui-dialog-close><button>First action</button></ui-dialog-close><ui-dialog-title>Last title</ui-dialog-title><ui-dialog-description>Last body</ui-dialog-description><ui-dialog-close><button>Last action</button></ui-dialog-close><ui-dialog id="nested-dialog"><ui-dialog-trigger><button>Nested</button></ui-dialog-trigger><ui-dialog-content><ui-dialog-title>Nested title</ui-dialog-title></ui-dialog-content></ui-dialog></ui-dialog-content></template></ui-m3e-dialog>';
+      '<ui-m3e-dialog id="boundary-dialog" inert onclick="this.dataset.clicks = String(Number(this.dataset.clicks || 0) + 1)"><button>Boundary dialog</button><template><ui-dialog-content keep-mounted><ui-dialog-title id="first-title"><em>First title</em></ui-dialog-title><ui-dialog-description id="first-body">First body</ui-dialog-description><ui-dialog-close><button>First action</button></ui-dialog-close><ui-dialog-title id="last-title">Last title</ui-dialog-title><ui-dialog-description id="last-body">Last body</ui-dialog-description><ui-dialog-close><button>Last action</button></ui-dialog-close><ui-dialog id="nested-dialog"><ui-dialog-trigger><button>Nested</button></ui-dialog-trigger><ui-dialog-content><ui-dialog-title>Nested title</ui-dialog-title></ui-dialog-content></ui-dialog></ui-dialog-content></template></ui-m3e-dialog>';
     const host = area.querySelector("ui-m3e-dialog");
     const template = area.querySelector("template");
+    const parts = template?.content.querySelectorAll(
+      "ui-dialog-title, ui-dialog-description"
+    );
+    Reflect.set(window, "dialogBoundaryParts", [...(parts ?? [])]);
+    parts?.[0]?.addEventListener("identity-check", () => {
+      area.dataset.headlineEvents = String(
+        Number(area.dataset.headlineEvents ?? "0") + 1
+      );
+    });
     Reflect.set(
       window,
       "dialogBoundaryText",
@@ -287,8 +343,38 @@ test("filled dialog preserves host boundaries, repeated labels and action order"
     "Last body",
     "Last action",
   ]);
-  expect(new Set(details.ids).size).toBe(details.ids.length);
-  expect(details.ids.every(Boolean)).toBe(true);
+  expect(details.ids).toEqual([
+    "first-title",
+    "first-body",
+    "last-title",
+    "last-body",
+  ]);
+  await expect(dialog).toHaveAttribute("aria-labelledby", "last-title");
+  await expect(dialog).toHaveAttribute("aria-describedby", "last-body");
+  expect(
+    await dialog.evaluate((element) => {
+      const originals: unknown = Reflect.get(window, "dialogBoundaryParts");
+      const parts = [
+        ...element.querySelectorAll(
+          ":scope > ui-dialog-title, :scope > ui-dialog-description"
+        ),
+      ];
+      if (
+        !Array.isArray(originals) ||
+        !parts.every((part, index) => part === originals[index])
+      ) {
+        return false;
+      }
+      parts[0]?.dispatchEvent(new Event("identity-check"));
+      if (originals[1] instanceof Element) {
+        originals[1].textContent = "Updated first body";
+      }
+      return true;
+    })
+  ).toBe(true);
+  await expect(host.locator("..")).toHaveAttribute("data-headline-events", "1");
+  await expect(host.locator("#first-body")).toHaveText("Updated first body");
+  await expect(dialog).toHaveAccessibleDescription("Last body");
   expect(
     await page.evaluate(
       () =>
@@ -315,6 +401,31 @@ test("filled dialog preserves host boundaries, repeated labels and action order"
     "capture:ui-dialog:true:close-press",
     "bubble:ui-dialog:true:close-press",
   ]);
+  const canceledDispatch = await host
+    .locator(":scope > ui-dialog")
+    .evaluate((element) => {
+      const detail = { source: "test" };
+      const received: boolean[] = [];
+      const listener = (event: Event): void => {
+        received.push(
+          event.defaultPrevented &&
+            event.target === element &&
+            event instanceof CustomEvent &&
+            event.detail === detail
+        );
+      };
+      document.addEventListener("openchange", listener, true);
+      const event = new CustomEvent("openchange", { cancelable: true, detail });
+      event.preventDefault();
+      const result = element.dispatchEvent(event);
+      document.removeEventListener("openchange", listener, true);
+      return { result, canceled: event.defaultPrevented, received };
+    });
+  expect(canceledDispatch).toEqual({
+    result: false,
+    canceled: true,
+    received: [true],
+  });
   await host.evaluate((element) => {
     element.addEventListener(
       "openchange",

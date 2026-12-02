@@ -38,14 +38,16 @@ const bubbleEvents = (element: HTMLElement, types: readonly string[]): void => {
       types.includes(event.type)
     ) {
       const detail: unknown = event.detail;
-      const proceed = dispatch(
-        new CustomEvent(event.type, {
-          bubbles: true,
-          cancelable: event.cancelable,
-          composed: event.composed,
-          detail,
-        })
-      );
+      const replacement = new CustomEvent(event.type, {
+        bubbles: true,
+        cancelable: event.cancelable,
+        composed: event.composed,
+        detail,
+      });
+      if (event.defaultPrevented) {
+        replacement.preventDefault();
+      }
+      const proceed = dispatch(replacement);
       if (!proceed) {
         event.preventDefault();
       }

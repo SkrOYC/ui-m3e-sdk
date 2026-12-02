@@ -38,14 +38,16 @@ const bubbleOpenChange = (element: HTMLElement): void => {
       !event.bubbles
     ) {
       const detail: unknown = event.detail;
-      const proceed = dispatch(
-        new CustomEvent(event.type, {
-          bubbles: true,
-          cancelable: event.cancelable,
-          composed: event.composed,
-          detail,
-        })
-      );
+      const replacement = new CustomEvent(event.type, {
+        bubbles: true,
+        cancelable: event.cancelable,
+        composed: event.composed,
+        detail,
+      });
+      if (event.defaultPrevented) {
+        replacement.preventDefault();
+      }
+      const proceed = dispatch(replacement);
       if (!proceed) {
         event.preventDefault();
       }
@@ -243,34 +245,27 @@ export const registerDialogFill = (): void => {
           mark(button, part);
         }
       }
-      for (const [selector, tag] of [
-        ["ui-dialog-title", "h2"],
-        ["ui-dialog-description", "p"],
-      ] as const) {
-        const parts = [...root.querySelectorAll(selector)].filter(
-          (element) => element.closest("ui-dialog, ui-m3e-dialog") === root
-        );
-        for (const element of parts.slice(0, -1)) {
-          const replacement = this.ownerDocument.createElement(tag);
-          for (const { name, value } of element.attributes) {
-            replacement.setAttribute(name, value);
-          }
-          if (!replacement.id) {
-            do {
-              nextPartId += 1;
-              replacement.id = `ui-m3e-dialog-part-${nextPartId}`;
-            } while (
-              this.ownerDocument.querySelector(`[id="${replacement.id}"]`) !==
-                null ||
-              root.querySelector(`[id="${replacement.id}"]`) !== null
-            );
-          }
-          mark(
-            replacement,
-            tag === "h2" ? dialogParts.headline : dialogParts.body
-          );
-          replacement.append(...element.childNodes);
-          element.replaceWith(replacement);
+      const tree = this.getRootNode();
+      const idScope =
+        tree instanceof Document || tree instanceof ShadowRoot
+          ? tree
+          : this.ownerDocument;
+      for (const element of root.querySelectorAll<HTMLElement>(
+        "ui-dialog-title, ui-dialog-description"
+      )) {
+        if (element.closest("ui-dialog, ui-m3e-dialog") !== root) {
+          continue;
+        }
+        const idInUse = (id: string): boolean =>
+          [
+            ...idScope.querySelectorAll("[id]"),
+            ...root.querySelectorAll("[id]"),
+          ].some((other) => other !== element && other.id === id);
+        if (!element.id || /\s/u.test(element.id) || idInUse(element.id)) {
+          do {
+            nextPartId += 1;
+            element.id = `ui-m3e-dialog-part-${nextPartId}`;
+          } while (idInUse(element.id));
         }
       }
       for (const [selector, part] of [

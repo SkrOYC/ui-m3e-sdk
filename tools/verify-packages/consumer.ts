@@ -1,0 +1,257 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer } from "node:http";
+import nodePath from "node:path";
+
+import { chromium } from "@playwright/test";
+
+import type { PackedSet } from "./archive.ts";
+import { object, readText, run } from "./shared.ts";
+
+const managers = ["npm", "pnpm", "yarn", "bun"] as const;
+type Manager = (typeof managers)[number];
+
+const installArgs: Record<Manager, readonly string[]> = {
+  bun: ["install", "--ignore-scripts"],
+  npm: [
+    "install",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund",
+    "--strict-peer-deps",
+  ],
+  pnpm: [
+    "install",
+    "--ignore-workspace",
+    "--ignore-scripts",
+    "--strict-peer-dependencies",
+    "--no-frozen-lockfile",
+  ],
+  yarn: ["install"],
+};
+
+const install = (
+  scratch: string,
+  packed: PackedSet,
+  manager: Manager
+): string => {
+  const consumer = nodePath.join(scratch, manager);
+  mkdirSync(consumer);
+  writeFileSync(
+    nodePath.join(consumer, "package.json"),
+    JSON.stringify({
+      name: "packed-consumer",
+      private: true,
+      type: "module",
+      dependencies: {
+        ...packed.peers,
+        ...Object.fromEntries(
+          Object.entries(packed.tarballs).map(([name, path]) => [
+            name,
+            `file:${nodePath.relative(consumer, path)}`,
+          ])
+        ),
+      },
+    })
+  );
+  copyFileSync(
+    new URL("installed.ts", import.meta.url),
+    nodePath.join(consumer, "installed.ts")
+  );
+  copyFileSync(
+    new URL("shared.ts", import.meta.url),
+    nodePath.join(consumer, "shared.ts")
+  );
+
+  if (manager === "yarn") {
+    writeFileSync(nodePath.join(consumer, "yarn.lock"), "");
+    writeFileSync(
+      nodePath.join(consumer, ".yarnrc.yml"),
+      [
+        "nodeLinker: pnp",
+        "pnpEnableEsmLoader: true",
+        "enableGlobalCache: false",
+        "enableImmutableInstalls: false",
+        "enableScripts: false",
+        "",
+      ].join("\n")
+    );
+  }
+
+  process.stdout.write(`\nVerifying a fresh ${manager} consumer\n`);
+  const args = [...installArgs[manager]];
+  if (manager === "pnpm") {
+    args.push("--store-dir", nodePath.join(scratch, "pnpm-store"));
+  }
+  run(manager, args, consumer, {
+    env: {
+      BUN_INSTALL_CACHE_DIR: nodePath.join(scratch, "bun-cache"),
+      npm_config_cache: nodePath.join(scratch, "npm-cache"),
+      YARN_GLOBAL_FOLDER: nodePath.join(scratch, "yarn-global"),
+    },
+  });
+
+  const probe = ["--experimental-import-meta-resolve", "installed.ts"];
+  if (manager === "yarn") {
+    run("yarn", ["node", ...probe], consumer);
+  } else {
+    run(process.execPath, probe, consumer);
+  }
+  return consumer;
+};
+
+// The public catalog can survive tree shaking. Only the reporter adds this detail.
+const marker = "seenBy";
+
+const verifyBundles = (npmConsumer: string, bunConsumer: string): void => {
+  const fixture = new URL("fixtures/", import.meta.url);
+  cpSync(fixture, npmConsumer, { recursive: true });
+  const vite = nodePath.join(npmConsumer, "node_modules/vite/bin/vite.js");
+  for (const mode of ["development", "production"]) {
+    const outDir = `vite-${mode}`;
+    run(process.execPath, [vite, "build", "--outDir", outDir], npmConsumer, {
+      env: { NODE_ENV: mode },
+    });
+    const assets = nodePath.join(npmConsumer, outDir, "assets");
+    const scripts = readdirSync(assets).filter((file) => file.endsWith(".js"));
+    assert.ok(scripts.length > 0, `${mode} Vite build produced no scripts`);
+    const hasReport = scripts.some((file) =>
+      readText(nodePath.join(assets, file)).includes(marker)
+    );
+    assert.equal(
+      hasReport,
+      mode === "development",
+      `Vite ${mode}: unexpected presence of the development reporter`
+    );
+  }
+
+  copyFileSync(
+    new URL("diagnostics.ts", fixture),
+    nodePath.join(bunConsumer, "diagnostics.ts")
+  );
+  for (const mode of ["development", "production"]) {
+    const output = `bun-${mode}.js`;
+    const args = [
+      "build",
+      "diagnostics.ts",
+      "--target=browser",
+      `--outfile=${output}`,
+    ];
+    if (mode === "production") {
+      args.push("--production");
+    }
+    run("bun", args, bunConsumer, { env: { NODE_ENV: mode } });
+    assert.equal(
+      readText(nodePath.join(bunConsumer, output)).includes(marker),
+      mode === "development",
+      `Bun ${mode}: unexpected presence of the development reporter`
+    );
+  }
+  process.stdout.write(
+    "Vite and Bun production bundles omit the report found in their development controls.\n"
+  );
+};
+
+const contentTypes = new Map([
+  [".css", "text/css"],
+  [".html", "text/html"],
+  [".js", "text/javascript"],
+]);
+
+const smokeTest = async (consumer: string): Promise<void> => {
+  const output = nodePath.join(consumer, "vite-production");
+  const server = createServer((request, response) => {
+    const name = request.url === "/" ? "/index.html" : (request.url ?? "");
+    const file = nodePath.resolve(output, `.${name}`);
+    const type = contentTypes.get(nodePath.extname(file));
+    if (!file.startsWith(`${output}${nodePath.sep}`) || type === undefined) {
+      response.writeHead(404).end();
+      return;
+    }
+    try {
+      const body = readText(file);
+      response.writeHead(200, { "Content-Type": type }).end(body);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = server.address();
+    assert.ok(address !== null && typeof address === "object");
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      const response = await page.goto(`http://127.0.0.1:${address.port}/`);
+      assert.ok(
+        response?.ok() === true,
+        "The packed consumer page did not load"
+      );
+      const html = page.locator("html[data-results]");
+      await html
+        .waitFor({ state: "attached", timeout: 10_000 })
+        .catch((error: unknown) => {
+          throw new Error(
+            `The packed consumer did not finish: ${errors.join("; ")}`,
+            { cause: error }
+          );
+        });
+      const encoded = await html.getAttribute("data-results");
+      assert.ok(encoded !== null);
+      const results: unknown = JSON.parse(encoded);
+      assert.ok(Array.isArray(results));
+      assert.deepEqual(
+        results.map((result) => object(result).name),
+        ["accessibility", "theme-contrast", "agent-operability"]
+      );
+      for (const result of results) {
+        assert.equal(object(result).pass, true, JSON.stringify(result));
+      }
+      assert.deepEqual(errors, []);
+      assert.equal(
+        await html.getAttribute("data-report"),
+        "",
+        "The production page emitted a development report"
+      );
+      assert.equal(
+        await page
+          .getByRole("switch", { name: "Notifications" })
+          .getAttribute("aria-checked"),
+        "true"
+      );
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    const closed = server[Symbol.asyncDispose]();
+    server.closeAllConnections();
+    await closed;
+  }
+  process.stdout.write(
+    "Packed testing consumer passed accessibility, Theme contrast and agent operability in Chromium.\n"
+  );
+};
+
+export const verifyConsumers = async (
+  scratch: string,
+  packed: PackedSet
+): Promise<void> => {
+  const consumers = new Map(
+    managers.map((manager) => [manager, install(scratch, packed, manager)])
+  );
+  const npmConsumer = consumers.get("npm");
+  const bunConsumer = consumers.get("bun");
+  assert.ok(npmConsumer !== undefined && bunConsumer !== undefined);
+  verifyBundles(npmConsumer, bunConsumer);
+  await smokeTest(npmConsumer);
+};

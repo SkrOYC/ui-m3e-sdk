@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@ui-m3e-sdk/core/*": ["../../packages/core/dist/*/index.d.ts"],
+      "@ui-m3e-sdk/testing": ["../../packages/testing/dist/index.d.ts"],
+      "@ui-m3e-sdk/web/server": ["../../packages/web/dist/server/index.d.ts"],
+      "@ui-m3e-sdk/web/switch": ["../../packages/web/dist/switch/index.d.ts"],
+      "@ui-sdk/web/agent": [
+        "../../packages/web/node_modules/@ui-sdk/web/dist/agent.d.ts"
+      ]
+    },
+    "types": ["node"]
+  },
+  "include": ["*.ts", "fixtures/*.ts"]
+}

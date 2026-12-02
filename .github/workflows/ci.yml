@@ -52,3 +52,5 @@ jobs:
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance
       - name: pnpm conformance:oldest
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance:oldest
+      - name: pnpm verify:packages
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm verify:packages

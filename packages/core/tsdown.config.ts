@@ -1,6 +1,8 @@
 import { defineConfig } from "tsdown";
 import type { UserConfig } from "tsdown";
 
+const materialModule = "/node_modules/@material/material-color-utilities/";
+
 const config: UserConfig = defineConfig({
   entry: {
     index: "src/index.ts",
@@ -36,6 +38,15 @@ const config: UserConfig = defineConfig({
   deps: {
     neverBundle: ["#report"],
     onlyBundle: ["@material/material-color-utilities"],
+  },
+  outputOptions: {
+    entryFileNames: (chunk) => {
+      // Keep the embedded ESM modules in Core's package scope under Yarn PnP.
+      const module = chunk.facadeModuleId?.split(materialModule).at(1);
+      return module === undefined
+        ? "[name].js"
+        : `vendor/material-color-utilities/${module}`;
+    },
   },
   dts: { generator: "oxc" },
   treeshake: {

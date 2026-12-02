@@ -366,8 +366,8 @@ test("a scripted press keeps moving in its original direction immediately after 
   page,
 }) => {
   await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
   await open(page);
+  await page.clock.pauseAt(60_000);
   const control = page.getByRole("button", { name: "Compose" });
   const surface = control.locator(buttonSurface);
   const event = { button: 0, pointerId: 1, pointerType: "mouse" };

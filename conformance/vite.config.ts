@@ -2,6 +2,9 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  optimizeDeps: {
+    entries: ["fixtures/client.ts", "fixtures/pilot-client.ts"],
+  },
   plugins: [
     svelte(),
     {

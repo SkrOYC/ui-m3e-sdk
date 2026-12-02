@@ -107,6 +107,8 @@ tickets:
     deviations:
       - files: [packages/core/css/components/switch.generated.css]
         justification: Generate local Switch numeric fallbacks from pinned component token values while preserving Theme overrides.
+      - files: [packages/core/css/base.css]
+        justification: Share the nearest region's effects timing across Switch and Card while preserving the existing spatial settings and each family's Theme duration.
   - id: MEW-E003
     title: "Card across the three Launch Frameworks"
     type: Feature

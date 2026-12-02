@@ -1,3 +1,19 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 @import "./base.generated.css";
 
 /* Import this base before prepared Theme output; equal-specificity region rules let later Theme values win. */
@@ -24,6 +40,7 @@
    values instead of redeclaring defaults over them. */
 
 [data-ui-m3e-motion] {
+  --ui-m3e-motion-effects-scale: 1;
   --ui-m3e-motion-easing-default-spatial: var(
     --md-sys-motion-spring-default-spatial
   );
@@ -35,6 +52,7 @@
 }
 
 [data-ui-m3e-motion="reduced"] {
+  --ui-m3e-motion-effects-scale: 0;
   --ui-m3e-motion-duration-fast-spatial: 0s;
   --ui-m3e-motion-easing-default-spatial: linear(1 0%, 1 100%);
   --ui-m3e-motion-easing-fast-spatial: linear(1 0%, 1 100%);
@@ -43,6 +61,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui-m3e-motion="auto"] {
+    --ui-m3e-motion-effects-scale: 0;
     --ui-m3e-motion-duration-fast-spatial: 0s;
     --ui-m3e-motion-easing-default-spatial: linear(1 0%, 1 100%);
     --ui-m3e-motion-easing-fast-spatial: linear(1 0%, 1 100%);

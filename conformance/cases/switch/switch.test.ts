@@ -317,4 +317,90 @@ for (const framework of frameworks) {
     const end = await thumb.boundingBox();
     expect(start?.x).toBeGreaterThan(end?.x ?? Number.POSITIVE_INFINITY);
   });
+  test(`Switch ${framework} follows the nearest motion region`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/switch/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const control = page.getByRole("switch", { name: "Notifications" }).first();
+    await control.evaluate((element) => {
+      delete document.documentElement.dataset.uiM3eMotion;
+      const inner = element.closest<HTMLElement>("main");
+      const theme = element.parentElement;
+      if (inner === null || theme === null)
+        throw new Error("Missing motion regions.");
+      inner.dataset.testMotionInner = "";
+      theme.style.setProperty(
+        "--md-sys-motion-spring-fast-effects-duration",
+        "2s"
+      );
+    });
+
+    for (const device of ["reduce", "no-preference"] as const) {
+      await page.emulateMedia({ reducedMotion: device });
+      const durations = await control.evaluate((control) => {
+        const outer = document.documentElement;
+        const inner = control.closest<HTMLElement>("[data-test-motion-inner]");
+        if (outer === null || inner === null)
+          throw new Error("Missing motion regions.");
+        const target = control.querySelector<HTMLElement>(
+          '[data-ui-m3e="switch-track"]'
+        );
+        if (target === null) throw new Error("Missing switch track.");
+        const duration = (
+          outerMotion: string | null,
+          innerMotion: string | null
+        ) => {
+          if (outerMotion === null) delete outer.dataset.uiM3eMotion;
+          else outer.dataset.uiM3eMotion = outerMotion;
+          if (innerMotion === null) delete inner.dataset.uiM3eMotion;
+          else inner.dataset.uiM3eMotion = innerMotion;
+          return getComputedStyle(target)
+            .transitionDuration.split(", ")
+            .slice(1);
+        };
+        const spatial = (
+          outerMotion: string | null,
+          innerMotion: string | null
+        ) => {
+          duration(outerMotion, innerMotion);
+          return getComputedStyle(control).transitionDuration;
+        };
+        return {
+          spatialNone: spatial(null, null),
+          spatialFullReduced: spatial("full", "reduced"),
+          spatialReducedFull: spatial("reduced", "full"),
+          spatialFullAuto: spatial("full", "auto"),
+          spatialReducedAuto: spatial("reduced", "auto"),
+          none: duration(null, null),
+          fullReduced: duration("full", "reduced"),
+          reducedFull: duration("reduced", "full"),
+          fullAuto: duration("full", "auto"),
+          reducedAuto: duration("reduced", "auto"),
+          autoFull: duration("auto", "full"),
+          autoReduced: duration("auto", "reduced"),
+        };
+      });
+      const expectDuration = (values: string[], expected: string) => {
+        expect(values.every((value) => value === expected)).toBe(true);
+      };
+      const deviceDuration = device === "reduce" ? "0s" : "2s";
+      expect(durations.spatialFullReduced).toBe("0s");
+      expect(durations.spatialReducedFull).not.toBe("0s");
+      for (const value of [
+        durations.spatialNone,
+        durations.spatialFullAuto,
+        durations.spatialReducedAuto,
+      ]) {
+        expect(value === "0s").toBe(device === "reduce");
+      }
+      expectDuration(durations.none, deviceDuration);
+      expectDuration(durations.fullReduced, "0s");
+      expectDuration(durations.reducedFull, "2s");
+      expectDuration(durations.fullAuto, deviceDuration);
+      expectDuration(durations.reducedAuto, deviceDuration);
+      expectDuration(durations.autoFull, "2s");
+      expectDuration(durations.autoReduced, "0s");
+    }
+  });
 }

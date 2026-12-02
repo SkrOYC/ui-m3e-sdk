@@ -177,4 +177,64 @@ for (const framework of frameworks) {
       "0s"
     );
   });
+  test(`Card ${framework} follows the nearest motion region`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/card/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const control = page.getByRole("button", { name: label });
+    await control.evaluate((element) => {
+      delete document.documentElement.dataset.uiM3eMotion;
+      const inner = element.closest<HTMLElement>("main");
+      const theme = element.parentElement;
+      if (inner === null || theme === null)
+        throw new Error("Missing motion regions.");
+      inner.dataset.testMotionInner = "";
+      theme.style.setProperty(
+        "--md-sys-motion-spring-fast-effects-duration",
+        "2s"
+      );
+    });
+
+    for (const device of ["reduce", "no-preference"] as const) {
+      await page.emulateMedia({ reducedMotion: device });
+      const durations = await control.evaluate((control) => {
+        const outer = document.documentElement;
+        const inner = control.closest<HTMLElement>("[data-test-motion-inner]");
+        if (outer === null || inner === null)
+          throw new Error("Missing motion regions.");
+        const target = control;
+        const duration = (
+          outerMotion: string | null,
+          innerMotion: string | null
+        ) => {
+          if (outerMotion === null) delete outer.dataset.uiM3eMotion;
+          else outer.dataset.uiM3eMotion = outerMotion;
+          if (innerMotion === null) delete inner.dataset.uiM3eMotion;
+          else inner.dataset.uiM3eMotion = innerMotion;
+          return getComputedStyle(target).transitionDuration.split(", ");
+        };
+        return {
+          none: duration(null, null),
+          fullReduced: duration("full", "reduced"),
+          reducedFull: duration("reduced", "full"),
+          fullAuto: duration("full", "auto"),
+          reducedAuto: duration("reduced", "auto"),
+          autoFull: duration("auto", "full"),
+          autoReduced: duration("auto", "reduced"),
+        };
+      });
+      const expectDuration = (values: string[], expected: string) => {
+        expect(values.every((value) => value === expected)).toBe(true);
+      };
+      const deviceDuration = device === "reduce" ? "0s" : "2s";
+      expectDuration(durations.none, deviceDuration);
+      expectDuration(durations.fullReduced, "0s");
+      expectDuration(durations.reducedFull, "2s");
+      expectDuration(durations.fullAuto, deviceDuration);
+      expectDuration(durations.reducedAuto, deviceDuration);
+      expectDuration(durations.autoFull, "2s");
+      expectDuration(durations.autoReduced, "0s");
+    }
+  });
 }

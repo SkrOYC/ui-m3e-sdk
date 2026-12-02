@@ -114,7 +114,13 @@
     --ui-m3e-motion-easing-fast-spatial,
     var(--md-sys-motion-spring-fast-spatial, ease-out)
   );
-  --ui-m3e-switch-fade: var(--md-sys-motion-spring-fast-effects-duration, 0s)
+  --ui-m3e-switch-fade: calc(
+      var(--md-sys-motion-spring-fast-effects-duration, 0s) *
+        var(
+          --ui-m3e-motion-effects-scale,
+          var(--ui-m3e-switch-device-effects-scale, 1)
+        )
+    )
     var(--md-sys-motion-spring-fast-effects, ease-out);
 
   align-items: center;
@@ -532,20 +538,13 @@
   display: none;
 }
 
-[data-ui-m3e="switch"]:where(
-    [data-ui-m3e-motion="reduced"],
-    [data-ui-m3e-motion="reduced"] *
-  ):where(:not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)) {
-  --ui-m3e-switch-motion-duration: 0s;
-  --ui-m3e-switch-fade: 0s;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-ui-m3e="switch"]:where(
-    :not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)
-  ) {
-    --ui-m3e-switch-motion-duration: 0s;
-    --ui-m3e-switch-fade: 0s;
+  [data-ui-m3e="switch"] {
+    --ui-m3e-switch-motion-duration: var(
+      --ui-m3e-motion-duration-fast-spatial,
+      0s
+    );
+    --ui-m3e-switch-device-effects-scale: 0;
   }
 }
 

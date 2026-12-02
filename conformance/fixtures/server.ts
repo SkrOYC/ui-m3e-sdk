@@ -4,9 +4,11 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
+import { mixedPilotCases } from "./pilot-cases.js";
 import { renderPilotDocument } from "./pilot-document.js";
+import MixedPilot from "./pilot-mixed.svelte";
 import { ReactPilot } from "./pilot-react.js";
-import { renderWebPilot } from "./pilot-web.js";
+import { renderWebPilot, renderWebPilotControls } from "./pilot-web.js";
 import Pilot from "./pilot.svelte";
 import { ReactSpecimen } from "./react-specimen.js";
 import {
@@ -51,6 +53,27 @@ export const renderFixture = (
   params: URLSearchParams
 ): string | undefined => {
   const name = urlPath.slice("/fixtures/".length);
+  if (name === "buttons-mixed") {
+    const mixed: Record<Framework, string> = {
+      react: renderToString(
+        createElement(ReactPilot, {
+          broken: false,
+          mixedCases: mixedPilotCases.react,
+        })
+      ),
+      svelte: render(MixedPilot).body,
+      web: renderWebPilotControls(mixedPilotCases.web),
+    };
+    return renderPilotDocument(
+      "mixed",
+      frameworks
+        .map(
+          (framework) =>
+            `<section data-pilot-framework="${framework}">${mixed[framework]}</section>`
+        )
+        .join("")
+    );
+  }
   if (name === "blocks") {
     return `<!doctype html>
       <html lang="en">
@@ -74,7 +97,12 @@ export const renderFixture = (
       svelte: () => render(Pilot, { props: { broken } }).body,
       web: () => renderWebPilot(broken),
     };
-    return renderPilotDocument(pilot, renderPilot[pilot](), broken);
+    return renderPilotDocument(
+      pilot,
+      renderPilot[pilot](),
+      broken,
+      params.has("picture")
+    );
   }
   const fixture = frameworks.find((framework) => framework === name);
   if (name !== "mixed" && name !== "gates" && fixture === undefined) {

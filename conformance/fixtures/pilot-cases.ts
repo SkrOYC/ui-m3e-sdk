@@ -7,6 +7,8 @@ import type {
   IconButtonOptions,
 } from "@ui-m3e-sdk/core/descriptions";
 
+import type { Framework } from "./shared.js";
+
 export interface PilotControl {
   readonly id: string;
   readonly disabled?: boolean;
@@ -105,6 +107,23 @@ export const invalidCases: readonly PilotCase[] = [
     variant: "text",
   }),
 ];
+
+export const mixedPilotCases: Readonly<
+  Record<Framework, readonly PilotCase[]>
+> = {
+  react: [
+    button("mixed-review", "Review edits", { toggle: true }),
+    icon("mixed-pin", "Pin edits", { toggle: true }),
+  ],
+  svelte: [
+    button("mixed-save", "Save draft", { toggle: true }),
+    icon("mixed-flag", "Flag draft", { toggle: true }),
+  ],
+  web: [
+    button("mixed-share", "Share article", { toggle: true }),
+    icon("mixed-star", "Star article", { toggle: true }),
+  ],
+};
 
 const toggleVariants = buttonDescription.options[0].values.filter(
   (variant) => variant !== "text"

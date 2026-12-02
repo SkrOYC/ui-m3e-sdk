@@ -188,4 +188,7 @@ tickets:
       constraints: [NFC-01, NFC-04, NFC-05]
     flows: [one-design-language, adopt-gradually, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress
+    deviations:
+      - files: [devenv.nix, pnpm-workspace.yaml, pnpm-lock.yaml]
+        justification: Pin the fixture-only typeface and exact decoded picture comparison dependencies.

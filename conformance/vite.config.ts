@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import process from "node:process";
+
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 
@@ -7,6 +10,7 @@ export default defineConfig({
       "fixtures/blocks-client.ts",
       "fixtures/client.ts",
       "fixtures/pilot-client.ts",
+      "fixtures/pilot-mixed-client.ts",
     ],
   },
   plugins: [
@@ -16,6 +20,17 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           const path = new URL(request.url ?? "/", "http://localhost");
+          if (path.pathname === "/fixtures/pilot-font.ttf") {
+            const font = process.env.PILOT_VISUAL_FONT;
+            if (font === undefined) {
+              response.statusCode = 500;
+              response.end("devenv must provide PILOT_VISUAL_FONT.");
+              return;
+            }
+            response.setHeader("Content-Type", "font/ttf");
+            response.end(readFileSync(font));
+            return;
+          }
           if (
             !path.pathname.startsWith("/fixtures/") ||
             path.pathname.includes(".")

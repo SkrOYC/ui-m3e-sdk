@@ -84,3 +84,6 @@ export const renderWebPilot = (broken: boolean): string =>
       })),
     },
   ]);
+
+export const renderWebPilotControls = (cases: readonly PilotCase[]): string =>
+  renderAheadOfTime(cases.map(control));

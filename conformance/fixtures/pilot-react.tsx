@@ -104,6 +104,7 @@ const Specimen = ({ specimen }: { readonly specimen: PilotCase }) => {
 
 interface Props {
   readonly broken: boolean;
+  readonly mixedCases?: readonly PilotCase[];
   readonly onReady?: () => void;
 }
 
@@ -127,10 +128,19 @@ const primary = (specimen: PilotCase): ReactNode => {
   return control;
 };
 
-export const ReactPilot = ({ broken, onReady }: Props): React.JSX.Element => {
+export const ReactPilot = ({
+  broken,
+  mixedCases,
+  onReady,
+}: Props): React.JSX.Element => {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  if (mixedCases !== undefined) {
+    return <>{mixedCases.map(primary)}</>;
+  }
+
   return (
     <>
       <section aria-label="Pilot controls">

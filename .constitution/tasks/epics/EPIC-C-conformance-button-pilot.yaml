@@ -192,3 +192,67 @@ tickets:
     deviations:
       - files: [devenv.nix, pnpm-workspace.yaml, pnpm-lock.yaml]
         justification: Pin the fixture-only typeface and exact decoded picture comparison dependencies.
+closeout:
+  tickets_completed: [MEW-C001, MEW-C002, MEW-C003, MEW-C004, MEW-C005]
+  tickets_deferred: []
+  points_completed: 21
+  spec_patches: []
+  changelog_entries:
+    - directory: tech-spec
+      type: added
+      text: "Added the public in-page Release Gates and the pinned four-browser conformance harness. Button and Icon Button now exercise all three Launch Frameworks, server rendering, and exact picture comparison."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "Carry the measured single-control React hydration and single per-browser picture baseline results into ADR-0006 and ADR-0008 during alignment. Composed React hydration remains with MEW-E001."
+    - stage: tech-spec
+      item: "Retain fixture font cascade precedence and Chromium LCD text normalization as prerequisites for exact local and hosted pictures. The initial hosted mismatch is documented in the visual evidence history."
+    - stage: tech-spec
+      item: "Record Foundation beta.17's native-disabled ARIA normalization and focusable-disabled Toggle callback behavior when aligning the adapter contract. The adapters preserve native semantics and the strict equivalence gate."
+  follow_ups: []
+  obligation_resolutions:
+    - source: "EPIC-B#follow-up:e2581f43b0a4"
+      outcome: delivered
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: conformance/tests/pilot-buttons.test.ts
+        note: "Current Chromium, Firefox, WebKit, and oldest Chromium exercise motion preferences, compact-density hit areas, and forced colors."
+  code_decisions:
+    - summary: "Use shared description-driven marker and option serialization, plus an escaped DOM-free markup tree for live server rendering and ahead-of-time rendering."
+      kind: contract_shape
+      paths: [packages/core/src/descriptions/adapter.ts, packages/web/src/server/markup.ts]
+      commit: "518f673"
+    - summary: "Expose driver-neutral in-page checks that return named results. Supply browser accessibility snapshots as inputs to the in-page Parity comparison."
+      kind: contract_shape
+      paths: [packages/testing/src, conformance/tests/release-gates.test.ts]
+      commit: "330ac33"
+    - summary: "Generate saved Button CSS values from the pinned Material Reference and check their reproducibility through the existing intake gate. Share visual state and velocity-preserving press behavior across adapters."
+      kind: pattern
+      paths: [tools/intake/generate-buttons-css.ts, packages/core/css/components, packages/core/src/descriptions/button/press-motion.ts]
+      commit: "793e735"
+    - summary: "Use the pinned Mesa EGL vendor for hosted browser processes and keep the browser driver and versions identical to devenv."
+      kind: convention
+      paths: [devenv.nix, .github/workflows/ci.yml]
+      commit: "614891e"
+    - summary: "Use Svelte-first immutable per-browser pictures, fixture-only Roboto Regular and Medium from locked nixpkgs, and exact decoded RGBA comparison through the pinned pngjs development dependency."
+      kind: dependency
+      paths: [conformance/baselines, conformance/pictures, conformance/package.json, devenv.nix]
+      commit: "78e86dc"
+    - summary: "Normalize Chromium LCD text rendering consistently in capture and conformance to remove the measured host Fontconfig dependency while preserving the committed Roboto references."
+      kind: convention
+      paths: [conformance/playwright.config.ts]
+      commit: "3c16935"
+  settled:
+    - record: tech-spec/contracts/component-surface.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: conformance/tests/pilot-parity.test.ts
+        note: "Shared descriptions produce equivalent Button and Icon Button Parts and accessibility across Svelte, React, and Web."
+    - record: tech-spec/contracts/building-blocks.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: conformance/fixtures/blocks-specimen.ts
+        note: "The public-only fixture exercises pressed feedback and motion through the same browser conformance suite."

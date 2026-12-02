@@ -109,7 +109,10 @@ tickets:
       evidence: "The Menu anchors to its invoker and stays in view; every keyboard interaction of the Material Reference works identically in all three frameworks; item states, icons, and dividers match the reference values; an Operating Agent can list items and invoke actions."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/menu.generated.css]
+        justification: Generate Menu and divider dimensions from the pinned Material Reference for use by the authored stylesheet.
   - id: MEW-F003
     title: "Dialog across the three Launch Frameworks"
     type: Feature
@@ -134,7 +137,10 @@ tickets:
       evidence: "Focus stays trapped while the Dialog is open and returns to the invoker on close; backdrop and Escape dismissal behave per the Material Reference; the anatomy regions are individually placeable Parts; agent actions are exposed through the Agent Bridge."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/dialog.generated.css]
+        justification: Generate Dialog dimensions and typography from the pinned Material Reference for use by the authored stylesheet.
   - id: MEW-F004
     title: "Loading Indicator across the three Launch Frameworks"
     type: Feature

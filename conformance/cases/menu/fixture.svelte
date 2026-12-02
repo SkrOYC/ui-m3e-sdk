@@ -1,0 +1,31 @@
+<!--
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+-->
+
+<script lang="ts">
+  import { Menu } from "../../../packages/svelte/src/menu/index.js";
+  import { fixtureIcon, items, menuLabel } from "./shared.js";
+  import type { FixtureOptions } from "./shared.js";
+
+  const options: FixtureOptions = $props();
+</script>
+
+<Menu label={menuLabel} {items} {...options}>
+  {#snippet icon(item, position)}
+    {fixtureIcon(item, position)}
+  {/snippet}
+</Menu>

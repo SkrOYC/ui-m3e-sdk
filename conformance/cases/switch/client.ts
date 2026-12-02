@@ -1,0 +1,74 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import {
+  checkAccessibility,
+  checkServerEquivalence,
+  checkTouchTargets,
+} from "@ui-m3e-sdk/testing";
+import { hydrate, tick } from "svelte";
+
+import Fixture from "./fixture.svelte";
+import { formId } from "./shared.js";
+
+declare global {
+  interface Window {
+    switchFixture: {
+      readonly accessibility: typeof checkAccessibility;
+      readonly equivalence: () => ReturnType<typeof checkServerEquivalence>;
+      readonly touchTargets: () => ReturnType<typeof checkTouchTargets>;
+    };
+  }
+}
+
+const target = document.querySelector<HTMLElement>("[data-switch-fixture]");
+if (target === null) {
+  throw new Error("Missing Switch fixture.");
+}
+const serverMarkup = target.innerHTML;
+const framework = target.dataset.switchFixture;
+if (framework === "react") {
+  const { hydrateFixture } = await import("./react-client.js");
+  await hydrateFixture(target);
+} else if (framework === "web") {
+  await import("../../../packages/web/src/switch/index.js");
+} else {
+  hydrate(Fixture, { target });
+  await tick();
+}
+
+const form = document.querySelector(`#${formId}`);
+const output = document.querySelector("#switch-result");
+if (!(form instanceof HTMLFormElement) || output === null) {
+  throw new Error("Missing Switch fixture form.");
+}
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  output.textContent = JSON.stringify([...new FormData(form)]);
+});
+
+window.switchFixture = {
+  accessibility: checkAccessibility,
+  equivalence: () => checkServerEquivalence(serverMarkup, target),
+  touchTargets: () =>
+    checkTouchTargets(
+      [...target.querySelectorAll("[data-ui-m3e='switch']")].map((control) => ({
+        control,
+        name: control.getAttribute("aria-label") ?? "Switch",
+      }))
+    ),
+};
+target.dataset.ready = "";

@@ -1,0 +1,545 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "./switch.generated.css";
+
+@property --ui-m3e-switch-selection {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+[data-ui-m3e="switch-wrapper"] {
+  display: contents;
+}
+
+[data-ui-m3e="switch"] {
+  --ui-m3e-switch-selection: 0;
+  --ui-m3e-switch-press: var(--ui-m3e-switch-press-progress, 0);
+  --ui-m3e-switch-track-width: var(
+    --md-switch-track-width,
+    var(--ui-m3e-ref-switch-track-width)
+  );
+  --ui-m3e-switch-track-height: var(
+    --md-switch-track-height,
+    var(--ui-m3e-ref-switch-track-height)
+  );
+  --ui-m3e-switch-outline-width: var(
+    --md-switch-track-outline-width,
+    var(--ui-m3e-ref-switch-track-outline-width)
+  );
+  --ui-m3e-switch-unselected-width: var(
+    --md-switch-unselected-handle-width,
+    var(--ui-m3e-ref-switch-unselected-handle-width)
+  );
+  --ui-m3e-switch-unselected-height: var(
+    --md-switch-unselected-handle-height,
+    var(--ui-m3e-ref-switch-unselected-handle-height)
+  );
+  --ui-m3e-switch-selected-width: var(
+    --md-switch-selected-handle-width,
+    var(--ui-m3e-ref-switch-selected-handle-width)
+  );
+  --ui-m3e-switch-selected-height: var(
+    --md-switch-selected-handle-height,
+    var(--ui-m3e-ref-switch-selected-handle-height)
+  );
+  --ui-m3e-switch-pressed-width: var(
+    --md-switch-pressed-handle-width,
+    var(--ui-m3e-ref-switch-pressed-handle-width)
+  );
+  --ui-m3e-switch-pressed-height: var(
+    --md-switch-pressed-handle-height,
+    var(--ui-m3e-ref-switch-pressed-handle-height)
+  );
+  --ui-m3e-switch-icon-width: var(
+    --md-switch-icon-handle-width,
+    var(--ui-m3e-ref-switch-icon-handle-width)
+  );
+  --ui-m3e-switch-icon-height: var(
+    --md-switch-icon-handle-height,
+    var(--ui-m3e-ref-switch-icon-handle-height)
+  );
+  --ui-m3e-switch-unselected-track: var(
+    --md-switch-unselected-track-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-track: var(
+    --md-switch-selected-track-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-switch-unselected-outline: var(
+    --md-switch-unselected-track-outline-color,
+    var(--md-sys-color-outline)
+  );
+  --ui-m3e-switch-unselected-thumb: var(
+    --md-switch-unselected-handle-color,
+    var(--md-sys-color-outline)
+  );
+  --ui-m3e-switch-selected-thumb: var(
+    --md-switch-selected-handle-color,
+    var(--md-sys-color-on-primary)
+  );
+  --ui-m3e-switch-unselected-icon: var(
+    --md-switch-unselected-icon-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-icon: var(
+    --md-switch-selected-icon-color,
+    var(--md-sys-color-on-primary-container)
+  );
+  --ui-m3e-switch-track-fill: var(--ui-m3e-switch-unselected-track);
+  --ui-m3e-switch-track-outline: var(--ui-m3e-switch-unselected-outline);
+  --ui-m3e-switch-thumb-fill: var(--ui-m3e-switch-unselected-thumb);
+  --ui-m3e-switch-thumb-color: var(--ui-m3e-switch-unselected-icon);
+  --ui-m3e-switch-motion-duration: var(
+    --ui-m3e-motion-duration-fast-spatial,
+    var(--md-sys-motion-spring-fast-spatial-duration, 0s)
+  );
+  --ui-m3e-switch-motion-easing: var(
+    --ui-m3e-motion-easing-fast-spatial,
+    var(--md-sys-motion-spring-fast-spatial, ease-out)
+  );
+  --ui-m3e-switch-fade: var(--md-sys-motion-spring-fast-effects-duration, 0s)
+    var(--md-sys-motion-spring-fast-effects, ease-out);
+
+  align-items: center;
+  appearance: none;
+  background: none;
+  border: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  justify-items: center;
+  margin: 0;
+  min-block-size: var(--md-sys-touch-target-minimum);
+  min-inline-size: max(
+    var(--md-sys-touch-target-minimum),
+    var(--ui-m3e-switch-track-width)
+  );
+  padding: 0;
+  transition: --ui-m3e-switch-selection var(--ui-m3e-switch-motion-duration)
+    var(--ui-m3e-switch-motion-easing);
+  vertical-align: middle;
+}
+
+[data-ui-m3e="switch"]:where(:not([hidden])) {
+  display: inline-grid;
+}
+
+[data-ui-m3e="switch"]:where([data-icons="both"], [data-icons="unselected"]) {
+  --ui-m3e-switch-unselected-width: var(--ui-m3e-switch-icon-width);
+  --ui-m3e-switch-unselected-height: var(--ui-m3e-switch-icon-height);
+}
+
+[data-ui-m3e="switch"]:where([data-checked]) {
+  --ui-m3e-switch-selection: 1;
+  --ui-m3e-switch-track-fill: var(--ui-m3e-switch-selected-track);
+  --ui-m3e-switch-track-outline: transparent;
+  --ui-m3e-switch-thumb-fill: var(--ui-m3e-switch-selected-thumb);
+  --ui-m3e-switch-thumb-color: var(--ui-m3e-switch-selected-icon);
+}
+
+@media (any-hover: hover) {
+  [data-ui-m3e="switch"]:where(
+    :hover:not(:disabled, [data-disabled], [data-readonly])
+  ) {
+    --ui-m3e-switch-unselected-track: var(
+      --md-switch-unselected-hover-track-color,
+      var(--md-sys-color-surface-container-highest)
+    );
+    --ui-m3e-switch-selected-track: var(
+      --md-switch-selected-hover-track-color,
+      var(--md-sys-color-primary)
+    );
+    --ui-m3e-switch-unselected-outline: var(
+      --md-switch-unselected-hover-track-outline-color,
+      var(--md-sys-color-outline)
+    );
+    --ui-m3e-switch-unselected-thumb: var(
+      --md-switch-unselected-hover-handle-color,
+      var(--md-sys-color-on-surface-variant)
+    );
+    --ui-m3e-switch-selected-thumb: var(
+      --md-switch-selected-hover-handle-color,
+      var(--md-sys-color-primary-container)
+    );
+    --ui-m3e-switch-unselected-icon: var(
+      --md-switch-unselected-hover-icon-color,
+      var(--md-sys-color-surface-container-highest)
+    );
+    --ui-m3e-switch-selected-icon: var(
+      --md-switch-selected-hover-icon-color,
+      var(--md-sys-color-on-primary-container)
+    );
+  }
+}
+
+[data-ui-m3e="switch"]:where(:focus-visible) {
+  outline: medium solid
+    var(
+      --md-switch-focus-indicator-color,
+      var(--md-sys-color-secondary, Highlight)
+    );
+  outline-offset: var(--ui-m3e-switch-outline-width);
+}
+
+[data-ui-m3e="switch"]:where(
+  :focus-visible:not(:disabled, [data-disabled], [data-readonly])
+) {
+  --ui-m3e-switch-unselected-track: var(
+    --md-switch-unselected-focus-track-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-track: var(
+    --md-switch-selected-focus-track-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-switch-unselected-outline: var(
+    --md-switch-unselected-focus-track-outline-color,
+    var(--md-sys-color-outline)
+  );
+  --ui-m3e-switch-unselected-thumb: var(
+    --md-switch-unselected-focus-handle-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --ui-m3e-switch-selected-thumb: var(
+    --md-switch-selected-focus-handle-color,
+    var(--md-sys-color-primary-container)
+  );
+  --ui-m3e-switch-unselected-icon: var(
+    --md-switch-unselected-focus-icon-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-icon: var(
+    --md-switch-selected-focus-icon-color,
+    var(--md-sys-color-on-primary-container)
+  );
+}
+
+[data-ui-m3e="switch"]:where(
+    :active:not([data-ui-m3e-switch-press-motion]),
+    [data-ui-m3e-pressed]
+  ):where(:not(:disabled, [data-disabled], [data-readonly])) {
+  --ui-m3e-switch-press: var(--ui-m3e-switch-press-progress, 1);
+  --ui-m3e-switch-unselected-track: var(
+    --md-switch-unselected-pressed-track-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-track: var(
+    --md-switch-selected-pressed-track-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-switch-unselected-outline: var(
+    --md-switch-unselected-pressed-track-outline-color,
+    var(--md-sys-color-outline)
+  );
+  --ui-m3e-switch-unselected-thumb: var(
+    --md-switch-unselected-pressed-handle-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --ui-m3e-switch-selected-thumb: var(
+    --md-switch-selected-pressed-handle-color,
+    var(--md-sys-color-primary-container)
+  );
+  --ui-m3e-switch-unselected-icon: var(
+    --md-switch-unselected-pressed-icon-color,
+    var(--md-sys-color-surface-container-highest)
+  );
+  --ui-m3e-switch-selected-icon: var(
+    --md-switch-selected-pressed-icon-color,
+    var(--md-sys-color-on-primary-container)
+  );
+}
+
+[data-ui-m3e="switch"]:where(:disabled, [data-disabled]) {
+  --ui-m3e-switch-disabled-track-opacity: var(
+    --md-switch-disabled-track-opacity,
+    var(--ui-m3e-ref-switch-disabled-track-opacity)
+  );
+  --ui-m3e-switch-unselected-track: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-unselected-track-color,
+        var(--md-sys-color-surface-container-highest)
+      )
+      calc(var(--ui-m3e-switch-disabled-track-opacity) * 100%),
+    transparent
+  );
+  --ui-m3e-switch-selected-track: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-selected-track-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(var(--ui-m3e-switch-disabled-track-opacity) * 100%),
+    transparent
+  );
+  --ui-m3e-switch-unselected-outline: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-unselected-track-outline-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(var(--ui-m3e-switch-disabled-track-opacity) * 100%),
+    transparent
+  );
+  --ui-m3e-switch-unselected-thumb: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-unselected-handle-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(
+        var(
+            --md-switch-disabled-unselected-handle-opacity,
+            var(--ui-m3e-ref-switch-disabled-unselected-handle-opacity)
+          ) *
+          100%
+      ),
+    transparent
+  );
+  --ui-m3e-switch-selected-thumb: color-mix(
+    in srgb,
+    var(--md-switch-disabled-selected-handle-color, var(--md-sys-color-surface))
+      calc(
+        var(
+            --md-switch-disabled-selected-handle-opacity,
+            var(--ui-m3e-ref-switch-disabled-selected-handle-opacity)
+          ) *
+          100%
+      ),
+    transparent
+  );
+  --ui-m3e-switch-unselected-icon: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-unselected-icon-color,
+        var(--md-sys-color-surface-container-highest)
+      )
+      calc(
+        var(
+            --md-switch-disabled-unselected-icon-opacity,
+            var(--ui-m3e-ref-switch-disabled-unselected-icon-opacity)
+          ) *
+          100%
+      ),
+    transparent
+  );
+  --ui-m3e-switch-selected-icon: color-mix(
+    in srgb,
+    var(
+        --md-switch-disabled-selected-icon-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(
+        var(
+            --md-switch-disabled-selected-icon-opacity,
+            var(--ui-m3e-ref-switch-disabled-selected-icon-opacity)
+          ) *
+          100%
+      ),
+    transparent
+  );
+}
+
+[data-ui-m3e="switch"]:where(:disabled, [data-disabled], [data-readonly]) {
+  cursor: default;
+}
+
+[data-ui-m3e="switch"]:where([data-ui-m3e-switch-press-motion]) {
+  --ui-m3e-switch-shape-duration: 0s;
+}
+
+[data-ui-m3e="switch-track"] {
+  --ui-m3e-switch-track-radius: min(
+    var(--md-switch-track-shape, var(--md-sys-shape-corner-full)),
+    var(--ui-m3e-switch-track-height) / 2
+  );
+  --ui-m3e-switch-pressed-radius: min(
+    var(--ui-m3e-switch-track-radius),
+    var(--md-sys-shape-corner-medium)
+  );
+
+  background-color: var(--ui-m3e-switch-track-fill);
+  block-size: var(--ui-m3e-switch-track-height);
+  border-radius: calc(
+    var(--ui-m3e-switch-track-radius) +
+      (
+        var(--ui-m3e-switch-pressed-radius) - var(--ui-m3e-switch-track-radius)
+      ) *
+      var(--ui-m3e-switch-press)
+  );
+  box-shadow: inset 0 0 0 var(--ui-m3e-switch-outline-width)
+    var(--ui-m3e-switch-track-outline);
+  inline-size: var(--ui-m3e-switch-track-width);
+  pointer-events: none;
+  position: relative;
+  transition:
+    border-radius
+      var(--ui-m3e-switch-shape-duration, var(--ui-m3e-switch-motion-duration))
+      var(--ui-m3e-switch-motion-easing),
+    background-color var(--ui-m3e-switch-fade),
+    box-shadow var(--ui-m3e-switch-fade);
+}
+
+[data-ui-m3e="switch-thumb"] {
+  --ui-m3e-switch-rest-width: calc(
+    var(--ui-m3e-switch-unselected-width) +
+      (
+        var(--ui-m3e-switch-selected-width) -
+          var(--ui-m3e-switch-unselected-width)
+      ) *
+      var(--ui-m3e-switch-selection)
+  );
+  --ui-m3e-switch-rest-height: calc(
+    var(--ui-m3e-switch-unselected-height) +
+      (
+        var(--ui-m3e-switch-selected-height) -
+          var(--ui-m3e-switch-unselected-height)
+      ) *
+      var(--ui-m3e-switch-selection)
+  );
+  --ui-m3e-switch-rest-start: calc(
+    (var(--ui-m3e-switch-track-height) - var(--ui-m3e-switch-rest-width)) / 2 +
+      (var(--ui-m3e-switch-track-width) - var(--ui-m3e-switch-track-height)) *
+      var(--ui-m3e-switch-selection)
+  );
+  --ui-m3e-switch-pressed-start: calc(
+    var(--ui-m3e-switch-outline-width) +
+      (
+        var(--ui-m3e-switch-track-width) - var(--ui-m3e-switch-pressed-width) -
+          var(--ui-m3e-switch-outline-width) * 2
+      ) *
+      var(--ui-m3e-switch-selection)
+  );
+  --ui-m3e-switch-thumb-height: calc(
+    var(--ui-m3e-switch-rest-height) +
+      (var(--ui-m3e-switch-pressed-height) - var(--ui-m3e-switch-rest-height)) *
+      var(--ui-m3e-switch-press)
+  );
+
+  background-color: var(--ui-m3e-switch-thumb-fill);
+  block-size: var(--ui-m3e-switch-thumb-height);
+  border-radius: var(--md-switch-handle-shape, var(--md-sys-shape-corner-full));
+  color: var(--ui-m3e-switch-thumb-color);
+  display: grid;
+  inline-size: calc(
+    var(--ui-m3e-switch-rest-width) +
+      (var(--ui-m3e-switch-pressed-width) - var(--ui-m3e-switch-rest-width)) *
+      var(--ui-m3e-switch-press)
+  );
+  inset-block-start: calc(
+    (var(--ui-m3e-switch-track-height) - var(--ui-m3e-switch-thumb-height)) / 2
+  );
+  inset-inline-start: calc(
+    var(--ui-m3e-switch-rest-start) +
+      (var(--ui-m3e-switch-pressed-start) - var(--ui-m3e-switch-rest-start)) *
+      var(--ui-m3e-switch-press)
+  );
+  place-items: center;
+  position: absolute;
+  transition:
+    background-color var(--ui-m3e-switch-fade),
+    color var(--ui-m3e-switch-fade);
+}
+
+[data-ui-m3e="switch"]:where(:not([data-ui-m3e-switch-press-motion]))
+  > [data-ui-m3e="switch-track"]
+  [data-ui-m3e="switch-thumb"] {
+  transition:
+    block-size var(--ui-m3e-switch-motion-duration)
+      var(--ui-m3e-switch-motion-easing),
+    inline-size var(--ui-m3e-switch-motion-duration)
+      var(--ui-m3e-switch-motion-easing),
+    inset-block-start var(--ui-m3e-switch-motion-duration)
+      var(--ui-m3e-switch-motion-easing),
+    inset-inline-start var(--ui-m3e-switch-motion-duration)
+      var(--ui-m3e-switch-motion-easing),
+    background-color var(--ui-m3e-switch-fade),
+    color var(--ui-m3e-switch-fade);
+}
+
+[data-ui-m3e="switch-selected-icon"],
+[data-ui-m3e="switch-unselected-icon"] {
+  block-size: var(--ui-m3e-switch-icon-size);
+  display: grid;
+  font-size: var(--ui-m3e-switch-icon-size);
+  inline-size: var(--ui-m3e-switch-icon-size);
+  line-height: 1;
+  place-items: center;
+}
+
+[data-ui-m3e="switch-selected-icon"] {
+  --ui-m3e-switch-icon-size: var(
+    --md-switch-selected-icon-size,
+    var(--ui-m3e-ref-switch-selected-icon-size)
+  );
+}
+
+[data-ui-m3e="switch-unselected-icon"] {
+  --ui-m3e-switch-icon-size: var(
+    --md-switch-unselected-icon-size,
+    var(--ui-m3e-ref-switch-unselected-icon-size)
+  );
+}
+
+[data-ui-m3e="switch"]:where(:not([data-checked]))
+  [data-ui-m3e="switch-selected-icon"],
+[data-ui-m3e="switch"]:where([data-checked])
+  [data-ui-m3e="switch-unselected-icon"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-m3e="switch"]:where(
+    :not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)
+  ) {
+    --ui-m3e-switch-motion-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-ui-m3e="switch"]:where([data-checked]) {
+    --ui-m3e-switch-track-fill: Highlight;
+    --ui-m3e-switch-thumb-fill: HighlightText;
+    --ui-m3e-switch-thumb-color: Highlight;
+  }
+
+  [data-ui-m3e="switch"]:where(:not([data-checked])) {
+    --ui-m3e-switch-track-fill: ButtonFace;
+    --ui-m3e-switch-thumb-fill: ButtonText;
+    --ui-m3e-switch-thumb-color: ButtonFace;
+    --ui-m3e-switch-track-outline: ButtonText;
+  }
+
+  [data-ui-m3e="switch"]:where(:disabled, [data-disabled]) {
+    --ui-m3e-switch-track-fill: Canvas;
+    --ui-m3e-switch-track-outline: GrayText;
+    --ui-m3e-switch-thumb-fill: GrayText;
+    --ui-m3e-switch-thumb-color: Canvas;
+  }
+
+  [data-ui-m3e="switch-track"],
+  [data-ui-m3e="switch-thumb"],
+  [data-ui-m3e="switch-selected-icon"],
+  [data-ui-m3e="switch-unselected-icon"] {
+    forced-color-adjust: none;
+  }
+
+  [data-ui-m3e="switch"]:where(:focus-visible) {
+    outline-color: Highlight;
+  }
+}

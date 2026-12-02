@@ -285,6 +285,41 @@ for (const framework of frameworks) {
     await expect(shapeOf(indicator)).toHaveCSS("clip-path", initialShape);
   });
 
+  test(`${framework} stays visible and stationary without a fade duration`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    const shape = shapeOf(
+      page.getByRole("progressbar", { name: labels.uncontained })
+    );
+    await shape.evaluate((element) => {
+      element.style.setProperty(
+        "--md-sys-motion-spring-fast-effects-duration",
+        "initial"
+      );
+    });
+
+    const expectStationary = async () => {
+      await expect(shape).toHaveCSS(
+        "animation-name",
+        "ui-m3e-loading-indicator-fade"
+      );
+      await expect(shape).toHaveCSS("animation-duration", "0s");
+      await expect(shape).toBeVisible();
+      await expect(shape).toHaveCSS("opacity", "1");
+      await expect(shape).toHaveCSS("transform", "none");
+      await expect(shape).toHaveCSS("rotate", "none");
+      await expect(shape).not.toHaveCSS("clip-path", "none");
+    };
+    await expectStationary();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.locator("[data-loading-fixture]").evaluate((fixture) => {
+      fixture.dataset.uiM3eMotion = "reduced";
+    });
+    await expectStationary();
+  });
+
   test(`${framework} mirrors rotation in RTL and honors the nearest region motion preference`, async ({
     page,
   }) => {

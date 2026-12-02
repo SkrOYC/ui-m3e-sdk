@@ -25,7 +25,7 @@
     <section data-ui-m3e-density={density}>
       {#each specimens as { id, label, ...specimen } (id)}
         <Switch {...specimen} aria-label={label} name={id}>
-          {#snippet selectedIcon()}✓{/snippet}
+          {#snippet selectedIcon()}<span data-switch-check></span>{/snippet}
           {#snippet unselectedIcon()}×{/snippet}
         </Switch>
       {/each}
@@ -34,4 +34,12 @@
   <button type="submit">Save settings</button>
   <button type="reset">Reset settings</button>
 </form>
+<section aria-label="Optional icons">
+  <Switch aria-label="Only unselected icon" icons="both">
+    {#snippet unselectedIcon()}×{/snippet}
+  </Switch>
+  <Switch aria-label="Only selected icon" icons="both">
+    {#snippet selectedIcon()}<span data-switch-check></span>{/snippet}
+  </Switch>
+</section>
 <output id="switch-result"></output>

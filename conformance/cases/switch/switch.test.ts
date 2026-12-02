@@ -22,6 +22,10 @@ import { densities } from "./shared.js";
 
 const marker = (name: string): string => `[data-ui-m3e="${name}"]`;
 
+const expectDuration = (values: readonly string[], expected: string): void => {
+  expect(values.every((value) => value === expected)).toBe(true);
+};
+
 test("Switch Web server normalizes attributes and keeps component state authoritative", async ({
   page,
 }) => {
@@ -152,30 +156,28 @@ for (const framework of frameworks) {
     );
   });
 
-  if (framework === "react") {
-    test("Switch React renders optional icons independently", async ({
-      page,
-    }) => {
-      await page.goto("/cases/switch/react");
-      await expect(page.locator("main")).toHaveAttribute("data-ready", "");
-      const unselected = page.getByRole("switch", {
-        name: "Only unselected icon",
-      });
-      const selected = page.getByRole("switch", { name: "Only selected icon" });
-      await expect(
-        unselected.locator(marker("switch-unselected-icon"))
-      ).toHaveCount(1);
-      await expect(
-        unselected.locator(marker("switch-selected-icon"))
-      ).toHaveCount(0);
-      await expect(
-        selected.locator(marker("switch-unselected-icon"))
-      ).toHaveCount(0);
-      await expect(
-        selected.locator(marker("switch-selected-icon"))
-      ).toHaveCount(1);
+  test(`Switch ${framework} renders optional icons independently`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/switch/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const unselected = page.getByRole("switch", {
+      name: "Only unselected icon",
     });
-  }
+    const selected = page.getByRole("switch", { name: "Only selected icon" });
+    await expect(
+      unselected.locator(marker("switch-unselected-icon"))
+    ).toHaveCount(1);
+    await expect(
+      unselected.locator(marker("switch-selected-icon"))
+    ).toHaveCount(0);
+    await expect(
+      selected.locator(marker("switch-unselected-icon"))
+    ).toHaveCount(0);
+    await expect(selected.locator(marker("switch-selected-icon"))).toHaveCount(
+      1
+    );
+  });
 
   test(`Switch ${framework} retains press velocity on release and moves both parts`, async ({
     page,
@@ -317,6 +319,7 @@ for (const framework of frameworks) {
     const end = await thumb.boundingBox();
     expect(start?.x).toBeGreaterThan(end?.x ?? Number.POSITIVE_INFINITY);
   });
+
   test(`Switch ${framework} follows the nearest motion region`, async ({
     page,
   }) => {
@@ -327,8 +330,9 @@ for (const framework of frameworks) {
       delete document.documentElement.dataset.uiM3eMotion;
       const inner = element.closest<HTMLElement>("main");
       const theme = element.parentElement;
-      if (inner === null || theme === null)
+      if (inner === null || theme === null) {
         throw new Error("Missing motion regions.");
+      }
       inner.dataset.testMotionInner = "";
       theme.style.setProperty(
         "--md-sys-motion-spring-fast-effects-duration",
@@ -336,25 +340,36 @@ for (const framework of frameworks) {
       );
     });
 
-    for (const device of ["reduce", "no-preference"] as const) {
+    const checkDevice = async (
+      device: "reduce" | "no-preference"
+    ): Promise<void> => {
       await page.emulateMedia({ reducedMotion: device });
-      const durations = await control.evaluate((control) => {
+      const durations = await control.evaluate((element) => {
         const outer = document.documentElement;
-        const inner = control.closest<HTMLElement>("[data-test-motion-inner]");
-        if (outer === null || inner === null)
+        const inner = element.closest<HTMLElement>("[data-test-motion-inner]");
+        if (inner === null) {
           throw new Error("Missing motion regions.");
-        const target = control.querySelector<HTMLElement>(
+        }
+        const target = element.querySelector<HTMLElement>(
           '[data-ui-m3e="switch-track"]'
         );
-        if (target === null) throw new Error("Missing switch track.");
+        if (target === null) {
+          throw new Error("Missing switch track.");
+        }
         const duration = (
           outerMotion: string | null,
           innerMotion: string | null
         ) => {
-          if (outerMotion === null) delete outer.dataset.uiM3eMotion;
-          else outer.dataset.uiM3eMotion = outerMotion;
-          if (innerMotion === null) delete inner.dataset.uiM3eMotion;
-          else inner.dataset.uiM3eMotion = innerMotion;
+          for (const [region, motion] of [
+            [outer, outerMotion],
+            [inner, innerMotion],
+          ] as const) {
+            if (motion === null) {
+              delete region.dataset.uiM3eMotion;
+            } else {
+              region.dataset.uiM3eMotion = motion;
+            }
+          }
           return getComputedStyle(target)
             .transitionDuration.split(", ")
             .slice(1);
@@ -364,7 +379,7 @@ for (const framework of frameworks) {
           innerMotion: string | null
         ) => {
           duration(outerMotion, innerMotion);
-          return getComputedStyle(control).transitionDuration;
+          return getComputedStyle(element).transitionDuration;
         };
         return {
           spatialNone: spatial(null, null),
@@ -381,9 +396,6 @@ for (const framework of frameworks) {
           autoReduced: duration("auto", "reduced"),
         };
       });
-      const expectDuration = (values: string[], expected: string) => {
-        expect(values.every((value) => value === expected)).toBe(true);
-      };
       const deviceDuration = device === "reduce" ? "0s" : "2s";
       expect(durations.spatialFullReduced).toBe("0s");
       expect(durations.spatialReducedFull).not.toBe("0s");
@@ -401,6 +413,8 @@ for (const framework of frameworks) {
       expectDuration(durations.reducedAuto, deviceDuration);
       expectDuration(durations.autoFull, "2s");
       expectDuration(durations.autoReduced, "0s");
-    }
+    };
+    await checkDevice("reduce");
+    await checkDevice("no-preference");
   });
 }

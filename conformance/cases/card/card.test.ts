@@ -20,6 +20,10 @@ import { renderCard } from "../../../packages/web/src/card/server.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { approvalReason, label, variants } from "./shared.js";
 
+const expectDuration = (values: readonly string[], expected: string): void => {
+  expect(values.every((value) => value === expected)).toBe(true);
+};
+
 test("Card Web server normalizes attributes and keeps component state authoritative", async ({
   page,
 }) => {
@@ -177,6 +181,7 @@ for (const framework of frameworks) {
       "0s"
     );
   });
+
   test(`Card ${framework} follows the nearest motion region`, async ({
     page,
   }) => {
@@ -187,8 +192,9 @@ for (const framework of frameworks) {
       delete document.documentElement.dataset.uiM3eMotion;
       const inner = element.closest<HTMLElement>("main");
       const theme = element.parentElement;
-      if (inner === null || theme === null)
+      if (inner === null || theme === null) {
         throw new Error("Missing motion regions.");
+      }
       inner.dataset.testMotionInner = "";
       theme.style.setProperty(
         "--md-sys-motion-spring-fast-effects-duration",
@@ -196,23 +202,31 @@ for (const framework of frameworks) {
       );
     });
 
-    for (const device of ["reduce", "no-preference"] as const) {
+    const checkDevice = async (
+      device: "reduce" | "no-preference"
+    ): Promise<void> => {
       await page.emulateMedia({ reducedMotion: device });
-      const durations = await control.evaluate((control) => {
+      const durations = await control.evaluate((element) => {
         const outer = document.documentElement;
-        const inner = control.closest<HTMLElement>("[data-test-motion-inner]");
-        if (outer === null || inner === null)
+        const inner = element.closest<HTMLElement>("[data-test-motion-inner]");
+        if (inner === null) {
           throw new Error("Missing motion regions.");
-        const target = control;
+        }
         const duration = (
           outerMotion: string | null,
           innerMotion: string | null
         ) => {
-          if (outerMotion === null) delete outer.dataset.uiM3eMotion;
-          else outer.dataset.uiM3eMotion = outerMotion;
-          if (innerMotion === null) delete inner.dataset.uiM3eMotion;
-          else inner.dataset.uiM3eMotion = innerMotion;
-          return getComputedStyle(target).transitionDuration.split(", ");
+          for (const [region, motion] of [
+            [outer, outerMotion],
+            [inner, innerMotion],
+          ] as const) {
+            if (motion === null) {
+              delete region.dataset.uiM3eMotion;
+            } else {
+              region.dataset.uiM3eMotion = motion;
+            }
+          }
+          return getComputedStyle(element).transitionDuration.split(", ");
         };
         return {
           none: duration(null, null),
@@ -224,9 +238,6 @@ for (const framework of frameworks) {
           autoReduced: duration("auto", "reduced"),
         };
       });
-      const expectDuration = (values: string[], expected: string) => {
-        expect(values.every((value) => value === expected)).toBe(true);
-      };
       const deviceDuration = device === "reduce" ? "0s" : "2s";
       expectDuration(durations.none, deviceDuration);
       expectDuration(durations.fullReduced, "0s");
@@ -235,6 +246,8 @@ for (const framework of frameworks) {
       expectDuration(durations.reducedAuto, deviceDuration);
       expectDuration(durations.autoFull, "2s");
       expectDuration(durations.autoReduced, "0s");
-    }
+    };
+    await checkDevice("reduce");
+    await checkDevice("no-preference");
   });
 }

@@ -42,3 +42,63 @@ export const fields = [
     variant: "outlined",
   },
 ] as const;
+
+const ssrStateFields = [
+  {
+    errorText: "Enter a state name.",
+    id: "state-name",
+    invalid: true,
+    label: "State name",
+    name: "state-name",
+    required: true,
+    supportingText: "Shown on your state record.",
+    variant: "filled",
+  },
+  {
+    defaultValue: "Draft",
+    id: "optional-note",
+    label: "Optional note",
+    name: "optional-note",
+    variant: "outlined",
+  },
+] as const;
+
+export const fixtureFields = (
+  ssrStates: boolean
+): typeof fields | typeof ssrStateFields =>
+  ssrStates ? ssrStateFields : fields;
+
+export const authoredDescription = {
+  id: "authored-state-note",
+  text: "Use the name shown on your record.",
+} as const;
+
+const authoredReferenceFields = [
+  {
+    "aria-describedby": authoredDescription.id,
+    defaultValue: "Taylor",
+    label: "Authored note only",
+    name: "authored-note",
+    variant: "filled",
+  },
+  {
+    "aria-describedby": authoredDescription.id,
+    errorText: "Enter the registered name.",
+    id: "authored-invalid",
+    invalid: true,
+    label: "Authored invalid name",
+    name: "authored-invalid",
+    required: true,
+    variant: "outlined",
+  },
+  {
+    id: "native-validation",
+    label: "Native validation",
+    name: "native-validation",
+    required: true,
+    variant: "filled",
+  },
+] as const;
+
+export const frameworkFixtureFields = (ssrStates: boolean) =>
+  ssrStates ? [...ssrStateFields, ...authoredReferenceFields] : fields;

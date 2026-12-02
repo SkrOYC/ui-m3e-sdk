@@ -34,3 +34,11 @@ section {
   display: flex;
   gap: 16px;
 }
+
+[data-switch-check] {
+  background-color: currentColor;
+  block-size: 1em;
+  display: block;
+  inline-size: 1em;
+  mask: url("./check.svg") center / contain no-repeat;
+}

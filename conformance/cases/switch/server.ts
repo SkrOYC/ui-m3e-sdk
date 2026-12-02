@@ -24,6 +24,8 @@ import { Fixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
 import { densities, formId, specimens } from "./shared.js";
 
+const check = { attributes: { "data-switch-check": "" }, tag: "span" };
+
 const web = (): string => {
   const switches = specimens
     .map(({ id, label, ...specimen }) =>
@@ -31,7 +33,7 @@ const web = (): string => {
         ...specimen,
         attributes: { "aria-label": label },
         name: id,
-        selectedIcon: ["✓"],
+        selectedIcon: [check],
         unselectedIcon: ["×"],
       })
     )
@@ -42,7 +44,19 @@ const web = (): string => {
         `<section data-ui-m3e-density="${density}">${switches}</section>`
     )
     .join("");
-  return `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form><output id="switch-result"></output>`;
+  const optionalIcons = [
+    renderSwitch({
+      attributes: { "aria-label": "Only unselected icon" },
+      icons: "both",
+      unselectedIcon: ["×"],
+    }),
+    renderSwitch({
+      attributes: { "aria-label": "Only selected icon" },
+      icons: "both",
+      selectedIcon: [check],
+    }),
+  ].join("");
+  return `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form><section aria-label="Optional icons">${optionalIcons}</section><output id="switch-result"></output>`;
 };
 
 export const renderFixture = (

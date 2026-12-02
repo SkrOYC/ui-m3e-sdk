@@ -17,10 +17,12 @@ limitations under the License.
 <script lang="ts">
   import TextField from "../../../packages/svelte/src/text-field/text-field.svelte";
 
-  import { fields } from "./fields.js";
+  import { frameworkFixtureFields } from "./fields.js";
+
+  let { ssrStates = false }: { readonly ssrStates?: boolean } = $props();
 </script>
 
-{#each fields as field (field.id)}
+{#each frameworkFixtureFields(ssrStates) as field ("id" in field ? field.id : field.label)}
   <TextField {...field}>
     {#snippet leadingIcon()}<span data-ui-m3e-symbol="person"></span>{/snippet}
     {#snippet trailingIcon()}<span data-ui-m3e-symbol="info"></span>{/snippet}

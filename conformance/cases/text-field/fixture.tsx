@@ -17,12 +17,14 @@
 import { useEffect } from "react";
 
 import { TextField } from "../../../packages/react/src/text-field/text-field.js";
-import { fields } from "./fields.js";
+import { frameworkFixtureFields } from "./fields.js";
 
 export const TextFields = ({
   onReady,
+  ssrStates = false,
 }: {
   readonly onReady?: () => void;
+  readonly ssrStates?: boolean;
 }): React.JSX.Element => {
   useEffect(() => {
     onReady?.();
@@ -30,10 +32,10 @@ export const TextFields = ({
 
   return (
     <>
-      {fields.map((field) => (
+      {frameworkFixtureFields(ssrStates).map((field) => (
         <TextField
           {...field}
-          key={field.id}
+          key={"id" in field ? field.id : field.label}
           leadingIcon={<span data-ui-m3e-symbol="person" />}
           trailingIcon={<span data-ui-m3e-symbol="info" />}
         />

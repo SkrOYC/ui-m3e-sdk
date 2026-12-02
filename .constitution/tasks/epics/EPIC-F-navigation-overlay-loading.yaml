@@ -81,7 +81,10 @@ tickets:
       evidence: "No description field is missing for the adaptation; the component switches form at the declared Width Range boundaries in every framework; behavior and Agent Bridge actions pass the in-page checks in all three forms."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/navigation.generated.css]
+        justification: Generate marker-scoped dimensions from the pinned Material Reference for use by the Navigation stylesheet.
   - id: MEW-F002
     title: "Menu across the three Launch Frameworks"
     type: Feature

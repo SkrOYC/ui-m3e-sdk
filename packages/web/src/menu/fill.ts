@@ -1,0 +1,261 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import type { UiMenuElement } from "@ui-sdk/web/menu";
+
+import { menuParts } from "../../../core/src/descriptions/menu/parts.js";
+
+const mark = (
+  element: Element,
+  attributes: Readonly<Record<string, string | undefined>>
+): void => {
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value !== undefined) {
+      element.setAttribute(name, value);
+    }
+  }
+};
+
+export const registerMenuFill = (): void => {
+  class MenuFillElement extends HTMLElement {
+    static readonly observedAttributes = ["open"];
+
+    #pendingOpen: boolean | undefined;
+    #timer: ReturnType<typeof setTimeout> | undefined;
+    #observer: MutationObserver | undefined;
+
+    get open(): boolean {
+      return (
+        this.querySelector<UiMenuElement>(":scope > ui-menu")?.open ??
+        this.#pendingOpen ??
+        (this.hasAttribute("open") && this.getAttribute("open") !== "false")
+      );
+    }
+
+    set open(value: boolean) {
+      const root = this.querySelector<UiMenuElement>(":scope > ui-menu");
+      if (root === null) {
+        this.#pendingOpen = value;
+      } else {
+        root.open = value;
+      }
+    }
+
+    attributeChangedCallback(
+      name: string,
+      _oldValue: string | null,
+      value: string | null
+    ): void {
+      const root = this.querySelector<UiMenuElement>(":scope > ui-menu");
+      if (name === "open" && root === null) {
+        this.#pendingOpen = undefined;
+      } else if (name === "open" && root !== null) {
+        if (value === null) {
+          root.removeAttribute(name);
+        } else {
+          root.setAttribute(name, value);
+        }
+      }
+    }
+
+    connectedCallback(): void {
+      if (this.ownerDocument.readyState === "loading") {
+        this.ownerDocument.addEventListener(
+          "DOMContentLoaded",
+          this.#schedule,
+          {
+            once: true,
+          }
+        );
+      } else {
+        this.#watch();
+      }
+    }
+
+    disconnectedCallback(): void {
+      this.ownerDocument.removeEventListener(
+        "DOMContentLoaded",
+        this.#schedule
+      );
+      clearTimeout(this.#timer);
+      this.#observer?.disconnect();
+      this.#observer = undefined;
+    }
+
+    readonly #schedule = (): void => {
+      this.#timer = setTimeout(() => {
+        this.#watch();
+      }, 0);
+    };
+
+    #watch(): void {
+      this.#fill();
+      if (this.querySelector(":scope > ui-menu") !== null) {
+        return;
+      }
+      this.#observer = new MutationObserver(() => {
+        this.#fill();
+        if (this.querySelector(":scope > ui-menu") !== null) {
+          this.#observer?.disconnect();
+          this.#observer = undefined;
+        }
+      });
+      this.#observer.observe(this, { childList: true });
+    }
+
+    #fill(): void {
+      if (
+        !this.isConnected ||
+        this.querySelector(":scope > ui-menu") !== null ||
+        this.querySelector(":scope > template") === null
+      ) {
+        return;
+      }
+      const root = this.ownerDocument.createElement("ui-menu");
+      for (const { name, value } of this.attributes) {
+        if (name !== "id" && name !== "hidden") {
+          root.setAttribute(name, value);
+        }
+      }
+      mark(root, menuParts.root);
+      for (const name of ["open", "defaultOpen"]) {
+        if (Object.hasOwn(this, name)) {
+          Reflect.set(root, name, Reflect.get(this, name));
+          Reflect.deleteProperty(this, name);
+        }
+      }
+      if (this.#pendingOpen !== undefined) {
+        root.open = this.#pendingOpen;
+        this.#pendingOpen = undefined;
+      }
+      this.#transfer(root);
+      const nativeTrigger = root.querySelector(":scope > button");
+      if (
+        nativeTrigger !== null &&
+        root.querySelector(":scope > ui-menu-trigger") === null
+      ) {
+        const wrapper = this.ownerDocument.createElement("ui-menu-trigger");
+        nativeTrigger.before(wrapper);
+        wrapper.append(nativeTrigger);
+      }
+      const trigger = root.querySelector<HTMLElement>("ui-menu-trigger");
+      if (trigger !== null) {
+        trigger.dataset.uiM3e = "menu-trigger-wrapper";
+        trigger.dataset.uiM3eWrapper = "";
+        let button = trigger.querySelector(":scope > button");
+        if (button === null) {
+          button = this.ownerDocument.createElement("button");
+          button.append(...trigger.childNodes);
+          trigger.append(button);
+        }
+        mark(button, menuParts.trigger);
+      }
+      this.#fillContent(root);
+      for (const type of [
+        "openchange",
+        "action",
+        "checkedchange",
+        "valuechange",
+      ]) {
+        root.addEventListener(type, (event) => {
+          if (!(event instanceof CustomEvent)) {
+            return;
+          }
+          const detail: unknown = event.detail;
+          if (
+            !this.dispatchEvent(
+              new CustomEvent(type, {
+                cancelable: event.cancelable,
+                detail,
+              })
+            )
+          ) {
+            event.preventDefault();
+          }
+        });
+      }
+      this.append(root);
+    }
+
+    #transfer(root: HTMLElement): void {
+      while (this.firstChild !== null) {
+        const child = this.firstChild;
+        if (child instanceof HTMLTemplateElement) {
+          root.append(child.content);
+          child.remove();
+        } else {
+          root.append(child);
+        }
+      }
+    }
+
+    #fillContent(root: HTMLElement): void {
+      const content = root.querySelector("ui-menu-content");
+      if (content !== null) {
+        mark(content, menuParts.content);
+        for (const item of content.querySelectorAll(
+          "ui-menu-item, ui-menu-checkbox-item, ui-menu-radio-item"
+        )) {
+          mark(item, menuParts.item);
+          if (
+            item.querySelector(':scope > [data-ui-m3e="menu-label"]') === null
+          ) {
+            const label = this.ownerDocument.createElement("span");
+            mark(label, menuParts.label);
+            label.append(...item.childNodes);
+            item.append(label);
+          }
+          for (const position of ["leading", "trailing"] as const) {
+            const symbol = item.getAttribute(`${position}-icon`);
+            if (
+              symbol === null ||
+              item.querySelector(
+                `:scope > [data-ui-m3e="menu-${position}-icon"]`
+              ) !== null
+            ) {
+              continue;
+            }
+            const icon = this.ownerDocument.createElement("span");
+            mark(
+              icon,
+              position === "leading"
+                ? menuParts.leadingIcon
+                : menuParts.trailingIcon
+            );
+            icon.setAttribute("aria-hidden", "true");
+            icon.dataset.uiM3eSymbol = symbol;
+            if (position === "leading") {
+              item.prepend(icon);
+            } else {
+              item.append(icon);
+            }
+          }
+        }
+        for (const group of content.querySelectorAll(
+          "ui-menu-group, ui-menu-radio-group"
+        )) {
+          mark(group, menuParts.group);
+        }
+        for (const divider of content.querySelectorAll("ui-menu-separator")) {
+          mark(divider, menuParts.divider);
+        }
+      }
+    }
+  }
+  if (!customElements.get("ui-m3e-menu")) {
+    customElements.define("ui-m3e-menu", MenuFillElement);
+  }
+};

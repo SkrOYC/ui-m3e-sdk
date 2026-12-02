@@ -15,7 +15,12 @@
  */
 
 import "@ui-sdk/web/dialog";
+import { registerDialogFill } from "./fill.js";
 
 export { dialogMarkup, renderDialog } from "./server.js";
 export type { DialogAction, DialogAnatomyPart, DialogProps } from "./server.js";
 export type { DialogEvents, UiDialogElement } from "@ui-sdk/web/dialog";
+
+if (typeof customElements !== "undefined") {
+  registerDialogFill();
+}

@@ -165,7 +165,7 @@ describe("symbols package", () => {
       base: "./",
       logLevel: "silent",
       build: { outDir: bundle },
-      plugins: [materialSymbols({ manual })],
+      plugins: [materialSymbols({ sources: ["index.html", "src"], manual })],
     });
   }, 20_000);
 
@@ -195,6 +195,94 @@ describe("symbols package", () => {
     expect(builtHtml).toContain(`href="./${cssName}"`);
     expect(builtHtml).not.toContain("ui-m3e-symbols-dev");
     expect([...entries(css).keys()]).toStrictEqual(names);
+  });
+
+  it("discovers emitted client modules, including shared and lazy sources, but excludes unused files", async () => {
+    const graphApp = path.join(scratch, "graph-app");
+    const shared = path.join(scratch, "shared.tsx");
+    const graphBundle = path.join(scratch, "graph-bundle");
+    const graphCli = path.join(scratch, "graph-cli");
+    await mkdir(path.join(graphApp, "nested"), { recursive: true });
+    await Promise.all([
+      writeFile(
+        path.join(graphApp, "index.html"),
+        `<span data-ui-m3e-symbol="home"></span><script type="module" src="./main.ts"></script>`
+      ),
+      writeFile(
+        path.join(graphApp, "main.ts"),
+        `import { icon } from "../shared.tsx"; import { shaken } from "./shaken.tsx"; console.log(icon); import("./lazy.tsx").then(console.log);`
+      ),
+      writeFile(
+        path.join(graphApp, "nested", "other.html"),
+        `<span data-ui-m3e-symbol="settings"></span>`
+      ),
+      writeFile(shared, `export const icon = <Icon icon="favorite" />;`),
+      writeFile(
+        path.join(graphApp, "lazy.tsx"),
+        `export const lazy = <Icon icon="search" />;`
+      ),
+      writeFile(
+        path.join(graphApp, "unused.tsx"),
+        `export const unused = <Icon icon="delete" />;`
+      ),
+      writeFile(
+        path.join(graphApp, "shaken.tsx"),
+        `const Icon = "span"; export const shaken = <Icon icon="alarm" />;`
+      ),
+    ]);
+    await build({
+      configFile: false,
+      root: graphApp,
+      base: "./",
+      logLevel: "silent",
+      build: {
+        outDir: graphBundle,
+        rolldownOptions: {
+          external: ["react/jsx-dev-runtime"],
+          input: [
+            path.join(graphApp, "index.html"),
+            path.join(graphApp, "nested", "other.html"),
+          ],
+        },
+      },
+      plugins: [materialSymbols({ manual: ["check"] })],
+    });
+    const css = await readFile(path.join(graphBundle, cssName), "utf-8");
+    expect([...entries(css).keys()]).toStrictEqual([
+      "check",
+      "favorite",
+      "home",
+      "search",
+      "settings",
+    ]);
+    await expect(
+      readFile(path.join(graphBundle, "nested", "other.html"), "utf-8")
+    ).resolves.toContain(`href="../${cssName}"`);
+    execFileSync(process.execPath, [
+      path.join(scratch, "tool", "cli.js"),
+      "--root",
+      graphApp,
+      "--source",
+      "index.html",
+      "--source",
+      "nested/other.html",
+      "--source",
+      "main.ts",
+      "--source",
+      "../shared.tsx",
+      "--source",
+      "lazy.tsx",
+      "--manual",
+      "check",
+      "--out-dir",
+      graphCli,
+    ]);
+    await expect(readFile(path.join(graphCli, cssName), "utf-8")).resolves.toBe(
+      css
+    );
+    await expect(
+      readFile(path.join(graphCli, fontName))
+    ).resolves.toStrictEqual(await readFile(path.join(graphBundle, fontName)));
   });
 
   it("keeps only the selected code points and both variable axes in a small WOFF2", async () => {
@@ -289,6 +377,61 @@ describe("symbols package", () => {
       await expect(diagnosticsResponse.text()).resolves.toContain(
         "reportDiagnostic"
       );
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("resolves development diagnostics from the consuming app first", async () => {
+    const consumer = path.join(scratch, "consumer");
+    const localCore = path.join(
+      consumer,
+      "node_modules",
+      "@ui-m3e-sdk",
+      "core"
+    );
+    await mkdir(localCore, { recursive: true });
+    await Promise.all([
+      writeFile(
+        path.join(consumer, "index.html"),
+        "<html><head></head><body></body></html>"
+      ),
+      writeFile(
+        path.join(localCore, "package.json"),
+        JSON.stringify({
+          name: "@ui-m3e-sdk/core",
+          type: "module",
+          exports: { "./diagnostics": "./diagnostics.js" },
+        })
+      ),
+      writeFile(
+        path.join(localCore, "diagnostics.js"),
+        `export const reportDiagnostic = () => "consumer-core-marker";`
+      ),
+    ]);
+    const server = await createServer({
+      configFile: false,
+      root: consumer,
+      logLevel: "silent",
+      server: { host: "127.0.0.1", port: 0 },
+      plugins: [materialSymbols()],
+    });
+    try {
+      await server.listen();
+      const url = server.resolvedUrls?.local[0] ?? "";
+      const module = await (
+        await fetch(new URL("@id/__x00__virtual:ui-m3e-symbols-dev", url))
+      ).text();
+      const diagnosticsPath =
+        /import\s*\{\s*reportDiagnostic\s*\}\s*from\s*["'](?<path>[^"']+)["']/u.exec(
+          module
+        )?.groups?.path;
+      if (diagnosticsPath === undefined) {
+        throw new Error("Development module did not import diagnostics");
+      }
+      const response = await fetch(new URL(diagnosticsPath, url));
+      expect(response.status).toBe(200);
+      await expect(response.text()).resolves.toContain("consumer-core-marker");
     } finally {
       await server.close();
     }

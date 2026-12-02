@@ -44,9 +44,7 @@ const test = base.extend<object, { fixtureUrl: string }>({
         await build({
           ...config,
           logLevel: "error",
-          plugins: [
-            materialSymbols({ sources: ["index.html", "controls.tsx"] }),
-          ],
+          plugins: [materialSymbols()],
         });
         const server = await preview({
           ...config,
@@ -67,6 +65,30 @@ const test = base.extend<object, { fixtureUrl: string }>({
     },
     { scope: "worker" },
   ],
+});
+
+test("keeps the fallback preload inside a fixed scrolling icon box", async ({
+  fixtureUrl,
+  page,
+}) => {
+  await page.goto(fixtureUrl);
+  const dimensions = await page.evaluate(() => {
+    const scroller = document.createElement("div");
+    scroller.style.cssText =
+      "display:flex;width:24px;height:24px;overflow:auto;font-size:24px";
+    const icon = document.createElement("span");
+    icon.dataset.uiM3eSymbol = "home";
+    icon.setAttribute("aria-hidden", "true");
+    scroller.append(icon);
+    document.body.append(scroller);
+    return [
+      scroller.clientWidth,
+      scroller.clientHeight,
+      scroller.scrollWidth,
+      scroller.scrollHeight,
+    ];
+  });
+  expect(dimensions).toEqual([24, 24, 24, 24]);
 });
 
 const captureGlyph = async (symbol: Locator) =>

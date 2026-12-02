@@ -91,7 +91,12 @@
   );
   box-shadow: 0 var(--ui-m3e-dialog-elevation)
     calc(var(--ui-m3e-dialog-elevation) * 2)
-    color-mix(in srgb, var(--md-sys-color-shadow), transparent 75%);
+    color-mix(
+      in srgb,
+      var(--md-sys-color-shadow)
+        calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
   color: var(--md-sys-color-on-surface);
   opacity: 1;
   transition: opacity var(--md-sys-motion-duration-short3)

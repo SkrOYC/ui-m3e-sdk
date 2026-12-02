@@ -9,7 +9,7 @@
     "intake:check": "node tools/intake/intake.ts check",
     "lint": "pnpm --filter @ui-m3e-sdk/core build && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
-    "test": "pnpm --filter @ui-m3e-sdk/core build && vitest run",
+    "test": "pnpm --filter @ui-m3e-sdk/web... build && vitest run",
     "typecheck": "pnpm --filter @ui-m3e-sdk/core build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && pnpm -r typecheck"
   },
   "devDependencies": {

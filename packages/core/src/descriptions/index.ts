@@ -1,3 +1,4 @@
+export { componentPartAttributes } from "./adapter.js";
 export { defineComponentDescription } from "./define.js";
 export type {
   AdapterOptionsFor,

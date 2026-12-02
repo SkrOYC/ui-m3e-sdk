@@ -1,4 +1,7 @@
-import { defineComponentDescription } from "@ui-m3e-sdk/core/descriptions";
+import {
+  componentPartAttributes,
+  defineComponentDescription,
+} from "@ui-m3e-sdk/core/descriptions";
 import type {
   AdapterOptionsFor,
   AdapterOptionsHaveParity,
@@ -77,6 +80,51 @@ const validInput = () =>
   }) as const;
 
 const exampleDescription = defineComponentDescription(validInput());
+
+describe("adapter part attributes", () => {
+  it("serializes root options and their defaults using the description's mapping", () => {
+    const input = validInput();
+    const description = defineComponentDescription({
+      ...input,
+      attributes: [
+        {
+          ...input.attributes[0],
+          values: [
+            input.attributes[0].values[0],
+            { attribute: "border", value: "outlined" },
+          ],
+        },
+        input.attributes[1],
+      ],
+    });
+
+    expect(
+      componentPartAttributes(description, "root", { variant: "outlined" })
+    ).toStrictEqual({
+      "data-ui-m3e": "example-control",
+      "data-variant": "border",
+      "data-size": "medium",
+    });
+  });
+
+  it("adds the declared marker to a non-root part without root options", () => {
+    const input = validInput();
+    const description = defineComponentDescription({
+      ...input,
+      parts: [
+        ...input.parts,
+        {
+          marker: "example-control-label",
+          name: "label",
+          source: "library",
+        },
+      ],
+    });
+    expect(componentPartAttributes(description, "label")).toStrictEqual({
+      "data-ui-m3e": "example-control-label",
+    });
+  });
+});
 
 interface ExampleAdapterOptions {
   readonly size?: "medium" | "small";

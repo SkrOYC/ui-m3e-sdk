@@ -74,7 +74,12 @@ tickets:
       evidence: "Server markup is pure escaped light DOM with no script dependency; rendered markup matches activated elements under the SPK-MEW-OD002 equivalence rules; the smoke checks pass on both Node and Bun; the helpers are the single implementation shared by all three adapters."
     flows: [one-design-language, adopt-gradually]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [package.json, packages/web/package.json, packages/web/tsdown.config.ts]
+        justification: Build and exercise the public Web server entry through the workspace test command.
+      - files: [packages/core/src/descriptions/adapter.ts, packages/core/src/descriptions/index.ts, packages/core/src/descriptions/descriptions.test.ts]
+        justification: Share description-driven adapter attributes through the core descriptions entry.
   - id: MEW-C002
     title: "In-page Release Gate checks and Playwright conformance harness"
     type: Feature

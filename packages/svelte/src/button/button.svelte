@@ -21,7 +21,7 @@
 
   import Control from "./control.svelte";
 
-  let { children, leadingIcon, trailingIcon, variant, size, shape, toggle, ...attributes }: ButtonProps = $props();
+  let { children, leadingIcon, trailingIcon, variant, size, shape, toggle, pressed = $bindable(), pressed: ownerPressed, ...attributes }: ButtonProps = $props();
   const usesToggle = $derived(buttonUsesToggle({ toggle, variant }));
   const root = $derived(componentPartAttributes(buttonDescription, "root", { shape, size, toggle: usesToggle, variant }));
   const surface = componentPartAttributes(buttonDescription, "surface");
@@ -34,7 +34,7 @@
   });
 </script>
 
-<Control {...attributes} {...root} toggle={usesToggle}>
+<Control {...attributes} {...root} bind:pressed={() => ownerPressed, (value) => { pressed = value; }} toggle={usesToggle}>
   <span {...surface}>
     {#if leadingIcon}
       <span {...leading} aria-hidden="true">{@render leadingIcon()}</span>

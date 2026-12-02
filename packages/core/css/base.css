@@ -29,9 +29,13 @@
   );
   --ui-m3e-motion-easing-fast-spatial: var(--md-sys-motion-spring-fast-spatial);
   --ui-m3e-motion-easing-slow-spatial: var(--md-sys-motion-spring-slow-spatial);
+  --ui-m3e-motion-duration-fast-spatial: var(
+    --md-sys-motion-spring-fast-spatial-duration
+  );
 }
 
 [data-ui-m3e-motion="reduced"] {
+  --ui-m3e-motion-duration-fast-spatial: 0s;
   --ui-m3e-motion-easing-default-spatial: linear(1 0%, 1 100%);
   --ui-m3e-motion-easing-fast-spatial: linear(1 0%, 1 100%);
   --ui-m3e-motion-easing-slow-spatial: linear(1 0%, 1 100%);
@@ -39,6 +43,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui-m3e-motion="auto"] {
+    --ui-m3e-motion-duration-fast-spatial: 0s;
     --ui-m3e-motion-easing-default-spatial: linear(1 0%, 1 100%);
     --ui-m3e-motion-easing-fast-spatial: linear(1 0%, 1 100%);
     --ui-m3e-motion-easing-slow-spatial: linear(1 0%, 1 100%);

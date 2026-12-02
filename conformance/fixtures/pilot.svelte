@@ -13,6 +13,10 @@
   let actions = $state(0);
   let iconActions = $state(0);
   let toggleSource = $state("");
+  let boundButton = $state(false);
+  let boundIcon = $state(false);
+  let disabledClicks = $state(0);
+  let disabledChanges = $state(0);
 </script>
 
 {#snippet glyph()}
@@ -34,6 +38,13 @@
   <Button id="icon-and-label" leadingIcon={glyph} trailingIcon={glyph}>Publish draft</Button>
   <Button id="disabled-action" disabled>Publishing unavailable</Button>
   <Button id="focusable-disabled-action" disabled focusableWhenDisabled>Retry unavailable</Button>
+  <Button id="bound-button" toggle bind:pressed={boundButton} data-owner={boundButton}>Bound button</Button>
+  <IconButton id="bound-icon" toggle bind:pressed={boundIcon} data-owner={boundIcon} icon={glyph} aria-label="Bound icon" />
+  <Button id="controlled-button" toggle pressed={false}>Controlled button</Button>
+  <IconButton id="controlled-icon" toggle pressed={false} icon={glyph} aria-label="Controlled icon" />
+  <Button id="disabled-toggle" toggle disabled focusableWhenDisabled defaultPressed data-clicks={disabledClicks} data-changes={disabledChanges} onclick={() => { disabledClicks += 1; }} onPressedChange={() => { disabledChanges += 1; }}>Disabled toggle</Button>
+  <IconButton id="disabled-icon-toggle" toggle disabled focusableWhenDisabled defaultPressed data-clicks={disabledClicks} data-changes={disabledChanges} onclick={() => { disabledClicks += 1; }} onPressedChange={() => { disabledChanges += 1; }} icon={glyph} aria-label="Disabled icon toggle" />
+  <Button id="native-disabled-toggle" toggle disabled defaultPressed>Native disabled toggle</Button>
   <Button id="hidden-action" hidden>Hidden action</Button>
   <div data-agent-confirm="Pin the draft">
     <IconButton id="confirmed-icon" variant="tonal" toggle icon={glyph} aria-label="Pin draft" />

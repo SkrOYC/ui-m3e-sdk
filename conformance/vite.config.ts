@@ -1,8 +1,26 @@
-import { readFileSync } from "node:fs";
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+import { existsSync, readFileSync } from "node:fs";
 import process from "node:process";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
+
+const familyPagePath =
+  /^\/cases\/(?<family>[a-z0-9]+(?:-[a-z0-9]+)*)(?:\/[A-Za-z0-9_-]+)*\/?$/u;
 
 export default defineConfig({
   optimizeDeps: {
@@ -37,9 +55,18 @@ export default defineConfig({
             response.end(readFileSync(font));
             return;
           }
+          const family = familyPagePath.exec(path.pathname)?.groups?.family;
+          const pilotPage =
+            path.pathname.startsWith("/fixtures/") &&
+            !path.pathname.includes(".");
+          const fixtureModule =
+            family === undefined
+              ? "/fixtures/server.ts"
+              : `/cases/${family}/server.ts`;
           if (
-            !path.pathname.startsWith("/fixtures/") ||
-            path.pathname.includes(".")
+            !pilotPage &&
+            (family === undefined ||
+              !existsSync(`${server.config.root}${fixtureModule}`))
           ) {
             next();
             return;
@@ -47,9 +74,7 @@ export default defineConfig({
 
           const respond = async (): Promise<void> => {
             try {
-              const module: unknown = await server.ssrLoadModule(
-                "/fixtures/server.ts"
-              );
+              const module: unknown = await server.ssrLoadModule(fixtureModule);
               if (
                 typeof module !== "object" ||
                 module === null ||

@@ -178,6 +178,7 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
           ...description,
           ...textFieldPart("supporting-text"),
           "data-required": requiredAttribute,
+          role: "paragraph",
         },
         children: [props.supportingText],
         tag: "ui-field-description",

@@ -92,6 +92,14 @@ export const TextField = ({
       disabled={disabled}
       invalid={invalid}
       name={name}
+      render={(props, state) => (
+        <div
+          {...props}
+          data-required={
+            required === true || state.required ? "" : undefined
+          }
+        />
+      )}
     >
       <div {...textFieldPart("surface")} ref={surface}>
         {variant === "outlined" && (
@@ -124,7 +132,21 @@ export const TextField = ({
           type={type}
           value={value}
         />
-        <FieldLabel {...textFieldPart("label")}>
+        <FieldLabel
+          {...textFieldPart("label")}
+          render={(props, state) => (
+            <label
+              {...props}
+              data-required={
+                required === true || state.required ? "" : undefined
+              }
+              htmlFor={
+                attributes.id ??
+                (typeof props.htmlFor === "string" ? props.htmlFor : undefined)
+              }
+            />
+          )}
+        >
           {label}
           {required === true && (
             <span {...textFieldPart("required-mark")} aria-hidden="true">
@@ -141,7 +163,17 @@ export const TextField = ({
       </div>
       <div {...textFieldPart("details")}>
         {supportingText !== undefined && supportingText !== "" && (
-          <FieldDescription {...textFieldPart("supporting-text")}>
+          <FieldDescription
+            {...textFieldPart("supporting-text")}
+            render={(props, state) => (
+              <p
+                {...props}
+                data-required={
+                  required === true || state.required === true ? "" : undefined
+                }
+              />
+            )}
+          >
             {supportingText}
           </FieldDescription>
         )}

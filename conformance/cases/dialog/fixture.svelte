@@ -20,24 +20,34 @@
   import {
     Dialog,
     DialogAction,
+    DialogBody,
   } from "../../../packages/svelte/src/dialog/index.js";
+  import { Dialog as FoundationDialog, DialogContent } from "@ui-sdk/svelte/dialog";
   import { body, confirmation, headline, triggerLabel } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
 
-  let { omitBody, multipleBodies, ...options }: FixtureOptions = $props();
+  let { omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody, ...options }: FixtureOptions = $props();
 </script>
 
 {#snippet trigger()}{triggerLabel}{/snippet}
 {#snippet headlineContent()}{headline}{/snippet}
+{#snippet extraHeadlineContent()}Additional heading{/snippet}
 {#snippet bodyContent()}{body}{/snippet}
 {#snippet extraBodyContent()}Additional context.{/snippet}
 {#snippet actionContent()}
   <DialogAction value="cancel">Cancel</DialogAction>
   <DialogAction value="share" data-agent-confirm={confirmation}>Share</DialogAction>
 {/snippet}
+{#if directBody}
+<FoundationDialog defaultOpen>
+  <DialogContent><DialogBody>Direct body</DialogBody></DialogContent>
+</FoundationDialog>
+{:else}
 <Dialog {...options} {trigger} parts={[
-  { key: "headline", part: "headline", content: headlineContent },
+  ...(omitHeadline ? [] : [{ key: "headline", part: "headline" as const, content: headlineContent }]),
+  ...(multipleHeadlines ? [{ key: "extra-headline", part: "headline" as const, content: extraHeadlineContent }] : []),
   ...(omitBody ? [] : [{ key: "body", part: "body" as const, content: bodyContent }]),
   ...(multipleBodies ? [{ key: "extra-body", part: "body" as const, content: extraBodyContent }] : []),
   { key: "actions", part: "actions", content: actionContent },
 ]} />
+{/if}

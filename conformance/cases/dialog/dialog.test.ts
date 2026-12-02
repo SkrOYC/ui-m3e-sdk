@@ -25,7 +25,130 @@ const triggerAt = (page: Page) =>
   page.getByRole("button", { name: triggerLabel });
 const dialogAt = (page: Page) => page.getByRole("dialog", { name: headline });
 
+test("Svelte directly composed DialogBody retains its Foundation ID", async ({
+  baseURL,
+  browser,
+  page,
+}) => {
+  const path = "/cases/dialog/svelte?direct-body=true";
+  const serverContext = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+  });
+  try {
+    const serverPage = await serverContext.newPage();
+    await serverPage.goto(path);
+    const directBody = serverPage.locator('[data-ui-m3e="dialog-body"]');
+    const id = await directBody.getAttribute("id");
+    expect(id).toMatch(/-description$/u);
+    await page.goto(path);
+    await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+    await expect(page.locator('[data-ui-m3e="dialog-body"]')).toHaveAttribute(
+      "id",
+      id ?? ""
+    );
+  } finally {
+    await serverContext.close();
+  }
+});
+
+test("Web Dialog keeps focus inside a no-headline modal", async ({ page }) => {
+  await page.goto("/cases/dialog/web?headline=false");
+  await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+  await triggerAt(page).click();
+  const content = page.getByRole("dialog", { name: triggerLabel });
+  await expect(content).toBeVisible();
+  const cancel = content.getByRole("button", { name: "Cancel" });
+  const share = content.getByRole("button", { name: "Share" });
+  await expect(cancel).toBeFocused();
+  await page.locator("#outside").evaluate((element: HTMLElement) => {
+    element.focus();
+  });
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(share).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(cancel).toBeFocused();
+});
+
 for (const framework of frameworks) {
+  for (const headlineCase of ["false", "multiple"]) {
+    for (const open of [false, true]) {
+      test(`${framework} Dialog keeps a valid name with headline=${headlineCase} and open=${open}`, async ({
+        baseURL,
+        browser,
+        page,
+      }) => {
+        const path = `/cases/dialog/${framework}?headline=${headlineCase}&body=multiple&open=${open}`;
+        const expectedName =
+          headlineCase === "false" ? triggerLabel : "Additional heading";
+        const serverContext = await browser.newContext({
+          baseURL,
+          javaScriptEnabled: false,
+        });
+        try {
+          const serverPage = await serverContext.newPage();
+          await serverPage.goto(path);
+          const check = async (target: Page) => {
+            const content = target.locator('[data-ui-m3e="dialog-content"]');
+            const labelId = await content.getAttribute("aria-labelledby");
+            expect(labelId).toBeTruthy();
+            const ids = await target
+              .locator("[id]")
+              .evaluateAll((elements) => elements.map((element) => element.id));
+            expect(ids.filter((id) => id === labelId)).toHaveLength(1);
+            expect(new Set(ids).size).toBe(ids.length);
+            await expect(content).toHaveAccessibleName(expectedName);
+            await expect(content).toHaveAccessibleDescription(
+              "Additional context."
+            );
+          };
+          if (open) {
+            await check(serverPage);
+          }
+          await page.goto(path);
+          await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+          expect(
+            await page.evaluate(() => window.dialogFixture.keepsNodes())
+          ).toBe(true);
+          await expect
+            .poll(async () => {
+              const equivalence = await page.evaluate(() =>
+                window.dialogFixture.equivalence()
+              );
+              return equivalence.failures;
+            })
+            .toEqual([]);
+          if (!open) {
+            await triggerAt(page).click();
+          }
+          await check(page);
+          if (open) {
+            expect(
+              await page.locator('[data-ui-m3e="dialog-content"]').boundingBox()
+            ).toEqual(
+              await serverPage
+                .locator('[data-ui-m3e="dialog-content"]')
+                .boundingBox()
+            );
+          }
+          if (headlineCase === "false") {
+            await page
+              .locator('[data-ui-m3e="dialog-trigger"]')
+              .evaluate((element) => {
+                if (element.closest("[inert]") === null) {
+                  element.setAttribute("inert", "");
+                }
+              });
+            await check(page);
+          }
+        } finally {
+          await serverContext.close();
+        }
+      });
+    }
+  }
+
   test(`${framework} Dialog keeps distinct body IDs and a stable description`, async ({
     baseURL,
     browser,

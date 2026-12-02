@@ -55,19 +55,25 @@
     onOpenChange,
   }: DialogProps = $props();
   const lastBody = $derived(parts.findLastIndex((part) => part.part === "body"));
+  const lastHeadline = $derived(parts.findLastIndex((part) => part.part === "headline"));
+  const labelId = $derived(lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`);
   const descriptionId = $derived(lastBody === -1 ? undefined : `${id}-description-${lastBody}`);
 </script>
 
 <div {...dialogParts.root}>
   <FoundationDialog bind:open {defaultOpen} {dismissible} {onOpenChange} modal closeOnOutsidePress>
-    <DialogTrigger {...dialogParts.trigger}>{@render trigger()}</DialogTrigger>
+    <DialogTrigger {...dialogParts.trigger}>
+      {#snippet render({ props })}
+        <button {...props} id={`${id}-trigger`}>{@render trigger()}</button>
+      {/snippet}
+    </DialogTrigger>
     <DialogBackdrop {...dialogParts.backdrop} />
     <DialogContent {...dialogParts.content} keepMounted>
       {#snippet render({ props })}
-        <div {...props} aria-describedby={descriptionId}>
+        <div {...props} aria-labelledby={labelId} aria-describedby={descriptionId}>
           {#each parts as part, index (part.key)}
             {#if part.part === "headline"}
-              <DialogHeadline>{@render part.content()}</DialogHeadline>
+              <DialogHeadline id={`${id}-headline-${index}`}>{@render part.content()}</DialogHeadline>
             {:else if part.part === "body"}
               <DialogBody id={`${id}-description-${index}`}>{@render part.content()}</DialogBody>
             {:else}

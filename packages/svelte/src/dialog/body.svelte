@@ -32,6 +32,6 @@
 
 <DialogDescription {...dialogParts.body}>
   {#snippet render({ props })}
-    <p {...props} {id}>{@render children()}</p>
+    <p {...props} {...(id === undefined ? {} : { id })}>{@render children()}</p>
   {/snippet}
 </DialogDescription>

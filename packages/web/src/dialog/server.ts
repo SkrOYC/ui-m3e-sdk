@@ -72,6 +72,7 @@ const anatomyMarkup = (
   instance: Instance,
   part: DialogAnatomyPart,
   index: number,
+  lastHeadline: number,
   lastBody: number,
   dialogId: string
 ): MarkupElement => {
@@ -84,13 +85,22 @@ const anatomyMarkup = (
   }
 
   const slot = part.part === "headline" ? "title" : "description";
+  let tag = `ui-dialog-${slot}`;
+  if (part.part === "headline" && index !== lastHeadline) {
+    tag = "h2";
+  } else if (part.part === "body" && index !== lastBody) {
+    tag = "p";
+  }
   return {
-    tag: part.part === "body" && index !== lastBody ? "p" : `ui-dialog-${slot}`,
+    tag,
     attributes: {
       ...foundationPartAttributes(instance.part(slot)),
       ...dialogParts[part.part],
       ...(part.part === "body" && index !== lastBody
         ? { id: `${dialogId}-description-${index}` }
+        : {}),
+      ...(part.part === "headline" && index !== lastHeadline
+        ? { id: `${dialogId}-headline-${index}` }
         : {}),
       role: part.part === "headline" ? "heading" : "paragraph",
       "aria-level": part.part === "headline" ? "2" : undefined,
@@ -118,6 +128,12 @@ export const dialogMarkup = ({
 
   try {
     const lastBody = parts.findLastIndex((part) => part.part === "body");
+    const lastHeadline = parts.findLastIndex(
+      (part) => part.part === "headline"
+    );
+    const labelAttributes = foundationPartAttributes(
+      instance.part(lastHeadline === -1 ? "trigger" : "title")
+    );
     const bodyAttributes =
       lastBody === -1
         ? undefined
@@ -168,11 +184,12 @@ export const dialogMarkup = ({
               instance.part("content", { keepMounted: true })
             ),
             ...dialogParts.content,
+            "aria-labelledby": labelAttributes.id,
             "aria-describedby": bodyAttributes?.id,
             "keep-mounted": "",
           },
           children: parts.map((part, index) =>
-            anatomyMarkup(instance, part, index, lastBody, id)
+            anatomyMarkup(instance, part, index, lastHeadline, lastBody, id)
           ),
         },
       ],

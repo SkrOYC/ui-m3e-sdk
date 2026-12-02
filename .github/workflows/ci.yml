@@ -47,6 +47,6 @@ jobs:
       - name: pnpm size
         run: pnpm size
       - name: pnpm conformance
-        run: pnpm conformance
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance
       - name: pnpm conformance:oldest
-        run: pnpm conformance:oldest
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance:oldest

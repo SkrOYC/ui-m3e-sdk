@@ -243,6 +243,10 @@ closeout:
       kind: convention
       paths: [conformance/playwright.config.ts]
       commit: "3c16935"
+    - summary: "Defer Web client fill-in until streamed HTML finishes parsing, preserve prepared controls, and mark transparent adapter wrappers explicitly for live in-page Parity."
+      kind: convention
+      paths: [packages/web/src/button/control.ts, packages/web/src/server/buttons.ts, packages/testing/src/markup.ts]
+      commit: "ce9fceea0e9d2ed012ceb1f5f751b089026410e6"
   settled:
     - record: tech-spec/contracts/component-surface.meta.yaml
       evidence:

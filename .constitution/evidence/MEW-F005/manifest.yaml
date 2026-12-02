@@ -1,0 +1,126 @@
+owner: MEW-F005
+mode: visual_regression
+produced:
+  date: "2026-12-02"
+  commit: 974074a15ba91ca278c63468820f3071aba36dcb
+  command: "Run pnpm conformance and pnpm conformance:oldest inside devenv with PLAYWRIGHT_MESA_EGL_VENDOR supplied as __EGL_VENDOR_LIBRARY_FILENAMES."
+  host: "Local Linux devenv and GitHub Actions run 46852199122 on ubuntu-latest."
+result: fail
+pass_criteria: "Zero changed decoded RGBA pixels against the committed Svelte references in each browser, plus complete server equivalence including the initially open Menu at the viewport edge."
+files:
+  - path: ../../../conformance/cases/dialog/baselines/chromium/share-project.png
+    sha256: 063a9a8be2756cf7ad0e3cc7d7d43be7f9dea6d46a89d88ccc34e20806eee995
+    bytes: 14755
+    role: baseline
+  - path: ../../../conformance/cases/dialog/baselines/firefox/share-project.png
+    sha256: d1dd9fb8c3e585c6d99565ca22bb7e762de62e6dd4a370d46e086b9336259bcb
+    bytes: 20418
+    role: baseline
+  - path: ../../../conformance/cases/dialog/baselines/oldest-chromium/share-project.png
+    sha256: 1552c3b6e1efd8fc10af93fca4331afc1e647407841e167c9a9796fbe25169da
+    bytes: 15478
+    role: baseline
+  - path: ../../../conformance/cases/dialog/baselines/webkit/share-project.png
+    sha256: cfab2253faf33c016508055499f9bed18e78075dc041b4e32bf63237981979d0
+    bytes: 20257
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/contained.png
+    sha256: 9cceb991bed41ead74943e0ccd797f819b71917cbc93cfa3b539e48461f674ae
+    bytes: 1339
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/uncontained.png
+    sha256: e0172939c092e7c1105fd4eb428c322a8a8dfe72ea42ce45d623d79c99568783
+    bytes: 842
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/contained.png
+    sha256: 0e7ad9d63ff9af308f47b99d427f7773aa2d733537258638909ccd40c195ea4b
+    bytes: 1475
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/uncontained.png
+    sha256: 8a4597583c0f4d276732d5508349e39248ad707660aba30a2cbab67f3c0a1e12
+    bytes: 932
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/contained.png
+    sha256: 9f8b36b7032a8c654549105ec2cbacf37cdaeac9ff0608e5a3418d03bd3fcc08
+    bytes: 1389
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/uncontained.png
+    sha256: 2d4d3a31ab21fed3d90b085dd415cbec28d8d3087aaa86b5239e94df7382081e
+    bytes: 881
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/contained.png
+    sha256: 94d1ad1422f2148c2c1fed1a460f4e53e3a04e28910d03ee4477ad8c8b7f2a97
+    bytes: 1485
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/uncontained.png
+    sha256: d1efb275c374fdb0cce6e5052d3c066b1dada1aa13b7df5a60e89138033170b1
+    bytes: 949
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/chromium/file-actions.png
+    sha256: 7f1a1f946ccc8000703fb1e1f88d7e3d828eaf79a3712cb28d8e7a9459bf2465
+    bytes: 11734
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/firefox/file-actions.png
+    sha256: d4c58e8c9ecb2063de2b0010180281c7ac3258d0ac70063c8fc74540c298d928
+    bytes: 15469
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/oldest-chromium/file-actions.png
+    sha256: 2ac1f2b093e14eddda7a56ce74f97c25d3b4c4e1bf0e74b40a5a3d8f3e1472b9
+    bytes: 12248
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/webkit/file-actions.png
+    sha256: 4c514e54a7ee47f6e11bd117c10b17891b851c7789c82650c8867d460af9d281
+    bytes: 14362
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/chromium/bar.png
+    sha256: ff64cc11b7e98237b0c69b728bd7300a4d3ed8652225d2effda82e371db47537
+    bytes: 3465
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/chromium/expanded-rail.png
+    sha256: 35751094e625d0f43afbb1af81bf3ca03e0b7d7d35b3b3b967e2ce598735533c
+    bytes: 4836
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/chromium/rail.png
+    sha256: b0f3e164b5296d2c0db96f5f9009c39a6654d59a4a818c37805ae47d30ba4c4f
+    bytes: 3732
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/firefox/bar.png
+    sha256: c692b7d5b535d7da34177b48572f13fc4054ca52200a0a8e159e3b90d4783aa5
+    bytes: 4312
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/firefox/expanded-rail.png
+    sha256: c4ccb3c1156b689c7c0cddaa0567e6261fa2ebaa969e064a18e80dc1010da060
+    bytes: 5539
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/firefox/rail.png
+    sha256: 83b033cc2f916ed18c27c3d8722a3399e679ac1e71dcd23e3312085542216072
+    bytes: 4240
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/oldest-chromium/bar.png
+    sha256: 9dfc2dfcba386a73e3f273f182214f1565e4ffd47d55dba73a60e7b0efedc432
+    bytes: 3644
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/oldest-chromium/expanded-rail.png
+    sha256: 4965952afbe82387c04a4fad509407d90c9794e515f505e39da322335ff75b0c
+    bytes: 5179
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/oldest-chromium/rail.png
+    sha256: 4c61575b5c35953539ef3cb58b9d40a80e9dbbad8af6e56dd9bfe3226e379dd3
+    bytes: 3869
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/webkit/bar.png
+    sha256: 73362a03f98a40f1e63feba439673fc8f5f3fe4b3e1a1943e6b8dd0a7ff28211
+    bytes: 4282
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/webkit/expanded-rail.png
+    sha256: c998796d970a572095c8e498f28fd4ce95ec147b248473601d0564dbf91672ce
+    bytes: 5652
+    role: baseline
+  - path: ../../../conformance/cases/navigation/baselines/webkit/rail.png
+    sha256: d232c80cdb9e8410d9cab1bb35d01f15ef509948807a905b0840ed481d041254
+    bytes: 4413
+    role: baseline
+  - path: verification.md
+    sha256: 3838f78f3e9d4ce5d2948da9d126323a852f46b8efb155d25b7c74fa00585ed5
+    bytes: 3467
+    role: summary

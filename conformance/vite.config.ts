@@ -3,7 +3,11 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   optimizeDeps: {
-    entries: ["fixtures/client.ts", "fixtures/pilot-client.ts"],
+    entries: [
+      "fixtures/blocks-client.ts",
+      "fixtures/client.ts",
+      "fixtures/pilot-client.ts",
+    ],
   },
   plugins: [
     svelte(),

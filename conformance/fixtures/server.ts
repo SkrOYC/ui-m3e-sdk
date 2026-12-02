@@ -4,6 +4,9 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
+import { renderPilotDocument } from "./pilot-document.js";
+import { ReactPilot } from "./pilot-react.js";
+import { renderWebPilot } from "./pilot-web.js";
 import Pilot from "./pilot.svelte";
 import { ReactSpecimen } from "./react-specimen.js";
 import {
@@ -48,21 +51,30 @@ export const renderFixture = (
   params: URLSearchParams
 ): string | undefined => {
   const name = urlPath.slice("/fixtures/".length);
-  if (name === "buttons-svelte") {
-    const broken = params.has("broken");
+  if (name === "blocks") {
     return `<!doctype html>
-      <html lang="en" data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
+      <html lang="en">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>Button pilot</title>
-          <link rel="stylesheet" href="/fixtures/pilot.css">
+          <title>Building Blocks specimen</title>
+          <link rel="stylesheet" href="/fixtures/blocks.css">
         </head>
         <body>
-          <main data-button-pilot ${broken ? "data-broken" : ""}>${render(Pilot, { props: { broken } }).body}</main>
-          <script type="module" src="/fixtures/pilot-client.ts"></script>
+          <main><button class="blocks-specimen" type="button" aria-pressed="false">Remember preference</button></main>
+          <script type="module" src="/fixtures/blocks-client.ts"></script>
         </body>
       </html>`;
+  }
+  const pilot = frameworks.find((framework) => `buttons-${framework}` === name);
+  if (pilot !== undefined) {
+    const broken = params.has("broken");
+    const renderPilot: Record<Framework, () => string> = {
+      react: () => renderToString(createElement(ReactPilot, { broken })),
+      svelte: () => render(Pilot, { props: { broken } }).body,
+      web: () => renderWebPilot(broken),
+    };
+    return renderPilotDocument(pilot, renderPilot[pilot](), broken);
   }
   const fixture = frameworks.find((framework) => framework === name);
   if (name !== "mixed" && name !== "gates" && fixture === undefined) {

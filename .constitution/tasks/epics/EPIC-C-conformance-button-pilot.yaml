@@ -162,7 +162,10 @@ tickets:
       evidence: "React and Web fixtures pass the same in-page checks as the Svelte fixtures; server-rendered and hydrated markup are equivalent; the parity fixture uses only public Building Blocks, imports no component internals, and passes the Release Gate checks."
     flows: [one-design-language, adopt-gradually, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/react/package.json, packages/react/tsdown.config.ts, packages/web/package.json, packages/web/tsdown.config.ts, packages/web/css/buttons.css, pnpm-lock.yaml]
+        justification: Publish both pilot subpaths, expose Web prepaint rules, and register the pinned React fixture workspace dependencies.
   - id: MEW-C005
     title: "Pilot cross-framework conformance and picture baselines"
     type: Feature

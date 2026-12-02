@@ -1,0 +1,28 @@
+@import "@ui-m3e-sdk/core/css/base.css";
+
+.blocks-specimen {
+  min-inline-size: 48px;
+  min-block-size: 48px;
+  padding-inline: 1rem;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 1.5rem;
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / var(--blocks-feedback, 0));
+  transition: box-shadow 120ms linear;
+}
+
+.blocks-specimen[data-feedback-pressed] {
+  --blocks-feedback: var(--md-sys-state-pressed-state-layer-opacity, 0.1);
+}
+
+.blocks-specimen[aria-pressed="true"] {
+  color: var(--md-sys-color-on-primary);
+  background-color: var(--md-sys-color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blocks-specimen {
+    transition: none;
+  }
+}

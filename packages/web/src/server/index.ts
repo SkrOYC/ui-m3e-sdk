@@ -1,8 +1,10 @@
-import { partAttrs } from "@ui-sdk/core/testing";
-
+export {
+  buttonMarkup,
+  iconButtonMarkup,
+  renderButton,
+  renderIconButton,
+} from "./buttons.js";
+export type { ButtonProps, IconButtonProps } from "./buttons.js";
+export { foundationPartAttributes } from "./foundation.js";
 export { renderAheadOfTime, renderMarkup } from "./markup.js";
 export type { MarkupElement, MarkupNode } from "./markup.js";
-
-export const foundationPartAttributes = (
-  part: Parameters<typeof partAttrs>[0]
-): Readonly<Record<string, string | undefined>> => partAttrs(part);

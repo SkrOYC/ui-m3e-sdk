@@ -1,0 +1,197 @@
+import {
+  buttonDescription,
+  buttonUsesToggle,
+  componentPartAttributes,
+  iconButtonDescription,
+} from "@ui-m3e-sdk/core/descriptions";
+import type {
+  ButtonOptions,
+  IconButtonOptions,
+} from "@ui-m3e-sdk/core/descriptions";
+import { uiM3eAttributePrefix } from "@ui-m3e-sdk/core/diagnostics";
+import { button } from "@ui-sdk/core/button";
+import { toggle } from "@ui-sdk/core/toggle";
+
+import { foundationPartAttributes } from "./foundation.js";
+import { renderMarkup } from "./markup.js";
+import type { MarkupElement, MarkupNode } from "./markup.js";
+
+interface ControlOptions {
+  readonly attributes?: Readonly<Record<string, string | undefined>>;
+  readonly disabled?: boolean;
+  readonly focusableWhenDisabled?: boolean;
+  readonly type?: "button" | "reset" | "submit";
+  readonly pressed?: boolean;
+  readonly defaultPressed?: boolean;
+}
+
+export interface ButtonProps extends ButtonOptions, ControlOptions {
+  readonly label: readonly MarkupNode[];
+  readonly leadingIcon?: readonly MarkupNode[];
+  readonly trailingIcon?: readonly MarkupNode[];
+}
+
+export interface IconButtonProps extends IconButtonOptions, ControlOptions {
+  readonly icon: readonly MarkupNode[];
+}
+
+interface FoundationControl {
+  readonly part: (
+    slot: "root"
+  ) => Parameters<typeof foundationPartAttributes>[0];
+  readonly destroy: () => void;
+}
+
+const controlMarkup = (
+  options: ControlOptions,
+  usesToggle: boolean,
+  part: Readonly<Record<string, string | undefined>>,
+  surface: MarkupElement
+): MarkupElement => {
+  const {
+    attributes,
+    disabled,
+    focusableWhenDisabled,
+    pressed,
+    defaultPressed,
+    type,
+  } = options;
+  const primitiveOptions = {
+    disabled,
+    focusableWhenDisabled,
+    id: attributes?.id ?? "ui-m3e-control",
+  };
+  const instance: FoundationControl = usesToggle
+    ? toggle({ ...primitiveOptions, defaultPressed, pressed })
+    : button({
+        ...primitiveOptions,
+        type:
+          disabled === true && focusableWhenDisabled === true ? "button" : type,
+      });
+  const foundationAttributes = (() => {
+    try {
+      return foundationPartAttributes(instance.part("root"));
+    } finally {
+      instance.destroy();
+    }
+  })();
+
+  return {
+    tag: usesToggle ? "ui-toggle" : "ui-button",
+    attributes: {
+      [uiM3eAttributePrefix]: "button-foundation-wrapper",
+      "default-pressed":
+        usesToggle && (pressed ?? defaultPressed) === true ? "" : undefined,
+      disabled: disabled === true ? "" : undefined,
+      "focusable-when-disabled":
+        focusableWhenDisabled === true ? "" : undefined,
+    },
+    children: [
+      {
+        tag: "button",
+        attributes: {
+          ...attributes,
+          ...foundationAttributes,
+          ...part,
+          "aria-disabled":
+            foundationAttributes.disabled === undefined
+              ? foundationAttributes["aria-disabled"]
+              : undefined,
+        },
+        children: [surface],
+      },
+    ],
+  };
+};
+
+const renderIcon = (
+  attributes: MarkupElement["attributes"],
+  children: readonly MarkupNode[]
+): MarkupElement => ({
+  tag: "span",
+  attributes: { ...attributes, "aria-hidden": "true" },
+  children,
+});
+
+export const buttonMarkup = (props: ButtonProps): MarkupElement => {
+  const usesToggle = buttonUsesToggle(props);
+  const root = componentPartAttributes(buttonDescription, "root", {
+    ...props,
+    toggle: usesToggle,
+  });
+  const label: MarkupElement = {
+    tag: "span",
+    attributes: componentPartAttributes(buttonDescription, "label"),
+    children: props.label,
+  };
+  const children = [label];
+  if (props.leadingIcon !== undefined) {
+    children.unshift(
+      renderIcon(
+        componentPartAttributes(buttonDescription, "leading-icon"),
+        props.leadingIcon
+      )
+    );
+  }
+  if (props.trailingIcon !== undefined) {
+    children.push(
+      renderIcon(
+        componentPartAttributes(buttonDescription, "trailing-icon"),
+        props.trailingIcon
+      )
+    );
+  }
+
+  return {
+    tag: "ui-m3e-button",
+    attributes: {
+      [uiM3eAttributePrefix]: "button-wrapper",
+      pressed:
+        usesToggle && props.pressed !== undefined
+          ? String(props.pressed)
+          : undefined,
+      toggle: props.toggle === true ? "" : undefined,
+      variant: props.variant,
+    },
+    children: [
+      controlMarkup(props, usesToggle, root, {
+        tag: "span",
+        attributes: componentPartAttributes(buttonDescription, "surface"),
+        children,
+      }),
+    ],
+  };
+};
+
+export const iconButtonMarkup = (props: IconButtonProps): MarkupElement => ({
+  tag: "ui-m3e-icon-button",
+  attributes: {
+    [uiM3eAttributePrefix]: "icon-button-wrapper",
+    pressed:
+      props.toggle === true && props.pressed !== undefined
+        ? String(props.pressed)
+        : undefined,
+  },
+  children: [
+    controlMarkup(
+      props,
+      props.toggle === true,
+      componentPartAttributes(iconButtonDescription, "root", props),
+      {
+        tag: "span",
+        attributes: componentPartAttributes(iconButtonDescription, "surface"),
+        children: [
+          renderIcon(
+            componentPartAttributes(iconButtonDescription, "icon"),
+            props.icon
+          ),
+        ],
+      }
+    ),
+  ],
+});
+
+export const renderButton = (props: ButtonProps): string =>
+  renderMarkup(buttonMarkup(props));
+export const renderIconButton = (props: IconButtonProps): string =>
+  renderMarkup(iconButtonMarkup(props));

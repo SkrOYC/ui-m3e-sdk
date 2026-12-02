@@ -24,9 +24,14 @@
 
   interface Props {
     readonly children: Snippet;
+    readonly id?: string;
   }
 
-  let { children }: Props = $props();
+  let { children, id }: Props = $props();
 </script>
 
-<DialogTitle {...dialogParts.headline}>{@render children()}</DialogTitle>
+<DialogTitle {...dialogParts.headline}>
+  {#snippet render({ props })}
+    <h2 {...props} {...(id === undefined ? {} : { id })}>{@render children()}</h2>
+  {/snippet}
+</DialogTitle>

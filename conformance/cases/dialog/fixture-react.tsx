@@ -32,6 +32,9 @@ export const DialogFixture = ({
   onReady,
   omitBody,
   multipleBodies,
+  omitHeadline,
+  multipleHeadlines,
+  directBody: _directBody,
   ...options
 }: Props): ReactElement => {
   useEffect(() => {
@@ -43,7 +46,20 @@ export const DialogFixture = ({
       trigger={triggerLabel}
       {...options}
       parts={[
-        { key: "headline", part: "headline", content: headline },
+        ...(omitHeadline === true
+          ? []
+          : [
+              { key: "headline", part: "headline" as const, content: headline },
+            ]),
+        ...(multipleHeadlines === true
+          ? [
+              {
+                key: "extra-headline",
+                part: "headline" as const,
+                content: "Additional heading",
+              },
+            ]
+          : []),
         ...(omitBody === true
           ? []
           : [{ key: "body", part: "body" as const, content: body }]),

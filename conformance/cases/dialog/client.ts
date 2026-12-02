@@ -53,6 +53,9 @@ const options: FixtureOptions = {
   defaultOpen: target.dataset.defaultOpen === "true",
   omitBody: target.dataset.omitBody === "true",
   multipleBodies: target.dataset.multipleBodies === "true",
+  omitHeadline: target.dataset.omitHeadline === "true",
+  multipleHeadlines: target.dataset.multipleHeadlines === "true",
+  directBody: target.dataset.directBody === "true",
   onOpenChange: (open, details) => {
     target.dataset.open = String(open);
     target.dataset.source = details.source;
@@ -106,6 +109,16 @@ const normalize = (root: ParentNode): void => {
     '[data-ui-m3e="dialog-content"]'
   );
   if (content !== null) {
+    const trigger = root.querySelector<HTMLElement>(
+      '[data-ui-m3e="dialog-trigger"]'
+    );
+    if (
+      trigger !== null &&
+      content.getAttribute("aria-labelledby") === trigger.id &&
+      content.getAttribute("aria-label") === trigger.textContent?.trim()
+    ) {
+      content.removeAttribute("aria-label");
+    }
     content.style.removeProperty("--dialog-stack");
     content.style.removeProperty("--keyboard-inset");
     content.style.removeProperty("--visual-viewport-height");

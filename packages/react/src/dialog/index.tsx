@@ -54,24 +54,41 @@ export const Dialog = ({
   ...options
 }: DialogProps): ReactElement => {
   const id = useId();
+  const lastHeadline = parts.findLastIndex((part) => part.part === "headline");
   const lastBody = parts.findLastIndex((part) => part.part === "body");
+  const labelId =
+    lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`;
   const descriptionId =
     lastBody === -1 ? undefined : `${id}-description-${lastBody}`;
 
   return (
     <div {...dialogParts.root}>
       <FoundationDialog {...options} modal closeOnOutsidePress>
-        <DialogTrigger {...dialogParts.trigger}>{trigger}</DialogTrigger>
+        <DialogTrigger
+          {...dialogParts.trigger}
+          render={(attributes) => (
+            <button {...attributes} id={`${id}-trigger`} type="button">
+              {trigger}
+            </button>
+          )}
+        />
         <DialogBackdrop {...dialogParts.backdrop} />
         <DialogContent
           {...dialogParts.content}
           keepMounted
           render={(attributes) => (
-            <div {...attributes} aria-describedby={descriptionId}>
+            <div
+              {...attributes}
+              aria-labelledby={labelId}
+              aria-describedby={descriptionId}
+            >
               {parts.map((part, index) => {
                 if (part.part === "headline") {
                   return (
-                    <DialogHeadline key={part.key}>
+                    <DialogHeadline
+                      key={part.key}
+                      id={`${id}-headline-${index}`}
+                    >
                       {part.content}
                     </DialogHeadline>
                   );
@@ -98,8 +115,18 @@ export const Dialog = ({
   );
 };
 
-export const DialogHeadline = ({ children }: ChildrenProps): ReactElement => (
-  <DialogTitle {...dialogParts.headline}>{children}</DialogTitle>
+export const DialogHeadline = ({
+  children,
+  id,
+}: ChildrenProps & { readonly id?: string }): ReactElement => (
+  <DialogTitle
+    {...dialogParts.headline}
+    render={(attributes) => (
+      <h2 {...attributes} {...(id === undefined ? {} : { id })}>
+        {children}
+      </h2>
+    )}
+  />
 );
 
 export const DialogBody = ({
@@ -109,7 +136,7 @@ export const DialogBody = ({
   <DialogDescription
     {...dialogParts.body}
     render={(attributes) => (
-      <p {...attributes} id={id}>
+      <p {...attributes} {...(id === undefined ? {} : { id })}>
         {children}
       </p>
     )}

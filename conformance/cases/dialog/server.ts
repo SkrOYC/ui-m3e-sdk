@@ -27,21 +27,70 @@ import { parts, triggerLabel } from "./shared.js";
 
 const renderers: Record<
   Framework,
-  (defaultOpen: boolean, omitBody: boolean, multipleBodies: boolean) => string
+  (
+    defaultOpen: boolean,
+    omitBody: boolean,
+    multipleBodies: boolean,
+    omitHeadline: boolean,
+    multipleHeadlines: boolean,
+    directBody: boolean
+  ) => string
 > = {
-  react: (defaultOpen, omitBody, multipleBodies) =>
+  react: (
+    defaultOpen,
+    omitBody,
+    multipleBodies,
+    omitHeadline,
+    multipleHeadlines
+  ) =>
     renderToString(
-      createElement(DialogFixture, { defaultOpen, omitBody, multipleBodies })
+      createElement(DialogFixture, {
+        defaultOpen,
+        omitBody,
+        multipleBodies,
+        omitHeadline,
+        multipleHeadlines,
+      })
     ),
-  svelte: (defaultOpen, omitBody, multipleBodies) =>
-    render(SvelteFixture, { props: { defaultOpen, omitBody, multipleBodies } })
-      .body,
-  web: (defaultOpen, omitBody, multipleBodies) =>
+  svelte: (
+    defaultOpen,
+    omitBody,
+    multipleBodies,
+    omitHeadline,
+    multipleHeadlines,
+    directBody
+  ) =>
+    render(SvelteFixture, {
+      props: {
+        defaultOpen,
+        omitBody,
+        multipleBodies,
+        omitHeadline,
+        multipleHeadlines,
+        directBody,
+      },
+    }).body,
+  web: (
+    defaultOpen,
+    omitBody,
+    multipleBodies,
+    omitHeadline,
+    multipleHeadlines
+  ) =>
     renderDialog({
       id: "dialog-fixture",
       defaultOpen,
       trigger: triggerLabel,
       parts: parts.flatMap((part) => {
+        if (part.part === "headline" && omitHeadline) {
+          return [];
+        }
+        if (part.part === "headline" && multipleHeadlines) {
+          return [
+            part,
+            { part: "headline" as const, text: "Additional heading" },
+          ];
+        }
         if (part.part === "body" && omitBody) {
           return [];
         }
@@ -66,6 +115,9 @@ export const renderFixture = (
   const open = params.get("open") === "true";
   const omitBody = params.get("body") === "false";
   const multipleBodies = params.get("body") === "multiple";
+  const omitHeadline = params.get("headline") === "false";
+  const multipleHeadlines = params.get("headline") === "multiple";
+  const directBody = params.get("direct-body") === "true";
 
   return `<!doctype html>
     <html lang="en" dir="${direction}" data-ui-m3e-scheme="auto">
@@ -76,7 +128,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/dialog/fixture.css">
       </head>
       <body data-case="${variant}">
-        <main data-dialog-fixture="${framework}" data-default-open="${open}" data-omit-body="${omitBody}" data-multiple-bodies="${multipleBodies}">${renderers[framework](open, omitBody, multipleBodies)}</main>
+        <main data-dialog-fixture="${framework}" data-default-open="${open}" data-omit-body="${omitBody}" data-multiple-bodies="${multipleBodies}" data-omit-headline="${omitHeadline}" data-multiple-headlines="${multipleHeadlines}" data-direct-body="${directBody}">${renderers[framework](open, omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody)}</main>
         <button type="button" id="outside">Outside control</button>
         <script type="module" src="/cases/dialog/client.ts"></script>
       </body>

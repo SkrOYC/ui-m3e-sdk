@@ -36,4 +36,10 @@ export const parts: readonly DialogAnatomyPart[] = [
 export type FixtureOptions = Pick<
   DialogOptions,
   "defaultOpen" | "onOpenChange"
-> & { readonly omitBody?: boolean; readonly multipleBodies?: boolean };
+> & {
+  readonly omitBody?: boolean;
+  readonly multipleBodies?: boolean;
+  readonly omitHeadline?: boolean;
+  readonly multipleHeadlines?: boolean;
+  readonly directBody?: boolean;
+};

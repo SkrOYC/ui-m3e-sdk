@@ -48,7 +48,11 @@ const actionMarkup = (
   action: DialogAction
 ): MarkupElement => ({
   tag: "ui-dialog-close",
-  attributes: { "data-ui-m3e": "dialog-action-wrapper", value: action.value },
+  attributes: {
+    "data-ui-m3e": "dialog-action-wrapper",
+    "data-ui-m3e-wrapper": "",
+    value: action.value,
+  },
   children: [
     {
       tag: "button",
@@ -66,7 +70,10 @@ const actionMarkup = (
 
 const anatomyMarkup = (
   instance: Instance,
-  part: DialogAnatomyPart
+  part: DialogAnatomyPart,
+  index: number,
+  lastBody: number,
+  dialogId: string
 ): MarkupElement => {
   if (part.part === "actions") {
     return {
@@ -78,10 +85,13 @@ const anatomyMarkup = (
 
   const slot = part.part === "headline" ? "title" : "description";
   return {
-    tag: `ui-dialog-${slot}`,
+    tag: part.part === "body" && index !== lastBody ? "p" : `ui-dialog-${slot}`,
     attributes: {
       ...foundationPartAttributes(instance.part(slot)),
       ...dialogParts[part.part],
+      ...(part.part === "body" && index !== lastBody
+        ? { id: `${dialogId}-description-${index}` }
+        : {}),
       role: part.part === "headline" ? "heading" : "paragraph",
       "aria-level": part.part === "headline" ? "2" : undefined,
     },
@@ -107,10 +117,11 @@ export const dialogMarkup = ({
   });
 
   try {
-    const hasBody = parts.some((part) => part.part === "body");
-    const bodyAttributes = hasBody
-      ? foundationPartAttributes(instance.part("description"))
-      : undefined;
+    const lastBody = parts.findLastIndex((part) => part.part === "body");
+    const bodyAttributes =
+      lastBody === -1
+        ? undefined
+        : foundationPartAttributes(instance.part("description"));
 
     return {
       tag: "ui-dialog",
@@ -128,7 +139,10 @@ export const dialogMarkup = ({
       children: [
         {
           tag: "ui-dialog-trigger",
-          attributes: { "data-ui-m3e": "dialog-trigger-wrapper" },
+          attributes: {
+            "data-ui-m3e": "dialog-trigger-wrapper",
+            "data-ui-m3e-wrapper": "",
+          },
           children: [
             {
               tag: "button",
@@ -157,7 +171,9 @@ export const dialogMarkup = ({
             "aria-describedby": bodyAttributes?.id,
             "keep-mounted": "",
           },
-          children: parts.map((part) => anatomyMarkup(instance, part)),
+          children: parts.map((part, index) =>
+            anatomyMarkup(instance, part, index, lastBody, id)
+          ),
         },
       ],
     };

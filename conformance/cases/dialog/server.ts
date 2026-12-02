@@ -25,17 +25,31 @@ import { DialogFixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
 import { parts, triggerLabel } from "./shared.js";
 
-const renderers: Record<Framework, (defaultOpen: boolean) => string> = {
-  react: (defaultOpen) =>
-    renderToString(createElement(DialogFixture, { defaultOpen })),
-  svelte: (defaultOpen) =>
-    render(SvelteFixture, { props: { defaultOpen } }).body,
-  web: (defaultOpen) =>
+const renderers: Record<
+  Framework,
+  (defaultOpen: boolean, omitBody: boolean, multipleBodies: boolean) => string
+> = {
+  react: (defaultOpen, omitBody, multipleBodies) =>
+    renderToString(
+      createElement(DialogFixture, { defaultOpen, omitBody, multipleBodies })
+    ),
+  svelte: (defaultOpen, omitBody, multipleBodies) =>
+    render(SvelteFixture, { props: { defaultOpen, omitBody, multipleBodies } })
+      .body,
+  web: (defaultOpen, omitBody, multipleBodies) =>
     renderDialog({
       id: "dialog-fixture",
       defaultOpen,
       trigger: triggerLabel,
-      parts,
+      parts: parts.flatMap((part) => {
+        if (part.part === "body" && omitBody) {
+          return [];
+        }
+        if (part.part === "body" && multipleBodies) {
+          return [part, { part: "body" as const, text: "Additional context." }];
+        }
+        return [part];
+      }),
     }),
 };
 
@@ -50,6 +64,8 @@ export const renderFixture = (
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
   const variant = params.get("case") === "edge" ? "edge" : "default";
   const open = params.get("open") === "true";
+  const omitBody = params.get("body") === "false";
+  const multipleBodies = params.get("body") === "multiple";
 
   return `<!doctype html>
     <html lang="en" dir="${direction}" data-ui-m3e-scheme="auto">
@@ -60,7 +76,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/dialog/fixture.css">
       </head>
       <body data-case="${variant}">
-        <main data-dialog-fixture="${framework}" data-default-open="${open}">${renderers[framework](open)}</main>
+        <main data-dialog-fixture="${framework}" data-default-open="${open}" data-omit-body="${omitBody}" data-multiple-bodies="${multipleBodies}">${renderers[framework](open, omitBody, multipleBodies)}</main>
         <button type="button" id="outside">Outside control</button>
         <script type="module" src="/cases/dialog/client.ts"></script>
       </body>

@@ -19,5 +19,5 @@ export { default as DialogHeadline } from "./headline.svelte";
 export { default as DialogBody } from "./body.svelte";
 export { default as DialogActions } from "./actions.svelte";
 export { default as DialogAction } from "./action.svelte";
-export type { DialogProps } from "./dialog.svelte";
+export type { DialogPart, DialogProps } from "./dialog.svelte";
 export type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";

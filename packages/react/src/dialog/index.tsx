@@ -25,7 +25,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
-import { createContext, useContext, useId } from "react";
+import { useId } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
@@ -33,23 +33,30 @@ import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
 
 export type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
 
-const DescriptionId = createContext<string | undefined>(undefined);
-
 interface ChildrenProps {
   readonly children: ReactNode;
 }
 
-export interface DialogProps extends DialogOptions, ChildrenProps {
+export interface DialogPart {
+  readonly key: string;
+  readonly part: "headline" | "body" | "actions";
+  readonly content: ReactNode;
+}
+
+export interface DialogProps extends DialogOptions {
   readonly trigger: ReactNode;
+  readonly parts: readonly DialogPart[];
 }
 
 export const Dialog = ({
-  children,
+  parts,
   trigger,
   ...options
 }: DialogProps): ReactElement => {
   const id = useId();
-  const descriptionId = `${id}-description`;
+  const lastBody = parts.findLastIndex((part) => part.part === "body");
+  const descriptionId =
+    lastBody === -1 ? undefined : `${id}-description-${lastBody}`;
 
   return (
     <div {...dialogParts.root}>
@@ -61,9 +68,28 @@ export const Dialog = ({
           keepMounted
           render={(attributes) => (
             <div {...attributes} aria-describedby={descriptionId}>
-              <DescriptionId.Provider value={descriptionId}>
-                {children}
-              </DescriptionId.Provider>
+              {parts.map((part, index) => {
+                if (part.part === "headline") {
+                  return (
+                    <DialogHeadline key={part.key}>
+                      {part.content}
+                    </DialogHeadline>
+                  );
+                }
+                if (part.part === "body") {
+                  return (
+                    <DialogBody
+                      key={part.key}
+                      id={`${id}-description-${index}`}
+                    >
+                      {part.content}
+                    </DialogBody>
+                  );
+                }
+                return (
+                  <DialogActions key={part.key}>{part.content}</DialogActions>
+                );
+              })}
             </div>
           )}
         />
@@ -76,19 +102,19 @@ export const DialogHeadline = ({ children }: ChildrenProps): ReactElement => (
   <DialogTitle {...dialogParts.headline}>{children}</DialogTitle>
 );
 
-export const DialogBody = ({ children }: ChildrenProps): ReactElement => {
-  const id = useContext(DescriptionId);
-  return (
-    <DialogDescription
-      {...dialogParts.body}
-      render={(attributes) => (
-        <p {...attributes} id={id}>
-          {children}
-        </p>
-      )}
-    />
-  );
-};
+export const DialogBody = ({
+  children,
+  id,
+}: ChildrenProps & { readonly id?: string }): ReactElement => (
+  <DialogDescription
+    {...dialogParts.body}
+    render={(attributes) => (
+      <p {...attributes} id={id}>
+        {children}
+      </p>
+    )}
+  />
+);
 
 export const DialogActions = ({ children }: ChildrenProps): ReactElement => (
   <div {...dialogParts.actions}>{children}</div>

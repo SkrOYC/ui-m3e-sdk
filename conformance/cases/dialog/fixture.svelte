@@ -20,22 +20,24 @@
   import {
     Dialog,
     DialogAction,
-    DialogActions,
-    DialogBody,
-    DialogHeadline,
   } from "../../../packages/svelte/src/dialog/index.js";
   import { body, confirmation, headline, triggerLabel } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
 
-  const options: FixtureOptions = $props();
+  let { omitBody, multipleBodies, ...options }: FixtureOptions = $props();
 </script>
 
-<Dialog {...options}>
-  {#snippet trigger()}{triggerLabel}{/snippet}
-  <DialogHeadline>{headline}</DialogHeadline>
-  <DialogBody>{body}</DialogBody>
-  <DialogActions>
-    <DialogAction value="cancel">Cancel</DialogAction>
-    <DialogAction value="share" data-agent-confirm={confirmation}>Share</DialogAction>
-  </DialogActions>
-</Dialog>
+{#snippet trigger()}{triggerLabel}{/snippet}
+{#snippet headlineContent()}{headline}{/snippet}
+{#snippet bodyContent()}{body}{/snippet}
+{#snippet extraBodyContent()}Additional context.{/snippet}
+{#snippet actionContent()}
+  <DialogAction value="cancel">Cancel</DialogAction>
+  <DialogAction value="share" data-agent-confirm={confirmation}>Share</DialogAction>
+{/snippet}
+<Dialog {...options} {trigger} parts={[
+  { key: "headline", part: "headline", content: headlineContent },
+  ...(omitBody ? [] : [{ key: "body", part: "body" as const, content: bodyContent }]),
+  ...(multipleBodies ? [{ key: "extra-body", part: "body" as const, content: extraBodyContent }] : []),
+  { key: "actions", part: "actions", content: actionContent },
+]} />

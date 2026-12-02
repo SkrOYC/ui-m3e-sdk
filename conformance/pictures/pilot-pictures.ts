@@ -22,16 +22,15 @@ export const capturePilotPicture = async (
     "data-ready",
     ""
   );
-  await page.evaluate(async () => {
+  const fontWeights = await page.evaluate(async () => {
     const fonts = await Promise.all([
-      document.fonts.load('400 16px "Pilot Sans"'),
-      document.fonts.load('500 16px "Pilot Sans"'),
+      document.fonts.load('400 16px "Pilot Roboto"'),
+      document.fonts.load('500 16px "Pilot Roboto"'),
     ]);
     await document.fonts.ready;
-    if (fonts.some((faces) => faces.length === 0)) {
-      throw new Error("The pinned pilot fixture font did not load.");
-    }
+    return fonts.map((faces) => faces.map((face) => face.weight));
   });
+  expect(fontWeights).toEqual([["400"], ["500"]]);
 
   const locator = page.getByRole("region", { name: region });
   const controlFonts = await locator
@@ -43,7 +42,7 @@ export const capturePilotPicture = async (
       }))
     );
   expect(controlFonts.length).toBeGreaterThan(0);
-  expect(controlFonts.filter(({ family }) => family !== "Pilot Sans")).toEqual(
+  expect(controlFonts.filter(({ family }) => family !== "Pilot Roboto")).toEqual(
     []
   );
   const { viewport, overflows } = await locator.evaluate((element) => ({

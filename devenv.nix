@@ -29,6 +29,7 @@ in
   env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   env.PLAYWRIGHT_DRIVER_VERSION = pkgs.playwright-driver.version;
   env.PLAYWRIGHT_MESA_EGL_VENDOR = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
-  env.PILOT_VISUAL_FONT = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
+  env.PILOT_VISUAL_FONT_REGULAR = "${pkgs.roboto}/share/fonts/truetype/Roboto-Regular.ttf";
+  env.PILOT_VISUAL_FONT_MEDIUM = "${pkgs.roboto}/share/fonts/truetype/Roboto-Medium.ttf";
   env.OLDEST_CHROMIUM_EXECUTABLE = "${oldestChromiumPkgs.chromium}/bin/chromium";
 }

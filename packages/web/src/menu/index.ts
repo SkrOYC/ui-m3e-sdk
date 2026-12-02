@@ -15,6 +15,7 @@
  */
 
 import "@ui-sdk/web/menu";
+import { registerMenuFill } from "./fill.js";
 
 export { menuMarkup, renderMenu } from "./server.js";
 export type { MenuProps } from "./server.js";
@@ -25,3 +26,7 @@ export type {
   MenuOptions,
 } from "../../../core/src/descriptions/menu/options.js";
 export type { MenuEvents, UiMenuElement } from "@ui-sdk/web/menu";
+
+if (typeof customElements !== "undefined") {
+  registerMenuFill();
+}

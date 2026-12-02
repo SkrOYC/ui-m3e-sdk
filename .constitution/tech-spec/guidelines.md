@@ -96,7 +96,6 @@ layout:
     purpose: Checks teams run (BND-08)
   - path: conformance
     purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)"
-    exists: false
   - path: site
     purpose: Documentation site (BND-10)
     exists: false

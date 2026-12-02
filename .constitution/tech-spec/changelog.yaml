@@ -1,4 +1,8 @@
 entries:
+  - version: v0.0.8
+    date: 2026-12-02
+    changed: ["guidelines.md: layout conformance now exists"]
+    by: derive
   - version: v0.0.7
     date: 2026-12-02
     by: reconcile

@@ -1,0 +1,51 @@
+---
+import { Code } from "@astrojs/starlight/components";
+
+import "@ui-m3e-sdk/core/css/index.css";
+import "@ui-m3e-sdk/web/css/buttons.css";
+import "../generated/ui-m3e-symbols.css";
+
+interface Props {
+  framework: string;
+  lang: string;
+  code: string;
+}
+
+const { framework, lang, code } = Astro.props;
+---
+
+<section data-framework={framework}>
+  <h3>{framework}</h3>
+  <div class="stage not-content" data-ui-m3e-region data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
+    <slot />
+  </div>
+  <Code {code} {lang} meta="wrap" />
+</section>
+
+<style>
+  section {
+    flex: 1 1 calc(var(--sl-content-width) / 4);
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+
+  .stage {
+    display: grid;
+    justify-items: start;
+    padding: var(--sl-nav-pad-x);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface);
+    outline: thin solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+    color-scheme: light;
+  }
+
+  :global(:root[data-theme="dark"]) .stage {
+    color-scheme: dark;
+  }
+
+  .stage:has(:global([data-ui-m3e="navigation"])) {
+    overflow-x: auto;
+    padding-inline: 0;
+  }
+</style>

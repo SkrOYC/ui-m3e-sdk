@@ -1,0 +1,11 @@
+---
+import { renderSwitch } from "@ui-m3e-sdk/web/server";
+
+const markup = renderSwitch({ attributes: { "aria-label": "Notifications" } });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/switch";
+</script>

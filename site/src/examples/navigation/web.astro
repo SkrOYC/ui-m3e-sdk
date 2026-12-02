@@ -1,0 +1,16 @@
+---
+import { renderNavigation } from "@ui-m3e-sdk/web/server";
+
+const destinations = [
+  { icon: "home", label: "Home", value: "home" },
+  { icon: "search", label: "Search", value: "search" },
+] as const;
+
+const markup = renderNavigation({ destinations, label: "Project navigation" });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/navigation";
+</script>

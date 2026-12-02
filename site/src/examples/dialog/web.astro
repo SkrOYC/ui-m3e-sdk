@@ -1,0 +1,19 @@
+---
+import { renderDialog } from "@ui-m3e-sdk/web/server";
+
+const markup = renderDialog({
+  id: "web-share",
+  trigger: "Share",
+  parts: [
+    { part: "headline", text: "Share project" },
+    { part: "body", text: "Choose who can see this project." },
+    { part: "actions", actions: [{ label: "Cancel", value: "cancel" }] },
+  ],
+});
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/dialog";
+</script>

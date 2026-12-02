@@ -1,0 +1,11 @@
+---
+import { renderTextField } from "@ui-m3e-sdk/web/server";
+
+const markup = renderTextField({ id: "web-project", label: "Project name", name: "project" });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/text-field";
+</script>

@@ -1,0 +1,11 @@
+---
+import { renderButton } from "@ui-m3e-sdk/web/server";
+
+const markup = renderButton({ label: ["Pin project"], toggle: true, variant: "filled" });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/button";
+</script>

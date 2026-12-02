@@ -1,0 +1,18 @@
+---
+import { renderIconButton } from "@ui-m3e-sdk/web/server";
+
+const markup = renderIconButton({
+  attributes: { "aria-label": "Add to favorites" },
+  icon: [{
+    tag: "span",
+    attributes: { "aria-hidden": "true", "data-ui-m3e-symbol": "favorite" },
+  }],
+  toggle: true,
+});
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/icon-button";
+</script>

@@ -1,0 +1,16 @@
+---
+import { renderMenu } from "@ui-m3e-sdk/web/server";
+
+const items = [
+  { kind: "action", label: "Copy", value: "copy" },
+  { kind: "action", label: "Rename", value: "rename" },
+] as const;
+
+const markup = renderMenu({ id: "web-menu", items, label: "Project actions" });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/menu";
+</script>

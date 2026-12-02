@@ -1,0 +1,23 @@
+{
+  "name": "@ui-m3e-sdk/site",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "devDependencies": {
+    "@astrojs/check": "catalog:",
+    "@astrojs/react": "catalog:",
+    "@astrojs/starlight": "catalog:",
+    "@astrojs/svelte": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@ui-m3e-sdk/core": "workspace:*",
+    "@ui-m3e-sdk/react": "workspace:*",
+    "@ui-m3e-sdk/svelte": "workspace:*",
+    "@ui-m3e-sdk/web": "workspace:*",
+    "astro": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "svelte": "catalog:",
+    "typescript": "catalog:"
+  }
+}

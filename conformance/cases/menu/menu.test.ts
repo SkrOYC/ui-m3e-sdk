@@ -185,6 +185,65 @@ for (const framework of frameworks) {
     expect(result.equivalence.failures).toEqual([]);
   });
 
+  test(`${framework} activation preserves initially open Menu markup`, async ({
+    baseURL,
+    browser,
+    page,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+      viewport: page.viewportSize() ?? undefined,
+    });
+    try {
+      const served = await context.newPage();
+      const path = `/cases/menu/${framework}?open=true`;
+      await served.goto(path);
+      await expect(popupAt(served)).toBeVisible();
+      const before = await served.screenshot();
+      const tree = await popupAt(served).ariaSnapshot();
+
+      await page.goto(path);
+      await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+      await expect(popupAt(page)).toHaveCSS("opacity", "1");
+      expect(await page.screenshot()).toEqual(before);
+      expect(await popupAt(page).ariaSnapshot()).toBe(tree);
+      const result = await page.evaluate(() => ({
+        keepsNodes: window.menuFixture.keepsNodes(),
+        equivalence: window.menuFixture.equivalence(),
+      }));
+      expect(result.keepsNodes).toBe(true);
+      expect(result.equivalence.failures).toEqual([]);
+
+      const rejectsPlacementChange = await page.evaluate(() => {
+        const content = document.querySelector<HTMLElement>(
+          '[data-ui-m3e="menu-content"]'
+        );
+        if (content === null) {
+          throw new Error("Missing Menu content.");
+        }
+        content.style.translate = "1px";
+        return window.menuFixture.equivalence().failures.length > 0;
+      });
+      expect(rejectsPlacementChange).toBe(true);
+      const rejectsMissingPart = await page.evaluate(() => {
+        const content = document.querySelector<HTMLElement>(
+          '[data-ui-m3e="menu-content"]'
+        );
+        const item = content?.querySelector('[data-ui-m3e="menu-item"]');
+        if (content === null || item === undefined || item === null) {
+          throw new Error("Missing Menu content or item.");
+        }
+        content.style.removeProperty("translate");
+        item.remove();
+        return window.menuFixture.equivalence().failures.length > 0;
+      });
+      expect(rejectsMissingPart).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
   test.describe(`${framework} Menu server HTML`, () => {
     test.use({ javaScriptEnabled: false });
 

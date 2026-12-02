@@ -42,6 +42,16 @@ if (target === null) {
 }
 
 const original = [...target.querySelectorAll('[data-ui-m3e^="menu-"]')];
+const initialContent = target.querySelector<HTMLElement>(
+  '[data-ui-m3e="menu-content"]'
+);
+const bounds = (element: HTMLElement): readonly number[] => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return [x, y, width, height];
+};
+const initialBounds =
+  initialContent === null ? undefined : bounds(initialContent);
+const initialStyle = initialContent?.getAttribute("style");
 const serverMarkup = target.innerHTML;
 let approved = false;
 let refuseChange = false;
@@ -139,6 +149,46 @@ const equivalence = () => {
   const live = target.cloneNode(true);
   if (!(live instanceof HTMLElement)) {
     throw new TypeError("Expected a fixture element.");
+  }
+  const content = target.querySelector<HTMLElement>(
+    '[data-ui-m3e="menu-content"]'
+  );
+  const liveContent = live.querySelector<HTMLElement>(
+    '[data-ui-m3e="menu-content"]'
+  );
+  const positioningProperties = new Set([
+    "position",
+    "top",
+    "right",
+    "bottom",
+    "left",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "--available-height",
+    "--available-width",
+    "--anchor-width",
+    "--anchor-height",
+    "--transform-origin",
+    "--arrow-offset",
+  ]);
+  if (
+    content !== null &&
+    liveContent !== null &&
+    initialStyle === null &&
+    initialBounds !== undefined &&
+    JSON.stringify(bounds(content)) === JSON.stringify(initialBounds) &&
+    content.dataset.side === "bottom" &&
+    content.dataset.align === "start" &&
+    content.getAttribute("popover") === "manual" &&
+    content.style.position === "fixed" &&
+    [...content.style].every((property) => positioningProperties.has(property))
+  ) {
+    delete liveContent.dataset.side;
+    delete liveContent.dataset.align;
+    liveContent.removeAttribute("popover");
+    liveContent.removeAttribute("style");
   }
   normalize(server.content);
   normalize(live);

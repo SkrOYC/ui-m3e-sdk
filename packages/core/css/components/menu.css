@@ -16,7 +16,11 @@
 
 @import "./menu.generated.css";
 
-[data-ui-m3e="menu"],
+[data-ui-m3e="menu"] {
+  display: inline-grid;
+  position: relative;
+}
+
 [data-ui-m3e="menu-trigger-wrapper"] {
   display: contents;
 }
@@ -75,11 +79,22 @@
   );
   box-shadow: 0 var(--ui-m3e-menu-elevation)
     calc(var(--ui-m3e-menu-elevation) * 2)
-    color-mix(in srgb, var(--md-sys-color-shadow), transparent 75%);
+    color-mix(
+      in srgb,
+      var(--md-sys-color-shadow)
+        calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
+      transparent
+    );
   color: var(--md-sys-color-on-surface);
   opacity: 1;
   transition: opacity var(--md-sys-motion-duration-short3)
     var(--md-sys-motion-easing-standard);
+}
+
+[data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
 }
 
 [data-ui-m3e="menu-content"]:where(

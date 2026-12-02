@@ -25,6 +25,106 @@ const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
 const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
 
 for (const framework of frameworks) {
+  for (const display of ["block", "flex"] as const) {
+    test(`${framework} initially open Menu preserves ${display} layout on activation`, async ({
+      baseURL,
+      browser,
+    }) => {
+      const measure = async (javaScriptEnabled: boolean) => {
+        const context = await browser.newContext({
+          baseURL,
+          javaScriptEnabled,
+          viewport: { width: 1000, height: 800 },
+        });
+        try {
+          const page = await context.newPage();
+          const path = `/cases/menu/${framework}?open=true`;
+          await page.route(`**${path}`, async (route) => {
+            const response = await route.fetch();
+            const body = await response.text();
+            const html = body.replace(
+              "</head>",
+              `<style>main { display: ${display}; align-items: start; position: static; margin: 24px; } #outside { position: static; }</style><script>document.documentElement.dataset.scriptCanary = 'executed';</script></head>`
+            );
+            await route.fulfill({ response, body: html });
+          });
+          await page.goto(path);
+          const fixture = fixtureAt(page);
+          if (javaScriptEnabled) {
+            await expect(page.locator("html")).toHaveAttribute(
+              "data-script-canary",
+              "executed"
+            );
+            await expect(fixture).toHaveAttribute("data-ready", "");
+          } else {
+            await expect(page.locator("html")).not.toHaveAttribute(
+              "data-script-canary"
+            );
+            await expect(fixture).not.toHaveAttribute("data-ready");
+          }
+          await expect(fixture).toHaveCSS("display", display);
+          await expect(fixture).toHaveCSS("position", "static");
+          await expect(popupAt(page)).toBeVisible();
+          await expect(popupAt(page)).toHaveCSS("opacity", "1");
+          const popup = await popupAt(page).boundingBox();
+          const trigger = await triggerAt(page).boundingBox();
+          const neighbor = await page
+            .getByRole("button", { name: "Outside control" })
+            .boundingBox();
+          if (popup === null || trigger === null || neighbor === null) {
+            throw new Error("Expected Menu and neighboring control bounds.");
+          }
+          return { popup, trigger, neighbor };
+        } finally {
+          await context.close();
+        }
+      };
+      const [served, activated] = await Promise.all([
+        measure(false),
+        measure(true),
+      ]);
+      for (const part of ["popup", "trigger", "neighbor"] as const) {
+        for (const dimension of ["x", "y", "width", "height"] as const) {
+          expect(activated[part][dimension]).toBeCloseTo(
+            served[part][dimension],
+            1
+          );
+        }
+      }
+    });
+  }
+
+  test(`${framework} Menu shadow follows the Theme opacity`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/menu/${framework}?open=true`);
+    await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+    const menu = popupAt(page);
+    await menu.evaluate((element) => {
+      element.style.setProperty("--md-sys-color-shadow", "black");
+    });
+    const original = await menu.evaluate(
+      (element) => getComputedStyle(element).boxShadow
+    );
+    expect(original).not.toBe("none");
+    await menu.evaluate((element) => {
+      element.style.setProperty(
+        "--md-sys-state-pressed-state-layer-opacity",
+        "1"
+      );
+    });
+    const overridden = await menu.evaluate(
+      (element) => getComputedStyle(element).boxShadow
+    );
+    expect(overridden).not.toBe(original);
+    await menu.evaluate((element) => {
+      element.style.removeProperty(
+        "--md-sys-state-pressed-state-layer-opacity"
+      );
+    });
+    await expect(menu).toHaveCSS("box-shadow", original);
+  });
+
   test(`${framework} opens its Menu at the invoker and flips into the viewport at the edge in RTL`, async ({
     page,
   }) => {

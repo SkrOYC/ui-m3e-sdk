@@ -1,6 +1,7 @@
 {
   "name": "ui-m3e-sdk-workspace",
   "private": true,
+  "description": "Independent Material 3 Expressive UI library for the web. Unaffiliated with Google.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

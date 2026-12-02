@@ -14,15 +14,15 @@
  * limitations under the License.
  */
 
-import { menu } from "@ui-sdk/core/menu";
-
 import type {
   MenuEntry,
   MenuIconPosition,
   MenuItemContent,
   MenuOptions,
-} from "../../../core/src/descriptions/menu/options.js";
-import { menuParts } from "../../../core/src/descriptions/menu/parts.js";
+} from "@ui-m3e-sdk/core/descriptions/menu";
+import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
+import { menu } from "@ui-sdk/core/menu";
+
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
 import type { MarkupElement, MarkupNode } from "../server/markup.js";

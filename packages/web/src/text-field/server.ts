@@ -14,18 +14,18 @@
  * limitations under the License.
  */
 
-import { field } from "@ui-sdk/core/field";
-import { input } from "@ui-sdk/core/input";
-
 import {
+  formatTextFieldCount,
   textFieldPart,
   textFieldRootAttributes,
-} from "../../../core/src/descriptions/text-field/description.js";
-import { formatTextFieldCount } from "../../../core/src/descriptions/text-field/presentation.js";
+} from "@ui-m3e-sdk/core/descriptions/text-field";
 import type {
   TextFieldConfiguration,
   TextFieldType,
-} from "../../../core/src/descriptions/text-field/presentation.js";
+} from "@ui-m3e-sdk/core/descriptions/text-field";
+import { field } from "@ui-sdk/core/field";
+import { input } from "@ui-sdk/core/input";
+
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
 import type { MarkupElement, MarkupNode } from "../server/markup.js";

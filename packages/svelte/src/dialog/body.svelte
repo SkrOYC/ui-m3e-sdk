@@ -20,7 +20,7 @@
   import type { Snippet } from "svelte";
   import { DialogDescription } from "@ui-sdk/svelte/dialog";
 
-  import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
+  import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
 
   interface Props {
     readonly children: Snippet;

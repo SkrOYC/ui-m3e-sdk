@@ -16,11 +16,10 @@
 
 "use client";
 
+import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
+import type { CardBehaviorOptions } from "@ui-m3e-sdk/core/behaviors/card";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { HTMLAttributes, ReactNode } from "react";
-
-import { cardBehavior } from "../../../core/src/behaviors/card/behavior.js";
-import type { CardBehaviorOptions } from "../../../core/src/behaviors/card/behavior.js";
 
 const { Root: StaticCard } = createParts(cardBehavior, { root: "div" });
 const { Root: ClickableCard } = createParts(cardBehavior, { root: "button" });

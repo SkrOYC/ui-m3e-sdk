@@ -25,6 +25,41 @@
       "types": "./dist/icon-button/index.d.ts",
       "svelte": "./dist/icon-button/index.js",
       "import": "./dist/icon-button/index.js"
+    },
+    "./card": {
+      "types": "./dist/card/index.d.ts",
+      "svelte": "./dist/card/index.js",
+      "import": "./dist/card/index.js"
+    },
+    "./dialog": {
+      "types": "./dist/dialog/index.d.ts",
+      "svelte": "./dist/dialog/index.js",
+      "import": "./dist/dialog/index.js"
+    },
+    "./loading-indicator": {
+      "types": "./dist/loading-indicator/index.d.ts",
+      "svelte": "./dist/loading-indicator/index.js",
+      "import": "./dist/loading-indicator/index.js"
+    },
+    "./menu": {
+      "types": "./dist/menu/index.d.ts",
+      "svelte": "./dist/menu/index.js",
+      "import": "./dist/menu/index.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation/index.d.ts",
+      "svelte": "./dist/navigation/index.js",
+      "import": "./dist/navigation/index.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/index.d.ts",
+      "svelte": "./dist/switch/index.js",
+      "import": "./dist/switch/index.js"
+    },
+    "./text-field": {
+      "types": "./dist/text-field/index.d.ts",
+      "svelte": "./dist/text-field/index.js",
+      "import": "./dist/text-field/index.js"
     }
   },
   "scripts": {

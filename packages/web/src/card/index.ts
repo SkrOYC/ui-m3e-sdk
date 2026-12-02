@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
+import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 import { createParts } from "@ui-sdk/web";
 
-import { cardBehavior } from "../../../core/src/behaviors/card/behavior.js";
 import { cardMarkup } from "./server.js";
 
 export { cardMarkup, renderCard } from "./server.js";

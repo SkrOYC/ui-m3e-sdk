@@ -16,13 +16,12 @@
 
 "use client";
 
+import type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
+import { loadingIndicatorPrimitive } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { JSX } from "react";
 
-import type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
-import { loadingIndicatorPrimitive } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
-
-export type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
+export type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
 
 const { Root, Shape } = createParts(loadingIndicatorPrimitive, {
   root: "div",

@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import { attachSwitchPress } from "@ui-m3e-sdk/core/descriptions/switch";
 import { switchPrimitive } from "@ui-sdk/core/switch";
 import { createParts } from "@ui-sdk/web";
 
-import { attachSwitchPress } from "../../../core/src/descriptions/switch/press-motion.js";
 import type { MarkupNode } from "../server/markup.js";
 import { switchMarkup } from "./server.js";
 

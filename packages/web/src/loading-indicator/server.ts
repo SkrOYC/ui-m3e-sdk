@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-import type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
-import { loadingIndicatorPrimitive } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
+import type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
+import { loadingIndicatorPrimitive } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
+
 import { foundationPartAttributes } from "../server/foundation.js";
 import type { MarkupElement } from "../server/markup.js";
 import { renderMarkup } from "../server/markup.js";

@@ -1,4 +1,4 @@
-import { attachButtonPress } from "@ui-m3e-sdk/core/descriptions";
+import { attachButtonPress } from "@ui-m3e-sdk/core/descriptions/button";
 import "@ui-sdk/web/button";
 import "@ui-sdk/web/toggle";
 import type { ToggleEvents, UiToggleElement } from "@ui-sdk/web/toggle";

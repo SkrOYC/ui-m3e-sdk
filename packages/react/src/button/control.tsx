@@ -1,6 +1,6 @@
 "use client";
 
-import { attachButtonPress } from "@ui-m3e-sdk/core/descriptions";
+import { attachButtonPress } from "@ui-m3e-sdk/core/descriptions/button";
 import { sourceOf } from "@ui-sdk/core";
 import { Button as FoundationButton } from "@ui-sdk/react/button";
 import { Toggle as FoundationToggle } from "@ui-sdk/react/toggle";

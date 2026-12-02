@@ -1,4 +1,4 @@
-import { reportTextToggle } from "@ui-m3e-sdk/core/descriptions";
+import { reportTextToggle } from "@ui-m3e-sdk/core/descriptions/button";
 
 import { ButtonControl, defineControl } from "./control.js";
 

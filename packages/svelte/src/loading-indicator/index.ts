@@ -15,4 +15,4 @@
  */
 
 export { default as LoadingIndicator } from "./loading-indicator.svelte";
-export type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
+export type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";

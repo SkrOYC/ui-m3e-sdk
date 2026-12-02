@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
+import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
 import type { UiMenuElement } from "@ui-sdk/web/menu";
-
-import { menuParts } from "../../../core/src/descriptions/menu/parts.js";
 
 const mark = (
   element: Element,

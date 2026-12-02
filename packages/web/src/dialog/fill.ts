@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
+import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
 import type { UiDialogElement } from "@ui-sdk/web/dialog";
-
-import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
 
 const mark = (
   element: Element,

@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import { switchParts } from "@ui-m3e-sdk/core/descriptions/switch";
+import type { SwitchOptions } from "@ui-m3e-sdk/core/descriptions/switch";
 import { switchPrimitive } from "@ui-sdk/core/switch";
 
-import { switchParts } from "../../../core/src/descriptions/switch/description.js";
-import type { SwitchOptions } from "../../../core/src/descriptions/switch/description.js";
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
 import type { MarkupElement, MarkupNode } from "../server/markup.js";

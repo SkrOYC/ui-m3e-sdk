@@ -16,16 +16,15 @@
 
 "use client";
 
-import { createParts } from "@ui-sdk/react/primitive";
-import type { JSX } from "react";
-
 import type {
   NavigationDestination,
   NavigationOptions,
-} from "../../../core/src/behaviors/navigation/navigation.js";
-import { navigationPrimitive } from "../../../core/src/behaviors/navigation/navigation.js";
-import { componentPartAttributes } from "../../../core/src/descriptions/adapter.js";
-import { navigationDescription } from "../../../core/src/descriptions/navigation/description.js";
+} from "@ui-m3e-sdk/core/behaviors/navigation";
+import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
+import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
+import { createParts } from "@ui-sdk/react/primitive";
+import type { JSX } from "react";
 
 export interface NavigationProps extends NavigationOptions {
   readonly destinations: readonly NavigationDestination[];

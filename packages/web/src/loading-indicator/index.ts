@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 
+import { loadingIndicatorPrimitive } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
 import { createParts } from "@ui-sdk/web";
 
-import { loadingIndicatorPrimitive } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
-
-export type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
+export type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
 export { loadingIndicatorMarkup, renderLoadingIndicator } from "./server.js";
 
 const registerLoadingIndicator = (): void => {

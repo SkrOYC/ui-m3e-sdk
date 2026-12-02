@@ -17,6 +17,17 @@
 "use client";
 
 import {
+  formatTextFieldCount,
+  textFieldDescriptionReferences,
+  textFieldPart,
+  textFieldRootAttributes,
+  watchTextFieldLocale,
+} from "@ui-m3e-sdk/core/descriptions/text-field";
+import type {
+  TextFieldConfiguration,
+  TextFieldType,
+} from "@ui-m3e-sdk/core/descriptions/text-field";
+import {
   Field,
   FieldDescription,
   FieldError,
@@ -25,20 +36,6 @@ import {
 import { Input } from "@ui-sdk/react/input";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
-
-import {
-  textFieldPart,
-  textFieldRootAttributes,
-} from "../../../core/src/descriptions/text-field/description.js";
-import {
-  formatTextFieldCount,
-  textFieldDescriptionReferences,
-  watchTextFieldLocale,
-} from "../../../core/src/descriptions/text-field/presentation.js";
-import type {
-  TextFieldConfiguration,
-  TextFieldType,
-} from "../../../core/src/descriptions/text-field/presentation.js";
 
 export interface TextFieldProps
   extends

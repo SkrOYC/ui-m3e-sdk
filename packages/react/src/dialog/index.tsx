@@ -16,6 +16,8 @@
 
 "use client";
 
+import type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
+import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
 import {
   Dialog as FoundationDialog,
   DialogBackdrop,
@@ -28,10 +30,7 @@ import {
 import { useId } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
-import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
-
-export type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
+export type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
 
 interface ChildrenProps {
   readonly children: ReactNode;

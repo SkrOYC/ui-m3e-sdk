@@ -18,7 +18,7 @@
 
 <script lang="ts" module>
   import type { Snippet } from "svelte";
-  import type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
+  import type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
 
   export interface DialogPart {
     readonly key: string;
@@ -39,7 +39,7 @@
     DialogContent,
     DialogTrigger,
   } from "@ui-sdk/svelte/dialog";
-  import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
+  import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
   import DialogHeadline from "./headline.svelte";
   import DialogBody from "./body.svelte";
   import DialogActions from "./actions.svelte";

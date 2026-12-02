@@ -16,6 +16,13 @@
 
 "use client";
 
+import type {
+  MenuEntry,
+  MenuIconPosition,
+  MenuItemContent,
+  MenuOptions,
+} from "@ui-m3e-sdk/core/descriptions/menu";
+import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
 import {
   Menu as FoundationMenu,
   MenuCheckboxItem,
@@ -28,20 +35,12 @@ import {
 } from "@ui-sdk/react/menu";
 import type { ReactElement, ReactNode } from "react";
 
-import type {
-  MenuEntry,
-  MenuIconPosition,
-  MenuItemContent,
-  MenuOptions,
-} from "../../../core/src/descriptions/menu/options.js";
-import { menuParts } from "../../../core/src/descriptions/menu/parts.js";
-
 export type {
   MenuEntry,
   MenuIconPosition,
   MenuItemContent,
   MenuOptions,
-} from "../../../core/src/descriptions/menu/options.js";
+} from "@ui-m3e-sdk/core/descriptions/menu";
 
 export interface MenuProps extends MenuOptions {
   readonly icon?: (

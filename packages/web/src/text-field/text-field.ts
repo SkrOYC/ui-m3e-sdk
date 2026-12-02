@@ -19,7 +19,8 @@ import "@ui-sdk/web/input";
 import {
   formatTextFieldCount,
   watchTextFieldLocale,
-} from "../../../core/src/descriptions/text-field/presentation.js";
+} from "@ui-m3e-sdk/core/descriptions/text-field";
+
 import { renderTextField } from "./server.js";
 
 const inputMarker = '[data-ui-m3e="text-field-input"]';

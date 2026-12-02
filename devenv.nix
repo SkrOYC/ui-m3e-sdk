@@ -28,5 +28,6 @@ in
   env.PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
   env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   env.PLAYWRIGHT_DRIVER_VERSION = pkgs.playwright-driver.version;
+  env.PLAYWRIGHT_MESA_EGL_VENDOR = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
   env.OLDEST_CHROMIUM_EXECUTABLE = "${oldestChromiumPkgs.chromium}/bin/chromium";
 }

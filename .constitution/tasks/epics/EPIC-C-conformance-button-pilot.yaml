@@ -107,6 +107,8 @@ tickets:
     deviations:
       - files: [packages/testing/package.json, pnpm-workspace.yaml, pnpm-lock.yaml]
         justification: Declare the public testing package runtime dependency and register the private fixture workspace with pinned dependencies.
+      - files: [devenv.nix]
+        justification: Expose the pinned Mesa EGL vendor path required to open hosted WebKit pages.
   - id: MEW-C003
     title: "Button and Icon Button descriptions, styles, and Svelte adapter"
     type: Feature

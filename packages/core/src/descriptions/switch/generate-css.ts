@@ -74,7 +74,8 @@ const extract = (pattern: RegExp, tokens: readonly unknown[]): string =>
 
 const families = {
   card: /^--md-(?:elevated|filled|outlined)-card-.*(?:opacity|width)$/u,
-  switch: /^--md-switch-.*(?:height|opacity|icon-size|width)$/u,
+  switch:
+    /^--md-switch-.*(?:height|opacity|icon-size|state-layer-size|width)$/u,
 };
 
 for (const [family, pattern] of Object.entries(families)) {

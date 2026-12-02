@@ -77,7 +77,7 @@ export const Switch = ({
               <span {...switchParts.selectedIcon}>{selectedIcon}</span>
             )}
           {unselectedIcon !== null &&
-            selectedIcon !== undefined &&
+            unselectedIcon !== undefined &&
             (icons === "unselected" || icons === "both") && (
               <span {...switchParts.unselectedIcon}>{unselectedIcon}</span>
             )}

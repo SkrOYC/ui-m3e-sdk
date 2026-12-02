@@ -16,7 +16,7 @@
 
 @import "./card.generated.css";
 
-[data-ui-m3e="card-wrapper"] {
+[data-ui-m3e="card-wrapper"]:where(:not([hidden])) {
   display: contents;
 }
 
@@ -180,7 +180,11 @@
 
 [data-ui-m3e="card"]:where([data-clickable="true"]:not(:disabled)) {
   cursor: pointer;
-  transition: box-shadow var(--md-sys-motion-spring-fast-effects-duration, 0s)
+  transition: box-shadow
+    var(
+      --ui-m3e-card-motion-duration,
+      var(--md-sys-motion-spring-fast-effects-duration, 0s)
+    )
     var(--md-sys-motion-spring-fast-effects, ease-out);
 }
 
@@ -256,8 +260,12 @@
     in srgb,
     var(--ui-m3e-card-disabled-fill)
       calc(var(--ui-m3e-card-disabled-opacity) * 100%),
-    var(--ui-m3e-card-fill)
+    var(--ui-m3e-card-disabled-base, var(--ui-m3e-card-fill))
   );
+}
+
+[data-ui-m3e="card"]:where(:disabled[data-variant="elevated"]) {
+  --ui-m3e-card-disabled-base: var(--ui-m3e-card-disabled-fill);
 }
 
 [data-ui-m3e="card"]:where(:disabled[data-variant="outlined"]) {
@@ -280,5 +288,20 @@
 
   [data-ui-m3e="card"]:where([data-clickable="true"]:focus-visible) {
     outline-color: Highlight;
+  }
+}
+
+[data-ui-m3e="card"]:where(
+    [data-ui-m3e-motion="reduced"],
+    [data-ui-m3e-motion="reduced"] *
+  ):where(:not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)) {
+  --ui-m3e-card-motion-duration: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-m3e="card"]:where(
+    :not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)
+  ) {
+    --ui-m3e-card-motion-duration: 0s;
   }
 }

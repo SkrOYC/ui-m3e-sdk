@@ -54,11 +54,17 @@ export const switchMarkup = ({
   value,
 }: SwitchProps): MarkupElement => {
   const initiallyChecked = checked ?? defaultChecked;
+  const normalizedAttributes = Object.fromEntries(
+    Object.entries(attributes ?? {}).map(([attribute, attributeValue]) => [
+      attribute.toLowerCase(),
+      attributeValue,
+    ])
+  );
   const instance = switchPrimitive({
     defaultChecked: initiallyChecked,
     disabled,
     form,
-    id: attributes?.id ?? "",
+    id: normalizedAttributes.id ?? "",
     name,
     readOnly,
     required,
@@ -105,8 +111,8 @@ export const switchMarkup = ({
       children: [
         {
           attributes: {
+            ...normalizedAttributes,
             ...foundationPartAttributes(instance.part("root")),
-            ...attributes,
             ...switchParts.root({ icons }),
           },
           children: [

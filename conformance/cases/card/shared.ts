@@ -23,10 +23,19 @@ export const variants: readonly NonNullable<CardOptions["variant"]>[] =
   cardDescription.options[0].values;
 export const label = "Open details";
 export const approvalReason = "Open the details card";
+export const vetoState = { veto: false };
+export const setVeto = (value: boolean): void => {
+  vetoState.veto = value;
+};
 export const activate = (
   _event: Event | undefined,
-  { source }: ActionDetails
+  details: Pick<ActionDetails, "source"> & { readonly cancel?: () => void }
 ): void => {
+  const { source } = details;
+  if (vetoState.veto) {
+    details.cancel?.();
+    return;
+  }
   const output = document.querySelector<HTMLOutputElement>("#card-result");
   if (output !== null) {
     const count = Number(output.dataset.count) + 1;

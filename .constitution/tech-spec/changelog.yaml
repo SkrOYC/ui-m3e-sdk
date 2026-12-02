@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.7
+    date: 2026-12-02
+    by: reconcile
+    added:
+      - "Added the public in-page Release Gates and the pinned four-browser conformance harness. Button and Icon Button now exercise all three Launch Frameworks, server rendering, and exact picture comparison."
+      - Verification command pnpm conformance now exists (MEW-C002)
+      - "Verification command pnpm conformance:oldest now exists (MEW-C002)"
   - version: v0.0.6
     date: 2026-12-01
     by: reconcile

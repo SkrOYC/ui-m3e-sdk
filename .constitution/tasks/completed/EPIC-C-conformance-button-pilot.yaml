@@ -1,5 +1,5 @@
 id: C
-name: "Conformance harness and Button / Icon Button vertical pilot"
+name: Conformance harness and Button / Icon Button vertical pilot
 kind: product
 priority: 3
 capabilities:
@@ -44,7 +44,7 @@ scope:
     - packages/testing/src
     - conformance
     - package.json
-    - .github/workflows/ci.yml
+    - ".github/workflows/ci.yml"
   tech_spec_patchable:
     - tech-spec/contracts/web-server-markup.meta.yaml
     - tech-spec/contracts/team-checks.meta.yaml
@@ -52,7 +52,7 @@ scope:
     - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
 tickets:
   - id: MEW-C001
-    title: "Server markup renderer and shared thin-adapter helpers"
+    title: Server markup renderer and shared thin-adapter helpers
     type: Feature
     effort: 3
     depends_on: []
@@ -76,12 +76,18 @@ tickets:
     certainty: assumed
     status: done
     deviations:
-      - files: [package.json, packages/web/package.json, packages/web/tsdown.config.ts]
+      - files:
+          - package.json
+          - packages/web/package.json
+          - packages/web/tsdown.config.ts
         justification: Build and exercise the public Web server entry through the workspace test command.
-      - files: [packages/core/src/descriptions/adapter.ts, packages/core/src/descriptions/index.ts, packages/core/src/descriptions/descriptions.test.ts]
+      - files:
+          - packages/core/src/descriptions/adapter.ts
+          - packages/core/src/descriptions/index.ts
+          - packages/core/src/descriptions/descriptions.test.ts
         justification: Share description-driven adapter attributes through the core descriptions entry.
   - id: MEW-C002
-    title: "In-page Release Gate checks and Playwright conformance harness"
+    title: In-page Release Gate checks and Playwright conformance harness
     type: Feature
     effort: 5
     depends_on: [MEW-C001]
@@ -90,7 +96,7 @@ tickets:
         - packages/testing/src
         - conformance
         - package.json
-        - .github/workflows/ci.yml
+        - ".github/workflows/ci.yml"
     verification:
       command: pnpm conformance
       expected: "`pnpm conformance` exits 0 driving fixture pages in Chromium, Firefox, and WebKit, and `pnpm conformance:oldest` runs against the oldest Chromium through the devenv executable path; each in-page check reports pass or fail with its name."
@@ -101,11 +107,18 @@ tickets:
     acceptance:
       mode: contract_test
       evidence: "Each listed check is invocable in-page through the public testing surface and reports a named pass or fail; the harness drives the fixture pages in all three engines and the oldest Chromium; a deliberately broken fixture fails the gate it violates."
-    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    flows:
+      - one-design-language
+      - operate-by-any-means
+      - operate-for-a-person
+      - judge-and-upgrade
     certainty: assumed
     status: done
     deviations:
-      - files: [packages/testing/package.json, pnpm-workspace.yaml, pnpm-lock.yaml]
+      - files:
+          - packages/testing/package.json
+          - pnpm-workspace.yaml
+          - pnpm-lock.yaml
         justification: Declare the public testing package runtime dependency and register the private fixture workspace with pinned dependencies.
       - files: [devenv.nix]
         justification: Expose the pinned Mesa EGL vendor path required to open hosted WebKit pages.
@@ -131,14 +144,29 @@ tickets:
     acceptance:
       mode: contract_test
       evidence: "Every variant, size, and toggle state renders through the Svelte adapter matching the Material Reference values; the press morph and spring run on scripted presses of every input type while pointer presses before script load still show pressed appearance; the Icon Button accepts a custom icon, keeps a 48px touch area, and the diagnostic fires when no accessible name is provided."
-    flows: [one-design-language, adopt-gradually, operate-by-any-means, operate-for-a-person]
+    flows:
+      - one-design-language
+      - adopt-gradually
+      - operate-by-any-means
+      - operate-for-a-person
     certainty: assumed
     status: done
     deviations:
-      - files: [packages/core/css/components/button-surface.css, packages/core/css/components/button.generated.css, packages/core/css/components/icon-button.generated.css, packages/core/css/index.css, tools/intake/generate-buttons-css.ts, package.json]
-        justification: Share marked state rules, derive pinned Material values and detect drift through the existing intake gate.
-      - files: [packages/core/src/blocks/press.ts, packages/core/src/blocks/interaction-press.test.ts, packages/core/src/descriptions/index.ts, packages/core/src/diagnostics/catalog.ts, packages/core/src/diagnostics/catalog.test.ts]
-        justification: Bind press motion to the native control, expose shared behavior and report the described diagnostics.
+      - files:
+          - packages/core/css/components/button-surface.css
+          - packages/core/css/components/button.generated.css
+          - packages/core/css/components/icon-button.generated.css
+          - packages/core/css/index.css
+          - tools/intake/generate-buttons-css.ts
+          - package.json
+        justification: "Share marked state rules, derive pinned Material values and detect drift through the existing intake gate."
+      - files:
+          - packages/core/src/blocks/press.ts
+          - packages/core/src/blocks/interaction-press.test.ts
+          - packages/core/src/descriptions/index.ts
+          - packages/core/src/diagnostics/catalog.ts
+          - packages/core/src/diagnostics/catalog.test.ts
+        justification: "Bind press motion to the native control, expose shared behavior and report the described diagnostics."
       - files: [packages/svelte/package.json, pnpm-lock.yaml]
         justification: Expose both pilot families as Svelte package subpaths and lock the fixture dependency.
   - id: MEW-C004
@@ -147,10 +175,7 @@ tickets:
     effort: 5
     depends_on: [MEW-C003]
     scope:
-      in:
-        - packages/react/src
-        - packages/web/src
-        - conformance
+      in: [packages/react/src, packages/web/src, conformance]
     verification:
       command: pnpm conformance
       expected: "`pnpm conformance` exits 0 on the React and Web fixtures with SSR and hydration equivalence, and the Building-Blocks fixture passes its checks in all three engines."
@@ -164,18 +189,23 @@ tickets:
     certainty: assumed
     status: done
     deviations:
-      - files: [packages/react/package.json, packages/react/tsdown.config.ts, packages/web/package.json, packages/web/tsdown.config.ts, packages/web/css/buttons.css, pnpm-lock.yaml]
-        justification: Publish both pilot subpaths, expose Web prepaint rules, and register the pinned React fixture workspace dependencies.
+      - files:
+          - packages/react/package.json
+          - packages/react/tsdown.config.ts
+          - packages/web/package.json
+          - packages/web/tsdown.config.ts
+          - packages/web/css/buttons.css
+          - pnpm-lock.yaml
+        justification: "Publish both pilot subpaths, expose Web prepaint rules, and register the pinned React fixture workspace dependencies."
   - id: MEW-C005
-    title: "Pilot cross-framework conformance and picture baselines"
+    title: Pilot cross-framework conformance and picture baselines
     type: Feature
     effort: 3
     depends_on: [MEW-C004]
     scope:
-      in:
-        - conformance
+      in: [conformance]
     verification:
-      command: pnpm conformance:oldest
+      command: "pnpm conformance:oldest"
       expected: "`pnpm conformance:oldest` exits 0 on Button and Icon Button; cross-framework pictures show 0 pixel difference; the baseline captured in devenv reproduces identically on GitHub Actions."
     stop_conditions:
       - "Pictures differ between frameworks for reasons other than font rasterization noise within the diff threshold: hold the single-baseline layout, record the differing regions, and escalate to a Stage 3 patch of ADR-0008 deciding per-framework baselines."
@@ -186,7 +216,11 @@ tickets:
       supplementary: [contract_test]
       evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes for both families in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
       constraints: [NFC-01, NFC-04, NFC-05]
-    flows: [one-design-language, adopt-gradually, operate-by-any-means, judge-and-upgrade]
+    flows:
+      - one-design-language
+      - adopt-gradually
+      - operate-by-any-means
+      - judge-and-upgrade
     certainty: assumed
     status: done
     deviations:
@@ -204,9 +238,9 @@ closeout:
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
-      item: "Carry the measured single-control React hydration and single per-browser picture baseline results into ADR-0006 and ADR-0008 during alignment. Composed React hydration remains with MEW-E001."
+      item: Carry the measured single-control React hydration and single per-browser picture baseline results into ADR-0006 and ADR-0008 during alignment. Composed React hydration remains with MEW-E001.
     - stage: tech-spec
-      item: "Retain fixture font cascade precedence and Chromium LCD text normalization as prerequisites for exact local and hosted pictures. The initial hosted mismatch is documented in the visual evidence history."
+      item: Retain fixture font cascade precedence and Chromium LCD text normalization as prerequisites for exact local and hosted pictures. The initial hosted mismatch is documented in the visual evidence history.
     - stage: tech-spec
       item: "Record Foundation beta.17's native-disabled ARIA normalization and focusable-disabled Toggle callback behavior when aligning the adapter contract. The adapters preserve native semantics and the strict equivalence gate."
   follow_ups: []
@@ -215,48 +249,83 @@ closeout:
       outcome: delivered
       evidence:
         kind: repository
-        date: "2026-12-02"
+        date: 2026-12-02
         ref: conformance/tests/pilot-gates.test.ts
         note: "Both families exercise coarse-pointer hit areas at density levels 0, -1, -2 and -3 and device motion preferences in each framework across all four pinned browsers. The pilot Button suite also exercises forced colors."
   code_decisions:
     - summary: "Use shared description-driven marker and option serialization, plus an escaped DOM-free markup tree for live server rendering and ahead-of-time rendering."
       kind: contract_shape
-      paths: [packages/core/src/descriptions/adapter.ts, packages/web/src/server/markup.ts]
-      commit: "518f673"
-    - summary: "Expose driver-neutral in-page checks that return named results. Supply browser accessibility snapshots as inputs to the in-page Parity comparison."
+      paths:
+        - packages/core/src/descriptions/adapter.ts
+        - packages/web/src/server/markup.ts
+      commit: 518f673
+    - summary: Expose driver-neutral in-page checks that return named results. Supply browser accessibility snapshots as inputs to the in-page Parity comparison.
       kind: contract_shape
       paths: [packages/testing/src, conformance/tests/release-gates.test.ts]
-      commit: "330ac33"
-    - summary: "Generate saved Button CSS values from the pinned Material Reference and check their reproducibility through the existing intake gate. Share visual state and velocity-preserving press behavior across adapters."
+      commit: 330ac33
+    - summary: Generate saved Button CSS values from the pinned Material Reference and check their reproducibility through the existing intake gate. Share visual state and velocity-preserving press behavior across adapters.
       kind: pattern
-      paths: [tools/intake/generate-buttons-css.ts, packages/core/css/components, packages/core/src/descriptions/button/press-motion.ts]
+      paths:
+        - tools/intake/generate-buttons-css.ts
+        - packages/core/css/components
+        - packages/core/src/descriptions/button/press-motion.ts
       commit: "793e735"
-    - summary: "Use the pinned Mesa EGL vendor for hosted browser processes and keep the browser driver and versions identical to devenv."
+    - summary: Use the pinned Mesa EGL vendor for hosted browser processes and keep the browser driver and versions identical to devenv.
       kind: convention
-      paths: [devenv.nix, .github/workflows/ci.yml]
+      paths: [devenv.nix, ".github/workflows/ci.yml"]
       commit: "614891e"
     - summary: "Use Svelte-first immutable per-browser pictures, fixture-only Roboto Regular and Medium from locked nixpkgs, and exact decoded RGBA comparison through the pinned pngjs development dependency."
       kind: dependency
-      paths: [conformance/baselines, conformance/pictures, conformance/package.json, devenv.nix]
-      commit: "78e86dc"
-    - summary: "Normalize Chromium LCD text rendering consistently in capture and conformance to remove the measured host Fontconfig dependency while preserving the committed Roboto references."
+      paths:
+        - conformance/baselines
+        - conformance/pictures
+        - conformance/package.json
+        - devenv.nix
+      commit: 78e86dc
+    - summary: Normalize Chromium LCD text rendering consistently in capture and conformance to remove the measured host Fontconfig dependency while preserving the committed Roboto references.
       kind: convention
       paths: [conformance/playwright.config.ts]
-      commit: "3c16935"
+      commit: 3c16935
     - summary: "Defer Web client fill-in until streamed HTML finishes parsing, preserve prepared controls, and mark transparent adapter wrappers explicitly for live in-page Parity."
       kind: convention
-      paths: [packages/web/src/button/control.ts, packages/web/src/server/buttons.ts, packages/testing/src/markup.ts]
-      commit: "ce9fceea0e9d2ed012ceb1f5f751b089026410e6"
+      paths:
+        - packages/web/src/button/control.ts
+        - packages/web/src/server/buttons.ts
+        - packages/testing/src/markup.ts
+      commit: ce9fceea0e9d2ed012ceb1f5f751b089026410e6
   settled:
     - record: tech-spec/contracts/component-surface.meta.yaml
       evidence:
         kind: repository
-        date: "2026-12-02"
+        date: 2026-12-02
         ref: conformance/tests/pilot-parity.test.ts
         note: "Shared descriptions produce equivalent Button and Icon Button Parts and accessibility across Svelte, React, and Web."
     - record: tech-spec/contracts/building-blocks.meta.yaml
       evidence:
         kind: repository
-        date: "2026-12-02"
+        date: 2026-12-02
         ref: conformance/fixtures/blocks-specimen.ts
-        note: "The public-only fixture exercises pressed feedback and motion through the same browser conformance suite."
+        note: The public-only fixture exercises pressed feedback and motion through the same browser conformance suite.
+  actuals:
+    diff_lines: 9436
+    files_touched: 99
+    milestones: 11
+    review_rounds: 6
+    per_ticket:
+      - id: MEW-C001
+        diff_lines: 327
+        review_rounds: 0
+      - id: MEW-C002
+        diff_lines: 1725
+        review_rounds: 0
+      - id: MEW-C003
+        diff_lines: 2922
+        review_rounds: 1
+      - id: MEW-C004
+        diff_lines: 3891
+        review_rounds: 5
+      - id: MEW-C005
+        diff_lines: 571
+        review_rounds: 0
+    merged_commit: 36f524c
+    measured_at: 2026-12-02

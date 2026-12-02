@@ -4,6 +4,9 @@ surface: library
 flows: [one-design-language, operate-for-a-person, judge-and-upgrade]
 boundaries: [BND-06, BND-07, BND-12]
 companion: component-surface.md
-certainty: assumed
-assumption: "Not written; the shape follows ADR-0006."
-settles_when: "The conformance run passes for one First Tier component in all three Launch Frameworks from one description."
+certainty: settled
+evidence:
+  kind: repository
+  date: 2026-12-02
+  ref: conformance/tests/pilot-parity.test.ts
+  note: "Shared descriptions produce equivalent Button and Icon Button Parts and accessibility across Svelte, React, and Web."

@@ -1,0 +1,37 @@
+date: 2026-12-02
+commit: 36f524c
+epics: [C]
+routed:
+  - stage: tech-spec
+    item: Carry the measured single-control React hydration and single per-browser picture baseline results into ADR-0006 and ADR-0008 during alignment. Composed React hydration remains with MEW-E001.
+    from: C
+  - stage: tech-spec
+    item: Retain fixture font cascade precedence and Chromium LCD text normalization as prerequisites for exact local and hosted pictures. The initial hosted mismatch is documented in the visual evidence history.
+    from: C
+  - stage: tech-spec
+    item: "Record Foundation beta.17's native-disabled ARIA normalization and focusable-disabled Toggle callback behavior when aligning the adapter contract. The adapters preserve native semantics and the strict equivalence gate."
+    from: C
+  - stage: tech-spec
+    item: "code decision (contract_shape): Use shared description-driven marker and option serialization, plus an escaped DOM-free markup tree for live server rendering and ahead-of-time rendering. [packages/core/src/descriptions/adapter.ts, packages/web/src/server/markup.ts] at 518f673"
+    from: C
+  - stage: tech-spec
+    item: "code decision (contract_shape): Expose driver-neutral in-page checks that return named results. Supply browser accessibility snapshots as inputs to the in-page Parity comparison. [packages/testing/src, conformance/tests/release-gates.test.ts] at 330ac33"
+    from: C
+  - stage: tech-spec
+    item: "code decision (pattern): Generate saved Button CSS values from the pinned Material Reference and check their reproducibility through the existing intake gate. Share visual state and velocity-preserving press behavior across adapters. [tools/intake/generate-buttons-css.ts, packages/core/css/components, packages/core/src/descriptions/button/press-motion.ts] at 793e735"
+    from: C
+  - stage: tech-spec
+    item: "code decision (convention): Use the pinned Mesa EGL vendor for hosted browser processes and keep the browser driver and versions identical to devenv. [devenv.nix, .github/workflows/ci.yml] at 614891e"
+    from: C
+  - stage: tech-spec
+    item: "code decision (dependency): Use Svelte-first immutable per-browser pictures, fixture-only Roboto Regular and Medium from locked nixpkgs, and exact decoded RGBA comparison through the pinned pngjs development dependency. [conformance/baselines, conformance/pictures, conformance/package.json, devenv.nix] at 78e86dc"
+    from: C
+  - stage: tech-spec
+    item: "code decision (convention): Normalize Chromium LCD text rendering consistently in capture and conformance to remove the measured host Fontconfig dependency while preserving the committed Roboto references. [conformance/playwright.config.ts] at 3c16935"
+    from: C
+  - stage: tech-spec
+    item: "code decision (convention): Defer Web client fill-in until streamed HTML finishes parsing, preserve prepared controls, and mark transparent adapter wrappers explicitly for live in-page Parity. [packages/web/src/button/control.ts, packages/web/src/server/buttons.ts, packages/testing/src/markup.ts] at ce9fceea0e9d2ed012ceb1f5f751b089026410e6"
+    from: C
+proposed_decisions: []
+candidate_terms: []
+stale_owners: [".constitution/evidence/MEW-C005/manifest.yaml: MEW-C005"]

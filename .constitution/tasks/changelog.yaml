@@ -1,4 +1,14 @@
 entries:
+  - version: v0.0.4
+    date: 2026-12-02
+    changed:
+      - "EPIC-C Conformance harness and Button / Icon Button vertical pilot archived: 5 tickets, 21 points, 9436 diff lines, 6 review rounds"
+    by: reconcile
+    fast_lane_through: 36f524cb8146824236efc893b6d884d8cc984ad8
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.7
   - version: v0.0.3
     date: 2026-12-01
     changed:

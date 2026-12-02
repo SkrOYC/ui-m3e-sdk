@@ -29,13 +29,11 @@ verification_commands:
   - name: test
     label: browsers
     command: pnpm conformance
-    exists: false
-    owner: MEW-C002
+    exists: true
   - name: test
     label: oldest-chromium
     command: "pnpm conformance:oldest"
-    exists: false
-    owner: MEW-C002
+    exists: true
   - name: probe
     label: cloud-browsers
     command: "pnpm conformance:cloud"

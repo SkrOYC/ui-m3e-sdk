@@ -2,6 +2,9 @@ artifact_path: packages/core/src/blocks
 surface: library
 flows: [one-design-language]
 boundaries: [BND-05]
-certainty: assumed
-assumption: "Not written; ADR-0005 lists what it holds."
-settles_when: "A fixture component built only from the public blocks entry presses and moves like the library's button."
+certainty: settled
+evidence:
+  kind: repository
+  date: 2026-12-02
+  ref: conformance/fixtures/blocks-specimen.ts
+  note: The public-only fixture exercises pressed feedback and motion through the same browser conformance suite.

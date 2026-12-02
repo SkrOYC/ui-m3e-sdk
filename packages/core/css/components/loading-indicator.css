@@ -97,7 +97,7 @@
 @media (prefers-reduced-motion: reduce) {
   [data-ui-m3e="loading-indicator-shape"] {
     --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
-      var(--md-sys-motion-spring-fast-effects-duration) ease-out;
+      var(--md-sys-motion-spring-fast-effects-duration, 0s) ease-out;
     --ui-m3e-loading-indicator-still-shape: var(
       --ui-m3e-loading-indicator-resting-shape
     );
@@ -108,7 +108,7 @@
 @scope ([data-ui-m3e-motion="reduced"]) to ([data-ui-m3e-motion]) {
   [data-ui-m3e="loading-indicator-shape"] {
     --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
-      var(--md-sys-motion-spring-fast-effects-duration) ease-out;
+      var(--md-sys-motion-spring-fast-effects-duration, 0s) ease-out;
     --ui-m3e-loading-indicator-still-shape: var(
       --ui-m3e-loading-indicator-resting-shape
     );

@@ -165,4 +165,56 @@ tickets:
       constraints: [NFC-01, NFC-04, NFC-05]
     flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
-    status: in_progress
+    status: done
+closeout:
+  tickets_completed: [MEW-E001, MEW-E002, MEW-E003, MEW-E004]
+  tickets_deferred: []
+  points_completed: 16
+  spec_patches: []
+  changelog_entries:
+    - directory: tech-spec
+      type: added
+      text: Added preview Text Field, Switch, and Card implementations with native form and Agent Bridge behavior and exact picture comparisons across the four pinned browsers.
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: Record the Switch press behavior as a Material Reference Deviation. Compose Switch.kt at 919e948eaa351c590e7e6fc89d4014fad7a6e78c keeps the track shape fixed and snaps the pressed thumb. The SDK uses the velocity-preserving spring required by MEW-E002, keeps the pinned resting geometry and pressed thumb size, and brings the track to the Theme's medium corner shape at full press.
+  follow_ups: []
+  code_decisions:
+    - summary: Derive Text Field's local CSS defaults from pinned component tokens and checksum-verified Compose layout declarations. Ordinary generation runs offline.
+      kind: pattern
+      paths:
+        - packages/core/src/descriptions/text-field/generate-css.ts
+        - packages/core/src/descriptions/text-field/compose-layout.json
+        - packages/core/css/components/text-field.generated.css
+      commit: "cc8b6fc"
+    - summary: Preserve native label and description associations in Text Field server markup, including author-supplied IDs and error states, before the Foundation Library binds the control.
+      kind: convention
+      paths:
+        - packages/core/src/descriptions/text-field/presentation.ts
+        - packages/react/src/text-field/text-field.tsx
+        - packages/svelte/src/text-field/text-field.svelte
+        - packages/web/src/text-field/server.ts
+      commit: "44e8494"
+    - summary: Adopt the prepared native controls for Web Switch using the pinned Foundation primitive. Route Card activation through Foundation dispatch so the application can veto the action and observe its agent origin.
+      kind: pattern
+      paths:
+        - packages/web/src/switch/index.ts
+        - packages/web/src/switch/server.ts
+        - packages/core/src/behaviors/card/behavior.ts
+      commit: "22e48f0"
+    - summary: Inherit an effects scale from the nearest region to honor full, reduced, and auto motion for Switch and Card while preserving each component's Theme duration.
+      kind: convention
+      paths:
+        - packages/core/css/base.css
+        - packages/core/css/components/card.css
+        - packages/core/css/components/switch.css
+      commit: "95f179e"
+    - summary: Compare logical Text Field Parts across equivalent Foundation wrappers while preserving exact per-framework server markup and full browser accessibility trees. Verify the inactive Web error host separately and require the visible error Part and description in all adapters.
+      kind: convention
+      paths:
+        - conformance/cases/text-field/family-parity-client.ts
+        - conformance/cases/text-field/family-release.test.ts
+        - conformance/cases/text-field/ssr-states.test.ts
+      commit: "5ed14d0"
+  settled: []

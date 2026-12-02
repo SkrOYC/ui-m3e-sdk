@@ -6,6 +6,7 @@
   "files": [
     "css",
     "dist",
+    "docs",
     "NOTICE"
   ],
   "type": "module",

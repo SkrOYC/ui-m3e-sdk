@@ -4,7 +4,8 @@
   "private": true,
   "license": "Apache-2.0",
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "type": "module",
   "main": "./dist/index.js",

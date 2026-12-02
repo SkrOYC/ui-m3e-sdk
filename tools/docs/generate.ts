@@ -78,7 +78,7 @@ const writePackageDocumentation = async (): Promise<void> => {
     .join("\n");
   await Promise.all(
     publishablePackages.map(async (name) => {
-      const directory = path.join(root, "packages", name, "dist/docs");
+      const directory = path.join(root, "packages", name, "docs");
       await writePages(path.join(directory, "components"), pages);
       await writeIfChanged(
         path.join(directory, "llms.txt"),

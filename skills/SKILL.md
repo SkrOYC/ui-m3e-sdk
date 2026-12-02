@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Build with ui-m3e-sdk
 
-Check the app’s installed adapter and core versions first. Open `node_modules/@ui-m3e-sdk/<package>/dist/docs/llms.txt`, then read the page for each component you use. The descriptions in that release specify the shared options, parts, responsive forms, and Operating Agent actions. Check the adapter’s public types for framework-specific props, events, and composition.
+Check the app’s installed adapter and core versions first. Open `node_modules/@ui-m3e-sdk/<package>/docs/llms.txt`, then read the page for each component you use. The descriptions in that release specify the shared options, parts, responsive forms, and Operating Agent actions. Check the adapter’s public types for framework-specific props, events, and composition.
 
 - To choose a component and compose its parts, read [Choose and compose components](references/composition.md).
 - To set up a brand palette, typography, or region preferences, read [Theme a region](references/theming.md).

@@ -1,4 +1,8 @@
 entries:
+  - version: v0.0.10
+    date: 2026-12-02
+    changed: ["guidelines.md: layout packages/core/src/behaviors now exists"]
+    by: derive
   - version: v0.0.9
     date: 2026-12-02
     by: reconcile

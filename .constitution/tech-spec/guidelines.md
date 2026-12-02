@@ -80,7 +80,6 @@ layout:
     exists: true
   - path: packages/core/src/behaviors
     purpose: Behavior for Material-only components (BND-12)
-    exists: false
   - path: packages/core/src/diagnostics
     purpose: Report catalog and development reporter (BND-11)
     exists: true

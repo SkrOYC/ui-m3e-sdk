@@ -28,6 +28,29 @@ assert.ok(staticPilot.includes("Save &lt;Draft&gt;"));
 assert.ok(staticPilot.includes('aria-label="Follow"'));
 assert.ok(staticPilot.includes('aria-pressed="true"'));
 
+const enabled = renderButton({ attributes: { tabindex: "-1", "aria-disabled": "false" }, label: ["Save"] });
+assert.ok(enabled.includes('tabindex="-1"'));
+assert.ok(enabled.includes('aria-disabled="false"'));
+for (const disabled of [undefined, false]) {
+  for (const markup of [
+    renderButton({ attributes: { disabled: "", tabindex: "-1" }, disabled, label: ["Save"], type: "submit" }),
+    renderIconButton({ attributes: { disabled: "", tabindex: "-1" }, disabled, icon: ["+"], toggle: true }),
+  ]) {
+    assert.doesNotMatch(markup, /<ui-(?:button|toggle)[^>]* disabled=/);
+    assert.doesNotMatch(markup, /<button[^>]* disabled=/);
+    assert.match(markup, /<button[^>]* tabindex="-1"/);
+  }
+}
+assert.match(renderButton({ attributes: { disabled: "", type: "reset" }, label: ["Save"], type: "submit" }), /<button[^>]* type="submit"/);
+const disabled = renderButton({ attributes: { "aria-disabled": "false" }, disabled: true, label: ["Save"] });
+assert.match(disabled, /<button[^>]* disabled=""/);
+assert.ok(!disabled.includes("aria-disabled="));
+const focusable = renderIconButton({ attributes: { disabled: "", "aria-disabled": "false", type: "submit" }, disabled: true, focusableWhenDisabled: true, icon: ["+"], type: "submit" });
+assert.ok(focusable.includes('aria-disabled="true"'));
+assert.ok(focusable.includes('type="button"'));
+assert.doesNotMatch(focusable, /<button[^>]* disabled=/);
+assert.throws(() => renderButton({ attributes: { onClick: "alert(1)" }, label: ["Save"] }), TypeError);
+
 const description = defineComponentDescription({
   name: "example-control",
   options: [],

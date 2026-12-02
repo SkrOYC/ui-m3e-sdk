@@ -12,11 +12,21 @@ const webPackage = fileURLToPath(new URL("../../", import.meta.url));
 const smokeScript = `
 import assert from "node:assert/strict";
 import { componentPartAttributes, defineComponentDescription } from "@ui-m3e-sdk/core/descriptions";
-import { foundationPartAttributes, renderAheadOfTime, renderMarkup } from "@ui-m3e-sdk/web/server";
+import { buttonMarkup, foundationPartAttributes, iconButtonMarkup, renderAheadOfTime, renderButton, renderIconButton, renderMarkup } from "@ui-m3e-sdk/web/server";
 import { button } from "@ui-sdk/core/button";
 
 assert.equal(typeof document, "undefined");
 assert.equal(typeof customElements, "undefined");
+assert.equal(typeof HTMLElement, "undefined");
+
+const action = { attributes: { name: "operation", value: '"publish"&' }, label: ["Save <Draft>"], type: "submit" };
+const toggle = { attributes: { "aria-label": "Follow" }, icon: ["+"], toggle: true, defaultPressed: true };
+const staticPilot = renderAheadOfTime([buttonMarkup(action), iconButtonMarkup(toggle)]);
+assert.equal(staticPilot, renderButton(action) + renderIconButton(toggle));
+assert.ok(staticPilot.includes('name="operation" value="&quot;publish&quot;&amp;"'));
+assert.ok(staticPilot.includes("Save &lt;Draft&gt;"));
+assert.ok(staticPilot.includes('aria-label="Follow"'));
+assert.ok(staticPilot.includes('aria-pressed="true"'));
 
 const description = defineComponentDescription({
   name: "example-control",

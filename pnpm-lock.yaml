@@ -295,6 +295,9 @@ importers:
       '@ui-m3e-sdk/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@ui-m3e-sdk/react':
+        specifier: workspace:*
+        version: link:../packages/react
       '@ui-m3e-sdk/svelte':
         specifier: workspace:*
         version: link:../packages/svelte

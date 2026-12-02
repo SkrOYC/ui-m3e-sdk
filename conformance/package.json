@@ -15,6 +15,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@ui-m3e-sdk/core": "workspace:*",
+    "@ui-m3e-sdk/react": "workspace:*",
     "@ui-m3e-sdk/svelte": "workspace:*",
     "@ui-m3e-sdk/testing": "workspace:*",
     "@ui-m3e-sdk/web": "workspace:*",

@@ -1,0 +1,11 @@
+[data-ui-m3e="button-wrapper"],
+[data-ui-m3e="icon-button-wrapper"],
+[data-ui-m3e="button-foundation-wrapper"] {
+  display: contents;
+}
+
+[data-ui-m3e="button-wrapper"]:where([hidden]),
+[data-ui-m3e="icon-button-wrapper"]:where([hidden]),
+[data-ui-m3e="button-foundation-wrapper"]:where([hidden]) {
+  display: none;
+}

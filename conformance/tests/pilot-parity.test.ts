@@ -7,8 +7,10 @@ import {
   renderIconButton,
 } from "@ui-m3e-sdk/web/server";
 
+import { mixedPilotCases } from "../fixtures/pilot-cases.js";
 import { renderPilotDocument } from "../fixtures/pilot-document.js";
 import { renderWebPilot } from "../fixtures/pilot-web.js";
+import { frameworks } from "../fixtures/shared.js";
 
 const pilot = "[data-button-pilot]";
 const html = renderWebPilot(false);
@@ -55,6 +57,38 @@ const forms = renderAheadOfTime([
 ]);
 
 const fixture = renderPilotDocument("web", html + forms);
+
+test("one Foundation bridge operates both pilot families across the Launch Frameworks", async ({
+  page,
+}) => {
+  await page.goto("/fixtures/buttons-mixed");
+  await expect(page.locator(pilot)).toHaveAttribute("data-ready", "");
+  const controls = page.locator(`${pilot} button[aria-pressed]`);
+  await expect(controls).toHaveCount(6);
+  await expect(
+    page.locator(`${pilot} button[aria-pressed='true']`)
+  ).toHaveCount(0);
+  for (const framework of frameworks) {
+    for (const { id } of mixedPilotCases[framework]) {
+      // Exercise one action at a time on the shared page and bridge.
+      // oxlint-disable-next-line no-await-in-loop
+      await test.step(`${framework} ${id}`, async () => {
+        const gate = await page.evaluate(
+          async (entry) =>
+            await window.mixedPilotOperability(entry.framework, entry.id),
+          { framework, id }
+        );
+        expect(gate.failures, gate.name).toEqual([]);
+        await expect(
+          page.locator(`[data-pilot-framework="${framework}"] #${id}`)
+        ).toHaveAttribute("aria-pressed", "true");
+      });
+    }
+  }
+  await expect(
+    page.locator(`${pilot} button[aria-pressed='true']`)
+  ).toHaveCount(6);
+});
 
 test("Button and Icon Button match across the Launch Frameworks", async ({
   browser,

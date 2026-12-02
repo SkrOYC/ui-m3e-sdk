@@ -1,0 +1,14 @@
+@font-face {
+  font-family: "Pilot Sans";
+  src: url("/fixtures/pilot-font.ttf") format("truetype");
+}
+
+:root {
+  --md-ref-typeface-brand: "Pilot Sans";
+  --md-ref-typeface-plain: "Pilot Sans";
+  font-family: "Pilot Sans";
+}
+
+[data-button-pilot] section {
+  padding: 1rem;
+}

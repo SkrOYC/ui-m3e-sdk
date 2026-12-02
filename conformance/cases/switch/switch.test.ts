@@ -40,6 +40,7 @@ test("Switch Web fills a bare host and retains native form behavior across recon
     host.setAttribute("value", "yes");
     host.setAttribute("default-checked", "");
     host.setAttribute("icons", "selected");
+    host.hidden = true;
     const icon = document.createElement("span");
     icon.slot = "selected-icon";
     icon.textContent = "✓";
@@ -61,7 +62,15 @@ test("Switch Web fills a bare host and retains native form behavior across recon
     document.body.append(form);
   });
   const form = page.locator("#bare-switch-form");
-  const control = form.getByRole("switch", { name: "Bare switch" });
+  const host = form.locator("ui-m3e-switch");
+  const control = host.locator("button");
+  await expect(control).toBeHidden();
+  await expect(control).not.toHaveAttribute("hidden");
+  await host.evaluate((element: HTMLElement) => {
+    element.hidden = false;
+  });
+  await expect(control).toBeVisible();
+  await expect(control).toHaveAccessibleName("Bare switch");
   await expect(control).toHaveAttribute("aria-checked", "true");
   await expect(control.locator(marker("switch-selected-icon"))).toHaveText("✓");
   await expect(control.locator(marker("switch-selected-icon"))).toBeVisible();
@@ -80,11 +89,11 @@ test("Switch Web fills a bare host and retains native form behavior across recon
     element.reset();
   });
   await expect(control).toHaveAttribute("aria-checked", "true");
-  await form.locator("ui-m3e-switch").evaluate((host) => {
-    const parent = host.parentElement;
-    host.remove();
+  await form.locator("ui-m3e-switch").evaluate((element) => {
+    const parent = element.parentElement;
+    element.remove();
     setTimeout(() => {
-      parent?.append(host);
+      parent?.append(element);
     }, 50);
   });
   await control.click();
@@ -247,6 +256,7 @@ for (const framework of frameworks) {
       await host.evaluate((element) => {
         element.removeAttribute("hidden");
       });
+      await expect(host.locator(marker("switch"))).toBeVisible();
     }
     const normalDensity = page.locator('[data-ui-m3e-density="0"]');
     const notifications = normalDensity.getByRole("switch", {
@@ -430,19 +440,24 @@ for (const framework of frameworks) {
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
     const control = page.getByRole("switch", { name: "Notifications" }).first();
     await control.hover();
-    const layer = await control
-      .locator(marker("switch-thumb"))
-      .evaluate((thumb) => {
-        const style = getComputedStyle(thumb, "::before");
-        return {
-          width: style.width,
-          height: style.height,
-          opacity: style.opacity,
-        };
-      });
-    expect(layer.width).toBe("40px");
-    expect(layer.height).toBe("40px");
-    expect(Number(layer.opacity)).toBeGreaterThan(0);
+    await expect(async () => {
+      expect(
+        await control.evaluate((element) => element.matches(":hover"))
+      ).toBe(true);
+      const layer = await control
+        .locator(marker("switch-thumb"))
+        .evaluate((thumb) => {
+          const style = getComputedStyle(thumb, "::before");
+          return {
+            width: style.width,
+            height: style.height,
+            opacity: style.opacity,
+          };
+        });
+      expect(layer.width).toBe("40px");
+      expect(layer.height).toBe("40px");
+      expect(Number(layer.opacity)).toBeGreaterThan(0);
+    }).toPass({ timeout: 5000 });
   });
 
   test(`Switch ${framework} settles to its server parts and mirrors placement in RTL`, async ({

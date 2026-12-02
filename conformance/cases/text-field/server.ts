@@ -39,6 +39,25 @@ const webTextFields = (ssrStates: boolean, locale?: string): string =>
     )
     .join("");
 
+const hostAttributeProbe = (): string =>
+  renderTextField({
+    id: "host-attribute-field",
+    label: "Account",
+    variant: "outlined",
+    disabled: true,
+    required: true,
+    name: "account",
+  });
+
+const applyHostAttributeProbe = (
+  framework: string,
+  probe: string | null,
+  markup: string
+): string =>
+  framework === "web" && probe === "host-attributes"
+    ? hostAttributeProbe()
+    : markup;
+
 export const renderFixture = (
   path: string,
   params: URLSearchParams
@@ -69,10 +88,10 @@ export const renderFixture = (
   }
 
   const probe = params.get("probe");
-  if (framework === "web" && probe === "bare") {
+  if (probe === "bare" && framework === "web") {
     markup =
       '<ui-m3e-text-field label="Bare field" value="attribute" show-character-count maxlength="20"></ui-m3e-text-field>';
-  } else if (framework === "web" && probe === "states") {
+  } else if (probe === "states" && framework === "web") {
     markup = [
       renderTextField({
         id: "disabled-field",
@@ -94,6 +113,7 @@ export const renderFixture = (
       }),
     ].join("");
   }
+  markup = applyHostAttributeProbe(framework, probe, markup);
 
   const density =
     ["0", "-1", "-2", "-3"].find((level) => level === params.get("density")) ??

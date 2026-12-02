@@ -16,6 +16,103 @@
 
 import { expect, test } from "@playwright/test";
 
+test("web prepared host reflects initial form attributes and required visuals", async ({
+  page,
+}) => {
+  const response = await page.request.get(
+    "/cases/text-field/web?probe=host-attributes"
+  );
+  const html = await response.text();
+  await page.goto("/cases/text-field/web?probe=host-attributes");
+  const serverState = await page.evaluate((source) => {
+    const doc = new DOMParser().parseFromString(source ?? "", "text/html");
+    const host = doc.querySelector("ui-m3e-text-field");
+    return [
+      host?.hasAttribute("disabled"),
+      host?.hasAttribute("required"),
+      host?.getAttribute("name"),
+    ];
+  }, html);
+  expect(serverState).toEqual([true, true, "account"]);
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  expect(
+    await page.evaluate(() => window.textFieldFixture.keepsRequiredMarks())
+  ).toBe(true);
+  const host = page.locator("ui-m3e-text-field");
+  const input = host.locator("input");
+  const original = await input.elementHandle();
+  const mark = host.locator('[data-ui-m3e="text-field-required-mark"]');
+  const legend = host.locator('[data-ui-m3e="text-field-outline-gap"]');
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute("aria-hidden", "true");
+  await expect(input).toHaveAccessibleName("Account");
+  await expect(legend).toHaveText("Account *");
+  const states = await host.evaluate((element) => {
+    const control = element.querySelector("input");
+    if (control === null || control.form === null) {
+      throw new Error("Missing native form control.");
+    }
+    const { form } = control;
+    const read = () => ({
+      disabled: control.disabled,
+      required: control.required,
+      missing: control.validity.valueMissing,
+      valid: form.checkValidity(),
+      submitted: new FormData(form).has("account"),
+    });
+    const initial = read();
+    element.removeAttribute("disabled");
+    const enabled = read();
+    element.removeAttribute("required");
+    const optional = read();
+    element.removeAttribute("name");
+    return { initial, enabled, optional, unnamed: read() };
+  });
+  expect(states).toEqual({
+    initial: {
+      disabled: true,
+      required: true,
+      missing: false,
+      valid: true,
+      submitted: false,
+    },
+    enabled: {
+      disabled: false,
+      required: true,
+      missing: true,
+      valid: false,
+      submitted: true,
+    },
+    optional: {
+      disabled: false,
+      required: false,
+      missing: false,
+      valid: true,
+      submitted: true,
+    },
+    unnamed: {
+      disabled: false,
+      required: false,
+      missing: false,
+      valid: true,
+      submitted: false,
+    },
+  });
+  await expect(mark).toHaveCount(0);
+  await expect(legend).toHaveText("Account");
+  await expect(input).toHaveAccessibleName("Account");
+  await host.evaluate((element) => {
+    element.setAttribute("required", "");
+  });
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute("aria-hidden", "true");
+  await expect(legend).toHaveText("Account *");
+  await expect(input).toHaveAccessibleName("Account");
+  expect(
+    await input.evaluate((element, initial) => element === initial, original)
+  ).toBe(true);
+});
+
 for (const framework of ["svelte", "react", "web"]) {
   test(`${framework} text fields submit native values, show validation and reset`, async ({
     page,

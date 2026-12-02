@@ -29,6 +29,32 @@ const mark = (
   }
 };
 
+const bubbleEvents = (element: HTMLElement, types: readonly string[]): void => {
+  const dispatch = element.dispatchEvent.bind(element);
+  element.dispatchEvent = (event: Event): boolean => {
+    if (
+      event instanceof CustomEvent &&
+      !event.bubbles &&
+      types.includes(event.type)
+    ) {
+      const detail: unknown = event.detail;
+      const proceed = dispatch(
+        new CustomEvent(event.type, {
+          bubbles: true,
+          cancelable: event.cancelable,
+          composed: event.composed,
+          detail,
+        })
+      );
+      if (!proceed) {
+        event.preventDefault();
+      }
+      return proceed;
+    }
+    return dispatch(event);
+  };
+};
+
 export const registerMenuFill = (): void => {
   class MenuFillElement extends HTMLElement {
     static readonly observedAttributes = ["open"];
@@ -125,12 +151,14 @@ export const registerMenuFill = (): void => {
         return;
       }
       const root = this.ownerDocument.createElement("ui-menu");
-      for (const { name, value } of this.attributes) {
-        if (name !== "id" && name !== "hidden") {
+      for (const name of ["open", "default-open"]) {
+        const value = this.getAttribute(name);
+        if (value !== null) {
           root.setAttribute(name, value);
         }
       }
       mark(root, menuParts.root);
+      bubbleEvents(root, ["openchange", "action"]);
       for (const name of ["open", "defaultOpen"]) {
         if (Object.hasOwn(this, name)) {
           Reflect.set(root, name, Reflect.get(this, name));
@@ -151,8 +179,13 @@ export const registerMenuFill = (): void => {
         nativeTrigger.before(wrapper);
         wrapper.append(nativeTrigger);
       }
-      const trigger = root.querySelector<HTMLElement>("ui-menu-trigger");
-      if (trigger !== null) {
+      const trigger = [
+        ...root.querySelectorAll<HTMLElement>("ui-menu-trigger"),
+      ].find(
+        (element) =>
+          element.closest("ui-menu, ui-menu-sub, ui-m3e-menu") === root
+      );
+      if (trigger !== undefined) {
         trigger.dataset.uiM3e = "menu-trigger-wrapper";
         trigger.dataset.uiM3eWrapper = "";
         let button = trigger.querySelector(":scope > button");
@@ -164,29 +197,6 @@ export const registerMenuFill = (): void => {
         mark(button, menuParts.trigger);
       }
       this.#fillContent(root);
-      for (const type of [
-        "openchange",
-        "action",
-        "checkedchange",
-        "valuechange",
-      ]) {
-        root.addEventListener(type, (event) => {
-          if (!(event instanceof CustomEvent)) {
-            return;
-          }
-          const detail: unknown = event.detail;
-          if (
-            !this.dispatchEvent(
-              new CustomEvent(type, {
-                cancelable: event.cancelable,
-                detail,
-              })
-            )
-          ) {
-            event.preventDefault();
-          }
-        });
-      }
       this.append(root);
     }
 
@@ -203,13 +213,25 @@ export const registerMenuFill = (): void => {
     }
 
     #fillContent(root: HTMLElement): void {
-      const content = root.querySelector("ui-menu-content");
-      if (content !== null) {
+      const content = [...root.querySelectorAll("ui-menu-content")].find(
+        (element) =>
+          element.closest("ui-menu, ui-menu-sub, ui-m3e-menu") === root
+      );
+      if (content !== undefined) {
         mark(content, menuParts.content);
         for (const item of content.querySelectorAll(
           "ui-menu-item, ui-menu-checkbox-item, ui-menu-radio-item"
         )) {
+          if (item.closest("ui-menu, ui-menu-sub, ui-m3e-menu") !== root) {
+            continue;
+          }
           mark(item, menuParts.item);
+          if (
+            item.localName === "ui-menu-checkbox-item" &&
+            item instanceof HTMLElement
+          ) {
+            bubbleEvents(item, ["checkedchange"]);
+          }
           if (
             item.querySelector(':scope > [data-ui-m3e="menu-label"]') === null
           ) {
@@ -247,10 +269,21 @@ export const registerMenuFill = (): void => {
         for (const group of content.querySelectorAll(
           "ui-menu-group, ui-menu-radio-group"
         )) {
+          if (group.closest("ui-menu, ui-menu-sub, ui-m3e-menu") !== root) {
+            continue;
+          }
           mark(group, menuParts.group);
+          if (
+            group.localName === "ui-menu-radio-group" &&
+            group instanceof HTMLElement
+          ) {
+            bubbleEvents(group, ["valuechange"]);
+          }
         }
         for (const divider of content.querySelectorAll("ui-menu-separator")) {
-          mark(divider, menuParts.divider);
+          if (divider.closest("ui-menu, ui-menu-sub, ui-m3e-menu") === root) {
+            mark(divider, menuParts.divider);
+          }
         }
       }
     }

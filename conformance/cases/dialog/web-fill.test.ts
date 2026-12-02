@@ -210,3 +210,125 @@ test("bare dialog keeps host identity and forwards live open state", async ({
   await expect(state).not.toHaveAttribute("data-open");
   await expect(host.locator("..")).not.toHaveAttribute("data-changes");
 });
+
+test("filled dialog preserves host boundaries, repeated labels and action order", async ({
+  page,
+}) => {
+  await page.goto("/cases/dialog/web");
+  await expect(page.locator("[data-dialog-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.style.margin = "200px";
+    area.innerHTML =
+      '<ui-m3e-dialog id="boundary-dialog" inert onclick="this.dataset.clicks = String(Number(this.dataset.clicks || 0) + 1)"><button>Boundary dialog</button><template><ui-dialog-content keep-mounted><ui-dialog-title><em>First title</em></ui-dialog-title><ui-dialog-description>First body</ui-dialog-description><ui-dialog-close><button>First action</button></ui-dialog-close><ui-dialog-title>Last title</ui-dialog-title><ui-dialog-description>Last body</ui-dialog-description><ui-dialog-close><button>Last action</button></ui-dialog-close><ui-dialog id="nested-dialog"><ui-dialog-trigger><button>Nested</button></ui-dialog-trigger><ui-dialog-content><ui-dialog-title>Nested title</ui-dialog-title></ui-dialog-content></ui-dialog></ui-dialog-content></template></ui-m3e-dialog>';
+    const host = area.querySelector("ui-m3e-dialog");
+    const template = area.querySelector("template");
+    Reflect.set(
+      window,
+      "dialogBoundaryText",
+      template?.content.querySelector("em")
+    );
+    const events: string[] = [];
+    for (const capture of [true, false]) {
+      host?.addEventListener(
+        "openchange",
+        (event) => {
+          if (
+            !(event instanceof CustomEvent) ||
+            !(event.target instanceof Element)
+          ) {
+            return;
+          }
+          const detail: unknown = event.detail;
+          const reason: unknown =
+            typeof detail === "object" && detail !== null
+              ? Reflect.get(detail, "reason")
+              : undefined;
+          events.push(
+            `${capture ? "capture" : "bubble"}:${event.target.localName}:${event.cancelable}:${String(reason)}`
+          );
+        },
+        { capture }
+      );
+    }
+    Reflect.set(window, "dialogBoundaryEvents", events);
+    document.body.append(area);
+  });
+  const host = page.locator("#boundary-dialog");
+  await expect(host.locator(":scope > ui-dialog")).not.toHaveAttribute("inert");
+  await expect(host.locator(":scope > ui-dialog")).not.toHaveAttribute(
+    "onclick"
+  );
+  await host.evaluate((element) => {
+    element.removeAttribute("inert");
+  });
+  await host.getByRole("button", { name: "Boundary dialog" }).click();
+  await expect(host).toHaveAttribute("data-clicks", "1");
+  const dialog = host.getByRole("dialog", { name: "Last title" });
+  await expect(dialog).toHaveAccessibleDescription("Last body");
+  const details = await dialog.evaluate((element) => {
+    const children = [...element.children];
+    const parts = element.querySelectorAll(
+      '[data-ui-m3e="dialog-headline"], [data-ui-m3e="dialog-body"]'
+    );
+    return {
+      order: children.map((child) => child.textContent?.trim()),
+      ids: [...parts].map((part) => part.id),
+    };
+  });
+  expect(details.order.slice(0, 6)).toEqual([
+    "First title",
+    "First body",
+    "First action",
+    "Last title",
+    "Last body",
+    "Last action",
+  ]);
+  expect(new Set(details.ids).size).toBe(details.ids.length);
+  expect(details.ids.every(Boolean)).toBe(true);
+  expect(
+    await page.evaluate(
+      () =>
+        Reflect.get(window, "dialogBoundaryText") ===
+        document.querySelector("#boundary-dialog em")
+    )
+  ).toBe(true);
+  await expect(host.locator("#nested-dialog [data-ui-m3e]")).toHaveCount(0);
+  await host.evaluate((element) => {
+    element.setAttribute("dismissible", "false");
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await host.getByRole("button", { name: "Last action" }).click();
+  await expect(dialog).toBeHidden();
+  expect(
+    await page.evaluate(() => {
+      const value: unknown = Reflect.get(window, "dialogBoundaryEvents");
+      return value;
+    })
+  ).toEqual([
+    "capture:ui-dialog:true:trigger-press",
+    "bubble:ui-dialog:true:trigger-press",
+    "capture:ui-dialog:true:close-press",
+    "bubble:ui-dialog:true:close-press",
+  ]);
+  await host.evaluate((element) => {
+    element.addEventListener(
+      "openchange",
+      (event) => {
+        event.preventDefault();
+      },
+      {
+        capture: true,
+        once: true,
+      }
+    );
+  });
+  await host.getByRole("button", { name: "Boundary dialog" }).click();
+  await expect(dialog).toBeHidden();
+  await host.getByRole("button", { name: "Boundary dialog" }).click();
+  await expect(dialog).toBeVisible();
+});

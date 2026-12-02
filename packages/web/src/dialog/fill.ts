@@ -29,9 +29,37 @@ const mark = (
   }
 };
 
+const bubbleOpenChange = (element: HTMLElement): void => {
+  const dispatch = element.dispatchEvent.bind(element);
+  element.dispatchEvent = (event: Event): boolean => {
+    if (
+      event instanceof CustomEvent &&
+      event.type === "openchange" &&
+      !event.bubbles
+    ) {
+      const detail: unknown = event.detail;
+      const proceed = dispatch(
+        new CustomEvent(event.type, {
+          bubbles: true,
+          cancelable: event.cancelable,
+          composed: event.composed,
+          detail,
+        })
+      );
+      if (!proceed) {
+        event.preventDefault();
+      }
+      return proceed;
+    }
+    return dispatch(event);
+  };
+};
+
+let nextPartId = 0;
+
 export const registerDialogFill = (): void => {
   class DialogFillElement extends HTMLElement {
-    static readonly observedAttributes = ["open"];
+    static readonly observedAttributes = ["open", "dismissible"];
 
     #pendingOpen: boolean | undefined;
     #timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,6 +82,20 @@ export const registerDialogFill = (): void => {
       }
     }
 
+    get dismissible(): boolean {
+      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      return root?.dismissible ?? this.getAttribute("dismissible") !== "false";
+    }
+
+    set dismissible(value: boolean) {
+      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      if (root === null) {
+        this.setAttribute("dismissible", String(value));
+      } else {
+        root.dismissible = value;
+      }
+    }
+
     attributeChangedCallback(
       name: string,
       _oldValue: string | null,
@@ -62,7 +104,7 @@ export const registerDialogFill = (): void => {
       const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
       if (name === "open" && root === null) {
         this.#pendingOpen = undefined;
-      } else if (name === "open" && root !== null) {
+      } else if (root !== null) {
         if (value === null) {
           root.removeAttribute(name);
         } else {
@@ -125,11 +167,19 @@ export const registerDialogFill = (): void => {
         return;
       }
       const root = this.ownerDocument.createElement("ui-dialog");
-      for (const { name, value } of this.attributes) {
-        if (name !== "id" && name !== "hidden") {
+      for (const name of [
+        "open",
+        "default-open",
+        "dismissible",
+        "modal",
+        "close-on-outside-press",
+      ]) {
+        const value = this.getAttribute(name);
+        if (value !== null) {
           root.setAttribute(name, value);
         }
       }
+      bubbleOpenChange(root);
       if (!root.hasAttribute("modal")) {
         root.setAttribute("modal", "true");
       }
@@ -158,19 +208,6 @@ export const registerDialogFill = (): void => {
         wrapper.append(nativeTrigger);
       }
       this.#fillParts(root);
-      root.addEventListener("openchange", (event) => {
-        if (
-          event instanceof CustomEvent &&
-          !this.dispatchEvent(
-            new CustomEvent("openchange", {
-              cancelable: event.cancelable,
-              detail: event.detail,
-            })
-          )
-        ) {
-          event.preventDefault();
-        }
-      });
       this.append(root);
     }
 
@@ -192,6 +229,9 @@ export const registerDialogFill = (): void => {
         ["ui-dialog-close", "dialog-action-wrapper", dialogParts.action],
       ] as const) {
         for (const element of root.querySelectorAll<HTMLElement>(selector)) {
+          if (element.closest("ui-dialog, ui-m3e-dialog") !== root) {
+            continue;
+          }
           element.dataset.uiM3e = wrapper;
           element.dataset.uiM3eWrapper = "";
           let button = element.querySelector(":scope > button");
@@ -203,6 +243,36 @@ export const registerDialogFill = (): void => {
           mark(button, part);
         }
       }
+      for (const [selector, tag] of [
+        ["ui-dialog-title", "h2"],
+        ["ui-dialog-description", "p"],
+      ] as const) {
+        const parts = [...root.querySelectorAll(selector)].filter(
+          (element) => element.closest("ui-dialog, ui-m3e-dialog") === root
+        );
+        for (const element of parts.slice(0, -1)) {
+          const replacement = this.ownerDocument.createElement(tag);
+          for (const { name, value } of element.attributes) {
+            replacement.setAttribute(name, value);
+          }
+          if (!replacement.id) {
+            do {
+              nextPartId += 1;
+              replacement.id = `ui-m3e-dialog-part-${nextPartId}`;
+            } while (
+              this.ownerDocument.querySelector(`[id="${replacement.id}"]`) !==
+                null ||
+              root.querySelector(`[id="${replacement.id}"]`) !== null
+            );
+          }
+          mark(
+            replacement,
+            tag === "h2" ? dialogParts.headline : dialogParts.body
+          );
+          replacement.append(...element.childNodes);
+          element.replaceWith(replacement);
+        }
+      }
       for (const [selector, part] of [
         ["ui-dialog-backdrop", dialogParts.backdrop],
         ["ui-dialog-content", dialogParts.content],
@@ -210,19 +280,28 @@ export const registerDialogFill = (): void => {
         ["ui-dialog-description", dialogParts.body],
       ] as const) {
         for (const element of root.querySelectorAll(selector)) {
-          mark(element, part);
+          if (element.closest("ui-dialog, ui-m3e-dialog") === root) {
+            mark(element, part);
+          }
         }
       }
-      const content = root.querySelector("ui-dialog-content");
-      if (content !== null) {
-        const actions = [...content.children].filter(
-          (child) => child.localName === "ui-dialog-close"
-        );
-        if (actions.length > 0) {
-          const wrapper = this.ownerDocument.createElement("div");
-          mark(wrapper, dialogParts.actions);
-          actions[0]?.before(wrapper);
-          wrapper.append(...actions);
+      const content = [...root.querySelectorAll("ui-dialog-content")].find(
+        (element) => element.closest("ui-dialog, ui-m3e-dialog") === root
+      );
+      if (content !== undefined) {
+        let wrapper: HTMLElement | undefined;
+        const children = [...content.children];
+        for (const child of children) {
+          if (child.localName !== "ui-dialog-close") {
+            wrapper = undefined;
+            continue;
+          }
+          if (wrapper === undefined) {
+            wrapper = this.ownerDocument.createElement("div");
+            mark(wrapper, dialogParts.actions);
+            child.before(wrapper);
+          }
+          wrapper.append(child);
         }
       }
     }

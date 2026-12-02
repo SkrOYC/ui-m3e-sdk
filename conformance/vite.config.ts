@@ -21,8 +21,10 @@ export default defineConfig({
         server.middlewares.use((request, response, next) => {
           const path = new URL(request.url ?? "/", "http://localhost");
           const fonts: Record<string, string | undefined> = {
-            "/fixtures/pilot-font-regular.ttf": process.env.PILOT_VISUAL_FONT_REGULAR,
-            "/fixtures/pilot-font-medium.ttf": process.env.PILOT_VISUAL_FONT_MEDIUM,
+            "/fixtures/pilot-font-regular.ttf":
+              process.env.PILOT_VISUAL_FONT_REGULAR,
+            "/fixtures/pilot-font-medium.ttf":
+              process.env.PILOT_VISUAL_FONT_MEDIUM,
           };
           if (path.pathname in fonts) {
             const font = fonts[path.pathname];

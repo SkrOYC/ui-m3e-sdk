@@ -48,7 +48,11 @@ for (const framework of frameworks) {
     await visit(page, family, framework, "?dir=rtl");
     await expectTouch(page, trigger, 1);
     await page.getByRole("button", { name: menuLabel }).click();
-    await expect(page.getByRole("menu", { name: menuLabel })).toBeVisible();
+    const popup = page.getByRole("menu", { name: menuLabel });
+    await expect(popup).toBeVisible();
+    await expect(popup).toHaveCSS("opacity", "1");
+    await expect(popup).not.toHaveAttribute("data-starting-style");
+    await expect(popup).not.toHaveAttribute("data-ending-style");
     await expectRtl(page, [
       [marker("menu-leading-icon"), marker("menu-trailing-icon")],
     ]);

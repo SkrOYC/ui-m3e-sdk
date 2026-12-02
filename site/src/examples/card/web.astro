@@ -1,0 +1,11 @@
+---
+import { renderCard } from "@ui-m3e-sdk/web/server";
+
+const markup = renderCard({ children: ["Project summary"], variant: "outlined" });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/card";
+</script>

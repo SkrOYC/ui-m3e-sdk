@@ -6,6 +6,12 @@ const config: ViteUserConfig = defineConfig({
     projects: [
       {
         test: {
+          name: "skills",
+          include: ["tools/docs/skill-install.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "core",
           include: ["packages/core/src/**/*.test.ts"],
         },

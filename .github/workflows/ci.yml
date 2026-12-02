@@ -42,6 +42,8 @@ jobs:
         run: pnpm intake:check
       - name: pnpm build
         run: pnpm build
+      - name: pnpm site:build
+        run: pnpm site:build
       - name: pnpm test
         run: pnpm test
       - name: pnpm size

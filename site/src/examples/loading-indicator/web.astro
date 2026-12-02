@@ -1,0 +1,11 @@
+---
+import { renderLoadingIndicator } from "@ui-m3e-sdk/web/server";
+
+const markup = renderLoadingIndicator({ label: "Uploading", value: 0.5 });
+---
+
+<Fragment set:html={markup} />
+
+<script>
+  import "@ui-m3e-sdk/web/loading-indicator";
+</script>

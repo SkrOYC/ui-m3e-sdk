@@ -312,6 +312,34 @@ test("filled menu keeps host attributes and emits each owned event once", async 
       };
     });
   expect(dispatch).toEqual({ result: false, canceled: true });
+  const canceledDispatch = await host
+    .locator("ui-menu-checkbox-item")
+    .evaluate((element) => {
+      const detail = { source: "test" };
+      const received: boolean[] = [];
+      const listener = (event: Event): void => {
+        received.push(
+          event.defaultPrevented &&
+            event.target === element &&
+            event instanceof CustomEvent &&
+            event.detail === detail
+        );
+      };
+      document.addEventListener("checkedchange", listener, true);
+      const event = new CustomEvent("checkedchange", {
+        cancelable: true,
+        detail,
+      });
+      event.preventDefault();
+      const result = element.dispatchEvent(event);
+      document.removeEventListener("checkedchange", listener, true);
+      return { result, canceled: event.defaultPrevented, received };
+    });
+  expect(canceledDispatch).toEqual({
+    result: false,
+    canceled: true,
+    received: [true],
+  });
   await expect(host.locator("#nested-menu [data-ui-m3e]")).toHaveCount(0);
   await host.evaluate((element) => {
     element.addEventListener(

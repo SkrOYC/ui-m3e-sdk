@@ -211,9 +211,21 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
 
     return {
       attributes: {
+        autocomplete: props.autocomplete,
         "data-ui-m3e": "text-field-web-wrapper",
         "data-ui-m3e-wrapper": "",
+        disabled: present(disabled),
+        form: props.form,
         locale: props.locale,
+        maxlength: length(props.maxLength),
+        minlength: length(props.minLength),
+        name,
+        pattern: props.pattern,
+        placeholder: props.placeholder,
+        readonly: present(readOnly),
+        required: present(required),
+        type: props.type,
+        value: defaultValue,
       },
       children: [
         {

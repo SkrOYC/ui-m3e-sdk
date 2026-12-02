@@ -60,6 +60,7 @@ const fill = (host: HTMLElement): void => {
     "default-checked",
     "disabled",
     "form",
+    "hidden",
     "icons",
     "name",
     "read-only",

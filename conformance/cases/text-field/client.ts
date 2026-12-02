@@ -34,6 +34,9 @@ if (root === null) {
 
 const originalMarkup = root.innerHTML;
 const originalInputs = [...root.querySelectorAll("input")];
+const originalRequiredMarks = [
+  ...root.querySelectorAll('[data-ui-m3e="text-field-required-mark"]'),
+];
 
 const ready = (): void => {
   root.dataset.ready = "";
@@ -82,6 +85,7 @@ declare global {
       readonly accessibility: typeof checkAccessibility;
       readonly equivalence: () => ReturnType<typeof checkServerEquivalence>;
       readonly keepsInputs: () => boolean;
+      readonly keepsRequiredMarks: () => boolean;
       readonly parity: () => ReturnType<typeof captureParity>;
       readonly setName: (
         value: string
@@ -97,6 +101,9 @@ window.textFieldFixture = {
     originalInputs.every(
       (input) => input === root.querySelector(`#${CSS.escape(input.id)}`)
     ),
+  keepsRequiredMarks: () =>
+    originalRequiredMarks.length > 0 &&
+    originalRequiredMarks.every((mark) => mark.isConnected),
   parity: () => captureParity("web", root, "text fields"),
   setName: async (value) =>
     await agent.act({

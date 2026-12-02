@@ -32,6 +32,7 @@ test("Card Web fills bare hosts and changes native elements with clickable", asy
   await page.evaluate(() => {
     const host = document.createElement("ui-m3e-card");
     host.id = "bare-card";
+    host.hidden = true;
     const child = document.createElement("span");
     child.textContent = "Bare details";
     child.id = "bare-card-content";
@@ -47,6 +48,13 @@ test("Card Web fills bare hosts and changes native elements with clickable", asy
   await expect(host.locator(':scope > div[data-ui-m3e="card"]')).toHaveText(
     "Bare details"
   );
+  const initialControl = host.locator(':scope > div[data-ui-m3e="card"]');
+  await expect(initialControl).toBeHidden();
+  await expect(initialControl).not.toHaveAttribute("hidden");
+  await host.evaluate((element: HTMLElement) => {
+    element.hidden = false;
+  });
+  await expect(initialControl).toBeVisible();
   await expect(page.locator("#bare-card")).toHaveCount(1);
   await host.evaluate((element) => {
     element.setAttribute("clickable", "");
@@ -203,6 +211,7 @@ for (const framework of frameworks) {
       await host.evaluate((element) => {
         element.removeAttribute("hidden");
       });
+      await expect(host.locator('[data-ui-m3e="card"]')).toBeVisible();
     }
     await Promise.all(
       variants.map(async (variant) => {

@@ -32,6 +32,7 @@ const fill = (host: HTMLElement): void => {
   const excluded = new Set([
     "clickable",
     "disabled",
+    "hidden",
     "variant",
     "data-ui-m3e",
     "data-ui-m3e-wrapper",

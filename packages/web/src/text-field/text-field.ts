@@ -127,6 +127,9 @@ export class TextFieldElement extends HTMLElement {
     if (name === "value" || name === "maxlength") {
       this.#updateCount();
     }
+    if (name === "required") {
+      this.#updateRequired(value !== null);
+    }
   }
 
   connectedCallback(): void {
@@ -211,6 +214,49 @@ export class TextFieldElement extends HTMLElement {
       locale
     );
   };
+
+  #updateRequired(required: boolean): void {
+    const label = this.querySelector('[data-ui-m3e="text-field-label"]');
+    if (label === null) {
+      return;
+    }
+    const mark = label.querySelector(
+      '[data-ui-m3e="text-field-required-mark"]'
+    );
+    if (!required) {
+      mark?.remove();
+    } else if (mark === null) {
+      const nextMark = this.ownerDocument.createElement("span");
+      nextMark.dataset.uiM3e = "text-field-required-mark";
+      nextMark.setAttribute("aria-hidden", "true");
+      nextMark.textContent = " *";
+      label.append(nextMark);
+    }
+    const legend = this.querySelector('[data-ui-m3e="text-field-outline-gap"]');
+    if (legend !== null) {
+      const currentMark = label.querySelector(
+        '[data-ui-m3e="text-field-required-mark"]'
+      );
+      const labelText = [...label.childNodes]
+        .filter((node) => node !== currentMark)
+        .map((node) => node.textContent ?? "")
+        .join("");
+      const text = `${labelText}${required ? " *" : ""}`;
+      if (legend.textContent !== text) {
+        legend.textContent = text;
+      }
+    }
+    for (const part of this.querySelectorAll(
+      'ui-field, ui-field-label, [data-ui-m3e="text-field-supporting-text"]'
+    )) {
+      part.toggleAttribute("data-required", required);
+    }
+    const error = this.querySelector('[data-ui-m3e="text-field-error-text"]');
+    error?.toggleAttribute(
+      "data-required",
+      required && !error.hasAttribute("hidden")
+    );
+  }
 
   #fill(): void {
     const attribute = (name: string): string | undefined =>

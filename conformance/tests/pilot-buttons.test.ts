@@ -94,6 +94,46 @@ const expectSurface = async (
   expect(actual.background).toBe(actual.expected);
 };
 
+for (const { effect, expectedPressed, pass } of [
+  { effect: "delayed", expectedPressed: "true", pass: true },
+  { effect: "missing", expectedPressed: "false", pass: false },
+  { effect: "wrong", expectedPressed: "mixed", pass: false },
+] as const) {
+  test(`React agent gate checks ${effect} effects`, async ({ page }) => {
+    await open(page, pilotPath("react"));
+    const outcome = await page.evaluate(async (mode) => {
+      const control = document.querySelector("#primary-toggle");
+      if (!(control instanceof HTMLButtonElement)) {
+        throw new TypeError("Missing Button pilot toggle");
+      }
+      const setAttribute = control.setAttribute.bind(control);
+      let attempts = 0;
+      control.setAttribute = (name, value) => {
+        if (name !== "aria-pressed") {
+          setAttribute(name, value);
+          return;
+        }
+        attempts += 1;
+        if (mode === "delayed") {
+          setTimeout(() => {
+            setAttribute(name, value);
+          }, 50);
+        } else if (mode === "wrong") {
+          setAttribute(name, "mixed");
+        }
+      };
+      const gate = await window.buttonPilot.operability();
+      return { attempts, gate, pressed: control.getAttribute("aria-pressed") };
+    }, effect);
+    expect(outcome.attempts, effect).toBe(1);
+    expect(outcome.gate.pass, effect).toBe(pass);
+    expect(outcome.pressed, effect).toBe(expectedPressed);
+    if (!pass) {
+      expect(outcome.gate.failures.join("\n")).toContain("did not update");
+    }
+  });
+}
+
 for (const framework of frameworks) {
   test.describe(framework, () => {
     const path = pilotPath(framework);

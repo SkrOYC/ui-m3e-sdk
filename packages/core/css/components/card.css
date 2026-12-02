@@ -181,9 +181,15 @@
 [data-ui-m3e="card"]:where([data-clickable="true"]:not(:disabled)) {
   cursor: pointer;
   transition: box-shadow
-    var(
-      --ui-m3e-card-motion-duration,
-      var(--md-sys-motion-spring-fast-effects-duration, 0s)
+    calc(
+      var(
+          --ui-m3e-card-motion-duration,
+          var(--md-sys-motion-spring-fast-effects-duration, 0s)
+        ) *
+        var(
+          --ui-m3e-motion-effects-scale,
+          var(--ui-m3e-card-device-effects-scale, 1)
+        )
     )
     var(--md-sys-motion-spring-fast-effects, ease-out);
 }
@@ -291,17 +297,8 @@
   }
 }
 
-[data-ui-m3e="card"]:where(
-    [data-ui-m3e-motion="reduced"],
-    [data-ui-m3e-motion="reduced"] *
-  ):where(:not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)) {
-  --ui-m3e-card-motion-duration: 0s;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-ui-m3e="card"]:where(
-    :not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)
-  ) {
-    --ui-m3e-card-motion-duration: 0s;
+  [data-ui-m3e="card"] {
+    --ui-m3e-card-device-effects-scale: 0;
   }
 }

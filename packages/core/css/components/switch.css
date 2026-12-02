@@ -22,7 +22,7 @@
   initial-value: 0;
 }
 
-[data-ui-m3e="switch-wrapper"] {
+[data-ui-m3e="switch-wrapper"]:where(:not([hidden])) {
   display: contents;
 }
 
@@ -105,6 +105,7 @@
   --ui-m3e-switch-track-outline: var(--ui-m3e-switch-unselected-outline);
   --ui-m3e-switch-thumb-fill: var(--ui-m3e-switch-unselected-thumb);
   --ui-m3e-switch-thumb-color: var(--ui-m3e-switch-unselected-icon);
+  --ui-m3e-switch-state-opacity: 0;
   --ui-m3e-switch-motion-duration: var(
     --ui-m3e-motion-duration-fast-spatial,
     var(--md-sys-motion-spring-fast-spatial-duration, 0s)
@@ -156,6 +157,9 @@
   [data-ui-m3e="switch"]:where(
     :hover:not(:disabled, [data-disabled], [data-readonly])
   ) {
+    --ui-m3e-switch-state-opacity: var(
+      --md-sys-state-hover-state-layer-opacity
+    );
     --ui-m3e-switch-unselected-track: var(
       --md-switch-unselected-hover-track-color,
       var(--md-sys-color-surface-container-highest)
@@ -199,6 +203,7 @@
 [data-ui-m3e="switch"]:where(
   :focus-visible:not(:disabled, [data-disabled], [data-readonly])
 ) {
+  --ui-m3e-switch-state-opacity: var(--md-sys-state-focus-state-layer-opacity);
   --ui-m3e-switch-unselected-track: var(
     --md-switch-unselected-focus-track-color,
     var(--md-sys-color-surface-container-highest)
@@ -233,6 +238,9 @@
     :active:not([data-ui-m3e-switch-press-motion]),
     [data-ui-m3e-pressed]
   ):where(:not(:disabled, [data-disabled], [data-readonly])) {
+  --ui-m3e-switch-state-opacity: var(
+    --md-sys-state-pressed-state-layer-opacity
+  );
   --ui-m3e-switch-press: var(--ui-m3e-switch-press-progress, 1);
   --ui-m3e-switch-unselected-track: var(
     --md-switch-unselected-pressed-track-color,
@@ -451,9 +459,30 @@
   );
   place-items: center;
   position: absolute;
+  z-index: 0;
   transition:
     background-color var(--ui-m3e-switch-fade),
     color var(--ui-m3e-switch-fade);
+}
+
+[data-ui-m3e="switch-thumb"]::before {
+  background: var(--md-sys-color-on-surface);
+  block-size: var(
+    --md-switch-state-layer-size,
+    var(--ui-m3e-ref-switch-state-layer-size)
+  );
+  border-radius: var(
+    --md-switch-state-layer-shape,
+    var(--md-sys-shape-corner-full)
+  );
+  content: "";
+  inline-size: var(
+    --md-switch-state-layer-size,
+    var(--ui-m3e-ref-switch-state-layer-size)
+  );
+  opacity: var(--ui-m3e-switch-state-opacity);
+  position: absolute;
+  z-index: -1;
 }
 
 [data-ui-m3e="switch"]:where(:not([data-ui-m3e-switch-press-motion]))
@@ -503,11 +532,20 @@
   display: none;
 }
 
+[data-ui-m3e="switch"]:where(
+    [data-ui-m3e-motion="reduced"],
+    [data-ui-m3e-motion="reduced"] *
+  ):where(:not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)) {
+  --ui-m3e-switch-motion-duration: 0s;
+  --ui-m3e-switch-fade: 0s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-ui-m3e="switch"]:where(
     :not([data-ui-m3e-motion="full"], [data-ui-m3e-motion="full"] *)
   ) {
     --ui-m3e-switch-motion-duration: 0s;
+    --ui-m3e-switch-fade: 0s;
   }
 }
 

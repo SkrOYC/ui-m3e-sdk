@@ -33,10 +33,16 @@ export const cardMarkup = ({
   disabled,
   variant,
 }: CardProps): MarkupElement => {
+  const normalizedAttributes = Object.fromEntries(
+    Object.entries(attributes ?? {}).map(([name, value]) => [
+      name.toLowerCase(),
+      value,
+    ])
+  );
   const instance = cardBehavior({
     clickable,
     disabled,
-    id: attributes?.id ?? "",
+    id: normalizedAttributes.id ?? "",
     variant,
   });
   try {
@@ -51,7 +57,7 @@ export const cardMarkup = ({
       },
       children: [
         {
-          attributes: { ...attributes, ...partAttributes },
+          attributes: { ...normalizedAttributes, ...partAttributes },
           children,
           tag: clickable === true ? "button" : "div",
         },

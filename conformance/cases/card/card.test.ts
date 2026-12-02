@@ -16,8 +16,24 @@
 
 import { expect, test } from "@playwright/test";
 
+import { renderCard } from "../../../packages/web/src/card/server.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { approvalReason, label, variants } from "./shared.js";
+
+test("Card Web server normalizes attributes and keeps component state authoritative", async ({
+  page,
+}) => {
+  const markup = renderCard({
+    attributes: { DISABLED: "", TYPE: "submit" },
+    children: ["Details"],
+    clickable: true,
+    disabled: false,
+  });
+  await page.setContent(markup);
+  const button = page.locator("button");
+  await expect(button).toHaveAttribute("type", "button");
+  await expect(button).toBeEnabled();
+});
 
 for (const framework of frameworks) {
   test(`Card ${framework} renders the Material variants and settles to its server markup`, async ({
@@ -26,6 +42,16 @@ for (const framework of frameworks) {
     const response = await page.goto(`/cases/card/${framework}`);
     expect(response?.ok()).toBe(true);
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    if (framework === "web") {
+      const host = page.locator("ui-m3e-card").first();
+      await host.evaluate((element) => {
+        element.setAttribute("hidden", "");
+      });
+      await expect(host.locator('[data-ui-m3e="card"]')).toBeHidden();
+      await host.evaluate((element) => {
+        element.removeAttribute("hidden");
+      });
+    }
     await Promise.all(
       variants.map(async (variant) => {
         const card = page.locator(`[data-static="${variant}"]`);
@@ -77,6 +103,20 @@ for (const framework of frameworks) {
     await expect(output).toHaveText("mouse");
     await expect(unavailable).toBeDisabled();
 
+    const probes = await Promise.all(
+      ["Unavailable card", "filled"].map(
+        async (name) =>
+          await page.evaluate(
+            async (value) => await window.cardFixture.probe(value),
+            name
+          )
+      )
+    );
+    for (const result of probes) {
+      expect(result.ok).toBe(false);
+      expect(result.actions).not.toContain("activate");
+    }
+
     const denied = await page.evaluate(
       async () => await window.cardFixture.agent(false)
     );
@@ -86,6 +126,14 @@ for (const framework of frameworks) {
       ok: false,
     });
     await expect(output).toHaveAttribute("data-count", "2");
+    await page.evaluate(() => {
+      window.cardFixture.setVeto(true);
+    });
+    await page.evaluate(async () => await window.cardFixture.agent(true));
+    await expect(output).toHaveAttribute("data-count", "2");
+    await page.evaluate(() => {
+      window.cardFixture.setVeto(false);
+    });
     const accepted = await page.evaluate(
       async () => await window.cardFixture.agent(true)
     );
@@ -96,5 +144,37 @@ for (const framework of frameworks) {
     });
     await expect(output).toHaveAttribute("data-count", "3");
     await expect(output).toHaveText("agent");
+  });
+
+  test(`Card ${framework} provides reduced motion feedback`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/cases/card/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    await page.getByRole("button", { name: label }).hover();
+    expect(
+      await page.evaluate(async () => await window.cardFixture.reducedMotion())
+    ).toMatchObject({ pass: true });
+    const durations = await page
+      .getByRole("button", { name: label })
+      .evaluate((control) => {
+        const region = document.documentElement;
+        region.style.setProperty(
+          "--md-sys-motion-spring-fast-effects-duration",
+          "1s"
+        );
+        region.dataset.uiM3eMotion = "full";
+        const full = getComputedStyle(control).transitionDuration;
+        region.dataset.uiM3eMotion = "reduced";
+        const reduced = getComputedStyle(control).transitionDuration;
+        return { full, reduced };
+      });
+    expect(durations).toEqual({ full: "1s", reduced: "0s" });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(page.getByRole("button", { name: label })).toHaveCSS(
+      "transition-duration",
+      "0s"
+    );
   });
 }

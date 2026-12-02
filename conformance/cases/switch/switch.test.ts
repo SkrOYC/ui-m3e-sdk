@@ -16,10 +16,32 @@
 
 import { expect, test } from "@playwright/test";
 
+import { renderSwitch } from "../../../packages/web/src/switch/server.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { densities } from "./shared.js";
 
 const marker = (name: string): string => `[data-ui-m3e="${name}"]`;
+
+test("Switch Web server normalizes attributes and keeps component state authoritative", async ({
+  page,
+}) => {
+  const markup = renderSwitch({
+    attributes: {
+      "ARIA-CHECKED": "true",
+      DISABLED: "",
+      ROLE: "button",
+      TYPE: "submit",
+    },
+    defaultChecked: false,
+    disabled: false,
+  });
+  await page.setContent(markup);
+  const button = page.locator("button");
+  await expect(button).toHaveAttribute("role", "switch");
+  await expect(button).toHaveAttribute("aria-checked", "false");
+  await expect(button).toHaveAttribute("type", "button");
+  await expect(button).toBeEnabled();
+});
 
 for (const framework of frameworks) {
   test(`Switch ${framework} submits and resets with icons and a full hit target at each density`, async ({
@@ -28,6 +50,16 @@ for (const framework of frameworks) {
     const response = await page.goto(`/cases/switch/${framework}`);
     expect(response?.ok()).toBe(true);
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    if (framework === "web") {
+      const host = page.locator("ui-m3e-switch").first();
+      await host.evaluate((element) => {
+        element.setAttribute("hidden", "");
+      });
+      await expect(host.locator(marker("switch"))).toBeHidden();
+      await host.evaluate((element) => {
+        element.removeAttribute("hidden");
+      });
+    }
     const normalDensity = page.locator('[data-ui-m3e-density="0"]');
     const notifications = normalDensity.getByRole("switch", {
       name: "Notifications",
@@ -77,6 +109,16 @@ for (const framework of frameworks) {
       )
     ).toMatchObject({ pass: true });
 
+    const toggled = await page.evaluate(
+      async () => await window.switchFixture.act("toggle")
+    );
+    expect(toggled.ok).toBe(true);
+    await expect(notifications).toHaveAttribute("aria-checked", "true");
+    const set = await page.evaluate(
+      async () => await window.switchFixture.act("setChecked", [false])
+    );
+    expect(set.ok).toBe(true);
+    await expect(notifications).toHaveAttribute("aria-checked", "false");
     await notifications.press("Space");
     await expect(notifications).toHaveAttribute("aria-checked", "true");
     await wifi.click();
@@ -109,6 +151,31 @@ for (const framework of frameworks) {
       )
     );
   });
+
+  if (framework === "react") {
+    test("Switch React renders optional icons independently", async ({
+      page,
+    }) => {
+      await page.goto("/cases/switch/react");
+      await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+      const unselected = page.getByRole("switch", {
+        name: "Only unselected icon",
+      });
+      const selected = page.getByRole("switch", { name: "Only selected icon" });
+      await expect(
+        unselected.locator(marker("switch-unselected-icon"))
+      ).toHaveCount(1);
+      await expect(
+        unselected.locator(marker("switch-selected-icon"))
+      ).toHaveCount(0);
+      await expect(
+        selected.locator(marker("switch-unselected-icon"))
+      ).toHaveCount(0);
+      await expect(
+        selected.locator(marker("switch-selected-icon"))
+      ).toHaveCount(1);
+    });
+  }
 
   test(`Switch ${framework} retains press velocity on release and moves both parts`, async ({
     page,
@@ -169,11 +236,75 @@ for (const framework of frameworks) {
     );
   });
 
+  test(`Switch ${framework} displays the thumb state layer`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/switch/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const control = page.getByRole("switch", { name: "Notifications" }).first();
+    await control.hover();
+    const layer = await control
+      .locator(marker("switch-thumb"))
+      .evaluate((thumb) => {
+        const style = getComputedStyle(thumb, "::before");
+        return {
+          width: style.width,
+          height: style.height,
+          opacity: style.opacity,
+        };
+      });
+    expect(layer.width).toBe("40px");
+    expect(layer.height).toBe("40px");
+    expect(Number(layer.opacity)).toBeGreaterThan(0);
+  });
+
   test(`Switch ${framework} settles to its server parts and mirrors placement in RTL`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/cases/switch/${framework}?dir=rtl`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    expect(
+      await page.evaluate(
+        async () => await window.switchFixture.reducedMotion()
+      )
+    ).toMatchObject({ pass: true });
+    const durations = await page
+      .getByRole("switch", { name: "Notifications" })
+      .first()
+      .evaluate((control) => {
+        const region = document.documentElement;
+        region.style.setProperty(
+          "--md-sys-motion-spring-fast-effects-duration",
+          "1s"
+        );
+        const track = control.querySelector<HTMLElement>(
+          '[data-ui-m3e="switch-track"]'
+        );
+        if (track === null) {
+          throw new Error("Missing switch track.");
+        }
+        region.dataset.uiM3eMotion = "full";
+        const full = getComputedStyle(track).transitionDuration;
+        region.dataset.uiM3eMotion = "reduced";
+        const reduced = getComputedStyle(track).transitionDuration;
+        return { full, reduced };
+      });
+    expect(durations.full).toContain("1s");
+    expect(durations.reduced.split(", ").every((value) => value === "0s")).toBe(
+      true
+    );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const explicitReduced = await page
+      .getByRole("switch", { name: "Notifications" })
+      .first()
+      .locator(marker("switch-track"))
+      .evaluate((track) => getComputedStyle(track).transitionDuration);
+    expect(explicitReduced.split(", ").every((value) => value === "0s")).toBe(
+      true
+    );
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
     expect(
       await page.evaluate(() => window.switchFixture.equivalence())

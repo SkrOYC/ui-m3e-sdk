@@ -16,24 +16,31 @@
 
 import {
   checkAccessibility,
+  checkReducedMotion,
   checkServerEquivalence,
 } from "@ui-m3e-sdk/testing";
 import { createAgent } from "@ui-sdk/web/agent";
 import { hydrate, tick } from "svelte";
 
 import Fixture from "./fixture.svelte";
-import { activate, label } from "./shared.js";
+import { activate, label, setVeto, vetoState } from "./shared.js";
 
 declare global {
   interface Window {
     cardFixture: {
       readonly accessibility: typeof checkAccessibility;
+      readonly reducedMotion: () => ReturnType<typeof checkReducedMotion>;
       readonly agent: (approved: boolean) => Promise<{
         readonly actions: readonly string[];
         readonly confirmation: string | undefined;
         readonly ok: boolean;
       }>;
       readonly equivalence: () => ReturnType<typeof checkServerEquivalence>;
+      readonly setVeto: typeof setVeto;
+      readonly probe: (label: string) => Promise<{
+        readonly actions: readonly string[];
+        readonly ok: boolean;
+      }>;
     };
   }
 }
@@ -53,6 +60,10 @@ if (framework === "react") {
   for (const card of cards) {
     card.addEventListener("activate", (event) => {
       if (!(event instanceof CustomEvent)) {
+        return;
+      }
+      if (vetoState.veto) {
+        event.preventDefault();
         return;
       }
       const detail: unknown = event.detail;
@@ -85,6 +96,37 @@ const agent = createAgent({
 
 window.cardFixture = {
   accessibility: checkAccessibility,
+  reducedMotion: async () => {
+    const control = target.querySelector<HTMLButtonElement>(
+      '[data-clickable="true"]:not(:disabled)'
+    );
+    if (control === null) {
+      throw new Error("Missing clickable Card.");
+    }
+    const result = await checkReducedMotion({
+      root: control,
+      activate: () => {
+        control.dispatchEvent(
+          new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 })
+        );
+      },
+      hasFeedback: () => Object.hasOwn(control.dataset, "uiM3ePressed"),
+      maximumFadeMs: 200,
+    });
+    control.dispatchEvent(
+      new PointerEvent("pointerup", { bubbles: true, pointerId: 1 })
+    );
+    return result;
+  },
+  setVeto,
+  probe: async (name) => {
+    const actions =
+      agent.snapshot().find((entry) => entry.label === name)?.actions ?? [];
+    const result = await agent.act({
+      steps: [{ action: "activate", ref: name }],
+    });
+    return { actions, ok: result.ok };
+  },
   agent: async (allow) => {
     approved = allow;
     confirmation = undefined;

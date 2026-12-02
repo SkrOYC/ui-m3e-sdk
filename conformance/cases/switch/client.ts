@@ -16,9 +16,11 @@
 
 import {
   checkAccessibility,
+  checkReducedMotion,
   checkServerEquivalence,
   checkTouchTargets,
 } from "@ui-m3e-sdk/testing";
+import { createAgent } from "@ui-sdk/web/agent";
 import { hydrate, tick } from "svelte";
 
 import Fixture from "./fixture.svelte";
@@ -27,7 +29,12 @@ import { formId } from "./shared.js";
 declare global {
   interface Window {
     switchFixture: {
+      readonly act: (
+        action: "toggle" | "setChecked",
+        args?: boolean[]
+      ) => ReturnType<ReturnType<typeof createAgent>["act"]>;
       readonly accessibility: typeof checkAccessibility;
+      readonly reducedMotion: () => ReturnType<typeof checkReducedMotion>;
       readonly equivalence: () => ReturnType<typeof checkServerEquivalence>;
       readonly touchTargets: () => ReturnType<typeof checkTouchTargets>;
     };
@@ -60,8 +67,34 @@ form.addEventListener("submit", (event) => {
   output.textContent = JSON.stringify([...new FormData(form)]);
 });
 
+const agent = createAgent();
 window.switchFixture = {
+  act: async (action, args) => {
+    const ref = agent
+      .snapshot()
+      .find((entry) => entry.label === "Notifications")?.ref;
+    if (ref === undefined) {
+      throw new Error("Missing Notifications agent entry.");
+    }
+    return await agent.act({ steps: [{ action, args, ref }] });
+  },
   accessibility: checkAccessibility,
+  reducedMotion: async () => {
+    const control = target.querySelector<HTMLButtonElement>(
+      '[aria-label="Notifications"]'
+    );
+    if (control === null) {
+      throw new Error("Missing Notifications switch.");
+    }
+    return await checkReducedMotion({
+      root: control,
+      activate: () => {
+        control.click();
+      },
+      hasFeedback: () => control.getAttribute("aria-checked") === "true",
+      maximumFadeMs: 200,
+    });
+  },
   equivalence: () => checkServerEquivalence(serverMarkup, target),
   touchTargets: () =>
     checkTouchTargets(

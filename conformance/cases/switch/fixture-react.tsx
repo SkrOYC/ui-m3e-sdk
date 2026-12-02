@@ -48,6 +48,12 @@ export const Fixture = ({ onReady }: Props): React.JSX.Element => {
         <button type="submit">Save settings</button>
         <button type="reset">Reset settings</button>
       </form>
+      <Switch
+        aria-label="Only unselected icon"
+        icons="both"
+        unselectedIcon="×"
+      />
+      <Switch aria-label="Only selected icon" icons="both" selectedIcon="✓" />
       <output id="switch-result" />
     </>
   );

@@ -14,29 +14,122 @@
  * limitations under the License.
  */
 
-import { createParts, wrappedButton, wrappedChild } from "@ui-sdk/web";
+import { createParts, wrappedButton } from "@ui-sdk/web";
 
 import { navigationPrimitive } from "../../../core/src/behaviors/navigation/navigation.js";
 
 export { navigationMarkup, renderNavigation } from "./server.js";
 export type { NavigationProps } from "./server.js";
 
+const navigationTarget = (host: HTMLElement): HTMLElement => {
+  const existing = host.querySelector<HTMLElement>(":scope > nav");
+  if (existing !== null) {
+    return existing;
+  }
+  const nav = host.ownerDocument.createElement("nav");
+  for (const name of ["aria-label", "data-agent-confirm"]) {
+    const value = host.getAttribute(name);
+    if (value !== null) {
+      nav.setAttribute(name, value);
+      host.removeAttribute(name);
+    }
+  }
+  host.dataset.uiM3e = "navigation-wrapper";
+  host.dataset.uiM3eWrapper = "";
+  nav.append(...host.childNodes);
+  host.append(nav);
+  return nav;
+};
+
 const registerNavigation = (): void => {
   createParts(navigationPrimitive, {
     root: {
       tag: "ui-m3e-navigation",
-      target: wrappedChild("nav"),
+      target: navigationTarget,
+      options: (host) => {
+        if (
+          host.hasAttribute("value") ||
+          host.hasAttribute("default-value") ||
+          Object.hasOwn(host, "value") ||
+          Object.hasOwn(host, "defaultValue")
+        ) {
+          return {};
+        }
+        const value = host
+          .querySelector("ui-m3e-navigation-item")
+          ?.getAttribute("value");
+        return value === null || value === undefined
+          ? {}
+          : { defaultValue: value };
+      },
+      render: (host) => {
+        const target = navigationTarget(host);
+        const observer = new MutationObserver((records) => {
+          for (const record of records) {
+            for (const node of record.addedNodes) {
+              if (node !== target && node.parentNode === host) {
+                target.append(node);
+              }
+            }
+          }
+        });
+        observer.observe(host, { childList: true });
+        return () => {
+          observer.disconnect();
+        };
+      },
       display: "contents",
       api: ["setValue"],
     },
     item: {
       tag: "ui-m3e-navigation-item",
-      target: wrappedButton,
+      target: (host) => {
+        const existing = host.querySelector(":scope > button, :scope > a");
+        if (
+          existing !== null &&
+          existing.querySelector('[data-ui-m3e="navigation-label"]') !== null
+        ) {
+          return wrappedButton(host);
+        }
+        const button = existing ?? host.ownerDocument.createElement("button");
+        const content =
+          existing === null ? [...host.childNodes] : [...button.childNodes];
+        const indicator = host.ownerDocument.createElement("span");
+        indicator.dataset.uiM3e = "navigation-indicator";
+        indicator.setAttribute("aria-hidden", "true");
+        const icon = host.ownerDocument.createElement("span");
+        icon.dataset.uiM3e = "navigation-icon";
+        icon.setAttribute("aria-hidden", "true");
+        const symbol = host.getAttribute("icon");
+        if (symbol !== null) {
+          icon.dataset.uiM3eSymbol = symbol;
+        }
+        const label = host.ownerDocument.createElement("span");
+        label.dataset.uiM3e = "navigation-label";
+        if (content.length === 0) {
+          label.textContent = host.getAttribute("label") ?? "";
+        } else {
+          label.append(...content);
+        }
+        button.append(indicator, icon, label);
+        host.dataset.uiM3e = "navigation-item-wrapper";
+        host.dataset.uiM3eWrapper = "";
+        if (existing === null) {
+          host.append(button);
+        }
+        return wrappedButton(host);
+      },
       display: "contents",
     },
   });
 };
 
 if (typeof customElements !== "undefined") {
-  registerNavigation();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", registerNavigation, {
+      once: true,
+    });
+  } else {
+    registerNavigation();
+  }
 }

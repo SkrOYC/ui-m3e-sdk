@@ -21,9 +21,30 @@ import { loadingIndicatorPrimitive } from "../../../core/src/behaviors/loading-i
 export type { LoadingIndicatorProps } from "../../../core/src/behaviors/loading-indicator/loading-indicator.js";
 export { loadingIndicatorMarkup, renderLoadingIndicator } from "./server.js";
 
-if (typeof customElements !== "undefined") {
+const registerLoadingIndicator = (): void => {
   createParts(loadingIndicatorPrimitive, {
-    root: "ui-m3e-loading-indicator",
+    root: {
+      tag: "ui-m3e-loading-indicator",
+      render: (host) => {
+        if (
+          host.querySelector(":scope > ui-m3e-loading-indicator-shape") === null
+        ) {
+          host.append(
+            host.ownerDocument.createElement("ui-m3e-loading-indicator-shape")
+          );
+        }
+      },
+    },
     shape: "ui-m3e-loading-indicator-shape",
   });
+};
+
+if (typeof customElements !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", registerLoadingIndicator, {
+      once: true,
+    });
+  } else {
+    registerLoadingIndicator();
+  }
 }

@@ -319,6 +319,9 @@ importers:
       '@ui-m3e-sdk/svelte':
         specifier: workspace:*
         version: link:../packages/svelte
+      '@ui-m3e-sdk/symbols':
+        specifier: workspace:*
+        version: link:../packages/symbols
       '@ui-m3e-sdk/testing':
         specifier: workspace:*
         version: link:../packages/testing

@@ -19,6 +19,7 @@
     "@ui-m3e-sdk/core": "workspace:*",
     "@ui-m3e-sdk/react": "workspace:*",
     "@ui-m3e-sdk/svelte": "workspace:*",
+    "@ui-m3e-sdk/symbols": "workspace:*",
     "@ui-m3e-sdk/testing": "workspace:*",
     "@ui-m3e-sdk/web": "workspace:*",
     "@ui-sdk/core": "catalog:",

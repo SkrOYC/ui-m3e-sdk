@@ -1,3 +1,19 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 // oxlint-disable vitest/max-expects
 import { readFileSync } from "node:fs";
 
@@ -128,12 +144,10 @@ describe("authored base.css cascade", () => {
   });
 
   it("scopes motion and density wiring to the dimension's own attribute", () => {
-    const motionDefault = /--ui-m3e-motion-easing-default-spatial: var\(/u;
-    const motionRulePrelude = authoredCss.slice(
-      0,
-      authoredCss.search(motionDefault)
-    );
-    const motionSelector = motionRulePrelude.trimEnd().split("\n").at(-1) ?? "";
+    const motionSelector =
+      /^\s*(?<selector>[^\s{}@/][^\n{}]*)\s*\{[^{}]*--ui-m3e-motion-easing-default-spatial: var\(/mu.exec(
+        authoredCss
+      )?.groups?.selector ?? "";
 
     expect(motionSelector).toContain("[data-ui-m3e-motion]");
 
@@ -155,7 +169,9 @@ describe("authored base.css cascade", () => {
 
   it("imports the generated artifact before its authored rules", () => {
     expect(
-      authoredCss.startsWith('@import "./base.generated.css";')
+      authoredCss
+        .replace(/^(?:\s|\/\*[\s\S]*?\*\/)*/u, "")
+        .startsWith('@import "./base.generated.css";')
     ).toBeTruthy();
   });
 

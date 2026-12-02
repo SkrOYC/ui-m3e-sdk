@@ -17,7 +17,7 @@
 -->
 
 <script lang="ts" module>
-  import type { NavigationDestination, NavigationOptions } from "../../../core/src/behaviors/navigation/navigation.js";
+  import type { NavigationDestination, NavigationOptions } from "@ui-m3e-sdk/core/behaviors/navigation";
 
   export interface NavigationProps extends NavigationOptions {
     readonly destinations: readonly NavigationDestination[];
@@ -29,9 +29,9 @@
 <script lang="ts">
   import { createParts } from "@ui-sdk/svelte/primitive";
 
-  import { navigationPrimitive } from "../../../core/src/behaviors/navigation/navigation.js";
-  import { componentPartAttributes } from "../../../core/src/descriptions/adapter.js";
-  import { navigationDescription } from "../../../core/src/descriptions/navigation/description.js";
+  import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
+  import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+  import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
 
   const { Root, Item } = createParts(navigationPrimitive, { root: "nav", item: "button" });
   const indicator = componentPartAttributes(navigationDescription, "indicator");

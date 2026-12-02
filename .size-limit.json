@@ -1,27 +1,494 @@
 [
   {
     "name": "@ui-m3e-sdk/core",
-    "path": "packages/core/dist/index.js"
+    "path": "packages/core/dist/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
   },
   {
-    "name": "@ui-m3e-sdk/svelte",
-    "path": "packages/svelte/dist/index.js"
+    "name": "@ui-m3e-sdk/core/diagnostics",
+    "path": "packages/core/dist/diagnostics/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/theme",
+    "path": "packages/core/dist/theme/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/settings",
+    "path": "packages/core/dist/settings/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/blocks",
+    "path": "packages/core/dist/blocks/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions",
+    "path": "packages/core/dist/descriptions/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/behaviors",
+    "path": "packages/core/dist/behaviors/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/behaviors/card",
+    "path": "packages/core/dist/behaviors/card/behavior.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/behaviors/loading-indicator",
+    "path": "packages/core/dist/behaviors/loading-indicator/loading-indicator.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/behaviors/navigation",
+    "path": "packages/core/dist/behaviors/navigation/navigation.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/adapter",
+    "path": "packages/core/dist/descriptions/adapter.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/button",
+    "path": "packages/core/dist/descriptions/button/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/card",
+    "path": "packages/core/dist/descriptions/card/description.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/dialog",
+    "path": "packages/core/dist/descriptions/dialog/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/icon-button",
+    "path": "packages/core/dist/descriptions/icon-button/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/loading-indicator",
+    "path": "packages/core/dist/descriptions/loading-indicator/description.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/menu",
+    "path": "packages/core/dist/descriptions/menu/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/navigation",
+    "path": "packages/core/dist/descriptions/navigation/description.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/switch",
+    "path": "packages/core/dist/descriptions/switch/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/descriptions/text-field",
+    "path": "packages/core/dist/descriptions/text-field/index.js",
+    "ignore": ["@ui-sdk/core", "#report"]
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/index.css",
+    "path": [
+      "packages/core/css/index.css",
+      "packages/core/css/base.css",
+      "packages/core/css/base.generated.css",
+      "packages/core/css/components/button.css",
+      "packages/core/css/components/button-surface.css",
+      "packages/core/css/components/button.generated.css",
+      "packages/core/css/components/icon-button.css",
+      "packages/core/css/components/icon-button.generated.css",
+      "packages/core/css/components/switch.css",
+      "packages/core/css/components/switch.generated.css",
+      "packages/core/css/components/text-field.css",
+      "packages/core/css/components/text-field.generated.css",
+      "packages/core/css/components/card.css",
+      "packages/core/css/components/card.generated.css",
+      "packages/core/css/components/dialog.css",
+      "packages/core/css/components/dialog.generated.css",
+      "packages/core/css/components/menu.css",
+      "packages/core/css/components/menu.generated.css",
+      "packages/core/css/components/loading-indicator.css",
+      "packages/core/css/components/loading-indicator.generated.css",
+      "packages/core/css/components/navigation.css",
+      "packages/core/css/components/navigation.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/base.css",
+    "path": [
+      "packages/core/css/base.css",
+      "packages/core/css/base.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/button.css",
+    "path": [
+      "packages/core/css/components/button.css",
+      "packages/core/css/components/button-surface.css",
+      "packages/core/css/components/button.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/icon-button.css",
+    "path": [
+      "packages/core/css/components/icon-button.css",
+      "packages/core/css/components/button-surface.css",
+      "packages/core/css/components/icon-button.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/card.css",
+    "path": [
+      "packages/core/css/components/card.css",
+      "packages/core/css/components/card.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/dialog.css",
+    "path": [
+      "packages/core/css/components/dialog.css",
+      "packages/core/css/components/dialog.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/loading-indicator.css",
+    "path": [
+      "packages/core/css/components/loading-indicator.css",
+      "packages/core/css/components/loading-indicator.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/menu.css",
+    "path": [
+      "packages/core/css/components/menu.css",
+      "packages/core/css/components/menu.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/navigation.css",
+    "path": [
+      "packages/core/css/components/navigation.css",
+      "packages/core/css/components/navigation.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/switch.css",
+    "path": [
+      "packages/core/css/components/switch.css",
+      "packages/core/css/components/switch.generated.css"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/core/css/components/text-field.css",
+    "path": [
+      "packages/core/css/components/text-field.css",
+      "packages/core/css/components/text-field.generated.css"
+    ],
+    "rolldown": false
   },
   {
     "name": "@ui-m3e-sdk/react",
-    "path": "packages/react/dist/index.js"
+    "path": "packages/react/dist/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/button",
+    "path": "packages/react/dist/button/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/icon-button",
+    "path": "packages/react/dist/icon-button/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/card",
+    "path": "packages/react/dist/card/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/dialog",
+    "path": "packages/react/dist/dialog/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/loading-indicator",
+    "path": "packages/react/dist/loading-indicator/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/menu",
+    "path": "packages/react/dist/menu/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/navigation",
+    "path": "packages/react/dist/navigation/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/switch",
+    "path": "packages/react/dist/switch/index.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/react/text-field",
+    "path": "packages/react/dist/text-field/text-field.js",
+    "ignore": [
+      "@ui-m3e-sdk/core",
+      "@ui-sdk/core",
+      "@ui-sdk/react",
+      "react",
+      "react-dom"
+    ]
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte (Svelte source)",
+    "path": [
+      "packages/svelte/dist/**/*.js",
+      "packages/svelte/dist/**/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/button (Svelte source)",
+    "path": [
+      "packages/svelte/dist/button/index.js",
+      "packages/svelte/dist/button/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/icon-button (Svelte source)",
+    "path": [
+      "packages/svelte/dist/icon-button/index.js",
+      "packages/svelte/dist/icon-button/*.svelte",
+      "packages/svelte/dist/button/control.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/card (Svelte source)",
+    "path": [
+      "packages/svelte/dist/card/index.js",
+      "packages/svelte/dist/card/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/dialog (Svelte source)",
+    "path": [
+      "packages/svelte/dist/dialog/index.js",
+      "packages/svelte/dist/dialog/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/loading-indicator (Svelte source)",
+    "path": [
+      "packages/svelte/dist/loading-indicator/index.js",
+      "packages/svelte/dist/loading-indicator/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/menu (Svelte source)",
+    "path": [
+      "packages/svelte/dist/menu/index.js",
+      "packages/svelte/dist/menu/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/navigation (Svelte source)",
+    "path": [
+      "packages/svelte/dist/navigation/index.js",
+      "packages/svelte/dist/navigation/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/switch (Svelte source)",
+    "path": [
+      "packages/svelte/dist/switch/index.js",
+      "packages/svelte/dist/switch/*.svelte"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/svelte/text-field (Svelte source)",
+    "path": [
+      "packages/svelte/dist/text-field/index.js",
+      "packages/svelte/dist/text-field/*.svelte"
+    ],
+    "rolldown": false
   },
   {
     "name": "@ui-m3e-sdk/web",
-    "path": "packages/web/dist/index.js"
+    "path": "packages/web/dist/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/css/buttons.css",
+    "path": "packages/web/css/buttons.css",
+    "rolldown": false
+  },
+  {
+    "name": "@ui-m3e-sdk/web/server",
+    "path": "packages/web/dist/server/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/button",
+    "path": "packages/web/dist/button/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/icon-button",
+    "path": "packages/web/dist/icon-button/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/card",
+    "path": "packages/web/dist/card/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/dialog",
+    "path": "packages/web/dist/dialog/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/loading-indicator",
+    "path": "packages/web/dist/loading-indicator/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/menu",
+    "path": "packages/web/dist/menu/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/navigation",
+    "path": "packages/web/dist/navigation/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/switch",
+    "path": "packages/web/dist/switch/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
+  },
+  {
+    "name": "@ui-m3e-sdk/web/text-field",
+    "path": "packages/web/dist/text-field/index.js",
+    "ignore": ["@ui-m3e-sdk/core", "@ui-sdk/core", "@ui-sdk/web"]
   },
   {
     "name": "@ui-m3e-sdk/symbols",
-    "path": "packages/symbols/dist/**/*.js",
+    "path": [
+      "packages/symbols/dist/assets.js",
+      "packages/symbols/dist/build.js",
+      "packages/symbols/dist/codepoints.generated.js",
+      "packages/symbols/dist/codepoints.js",
+      "packages/symbols/dist/scan.js",
+      "packages/symbols/dist/index.js",
+      "packages/symbols/dist/vite.js",
+      "packages/symbols/dist/development.js"
+    ],
+    "rolldown": false
+  },
+  {
+    "name": "ui-m3e-symbols CLI",
+    "path": [
+      "packages/symbols/dist/assets.js",
+      "packages/symbols/dist/build.js",
+      "packages/symbols/dist/codepoints.generated.js",
+      "packages/symbols/dist/codepoints.js",
+      "packages/symbols/dist/scan.js",
+      "packages/symbols/dist/cli.js"
+    ],
     "rolldown": false
   },
   {
     "name": "@ui-m3e-sdk/testing",
-    "path": "packages/testing/dist/index.js"
+    "path": "packages/testing/dist/index.js",
+    "ignore": ["@ui-m3e-sdk/core"]
   }
 ]

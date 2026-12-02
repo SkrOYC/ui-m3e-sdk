@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { ButtonOptions } from "@ui-m3e-sdk/core/descriptions";
+  import type { ButtonOptions } from "@ui-m3e-sdk/core/descriptions/button";
   import type { Snippet } from "svelte";
 
   import type { ControlProps } from "./control-props.js";
@@ -12,12 +12,12 @@
 </script>
 
 <script lang="ts">
+  import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
   import {
     buttonDescription,
     buttonUsesToggle,
-    componentPartAttributes,
     reportTextToggle,
-  } from "@ui-m3e-sdk/core/descriptions";
+  } from "@ui-m3e-sdk/core/descriptions/button";
 
   import Control from "./control.svelte";
 

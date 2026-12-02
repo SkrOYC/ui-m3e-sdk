@@ -48,7 +48,63 @@
       "types": "./dist/descriptions/index.d.ts",
       "import": "./dist/descriptions/index.js"
     },
-    "./css/*": "./css/*"
+    "./css/*": "./css/*",
+    "./behaviors": {
+      "types": "./dist/behaviors/index.d.ts",
+      "import": "./dist/behaviors/index.js"
+    },
+    "./behaviors/card": {
+      "types": "./dist/behaviors/card/behavior.d.ts",
+      "import": "./dist/behaviors/card/behavior.js"
+    },
+    "./behaviors/loading-indicator": {
+      "types": "./dist/behaviors/loading-indicator/loading-indicator.d.ts",
+      "import": "./dist/behaviors/loading-indicator/loading-indicator.js"
+    },
+    "./behaviors/navigation": {
+      "types": "./dist/behaviors/navigation/navigation.d.ts",
+      "import": "./dist/behaviors/navigation/navigation.js"
+    },
+    "./descriptions/adapter": {
+      "types": "./dist/descriptions/adapter.d.ts",
+      "import": "./dist/descriptions/adapter.js"
+    },
+    "./descriptions/button": {
+      "types": "./dist/descriptions/button/index.d.ts",
+      "import": "./dist/descriptions/button/index.js"
+    },
+    "./descriptions/card": {
+      "types": "./dist/descriptions/card/description.d.ts",
+      "import": "./dist/descriptions/card/description.js"
+    },
+    "./descriptions/dialog": {
+      "types": "./dist/descriptions/dialog/index.d.ts",
+      "import": "./dist/descriptions/dialog/index.js"
+    },
+    "./descriptions/icon-button": {
+      "types": "./dist/descriptions/icon-button/index.d.ts",
+      "import": "./dist/descriptions/icon-button/index.js"
+    },
+    "./descriptions/loading-indicator": {
+      "types": "./dist/descriptions/loading-indicator/description.d.ts",
+      "import": "./dist/descriptions/loading-indicator/description.js"
+    },
+    "./descriptions/menu": {
+      "types": "./dist/descriptions/menu/index.d.ts",
+      "import": "./dist/descriptions/menu/index.js"
+    },
+    "./descriptions/navigation": {
+      "types": "./dist/descriptions/navigation/description.d.ts",
+      "import": "./dist/descriptions/navigation/description.js"
+    },
+    "./descriptions/switch": {
+      "types": "./dist/descriptions/switch/index.d.ts",
+      "import": "./dist/descriptions/switch/index.js"
+    },
+    "./descriptions/text-field": {
+      "types": "./dist/descriptions/text-field/index.d.ts",
+      "import": "./dist/descriptions/text-field/index.js"
+    }
   },
   "scripts": {
     "build": "tsdown",

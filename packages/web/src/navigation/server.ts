@@ -17,10 +17,11 @@
 import type {
   NavigationDestination,
   NavigationSelection,
-} from "../../../core/src/behaviors/navigation/navigation.js";
-import { navigationPrimitive } from "../../../core/src/behaviors/navigation/navigation.js";
-import { componentPartAttributes } from "../../../core/src/descriptions/adapter.js";
-import { navigationDescription } from "../../../core/src/descriptions/navigation/description.js";
+} from "@ui-m3e-sdk/core/behaviors/navigation";
+import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
+import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
+
 import { foundationPartAttributes } from "../server/foundation.js";
 import type { MarkupElement } from "../server/markup.js";
 import { renderMarkup } from "../server/markup.js";

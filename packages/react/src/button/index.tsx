@@ -1,12 +1,12 @@
 "use client";
 
+import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
 import {
   buttonDescription,
   buttonUsesToggle,
-  componentPartAttributes,
   reportTextToggle,
-} from "@ui-m3e-sdk/core/descriptions";
-import type { ButtonOptions } from "@ui-m3e-sdk/core/descriptions";
+} from "@ui-m3e-sdk/core/descriptions/button";
+import type { ButtonOptions } from "@ui-m3e-sdk/core/descriptions/button";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 

@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
+import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
 import { createParts, wrappedButton } from "@ui-sdk/web";
-
-import { navigationPrimitive } from "../../../core/src/behaviors/navigation/navigation.js";
 
 export { navigationMarkup, renderNavigation } from "./server.js";
 export type { NavigationProps } from "./server.js";

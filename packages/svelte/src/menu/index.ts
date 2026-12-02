@@ -21,4 +21,4 @@ export type {
   MenuIconPosition,
   MenuItemContent,
   MenuOptions,
-} from "../../../core/src/descriptions/menu/options.js";
+} from "@ui-m3e-sdk/core/descriptions/menu";

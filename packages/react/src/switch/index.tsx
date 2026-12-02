@@ -16,13 +16,14 @@
 
 "use client";
 
+import {
+  attachSwitchPress,
+  switchParts,
+} from "@ui-m3e-sdk/core/descriptions/switch";
+import type { SwitchOptions } from "@ui-m3e-sdk/core/descriptions/switch";
 import { Switch as FoundationSwitch, SwitchThumb } from "@ui-sdk/react/switch";
 import type { ComponentProps, ReactNode } from "react";
 import { useCallback } from "react";
-
-import { switchParts } from "../../../core/src/descriptions/switch/description.js";
-import type { SwitchOptions } from "../../../core/src/descriptions/switch/description.js";
-import { attachSwitchPress } from "../../../core/src/descriptions/switch/press-motion.js";
 
 export interface SwitchProps
   extends

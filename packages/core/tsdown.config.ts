@@ -11,6 +11,23 @@ const config: UserConfig = defineConfig({
     "settings/index": "src/settings/index.ts",
     "blocks/index": "src/blocks/index.ts",
     "descriptions/index": "src/descriptions/index.ts",
+    "behaviors/index": "src/behaviors/index.ts",
+    "behaviors/card/behavior": "src/behaviors/card/behavior.ts",
+    "behaviors/loading-indicator/loading-indicator":
+      "src/behaviors/loading-indicator/loading-indicator.ts",
+    "behaviors/navigation/navigation": "src/behaviors/navigation/navigation.ts",
+    "descriptions/adapter": "src/descriptions/adapter.ts",
+    "descriptions/button/index": "src/descriptions/button/index.ts",
+    "descriptions/card/description": "src/descriptions/card/description.ts",
+    "descriptions/dialog/index": "src/descriptions/dialog/index.ts",
+    "descriptions/icon-button/index": "src/descriptions/icon-button/index.ts",
+    "descriptions/loading-indicator/description":
+      "src/descriptions/loading-indicator/description.ts",
+    "descriptions/menu/index": "src/descriptions/menu/index.ts",
+    "descriptions/navigation/description":
+      "src/descriptions/navigation/description.ts",
+    "descriptions/switch/index": "src/descriptions/switch/index.ts",
+    "descriptions/text-field/index": "src/descriptions/text-field/index.ts",
   },
   format: "esm",
   platform: "neutral",

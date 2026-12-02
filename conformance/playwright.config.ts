@@ -58,7 +58,7 @@ export default defineConfig({
   reporter: [["list", { printSteps: true }]],
   testDir: ".",
   testMatch:
-    "**/conformance/{tests,cases,symbols}/**/*.@(spec|test).?(c|m)[jt]s?(x)",
+    "**/conformance/{tests,cases,mixed,symbols}/**/*.@(spec|test).?(c|m)[jt]s?(x)",
   use: {
     baseURL: origin,
     locale: "en-US",

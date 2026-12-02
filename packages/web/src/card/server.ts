@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-import { cardBehavior } from "../../../core/src/behaviors/card/behavior.js";
-import type { CardOptions } from "../../../core/src/descriptions/card/description.js";
+import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
+import type { CardOptions } from "@ui-m3e-sdk/core/descriptions/card";
+
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
 import type { MarkupElement, MarkupNode } from "../server/markup.js";

@@ -22,7 +22,7 @@
     MenuIconPosition,
     MenuItemContent,
     MenuOptions,
-  } from "../../../core/src/descriptions/menu/options.js";
+  } from "@ui-m3e-sdk/core/descriptions/menu";
 
   export interface MenuProps extends MenuOptions {
     readonly icon?: Snippet<[MenuItemContent, MenuIconPosition]>;
@@ -41,7 +41,7 @@
     MenuTrigger,
   } from "@ui-sdk/svelte/menu";
 
-  import { menuParts } from "../../../core/src/descriptions/menu/parts.js";
+  import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
 
   let {
     label,

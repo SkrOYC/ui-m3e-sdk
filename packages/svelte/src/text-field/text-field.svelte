@@ -22,7 +22,7 @@ limitations under the License.
   import type {
     TextFieldConfiguration,
     TextFieldType,
-  } from "../../../core/src/descriptions/text-field/presentation.js";
+  } from "@ui-m3e-sdk/core/descriptions/text-field";
 
   export interface TextFieldProps extends TextFieldConfiguration, Omit<
     HTMLInputAttributes,
@@ -38,8 +38,13 @@ limitations under the License.
   import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/svelte/field";
   import { Input } from "@ui-sdk/svelte/input";
 
-  import { textFieldPart, textFieldRootAttributes } from "../../../core/src/descriptions/text-field/description.js";
-  import { formatTextFieldCount, textFieldDescriptionReferences, watchTextFieldLocale } from "../../../core/src/descriptions/text-field/presentation.js";
+  import {
+    formatTextFieldCount,
+    textFieldDescriptionReferences,
+    textFieldPart,
+    textFieldRootAttributes,
+    watchTextFieldLocale,
+  } from "@ui-m3e-sdk/core/descriptions/text-field";
 
   let {
     defaultValue,

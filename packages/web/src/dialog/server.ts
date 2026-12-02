@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
+import type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
+import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
 import { dialog } from "@ui-sdk/core/dialog";
 
-import type { DialogOptions } from "../../../core/src/descriptions/dialog/options.js";
-import { dialogParts } from "../../../core/src/descriptions/dialog/parts.js";
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
 import type { MarkupElement } from "../server/markup.js";

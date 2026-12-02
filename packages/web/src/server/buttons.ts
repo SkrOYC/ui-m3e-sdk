@@ -1,13 +1,11 @@
+import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
 import {
   buttonDescription,
   buttonUsesToggle,
-  componentPartAttributes,
-  iconButtonDescription,
-} from "@ui-m3e-sdk/core/descriptions";
-import type {
-  ButtonOptions,
-  IconButtonOptions,
-} from "@ui-m3e-sdk/core/descriptions";
+} from "@ui-m3e-sdk/core/descriptions/button";
+import type { ButtonOptions } from "@ui-m3e-sdk/core/descriptions/button";
+import { iconButtonDescription } from "@ui-m3e-sdk/core/descriptions/icon-button";
+import type { IconButtonOptions } from "@ui-m3e-sdk/core/descriptions/icon-button";
 import { uiM3eAttributePrefix } from "@ui-m3e-sdk/core/diagnostics";
 import { button } from "@ui-sdk/core/button";
 import { toggle } from "@ui-sdk/core/toggle";

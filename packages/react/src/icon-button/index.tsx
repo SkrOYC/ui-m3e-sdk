@@ -1,11 +1,11 @@
 "use client";
 
+import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
 import {
-  componentPartAttributes,
   iconButtonDescription,
   reportUnnamedIconButton,
-} from "@ui-m3e-sdk/core/descriptions";
-import type { IconButtonOptions } from "@ui-m3e-sdk/core/descriptions";
+} from "@ui-m3e-sdk/core/descriptions/icon-button";
+import type { IconButtonOptions } from "@ui-m3e-sdk/core/descriptions/icon-button";
 import type { ReactNode } from "react";
 
 import { Control } from "../button/control.js";

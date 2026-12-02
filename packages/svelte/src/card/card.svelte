@@ -19,7 +19,7 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
 
-  import type { CardBehaviorOptions } from "../../../core/src/behaviors/card/behavior.js";
+  import type { CardBehaviorOptions } from "@ui-m3e-sdk/core/behaviors/card";
 
   export interface CardProps extends CardBehaviorOptions, HTMLAttributes<HTMLElement> {
     readonly children: Snippet;
@@ -29,7 +29,7 @@
 <script lang="ts">
   import { createParts } from "@ui-sdk/svelte/primitive";
 
-  import { cardBehavior } from "../../../core/src/behaviors/card/behavior.js";
+  import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 
   const { Root: CardRoot } = createParts(cardBehavior, { root: "div" });
   let { children, clickable, id, ...attributes }: CardProps = $props();

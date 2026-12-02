@@ -1,4 +1,4 @@
-import { reportUnnamedIconButton } from "@ui-m3e-sdk/core/descriptions";
+import { reportUnnamedIconButton } from "@ui-m3e-sdk/core/descriptions/icon-button";
 
 import { ButtonControl, defineControl } from "../button/control.js";
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* Generated from pinned Compose Menu.kt and comp-tokens.json. */
+/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */
 
 [data-ui-m3e="menu-content"] {
   --ui-m3e-menu-min-width: 112px;
@@ -24,6 +24,7 @@
   --ui-m3e-menu-row-height: 48px;
   --ui-m3e-menu-icon-gap: 8px;
   --ui-m3e-menu-viewport-margin: 8px;
+  --ui-m3e-menu-foundation-gap: 4px;
   --ui-m3e-menu-icon-size: 24px;
   --ui-m3e-menu-divider-thickness: 1px;
   --ui-m3e-menu-disabled-opacity: 0.38;

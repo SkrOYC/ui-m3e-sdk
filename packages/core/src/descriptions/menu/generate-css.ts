@@ -26,6 +26,22 @@ const root = new URL("../../../../../", import.meta.url);
 const styles = new URL("packages/core/css/components/", root);
 const output = new URL("menu.generated.css", styles);
 const stylesheet = await readFile(new URL("menu.css", styles), "utf-8");
+const foundation: unknown = JSON.parse(
+  await readFile(
+    new URL("packages/core/node_modules/@ui-sdk/core/package.json", root),
+    "utf-8"
+  )
+);
+if (
+  typeof foundation !== "object" ||
+  foundation === null ||
+  !("version" in foundation) ||
+  foundation.version !== "0.1.0-beta.17"
+) {
+  throw new Error(
+    "Recheck the Foundation Menu placement gap for this version."
+  );
+}
 const response = await fetch(source);
 if (!response.ok) {
   throw new Error(`Unable to read ${source} (${response.status}).`);
@@ -92,6 +108,8 @@ const declarations = dimensions.map(([name, pattern]) => {
   }
   return `  --ui-m3e-menu-${name}: ${dimension}px;`;
 });
+// Foundation beta.17's default Menu gap is measured at 4 CSS px.
+declarations.push("  --ui-m3e-menu-foundation-gap: 4px;");
 for (const [name, key, unit] of numericTokens) {
   const token = tokens.find(
     (entry) => record(entry) && entry.customProperty === key
@@ -110,7 +128,7 @@ for (const [name, key, unit] of numericTokens) {
 }
 
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
-const generated = `${notice}/* Generated from pinned Compose Menu.kt and comp-tokens.json. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n`;
+const generated = `${notice}/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n`;
 
 if (process.argv.includes("--check")) {
   if ((await readFile(output, "utf-8")) !== generated) {

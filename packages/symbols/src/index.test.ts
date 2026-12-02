@@ -26,7 +26,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { convert } from "fontverter";
 import {
@@ -41,7 +41,8 @@ import { parse } from "opentype.js";
 import { build, createServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { materialSymbols, scanSymbolNames } from "./index.js";
+import { scanSymbolNames } from "./index.js";
+import type { materialSymbols as MaterialSymbols } from "./index.js";
 
 const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const names = [
@@ -110,6 +111,7 @@ describe("symbols package", () => {
   let app: string;
   let cli: string;
   let bundle: string;
+  let materialSymbols: typeof MaterialSymbols;
 
   beforeAll(async () => {
     scratch = await mkdtemp(path.join(tmpdir(), "ui-m3e-symbols-"));
@@ -135,6 +137,13 @@ describe("symbols package", () => {
     execFileSync("pnpm", ["exec", "tsdown", "--out-dir", tool], {
       cwd: packageRoot,
     });
+    // The generated entry has the same public exports as the typed source entry.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    const builtEntry = (await import(
+      // @vite-ignore
+      pathToFileURL(path.join(tool, "index.js")).href
+    )) as typeof import("./index.js");
+    ({ materialSymbols } = builtEntry);
     execFileSync(process.execPath, [
       path.join(tool, "cli.js"),
       "--root",
@@ -244,7 +253,7 @@ describe("symbols package", () => {
     }
   });
 
-  it("serves a small development subset for a name requested after start-up", async () => {
+  it("serves the injected development module and its diagnostics dependency", async () => {
     const server = await createServer({
       configFile: false,
       base: "/app/",
@@ -260,6 +269,43 @@ describe("symbols package", () => {
       await expect(htmlResponse.text()).resolves.toContain(
         "/app/@id/__x00__virtual:ui-m3e-symbols-dev"
       );
+      const devResponse = await fetch(
+        new URL("@id/__x00__virtual:ui-m3e-symbols-dev", url)
+      );
+      expect(devResponse.status).toBe(200);
+      const devModule = await devResponse.text();
+      expect(devModule).toContain(
+        'observeDevelopmentSymbols("/app/__ui-m3e-symbols/")'
+      );
+      const diagnosticsPath =
+        /import\s*\{\s*reportDiagnostic\s*\}\s*from\s*["'](?<path>[^"']+)["']/u.exec(
+          devModule
+        )?.groups?.path;
+      if (diagnosticsPath === undefined) {
+        throw new Error("Development module did not import diagnostics");
+      }
+      const diagnosticsResponse = await fetch(new URL(diagnosticsPath, url));
+      expect(diagnosticsResponse.status).toBe(200);
+      await expect(diagnosticsResponse.text()).resolves.toContain(
+        "reportDiagnostic"
+      );
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("serves a small development subset for a name requested after start-up", async () => {
+    const server = await createServer({
+      configFile: false,
+      base: "/app/",
+      root: app,
+      logLevel: "silent",
+      server: { host: "127.0.0.1", port: 0 },
+      plugins: [materialSymbols()],
+    });
+    try {
+      await server.listen();
+      const url = server.resolvedUrls?.local[0] ?? "";
       const name = "alarm";
       const cssResponse = await fetch(
         new URL(`__ui-m3e-symbols/${name}.css`, url)

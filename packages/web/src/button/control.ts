@@ -4,6 +4,7 @@ import "@ui-sdk/web/toggle";
 import type { ToggleEvents, UiToggleElement } from "@ui-sdk/web/toggle";
 
 import { fillButton } from "./fill.js";
+import { preparedAttribute } from "./prepared.js";
 
 export abstract class ButtonControl extends HTMLElement {
   static readonly observedAttributes: readonly string[] = [
@@ -191,7 +192,11 @@ export abstract class ButtonControl extends HTMLElement {
       }
     }
     for (const name of ["disabled", "focusable-when-disabled"]) {
-      if (this.hasAttribute(name) || this.#pendingOptions.has(name)) {
+      if (
+        this.hasAttribute(preparedAttribute) ||
+        this.hasAttribute(name) ||
+        this.#pendingOptions.has(name)
+      ) {
         const value = this.getAttribute(name);
         if (value === null || value === "false") {
           foundation.removeAttribute(name);

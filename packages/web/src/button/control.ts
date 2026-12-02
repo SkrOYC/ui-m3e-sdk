@@ -177,12 +177,19 @@ export abstract class ButtonControl extends HTMLElement {
     this.#foundation = foundation;
     this.#control = control;
     const requestedType = this.getAttribute("type");
-    this.#controlType ??=
-      requestedType === "submit" ||
-      requestedType === "reset" ||
-      requestedType === "button"
-        ? requestedType
-        : control.type;
+    if (this.#controlType === undefined) {
+      if (foundation.localName === "ui-toggle") {
+        this.#controlType = "button";
+      } else if (
+        requestedType === "submit" ||
+        requestedType === "reset" ||
+        requestedType === "button"
+      ) {
+        this.#controlType = requestedType;
+      } else {
+        this.#controlType = control.type;
+      }
+    }
     for (const name of ["disabled", "focusable-when-disabled"]) {
       if (this.hasAttribute(name) || this.#pendingOptions.has(name)) {
         const value = this.getAttribute(name);
@@ -190,6 +197,11 @@ export abstract class ButtonControl extends HTMLElement {
           foundation.removeAttribute(name);
         } else {
           foundation.setAttribute(name, value);
+        }
+      } else if (foundation.hasAttribute(name)) {
+        const value = foundation.getAttribute(name);
+        if (value !== null && value !== "false") {
+          this.setAttribute(name, value);
         }
       }
     }

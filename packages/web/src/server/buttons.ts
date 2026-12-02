@@ -169,6 +169,9 @@ export const buttonMarkup = (props: ButtonProps): MarkupElement => {
     attributes: {
       [uiM3eAttributePrefix]: "button-wrapper",
       "data-ui-m3e-wrapper": "",
+      disabled: props.disabled === true ? "" : undefined,
+      "focusable-when-disabled":
+        props.focusableWhenDisabled === true ? "" : undefined,
       pressed:
         usesToggle && props.pressed !== undefined
           ? String(props.pressed)
@@ -195,6 +198,9 @@ export const iconButtonMarkup = (props: IconButtonProps): MarkupElement => ({
   attributes: {
     [uiM3eAttributePrefix]: "icon-button-wrapper",
     "data-ui-m3e-wrapper": "",
+    disabled: props.disabled === true ? "" : undefined,
+    "focusable-when-disabled":
+      props.focusableWhenDisabled === true ? "" : undefined,
     pressed:
       props.toggle === true && props.pressed !== undefined
         ? String(props.pressed)

@@ -23,11 +23,12 @@ import { authoredDescription, fixtureFields } from "./fields.js";
 import { TextFields } from "./fixture.js";
 import SvelteTextFields from "./fixture.svelte";
 
-const webTextFields = (ssrStates: boolean): string =>
+const webTextFields = (ssrStates: boolean, locale?: string): string =>
   fixtureFields(ssrStates)
     .map((field) =>
       renderTextField({
         ...field,
+        locale,
         leadingIcon: [
           { attributes: { "data-ui-m3e-symbol": "person" }, tag: "span" },
         ],
@@ -47,18 +48,19 @@ export const renderFixture = (
     return undefined;
   }
   const ssrStates = params.get("probe") === "ssr-states";
+  const locale = params.get("probe") === "server-locale" ? "ar-EG" : undefined;
   let markup: string;
   switch (framework) {
     case "react": {
-      markup = renderToString(createElement(TextFields, { ssrStates }));
+      markup = renderToString(createElement(TextFields, { locale, ssrStates }));
       break;
     }
     case "svelte": {
-      markup = render(SvelteTextFields, { props: { ssrStates } }).body;
+      markup = render(SvelteTextFields, { props: { locale, ssrStates } }).body;
       break;
     }
     case "web": {
-      markup = webTextFields(ssrStates);
+      markup = webTextFields(ssrStates, locale);
       break;
     }
     default: {
@@ -109,7 +111,7 @@ export const renderFixture = (
 <body>
   <main>
     <form aria-label="Profile">
-      <div id="fields" data-framework="${framework}"${ssrStates ? " data-ssr-states" : ""}>${markup}</div>${
+      <div id="fields" data-framework="${framework}"${ssrStates ? " data-ssr-states" : ""}${locale ? ` data-locale="${locale}"` : ""}>${markup}</div>${
         ssrStates && framework !== "web"
           ? `
       <p id="${authoredDescription.id}">${authoredDescription.text}</p>`

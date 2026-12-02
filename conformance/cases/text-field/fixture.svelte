@@ -19,11 +19,11 @@ limitations under the License.
 
   import { frameworkFixtureFields } from "./fields.js";
 
-  let { ssrStates = false }: { readonly ssrStates?: boolean } = $props();
+  let { locale, ssrStates = false }: { readonly locale?: string; readonly ssrStates?: boolean } = $props();
 </script>
 
 {#each frameworkFixtureFields(ssrStates) as field ("id" in field ? field.id : field.label)}
-  <TextField {...field}>
+  <TextField {...field} {locale}>
     {#snippet leadingIcon()}<span data-ui-m3e-symbol="person"></span>{/snippet}
     {#snippet trailingIcon()}<span data-ui-m3e-symbol="info"></span>{/snippet}
   </TextField>

@@ -109,6 +109,45 @@ const expectAuthoredReferences = async (page: Page): Promise<void> => {
 };
 
 for (const framework of frameworks) {
+  test(`Text Field ${framework} preserves the explicitly selected server locale on activation`, async ({
+    browser,
+    page,
+  }, testInfo) => {
+    const { baseURL, locale, timezoneId, viewport } = testInfo.project.use;
+    const beforeContext = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+      locale,
+      timezoneId,
+      viewport,
+    });
+    try {
+      const before = await beforeContext.newPage();
+      const localeQuery = "?probe=server-locale";
+      await Promise.all([
+        before.goto(`/cases/text-field/${framework}${localeQuery}`),
+        openFamily(page, textField, framework, localeQuery),
+      ]);
+      const count = '[data-ui-m3e="text-field-count"]';
+      await expect(before.locator(count).first()).toHaveText("٣ / ١٬٢٠٠");
+      await expect(page.locator(count).first()).toHaveText("٣ / ١٬٢٠٠");
+      const markup = await before.locator(textField.ready).innerHTML();
+      const result = await page
+        .locator(textField.ready)
+        .evaluate(async (element, serverMarkup) => {
+          const { serverEquivalence } =
+            await import("./family-parity-client.js");
+          return serverEquivalence(serverMarkup, element);
+        }, markup);
+      expect(result.failures, result.name).toEqual([]);
+      expect(await page.locator("main").ariaSnapshot()).toBe(
+        await before.locator("main").ariaSnapshot()
+      );
+    } finally {
+      await beforeContext.close();
+    }
+  });
+
   test(`Text Field ${framework} preserves initial invalid and undescribed SSR states`, async ({
     browser,
     page,

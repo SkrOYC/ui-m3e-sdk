@@ -21,9 +21,11 @@ import { frameworkFixtureFields } from "./fields.js";
 
 export const TextFields = ({
   onReady,
+  locale,
   ssrStates = false,
 }: {
   readonly onReady?: () => void;
+  readonly locale?: string;
   readonly ssrStates?: boolean;
 }): React.JSX.Element => {
   useEffect(() => {
@@ -35,6 +37,7 @@ export const TextFields = ({
       {frameworkFixtureFields(ssrStates).map((field) => (
         <TextField
           {...field}
+          locale={locale}
           key={"id" in field ? field.id : field.label}
           leadingIcon={<span data-ui-m3e-symbol="person" />}
           trailingIcon={<span data-ui-m3e-symbol="info" />}

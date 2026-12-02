@@ -41,6 +41,7 @@ const ready = (): void => {
 
 const { framework } = root.dataset;
 const ssrStates = Object.hasOwn(root.dataset, "ssrStates");
+const { locale } = root.dataset;
 if (framework === undefined) {
   throw new TypeError("Missing text field framework.");
 }
@@ -48,7 +49,7 @@ switch (framework) {
   case "react": {
     hydrateRoot(
       root,
-      createElement(TextFields, { onReady: ready, ssrStates }),
+      createElement(TextFields, { locale, onReady: ready, ssrStates }),
       {
         onRecoverableError: (error) => {
           throw error;
@@ -58,7 +59,7 @@ switch (framework) {
     break;
   }
   case "svelte": {
-    hydrate(SvelteTextFields, { props: { ssrStates }, target: root });
+    hydrate(SvelteTextFields, { props: { locale, ssrStates }, target: root });
     await tick();
     ready();
     break;

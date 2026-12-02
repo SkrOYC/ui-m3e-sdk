@@ -124,6 +124,23 @@ export const registerCommonGates = (family: FamilyCase): void => {
         await page.locator(open).click();
         const popup = page.locator(ariaRoot);
         await expect(popup).toBeVisible();
+        await expect(popup).toHaveCSS("opacity", "1");
+        await expect(popup).not.toHaveAttribute("data-starting-style");
+        await expect(popup).not.toHaveAttribute("data-ending-style");
+        if (name === "dialog") {
+          const backdrop = page.locator(marker("dialog-backdrop"));
+          await expect(backdrop).toBeVisible();
+          await expect(backdrop).not.toHaveAttribute("data-starting-style");
+          await expect(backdrop).not.toHaveAttribute("data-ending-style");
+          await expect
+            .poll(
+              async () =>
+                await page
+                  .locator(open)
+                  .evaluate((trigger) => trigger.closest("[inert]") !== null)
+            )
+            .toBe(true);
+        }
         tree = `${closedTree}\n\n${await popup.ariaSnapshot()}`;
       }
       const partSnapshot = await page.evaluate(

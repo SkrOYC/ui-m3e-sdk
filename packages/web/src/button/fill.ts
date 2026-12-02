@@ -35,6 +35,7 @@ export const fillButton = (host: HTMLElement, iconOnly: boolean): void => {
     "focusable-when-disabled",
     "type",
     "data-ui-m3e",
+    "data-ui-m3e-wrapper",
   ]);
   const attributes = Object.fromEntries(
     [...host.attributes]
@@ -46,8 +47,12 @@ export const fillButton = (host: HTMLElement, iconOnly: boolean): void => {
     defaultPressed: host.hasAttribute("default-pressed")
       ? host.getAttribute("default-pressed") !== "false"
       : undefined,
-    disabled: host.hasAttribute("disabled"),
-    focusableWhenDisabled: host.hasAttribute("focusable-when-disabled"),
+    disabled:
+      host.hasAttribute("disabled") &&
+      host.getAttribute("disabled") !== "false",
+    focusableWhenDisabled:
+      host.hasAttribute("focusable-when-disabled") &&
+      host.getAttribute("focusable-when-disabled") !== "false",
     pressed: host.hasAttribute("pressed")
       ? host.getAttribute("pressed") !== "false"
       : undefined,

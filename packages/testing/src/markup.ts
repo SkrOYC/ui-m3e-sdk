@@ -156,7 +156,7 @@ export const captureParity = (
       .filter(
         (part) =>
           part.matches("[data-slot]") ||
-          getComputedStyle(part).display !== "contents"
+          part.matches(":not([data-ui-m3e-wrapper])")
       )
       .map((part) => ({
         attributes: attributes(part),

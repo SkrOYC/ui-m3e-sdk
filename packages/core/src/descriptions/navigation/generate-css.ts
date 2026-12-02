@@ -17,10 +17,16 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
+import { widthRanges } from "../../settings/width.ts";
+
 const repository = new URL("../../../../../", import.meta.url);
 const componentCss = new URL("packages/core/css/components/", repository);
 const stylesheet = readFileSync(
   new URL("navigation.css", componentCss),
+  "utf-8"
+);
+const responsive = readFileSync(
+  new URL("responsive.css", import.meta.url),
   "utf-8"
 );
 const output = new URL("navigation.generated.css", componentCss);
@@ -42,7 +48,7 @@ const fallbackPattern =
   /--md-(?<token>navigation-(?:bar|rail)-[a-z0-9-]+),\s+var\(--ui-m3e-\k<token>\)/gu;
 const remaining = new Set(
   Array.from(
-    stylesheet.matchAll(fallbackPattern),
+    responsive.matchAll(fallbackPattern),
     (match) => `--ui-m3e-${match.groups?.token ?? ""}`
   )
 );
@@ -87,7 +93,20 @@ if (
   );
 }
 const notice = stylesheet.slice(0, noticeEnd);
-const generated = `${notice}/* Generated from reference/values/generated/comp-tokens.json. */\n\n[data-ui-m3e="navigation"] {\n${declarations.join("\n")}\n}\n`;
+const rules = responsive.slice(
+  responsive.indexOf('[data-ui-m3e="navigation"]')
+);
+const resolvedRules = rules.replaceAll(
+  /@media \(width-range: (?<name>medium|expanded)\)/gu,
+  (_match, name: string) => {
+    const range = widthRanges.find((entry) => entry.name === name);
+    if (range === undefined) {
+      throw new TypeError(`Missing width range: ${name}.`);
+    }
+    return `@media (min-width: ${range.minWidth}px)`;
+  }
+);
+const generated = `${notice}/* Generated from component tokens, Navigation rules, and widthRanges. */\n\n[data-ui-m3e="navigation"] {\n${declarations.join("\n")}\n}\n\n${resolvedRules}`;
 
 if (process.argv.includes("--check")) {
   if (readFileSync(output, "utf-8") !== generated) {

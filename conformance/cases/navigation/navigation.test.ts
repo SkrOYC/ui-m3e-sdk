@@ -20,6 +20,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { widthRangeForWidth, widthRanges } from "@ui-m3e-sdk/core/settings";
+import { PNG } from "pngjs";
 
 import { navigationDescription } from "../../../packages/core/src/descriptions/navigation/description.js";
 import { frameworks } from "../../fixtures/shared.js";
@@ -165,6 +166,59 @@ for (const framework of frameworks) {
       expect(allowed.ok).toBe(true);
       await expect(saved).toHaveAttribute("aria-current", "page");
       await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    }
+  });
+
+  test(`${framework} renders stadium indicators and respects shape overrides`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/navigation/${framework}`);
+    const nav = navigationAt(page);
+    await expect(page.locator("[data-navigation-fixture]")).toHaveAttribute(
+      "data-ready",
+      ""
+    );
+    const home = nav.getByRole("button", { name: "Home" });
+    const indicator = home.locator('[data-ui-m3e="navigation-indicator"]');
+
+    for (const width of [samples[0], medium, expanded]) {
+      await page.setViewportSize({ height: 800, width });
+      const image = PNG.sync.read(await indicator.screenshot());
+      const point = (x: number, y: number): number[] => {
+        const offset = (y * image.width + x) * 4;
+        return [...image.data.subarray(offset, offset + 3)];
+      };
+      const { height } = image;
+      expect(
+        point(Math.round(height * 0.31), Math.round(height * 0.1))
+      ).toEqual(point(Math.round(height * 0.31), Math.round(height * 0.5)));
+      await home.hover();
+      await expect(indicator).toHaveCSS(
+        "border-top-left-radius",
+        await indicator.evaluate(
+          (element) => getComputedStyle(element, "::before").borderTopLeftRadius
+        )
+      );
+
+      await nav.evaluate((element) => {
+        element.style.setProperty(
+          "--md-navigation-bar-item-active-indicator-shape",
+          "6px"
+        );
+        element.style.setProperty(
+          "--md-navigation-rail-baseline-item-active-indicator-shape",
+          "6px"
+        );
+      });
+      await expect(indicator).toHaveCSS("border-top-left-radius", "6px");
+      await nav.evaluate((element) => {
+        element.style.removeProperty(
+          "--md-navigation-bar-item-active-indicator-shape"
+        );
+        element.style.removeProperty(
+          "--md-navigation-rail-baseline-item-active-indicator-shape"
+        );
+      });
     }
   });
 

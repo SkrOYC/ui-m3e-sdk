@@ -32,6 +32,7 @@ import {
 } from "../../../core/src/descriptions/text-field/description.js";
 import {
   formatTextFieldCount,
+  textFieldDescriptionReferences,
   watchTextFieldLocale,
 } from "../../../core/src/descriptions/text-field/presentation.js";
 import type {
@@ -95,9 +96,7 @@ export const TextField = ({
       render={(props, state) => (
         <div
           {...props}
-          data-required={
-            required === true || state.required ? "" : undefined
-          }
+          data-required={required === true || state.required ? "" : undefined}
         />
       )}
     >
@@ -129,6 +128,16 @@ export const TextField = ({
           }}
           placeholder={placeholder === "" ? " " : placeholder}
           required={required}
+          render={(props) => (
+            <input
+              {...props}
+              aria-describedby={textFieldDescriptionReferences(
+                props["aria-describedby"],
+                attributes["aria-describedby"],
+                supportingText
+              )}
+            />
+          )}
           type={type}
           value={value}
         />
@@ -177,7 +186,19 @@ export const TextField = ({
             {supportingText}
           </FieldDescription>
         )}
-        <FieldError {...textFieldPart("error-text")}>{errorText}</FieldError>
+        <FieldError
+          {...textFieldPart("error-text")}
+          render={(props, state) => (
+            <div
+              {...props}
+              data-required={
+                required === true || state.required ? "" : undefined
+              }
+            />
+          )}
+        >
+          {errorText}
+        </FieldError>
         {showCharacterCount === true && (
           <span {...textFieldPart("count")}>
             {formatTextFieldCount(

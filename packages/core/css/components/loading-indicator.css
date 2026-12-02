@@ -1,0 +1,141 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "./loading-indicator.generated.css";
+
+[data-ui-m3e="loading-indicator"] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(
+    --md-loading-indicator-container-width,
+    var(--ui-m3e-loading-indicator-container-width)
+  );
+  block-size: var(
+    --md-loading-indicator-container-height,
+    var(--ui-m3e-loading-indicator-container-height)
+  );
+  vertical-align: middle;
+  --ui-m3e-loading-indicator-color: var(
+    --md-loading-indicator-active-indicator-color,
+    var(--md-sys-color-primary)
+  );
+}
+
+[data-ui-m3e="loading-indicator"]:where([data-ui-m3e-contained="true"]) {
+  border-radius: var(
+    --md-loading-indicator-container-shape,
+    var(--md-sys-shape-corner-full)
+  );
+  background-color: var(
+    --md-loading-indicator-contained-container-color,
+    var(--md-sys-color-primary-container)
+  );
+  --ui-m3e-loading-indicator-color: var(
+    --md-loading-indicator-contained-active-color,
+    var(--md-sys-color-on-primary-container)
+  );
+}
+
+[data-ui-m3e="loading-indicator-shape"] {
+  display: block;
+  inline-size: var(
+    --md-loading-indicator-active-size,
+    var(--ui-m3e-loading-indicator-active-size)
+  );
+  block-size: var(
+    --md-loading-indicator-active-size,
+    var(--ui-m3e-loading-indicator-active-size)
+  );
+  background-color: var(--ui-m3e-loading-indicator-color);
+  animation: var(--ui-m3e-loading-indicator-still-animation, none);
+  clip-path: var(--ui-m3e-loading-indicator-resting-shape);
+}
+
+[data-ui-m3e="loading-indicator"]:where([data-ui-m3e-progress="determinate"])
+  > [data-ui-m3e="loading-indicator-shape"] {
+  clip-path: var(
+    --ui-m3e-loading-indicator-still-shape,
+    var(--ui-m3e-loading-indicator-progress-shape)
+  );
+  transform: var(
+    --ui-m3e-loading-indicator-still-transform,
+    rotate(
+      calc(
+        var(--ui-m3e-loading-indicator-progress-angle) *
+          var(--ui-m3e-loading-indicator-turn-direction)
+      )
+    )
+  );
+}
+
+[data-ui-m3e="loading-indicator"]:where([data-ui-m3e-progress="indeterminate"])
+  > [data-ui-m3e="loading-indicator-shape"] {
+  animation: var(
+    --ui-m3e-loading-indicator-still-animation,
+    ui-m3e-loading-indicator-morph
+      var(--ui-m3e-loading-indicator-morph-duration) linear infinite,
+    ui-m3e-loading-indicator-turn var(--ui-m3e-loading-indicator-turn-duration)
+      linear infinite,
+    ui-m3e-loading-indicator-revolve
+      var(--ui-m3e-loading-indicator-revolution-duration) linear infinite
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-m3e="loading-indicator-shape"] {
+    --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
+      var(--md-sys-motion-spring-fast-effects-duration) ease-out;
+    --ui-m3e-loading-indicator-still-shape: var(
+      --ui-m3e-loading-indicator-resting-shape
+    );
+    --ui-m3e-loading-indicator-still-transform: none;
+  }
+}
+
+@scope ([data-ui-m3e-motion="reduced"]) to ([data-ui-m3e-motion]) {
+  [data-ui-m3e="loading-indicator-shape"] {
+    --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
+      var(--md-sys-motion-spring-fast-effects-duration) ease-out;
+    --ui-m3e-loading-indicator-still-shape: var(
+      --ui-m3e-loading-indicator-resting-shape
+    );
+    --ui-m3e-loading-indicator-still-transform: none;
+  }
+}
+
+@scope ([data-ui-m3e-motion="full"]) to ([data-ui-m3e-motion]) {
+  [data-ui-m3e="loading-indicator-shape"] {
+    --ui-m3e-loading-indicator-still-animation: initial;
+    --ui-m3e-loading-indicator-still-shape: initial;
+    --ui-m3e-loading-indicator-still-transform: initial;
+  }
+}
+
+[data-ui-m3e="loading-indicator"]:where([hidden]),
+[data-ui-m3e="loading-indicator-shape"]:where([hidden]) {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  [data-ui-m3e="loading-indicator"]:where([data-ui-m3e-contained="true"]) {
+    outline: thin solid CanvasText;
+  }
+
+  [data-ui-m3e="loading-indicator-shape"] {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

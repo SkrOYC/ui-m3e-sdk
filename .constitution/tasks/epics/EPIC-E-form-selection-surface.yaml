@@ -75,7 +75,10 @@ tickets:
       evidence: "Both variants pass the in-page Release Gate checks in all three frameworks; form submission, reset, and validation participate as native form controls; label, supporting and error text, required mark, character count in the propagated locale, and icons match the Material Reference values at every Density Level."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/text-field.generated.css]
+        justification: Derive family-local numeric CSS fallbacks from the pinned Material Reference while preserving Theme overrides and the authored stylesheet rules.
   - id: MEW-E002
     title: "Switch across the three Launch Frameworks"
     type: Feature

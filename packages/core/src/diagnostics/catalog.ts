@@ -3,6 +3,8 @@ import { compatibleFoundationRange } from "./foundation-version.js";
 export type DiagnosticSeverity = "error" | "warning" | "info";
 
 export type DiagnosticId =
+  | "button.text-toggle"
+  | "icon-button.missing-accessible-name"
   | "foundation-library.duplicate-copy"
   | "foundation-library.version-mismatch"
   | "library-core.duplicate-copy";
@@ -33,6 +35,20 @@ export interface DiagnosticReport {
 }
 
 export const diagnosticsCatalog: readonly DiagnosticCatalogEntry[] = [
+  {
+    id: "button.text-toggle",
+    severity: "warning",
+    summary: "The text Button variant is an action button.",
+    remediation:
+      "Use the filled, elevated, tonal, or outlined variant for a toggle.",
+  },
+  {
+    id: "icon-button.missing-accessible-name",
+    severity: "warning",
+    summary: "Icon Button needs an accessible name.",
+    remediation:
+      "Provide an aria-label or reference visible text with aria-labelledby.",
+  },
   {
     id: "library-core.duplicate-copy",
     severity: "error",

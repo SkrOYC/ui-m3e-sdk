@@ -59,13 +59,13 @@ export interface PressTarget {
   readonly removeAttribute: (name: string) => void;
   readonly addEventListener: (
     type: string,
-    listener: (event: never) => void,
-    options?: unknown
+    listener: (event: object) => void,
+    options?: AddEventListenerOptions
   ) => void;
   readonly removeEventListener: (
     type: string,
-    listener: (event: never) => void,
-    options?: unknown
+    listener: (event: object) => void,
+    options?: AddEventListenerOptions
   ) => void;
   readonly getBoundingClientRect?: () => RippleBounds;
 }
@@ -123,6 +123,27 @@ export interface PressBinding {
   readonly release: () => void;
   readonly unbind: () => void;
 }
+
+const pressEvent = (event: object): PressEventLike => ({
+  button:
+    "button" in event && typeof event.button === "number"
+      ? event.button
+      : undefined,
+  clientX:
+    "clientX" in event && typeof event.clientX === "number"
+      ? event.clientX
+      : undefined,
+  clientY:
+    "clientY" in event && typeof event.clientY === "number"
+      ? event.clientY
+      : undefined,
+  key: "key" in event && typeof event.key === "string" ? event.key : undefined,
+  pointerId:
+    "pointerId" in event && typeof event.pointerId === "number"
+      ? event.pointerId
+      : undefined,
+  repeat: "repeat" in event && event.repeat === true,
+});
 
 const isActivationKey = (key: string | undefined): boolean =>
   key === " " || key === "Spacebar" || key === "Enter";
@@ -186,7 +207,8 @@ export const bindPress = (
     options.onPressChange?.(pressed);
   };
 
-  const pointerDown = (event: PressEventLike): void => {
+  const pointerDown = (input: object): void => {
+    const event = pressEvent(input);
     if ((event.button ?? 0) !== 0) {
       return;
     }
@@ -195,14 +217,16 @@ export const bindPress = (
     ripple(event, "pointer");
     update();
   };
-  const pointerEnd = (event: PressEventLike): void => {
+  const pointerEnd = (input: object): void => {
+    const event = pressEvent(input);
     if (!active.delete(pointerKey(event))) {
       return;
     }
 
     update();
   };
-  const keyDown = (event: PressEventLike): void => {
+  const keyDown = (input: object): void => {
+    const event = pressEvent(input);
     if (!isActivationKey(event.key) || event.repeat === true) {
       return;
     }
@@ -212,7 +236,8 @@ export const bindPress = (
     ripple(event, "keyboard");
     update();
   };
-  const keyUp = (event: PressEventLike): void => {
+  const keyUp = (input: object): void => {
+    const event = pressEvent(input);
     if (event.key === undefined || !keyboardKeys.delete(event.key)) {
       return;
     }
@@ -231,7 +256,7 @@ export const bindPress = (
     update();
   };
 
-  const listeners: [string, (event: never) => void][] = [
+  const listeners: [string, (event: object) => void][] = [
     ["pointerdown", pointerDown],
     ["pointerup", pointerEnd],
     ["pointercancel", pointerEnd],
@@ -260,7 +285,7 @@ export const bindPress = (
     },
     unbind: () => {
       for (const [type, listener] of listeners) {
-        target.removeEventListener(type, listener, { passive: true });
+        target.removeEventListener(type, listener);
       }
 
       cancel();

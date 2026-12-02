@@ -1,0 +1,11 @@
+@import "./button-surface.css";
+@import "./button.generated.css";
+
+[data-ui-m3e="button"] {
+  letter-spacing: var(--ui-m3e-button-tracking, normal);
+  text-align: center;
+}
+
+[data-ui-m3e="button-label"] {
+  overflow-wrap: anywhere;
+}

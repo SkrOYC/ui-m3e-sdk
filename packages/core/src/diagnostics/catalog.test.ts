@@ -25,7 +25,7 @@ describe("diagnostics catalog", () => {
   it("resolves every entry to a severity and actionable message", () => {
     silenceConsole();
 
-    expect(diagnosticsCatalog).toHaveLength(3);
+    expect(diagnosticsCatalog).toHaveLength(5);
 
     for (const entry of diagnosticsCatalog) {
       expect(lookupDiagnostic(entry.id)).toBe(entry);
@@ -41,6 +41,8 @@ describe("diagnostics catalog", () => {
 
   it("seeds the copy and version reports this milestone owns", () => {
     expect(diagnosticsCatalog.map((entry) => entry.id)).toStrictEqual([
+      "button.text-toggle",
+      "icon-button.missing-accessible-name",
       "library-core.duplicate-copy",
       "foundation-library.duplicate-copy",
       "foundation-library.version-mismatch",

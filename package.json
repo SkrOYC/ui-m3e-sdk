@@ -8,7 +8,7 @@
     "conformance:oldest": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/conformance conformance:oldest",
     "format:check": "oxfmt --check",
     "intake": "node tools/intake/intake.ts generate",
-    "intake:check": "node tools/intake/intake.ts check",
+    "intake:check": "node tools/intake/intake.ts check && node tools/intake/generate-buttons-css.ts --check",
     "lint": "pnpm --filter @ui-m3e-sdk/conformance... build && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
     "test": "pnpm --filter @ui-m3e-sdk/web... build && vitest run",

@@ -131,7 +131,14 @@ tickets:
       evidence: "Every variant, size, and toggle state renders through the Svelte adapter matching the Material Reference values; the press morph and spring run on scripted presses of every input type while pointer presses before script load still show pressed appearance; the Icon Button accepts a custom icon, keeps a 48px touch area, and the diagnostic fires when no accessible name is provided."
     flows: [one-design-language, adopt-gradually, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/button-surface.css, packages/core/css/components/button.generated.css, packages/core/css/components/icon-button.generated.css, packages/core/css/index.css, tools/intake/generate-buttons-css.ts, package.json]
+        justification: Share marked state rules, derive pinned Material values and detect drift through the existing intake gate.
+      - files: [packages/core/src/blocks/press.ts, packages/core/src/blocks/interaction-press.test.ts, packages/core/src/descriptions/index.ts, packages/core/src/diagnostics/catalog.ts, packages/core/src/diagnostics/catalog.test.ts]
+        justification: Bind press motion to the native control, expose shared behavior and report the described diagnostics.
+      - files: [packages/svelte/package.json, pnpm-lock.yaml]
+        justification: Expose both pilot families as Svelte package subpaths and lock the fixture dependency.
   - id: MEW-C004
     title: "Button and Icon Button in React and Web, parity fixture"
     type: Feature

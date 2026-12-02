@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 
 class FakeTarget {
   public readonly attributes = new Map<string, string>();
-  private readonly listeners = new Map<string, (event: never) => void>();
+  private readonly listeners = new Map<string, (event: object) => void>();
 
   public setAttribute(name: string, value: string): void {
     this.attributes.set(name, value);
@@ -24,7 +24,7 @@ class FakeTarget {
 
   public addEventListener(
     type: string,
-    listener: (event: never) => void
+    listener: (event: object) => void
   ): void {
     this.listeners.set(type, listener);
   }
@@ -34,8 +34,7 @@ class FakeTarget {
   }
 
   public dispatch(type: string, event: object): void {
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    this.listeners.get(type)?.(event as never);
+    this.listeners.get(type)?.(event);
   }
 
   public getBoundingClientRect(): {

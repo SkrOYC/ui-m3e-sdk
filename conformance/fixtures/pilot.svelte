@@ -1,0 +1,67 @@
+<script lang="ts">
+  import { buttonDescription, iconButtonDescription } from "@ui-m3e-sdk/core/descriptions";
+  import { Button } from "@ui-m3e-sdk/svelte/button";
+  import { IconButton } from "@ui-m3e-sdk/svelte/icon-button";
+
+  let { broken = false }: { broken?: boolean } = $props();
+
+  const sizes = buttonDescription.options[1].values;
+  const buttonVariants = buttonDescription.options[0].values;
+  const iconVariants = iconButtonDescription.options[0].values;
+  const toggleVariants = buttonVariants.filter((variant) => variant !== "text");
+
+  let actions = $state(0);
+  let iconActions = $state(0);
+  let toggleSource = $state("");
+</script>
+
+{#snippet glyph()}
+  <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
+    <path d="M11 3h2v8h8v2h-8v8h-2v-8H3v-2h8z" />
+  </svg>
+{/snippet}
+
+<section aria-label="Pilot controls">
+  <Button id="primary-action" data-count={actions} onclick={() => { actions += 1; }}>
+    Compose
+  </Button>
+  <Button id="primary-toggle" toggle onPressedChange={(_, details) => { toggleSource = details.source; }} data-source={toggleSource}>
+    Keep draft
+  </Button>
+  <IconButton id="primary-icon" variant="filled" size="x-small" width="narrow" icon={glyph} aria-label="Add draft" data-count={iconActions} onclick={() => { iconActions += 1; }} />
+  <span id="icon-label">Follow topic</span>
+  <IconButton id="primary-icon-toggle" toggle icon={glyph} aria-labelledby="icon-label" />
+  <Button id="icon-and-label" leadingIcon={glyph} trailingIcon={glyph}>Publish draft</Button>
+  <Button id="disabled-action" disabled>Publishing unavailable</Button>
+  <Button id="focusable-disabled-action" disabled focusableWhenDisabled>Retry unavailable</Button>
+  <Button id="hidden-action" hidden>Hidden action</Button>
+  <div data-agent-confirm="Pin the draft">
+    <IconButton id="confirmed-icon" variant="tonal" toggle icon={glyph} aria-label="Pin draft" />
+  </div>
+  {#if broken}
+    <IconButton id="unnamed-icon" icon={glyph} />
+    <Button variant="text" toggle>Text toggle request</Button>
+  {/if}
+</section>
+
+<section aria-label="Button scales and variants">
+  {#each sizes as size (size)}
+    <div class="pilot-row">
+      {#each buttonVariants as variant (variant)}
+        <Button id="button-{variant}-{size}" {variant} {size}>{variant} {size}</Button>
+      {/each}
+    </div>
+    <div class="pilot-row">
+      {#each toggleVariants as variant (variant)}
+        <Button id="toggle-{variant}-{size}-off" toggle {variant} {size}>{variant} {size} unselected</Button>
+        <Button id="toggle-{variant}-{size}-on" toggle defaultPressed {variant} {size}>{variant} {size} selected</Button>
+      {/each}
+    </div>
+    <div class="pilot-row">
+      {#each iconVariants as variant (variant)}
+        <IconButton id="icon-{variant}-{size}" {variant} {size} aria-label="{variant} {size} icon" icon={glyph} />
+        <IconButton id="icon-toggle-{variant}-{size}" toggle defaultPressed {variant} {size} aria-label="{variant} {size} selected icon" icon={glyph} />
+      {/each}
+    </div>
+  {/each}
+</section>

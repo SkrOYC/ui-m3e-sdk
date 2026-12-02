@@ -64,6 +64,24 @@ const { action, icon } = controls;
 
 const bridge = createAgent();
 
+const waitForPressedChange = async (control: Element): Promise<void> => {
+  if (control.getAttribute("aria-pressed") !== "false") {
+    return;
+  }
+  // The framework may commit the rendered state after the agent action returns.
+  // oxlint-disable-next-line promise/avoid-new
+  await new Promise<void>((resolve) => {
+    const finish = (): void => {
+      observer.disconnect();
+      clearTimeout(timeout);
+      resolve();
+    };
+    const observer = new MutationObserver(finish);
+    const timeout = setTimeout(finish, 1000);
+    observer.observe(control, { attributeFilter: ["aria-pressed"] });
+  });
+};
+
 window.buttonPilot = {
   accessibility: checkAccessibility,
   equivalence: (serverMarkup, root = target) =>
@@ -92,7 +110,16 @@ window.buttonPilot = {
       after: "true",
       args: [true],
       before: "false",
-      bridge,
+      bridge: {
+        snapshot: () => bridge.snapshot(),
+        act: async (request) => {
+          const result = await bridge.act(request);
+          if (result.ok && controls.toggle !== null) {
+            await waitForPressedChange(controls.toggle);
+          }
+          return result;
+        },
+      },
       label: "Keep draft",
       observe: () => controls.toggle?.getAttribute("aria-pressed"),
       state: { key: "pressed", value: false },

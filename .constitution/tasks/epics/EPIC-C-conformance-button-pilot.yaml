@@ -103,7 +103,10 @@ tickets:
       evidence: "Each listed check is invocable in-page through the public testing surface and reports a named pass or fail; the harness drives the fixture pages in all three engines and the oldest Chromium; a deliberately broken fixture fails the gate it violates."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/testing/package.json, pnpm-workspace.yaml, pnpm-lock.yaml]
+        justification: Declare the public testing package runtime dependency and register the private fixture workspace with pinned dependencies.
   - id: MEW-C003
     title: "Button and Icon Button descriptions, styles, and Svelte adapter"
     type: Feature

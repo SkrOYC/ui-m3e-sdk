@@ -76,6 +76,11 @@ limitations under the License.
 </script>
 
 <Field {...root} disabled={disabled ?? undefined} {invalid} name={name ?? undefined}>
+  {#snippet render({ props, state, children })}
+    <div {...props} data-required={required || state.required ? "" : undefined}>
+      {@render children?.(state)}
+    </div>
+  {/snippet}
   <div {...textFieldPart("surface")} bind:this={surface}>
     {#if variant === "outlined"}
       <fieldset {...textFieldPart("outline")} aria-hidden="true">
@@ -97,14 +102,28 @@ limitations under the License.
       bind:value
       {onValueChange}
     />
-    <FieldLabel {...textFieldPart("label")}>{label}{#if required}<span {...textFieldPart("required-mark")} aria-hidden="true"> *</span>{/if}</FieldLabel>
+    <FieldLabel {...textFieldPart("label")}>
+      {#snippet render({ props, state, children })}
+        <label {...props} for={attributes.id ?? (typeof props.for === "string" ? props.for : undefined)} data-required={required || state.required ? "" : undefined}>
+          {@render children?.(state)}
+        </label>
+      {/snippet}
+      {label}{#if required}<span {...textFieldPart("required-mark")} aria-hidden="true">{" *"}</span>{/if}
+    </FieldLabel>
     {#if trailingIcon}
       <span {...textFieldPart("trailing-icon")} aria-hidden="true">{@render trailingIcon()}</span>
     {/if}
   </div>
   <div {...textFieldPart("details")}>
     {#if supportingText}
-      <FieldDescription {...textFieldPart("supporting-text")}>{supportingText}</FieldDescription>
+      <FieldDescription {...textFieldPart("supporting-text")}>
+        {#snippet render({ props, state, children })}
+          <p {...props} data-required={required || state.required ? "" : undefined}>
+            {@render children?.(state)}
+          </p>
+        {/snippet}
+        {supportingText}
+      </FieldDescription>
     {/if}
     <FieldError {...textFieldPart("error-text")}>{errorText}</FieldError>
     {#if showCharacterCount}

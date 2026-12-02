@@ -2,9 +2,9 @@ owner: MEW-F005
 mode: visual_regression
 produced:
   date: "2026-12-02"
-  commit: 974074a15ba91ca278c63468820f3071aba36dcb
+  commit: 4e849bee2c8ea9131528488392d59906f7e0e9b5
   command: "Run pnpm conformance and pnpm conformance:oldest inside devenv with PLAYWRIGHT_MESA_EGL_VENDOR supplied as __EGL_VENDOR_LIBRARY_FILENAMES."
-  host: "Local Linux devenv and GitHub Actions run 46852199122 on ubuntu-latest."
+  host: "Local Linux devenv and GitHub Actions run 46869027360 on ubuntu-latest."
 result: fail
 pass_criteria: "Zero changed decoded RGBA pixels against the committed Svelte references in each browser, plus complete server equivalence including the initially open Menu at the viewport edge."
 files:
@@ -121,6 +121,6 @@ files:
     bytes: 4413
     role: baseline
   - path: verification.md
-    sha256: 3838f78f3e9d4ce5d2948da9d126323a852f46b8efb155d25b7c74fa00585ed5
-    bytes: 3467
+    sha256: c7e3306fc7428b599eab9ed79d1f0a88d0701044dbc72bb3056f968d9086f1d7
+    bytes: 4205
     role: summary

@@ -199,3 +199,5 @@ tickets:
     deviations:
       - files: [packages/testing/src/accessibility.ts]
         justification: Inset the touch checker samples past browser rounding at shared row boundaries while retaining the 48 × 48 CSS px area and five-by-five grid.
+      - files: [conformance/vite.config.ts]
+        justification: Scan family client entries during startup so dependency discovery cannot reload a fixture during the browser checks.

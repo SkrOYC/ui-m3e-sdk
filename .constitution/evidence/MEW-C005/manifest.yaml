@@ -1,0 +1,46 @@
+owner: MEW-C005
+mode: visual_regression
+produced:
+  date: "2026-12-02"
+  commit: 3c16935086e9aef64bead7172b4854f2deff24de
+  command: "Run pnpm conformance and pnpm conformance:oldest inside devenv with PLAYWRIGHT_MESA_EGL_VENDOR supplied as __EGL_VENDOR_LIBRARY_FILENAMES."
+  host: "Local Linux devenv and GitHub Actions run 46806475392 on ubuntu-latest."
+result: pass
+pass_criteria: "Zero changed decoded RGBA pixels for Svelte, React, and Web independently against two committed Svelte references per pinned browser, locally and on GitHub Actions."
+files:
+  - path: ../../../conformance/baselines/chromium/controls.png
+    sha256: 8db737cd78ef431d82af88d0e33d5ce12e8a62fc982d5aeb358012e932161748
+    bytes: 17664
+    role: baseline
+  - path: ../../../conformance/baselines/chromium/scales-and-variants.png
+    sha256: 80600df32c03e2ce075bdc39b29ded88b25439ba0a2a3568f709046173c6875c
+    bytes: 258854
+    role: baseline
+  - path: ../../../conformance/baselines/firefox/controls.png
+    sha256: 51ab8f53eb8e8e210d07244686081e05a29c11f4663b0773d91fdec9ae319f89
+    bytes: 25771
+    role: baseline
+  - path: ../../../conformance/baselines/firefox/scales-and-variants.png
+    sha256: 073295ffec2eb1046e9be8826768441ecf4c9455f37aeb1f20db54a95c1a4700
+    bytes: 389683
+    role: baseline
+  - path: ../../../conformance/baselines/oldest-chromium/controls.png
+    sha256: 409f8c45707ec1e365a03a5ee3995e96dcc48c3e555094bc1a87b94466411abd
+    bytes: 18605
+    role: baseline
+  - path: ../../../conformance/baselines/oldest-chromium/scales-and-variants.png
+    sha256: 4b21e3fc9f84e361d09c1b75fa7cdc1121d1f9b3987255d282bded909456b2ef
+    bytes: 270975
+    role: baseline
+  - path: ../../../conformance/baselines/webkit/controls.png
+    sha256: 5e85ae5b25e273ba7617c32ea350ce02258ddb9b8b3965318484a5746cf9b1c7
+    bytes: 23502
+    role: baseline
+  - path: ../../../conformance/baselines/webkit/scales-and-variants.png
+    sha256: 76f8c8a4c50470ce0d72279c1411fad31839c11581ba890fb44633be9d46f6e5
+    bytes: 359111
+    role: baseline
+  - path: verification.md
+    sha256: 20c5bbd7077422bc965de0d70fd317ea68b6ae37574c3ed99df435bb6ea8ae30
+    bytes: 1481
+    role: summary

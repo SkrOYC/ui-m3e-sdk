@@ -3,7 +3,7 @@
   src: url("/fixtures/pilot-font.ttf") format("truetype");
 }
 
-:root {
+:root[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
   --md-ref-typeface-brand: "Pilot Sans";
   --md-ref-typeface-plain: "Pilot Sans";
   font-family: "Pilot Sans";

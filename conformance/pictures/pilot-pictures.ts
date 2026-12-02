@@ -23,14 +23,29 @@ export const capturePilotPicture = async (
     ""
   );
   await page.evaluate(async () => {
-    const fonts = await document.fonts.load('16px "Pilot Sans"');
+    const fonts = await Promise.all([
+      document.fonts.load('400 16px "Pilot Sans"'),
+      document.fonts.load('500 16px "Pilot Sans"'),
+    ]);
     await document.fonts.ready;
-    if (fonts.length === 0) {
+    if (fonts.some((faces) => faces.length === 0)) {
       throw new Error("The pinned pilot fixture font did not load.");
     }
   });
 
   const locator = page.getByRole("region", { name: region });
+  const controlFonts = await locator
+    .getByRole("button", { includeHidden: true })
+    .evaluateAll((controls) =>
+      controls.map((control) => ({
+        id: control.id,
+        family: getComputedStyle(control).fontFamily.replaceAll('"', ""),
+      }))
+    );
+  expect(controlFonts.length).toBeGreaterThan(0);
+  expect(controlFonts.filter(({ family }) => family !== "Pilot Sans")).toEqual(
+    []
+  );
   const { viewport, overflows } = await locator.evaluate((element) => ({
     viewport: {
       width: window.innerWidth,

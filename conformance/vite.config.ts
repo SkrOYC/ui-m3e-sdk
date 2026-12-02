@@ -25,6 +25,7 @@ const familyPagePath =
 export default defineConfig({
   optimizeDeps: {
     entries: [
+      "cases/*/client.ts",
       "fixtures/blocks-client.ts",
       "fixtures/client.ts",
       "fixtures/pilot-client.ts",

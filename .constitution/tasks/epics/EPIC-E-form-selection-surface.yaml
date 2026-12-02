@@ -166,6 +166,9 @@ tickets:
     flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
     status: done
+    deviations:
+      - files: [conformance/vite.config.ts]
+        justification: Pre-scan browser fixture clients so cold dependency optimization finishes before pages start their activation checks.
 closeout:
   tickets_completed: [MEW-E001, MEW-E002, MEW-E003, MEW-E004]
   tickets_deferred: []

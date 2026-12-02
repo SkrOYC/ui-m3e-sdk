@@ -46,6 +46,23 @@ const readLength = (host: Element, attribute: string): number | undefined => {
 };
 
 export class TextFieldElement extends HTMLElement {
+  static get observedAttributes(): string[] {
+    return [
+      "autocomplete",
+      "disabled",
+      "form",
+      "maxlength",
+      "minlength",
+      "name",
+      "pattern",
+      "placeholder",
+      "readonly",
+      "required",
+      "type",
+      "value",
+    ];
+  }
+
   #cleanup: (() => void) | undefined;
   #value: string | undefined;
   #inheritedLocale: string | undefined;
@@ -65,6 +82,50 @@ export class TextFieldElement extends HTMLElement {
       this.#updateCount();
     } else {
       this.#value = value;
+    }
+  }
+
+  attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    value: string | null
+  ): void {
+    if (oldValue === value) {
+      return;
+    }
+    const { input } = this;
+    if (input === null) {
+      return;
+    }
+    const field = this.querySelector("ui-field");
+    if (name === "disabled" || name === "name") {
+      if (value === null) {
+        field?.removeAttribute(name);
+      } else {
+        field?.setAttribute(name, value);
+      }
+    }
+    if (name === "placeholder") {
+      input.setAttribute(name, value === null || value === "" ? " " : value);
+    } else if (name === "type") {
+      input.setAttribute(
+        name,
+        fieldTypes.find((type) => type === value) ?? "text"
+      );
+    } else if (name === "maxlength" || name === "minlength") {
+      const length = readLength(this, name);
+      if (length === undefined) {
+        input.removeAttribute(name);
+      } else {
+        input.setAttribute(name, String(length));
+      }
+    } else if (value === null) {
+      input.removeAttribute(name);
+    } else {
+      input.setAttribute(name, value);
+    }
+    if (name === "value" || name === "maxlength") {
+      this.#updateCount();
     }
   }
 

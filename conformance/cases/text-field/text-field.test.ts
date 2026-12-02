@@ -261,3 +261,182 @@ test("web preserves disabled, readonly and invalid server fields", async ({
     true
   );
 });
+
+for (const probe of ["bare", "prepared"]) {
+  test(`web reflects native form attributes on a ${probe} field`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/cases/text-field/web${probe === "bare" ? "?probe=bare" : ""}`
+    );
+    await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+    const host = page.locator("ui-m3e-text-field").first();
+    const input = host.locator("input");
+    const original = await input.elementHandle();
+    await input.fill("");
+
+    const requiredState = await host.evaluate((element) => {
+      element.setAttribute("name", "changed-name");
+      element.setAttribute("required", "");
+      const control = element.querySelector("input");
+      return {
+        name: control?.name,
+        required: control?.required,
+        missing: control?.validity.valueMissing,
+        valid: control?.form?.checkValidity(),
+        submitted:
+          control?.form && new FormData(control.form).get("changed-name"),
+      };
+    });
+    expect(requiredState).toEqual({
+      name: "changed-name",
+      required: true,
+      missing: true,
+      valid: false,
+      submitted: "",
+    });
+    await expect(input).toHaveAttribute("name", "changed-name");
+    await expect(input).toHaveAttribute("required", "");
+    expect(
+      await input.evaluate(
+        (element: HTMLInputElement) => element.validity.valueMissing
+      )
+    ).toBe(true);
+    expect(
+      await input.evaluate((element: HTMLInputElement) =>
+        element.form?.checkValidity()
+      )
+    ).toBe(false);
+
+    const disabledState = await host.evaluate((element) => {
+      element.setAttribute("disabled", "");
+      const control = element.querySelector("input");
+      return {
+        disabled: control?.disabled,
+        valid: control?.form?.checkValidity(),
+        submitted:
+          control?.form && new FormData(control.form).has("changed-name"),
+      };
+    });
+    expect(disabledState).toEqual({
+      disabled: true,
+      valid: true,
+      submitted: false,
+    });
+    await expect(input).toBeDisabled();
+    expect(
+      await input.evaluate((element: HTMLInputElement) =>
+        element.form?.checkValidity()
+      )
+    ).toBe(true);
+    expect(
+      await input.evaluate(
+        (element: HTMLInputElement) =>
+          element.form && new FormData(element.form).has("changed-name")
+      )
+    ).toBe(false);
+
+    const enabledState = await host.evaluate((element) => {
+      element.removeAttribute("disabled");
+      element.removeAttribute("required");
+      const control = element.querySelector("input");
+      return {
+        disabled: control?.disabled,
+        required: control?.required,
+        valid: control?.form?.checkValidity(),
+        submitted:
+          control?.form && new FormData(control.form).has("changed-name"),
+      };
+    });
+    expect(enabledState).toEqual({
+      disabled: false,
+      required: false,
+      valid: true,
+      submitted: true,
+    });
+    await expect(input).toBeEnabled();
+    await expect(input).not.toHaveAttribute("required");
+    await input.fill("live value");
+    expect(
+      await input.evaluate(
+        (element: HTMLInputElement) =>
+          element.form && new FormData(element.form).get("changed-name")
+      )
+    ).toBe("live value");
+    const removedName = await host.evaluate((element) => {
+      element.removeAttribute("name");
+      const control = element.querySelector("input");
+      return {
+        name: control?.name,
+        submitted:
+          control?.form && new FormData(control.form).has("changed-name"),
+      };
+    });
+    expect(removedName).toEqual({ name: "", submitted: false });
+    await expect(input).not.toHaveAttribute("name");
+    expect(
+      await input.evaluate(
+        (element: HTMLInputElement) =>
+          element.form && new FormData(element.form).has("changed-name")
+      )
+    ).toBe(false);
+    expect(
+      await input.evaluate((element, initial) => element === initial, original)
+    ).toBe(true);
+    await page.getByRole("button", { name: "Reset profile" }).click();
+    await expect(input).toHaveValue(probe === "bare" ? "attribute" : "Ada");
+
+    await input.fill("edited");
+    await host.evaluate((element) => {
+      element.setAttribute("value", "new default");
+      element.setAttribute("readonly", "");
+      element.setAttribute("pattern", "[a-z]+");
+      element.setAttribute("minlength", "2");
+      element.setAttribute("maxlength", "30");
+      element.setAttribute("autocomplete", "off");
+      element.setAttribute("form", "external");
+      element.setAttribute("placeholder", "Example");
+      element.setAttribute("type", "email");
+    });
+    await expect(input).toHaveValue("edited");
+    await expect(host.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+      "6 / 30"
+    );
+    await Promise.all(
+      Object.entries({
+        autocomplete: "off",
+        form: "external",
+        maxlength: "30",
+        minlength: "2",
+        pattern: "[a-z]+",
+        placeholder: "Example",
+        readonly: "",
+        type: "email",
+      }).map(async ([attribute, value]) => {
+        await expect(input).toHaveAttribute(attribute, value);
+      })
+    );
+    await host.evaluate((element) => {
+      for (const attribute of [
+        "readonly",
+        "pattern",
+        "minlength",
+        "maxlength",
+        "autocomplete",
+        "form",
+        "placeholder",
+        "type",
+      ]) {
+        element.removeAttribute(attribute);
+      }
+    });
+    await expect(input).not.toHaveAttribute("readonly");
+    await expect(input).not.toHaveAttribute("form");
+    await expect(input).toHaveAttribute("type", "text");
+    await expect(host.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+      "6"
+    );
+    await page.getByRole("button", { name: "Reset profile" }).click();
+    await expect(input).toHaveValue("new default");
+  });
+}

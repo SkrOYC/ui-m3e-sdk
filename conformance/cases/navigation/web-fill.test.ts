@@ -148,7 +148,9 @@ test("streamed prepared navigation and loading retain their original parts", asy
     await page.waitForFunction(
       () =>
         Reflect.get(window, "registered") === true ||
-        Reflect.get(window, "registrationError") !== undefined
+        Reflect.get(window, "registrationError") !== undefined,
+      undefined,
+      { polling: 100 }
     );
     expect(
       await page.evaluate(() => {

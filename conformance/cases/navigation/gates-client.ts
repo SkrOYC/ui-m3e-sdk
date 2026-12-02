@@ -56,7 +56,7 @@ const accessibility = async (selector: string) =>
   await checkAccessibility(element(selector));
 
 const overlayIds =
-  /^(?:(?:ui-sdk-)?(?:s\d+|_R_[0-9a-z]+_|menu-fixture|dialog-fixture)-(?:trigger|content|title|description(?:-\d+)?|item-(?:_R_[0-9a-z]+_|[a-z][0-9a-z-]*)))$/u;
+  /^(?:(?:ui-sdk-)?(?:s\d+|_R_[0-9a-z]+_|menu-fixture|dialog-fixture)-(?:trigger|content|title|headline-\d+|description(?:-\d+)?|item-(?:_R_[0-9a-z]+_|[a-z][0-9a-z-]*)))$/u;
 
 interface WebHost {
   readonly nativeTag: string;

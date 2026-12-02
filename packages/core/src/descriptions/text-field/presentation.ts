@@ -37,6 +37,25 @@ export interface TextFieldConfiguration extends TextFieldOptions {
   readonly locale?: string;
 }
 
+export const textFieldDescriptionReferences = (
+  references: unknown,
+  authored: string | null | undefined,
+  supportingText: string | undefined
+): string | undefined => {
+  if (
+    typeof references !== "string" ||
+    (supportingText !== undefined && supportingText !== "")
+  ) {
+    return typeof references === "string" ? references : undefined;
+  }
+  const ids = references.match(/\S+/gu) ?? [];
+  const authoredCount = authored?.match(/\S+/gu)?.length ?? 0;
+  if (ids[authoredCount]?.endsWith("-description")) {
+    ids.splice(authoredCount, 1);
+  }
+  return ids.join(" ") || undefined;
+};
+
 export const formatTextFieldCount = (
   value: string,
   maxLength?: number,

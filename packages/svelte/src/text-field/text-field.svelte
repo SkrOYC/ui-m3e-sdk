@@ -39,7 +39,7 @@ limitations under the License.
   import { Input } from "@ui-sdk/svelte/input";
 
   import { textFieldPart, textFieldRootAttributes } from "../../../core/src/descriptions/text-field/description.js";
-  import { formatTextFieldCount, watchTextFieldLocale } from "../../../core/src/descriptions/text-field/presentation.js";
+  import { formatTextFieldCount, textFieldDescriptionReferences, watchTextFieldLocale } from "../../../core/src/descriptions/text-field/presentation.js";
 
   let {
     defaultValue,
@@ -101,7 +101,11 @@ limitations under the License.
       maxlength={maxLength}
       bind:value
       {onValueChange}
-    />
+    >
+      {#snippet render({ props })}
+        <input {...props} aria-describedby={textFieldDescriptionReferences(props["aria-describedby"], attributes["aria-describedby"], supportingText)} />
+      {/snippet}
+    </Input>
     <FieldLabel {...textFieldPart("label")}>
       {#snippet render({ props, state, children })}
         <label {...props} for={attributes.id ?? (typeof props.for === "string" ? props.for : undefined)} data-required={required || state.required ? "" : undefined}>
@@ -125,7 +129,13 @@ limitations under the License.
         {supportingText}
       </FieldDescription>
     {/if}
-    <FieldError {...textFieldPart("error-text")}>{errorText}</FieldError>
+    <FieldError {...textFieldPart("error-text")}>
+      {#snippet render({ props, state })}
+        <div {...props} data-required={required || state.required ? "" : undefined}>
+          {errorText ?? state.message}
+        </div>
+      {/snippet}
+    </FieldError>
     {#if showCharacterCount}
       <span {...textFieldPart("count")}>{count}</span>
     {/if}

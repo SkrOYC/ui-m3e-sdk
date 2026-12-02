@@ -189,6 +189,7 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
         ...error,
         ...textFieldPart("error-text"),
         "data-message": messageMarker(props.errorText),
+        "data-required": invalid === true ? requiredAttribute : undefined,
         hidden: present(invalid !== true),
       },
       children: props.errorText === undefined ? [] : [props.errorText],

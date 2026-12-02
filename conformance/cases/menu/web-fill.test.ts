@@ -167,3 +167,170 @@ test("bare menu keeps host identity and forwards live open state", async ({
   await expect(state).toHaveAttribute("aria-expanded", "false");
   await expect(host.locator("..")).not.toHaveAttribute("data-changes");
 });
+
+test("filled menu keeps host attributes and emits each owned event once", async ({
+  page,
+}) => {
+  await page.goto("/cases/menu/web");
+  await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.innerHTML =
+      '<ui-m3e-menu id="events-menu" inert onclick="this.dataset.clicks = String(Number(this.dataset.clicks || 0) + 1)"><button>Events menu</button><template><ui-menu-content keep-mounted><ui-menu-checkbox-item value="check">Check</ui-menu-checkbox-item><ui-menu-radio-group name="choice"><ui-menu-radio-item value="a">Choice A</ui-menu-radio-item></ui-menu-radio-group><ui-menu-item value="act">Act</ui-menu-item><ui-menu id="nested-menu"><ui-menu-trigger><button>Nested</button></ui-menu-trigger><ui-menu-content><ui-menu-item value="nested">Nested item</ui-menu-item></ui-menu-content></ui-menu></ui-menu-content></template></ui-m3e-menu>';
+    document.body.append(area);
+    const host = area.querySelector("ui-m3e-menu");
+    if (!host) {
+      throw new Error("Missing menu host");
+    }
+    const events: string[] = [];
+    const captured = new Map<string, Event>();
+    const direct: string[] = [];
+    for (const [selector, type] of [
+      [":scope > ui-menu", "openchange"],
+      [":scope > ui-menu", "action"],
+      ["ui-menu-checkbox-item", "checkedchange"],
+      ["ui-menu-radio-group", "valuechange"],
+    ] as const) {
+      host.querySelector(selector)?.addEventListener(type, (event) => {
+        if (!(event instanceof CustomEvent)) {
+          return;
+        }
+        const detail: unknown = event.detail;
+        const source: unknown =
+          typeof detail === "object" && detail !== null
+            ? Reflect.get(detail, "source")
+            : undefined;
+        direct.push(
+          `${type}:${captured.get(type) === event}:${typeof source === "string" ? source : ""}:${event.defaultPrevented}`
+        );
+      });
+    }
+    Reflect.set(window, "menuBoundaryDirect", direct);
+    for (const type of [
+      "openchange",
+      "action",
+      "checkedchange",
+      "valuechange",
+    ]) {
+      for (const capture of [true, false]) {
+        host.addEventListener(
+          type,
+          (event) => {
+            if (
+              !(event instanceof CustomEvent) ||
+              !(event.target instanceof Element)
+            ) {
+              return;
+            }
+            if (capture) {
+              captured.set(type, event);
+            } else if (captured.get(type) !== event) {
+              throw new Error("Event identity changed between phases.");
+            }
+            const detail: unknown = event.detail;
+            const reason: unknown =
+              typeof detail === "object" && detail !== null
+                ? Reflect.get(detail, "reason")
+                : undefined;
+            events.push(
+              `${type}:${capture ? "capture" : "bubble"}:${event.target.localName}:${event.cancelable}:${typeof reason === "string" ? reason : ""}`
+            );
+            if (type === "checkedchange" || type === "valuechange") {
+              event.preventDefault();
+            }
+          },
+          { capture }
+        );
+      }
+    }
+    Reflect.set(window, "menuBoundaryEvents", events);
+  });
+  const host = page.locator("#events-menu");
+  await expect(host.locator(":scope > ui-menu")).not.toHaveAttribute("inert");
+  await expect(host.locator(":scope > ui-menu")).not.toHaveAttribute("onclick");
+  await host.evaluate((element) => {
+    element.removeAttribute("inert");
+  });
+  await host.getByRole("button", { name: "Events menu" }).click();
+  await expect(host).toHaveAttribute("data-clicks", "1");
+  await host.getByRole("menuitemcheckbox", { name: "Check" }).click();
+  await host.getByRole("menuitemradio", { name: "Choice A" }).click();
+  await expect(
+    host.getByRole("menuitemcheckbox", { name: "Check" })
+  ).toHaveAttribute("aria-checked", "false");
+  await expect(
+    host.getByRole("menuitemradio", { name: "Choice A" })
+  ).toHaveAttribute("aria-checked", "false");
+  await host.getByRole("menuitem", { name: "Act", exact: true }).click();
+  const events: unknown = await page.evaluate(() => {
+    const value: unknown = Reflect.get(window, "menuBoundaryEvents");
+    return value;
+  });
+  if (
+    !Array.isArray(events) ||
+    !events.every((event: unknown) => typeof event === "string")
+  ) {
+    throw new Error("Missing event log.");
+  }
+  expect(
+    events.filter((event) => event.startsWith("openchange:"))
+  ).toHaveLength(4);
+  expect(events.filter((event) => event.startsWith("action:"))).toHaveLength(2);
+  expect(events.filter((event) => event.startsWith("checkedchange:"))).toEqual([
+    "checkedchange:capture:ui-menu-checkbox-item:true:item-press",
+    "checkedchange:bubble:ui-menu-checkbox-item:true:item-press",
+  ]);
+  expect(events.filter((event) => event.startsWith("valuechange:"))).toEqual([
+    "valuechange:capture:ui-menu-radio-group:true:item-press",
+    "valuechange:bubble:ui-menu-radio-group:true:item-press",
+  ]);
+  expect(
+    await page.evaluate(() => {
+      const value: unknown = Reflect.get(window, "menuBoundaryDirect");
+      return value;
+    })
+  ).toEqual([
+    "openchange:true:mouse:false",
+    "checkedchange:true:mouse:true",
+    "valuechange:true:mouse:true",
+    "action:true::false",
+    "openchange:true:mouse:false",
+  ]);
+  const dispatch = await host
+    .locator("ui-menu-checkbox-item")
+    .evaluate((element) => {
+      const event = new CustomEvent("checkedchange", {
+        cancelable: true,
+        detail: {},
+      });
+      return {
+        result: element.dispatchEvent(event),
+        canceled: event.defaultPrevented,
+      };
+    });
+  expect(dispatch).toEqual({ result: false, canceled: true });
+  await expect(host.locator("#nested-menu [data-ui-m3e]")).toHaveCount(0);
+  await host.evaluate((element) => {
+    element.addEventListener(
+      "openchange",
+      (event) => {
+        event.preventDefault();
+      },
+      {
+        capture: true,
+        once: true,
+      }
+    );
+  });
+  await host.getByRole("button", { name: "Events menu" }).click();
+  await expect(
+    host.getByRole("menuitemcheckbox", { name: "Check", includeHidden: true })
+  ).toBeHidden();
+  await host.getByRole("button", { name: "Events menu" }).click();
+  await expect(
+    host.getByRole("menuitemcheckbox", { name: "Check" })
+  ).toBeVisible();
+});

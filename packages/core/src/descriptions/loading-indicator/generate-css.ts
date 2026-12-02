@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
+import shapeReference from "../../../../../reference/shapes/generated/index.json" with { type: "json" };
 import tokens from "../../../../../reference/values/generated/comp-tokens.json" with { type: "json" };
 import type { ShapeCubic, ShapePoint } from "../../blocks/shapes/core.js";
 import { materialShapes } from "../../blocks/shapes/material.js";
@@ -29,29 +31,155 @@ import type { RoundedPolygon } from "../../blocks/shapes/rounded-polygon.js";
 import { createSpring } from "../../blocks/spring.js";
 import { determinateFrameCount } from "./description.js";
 
-const animation = {
-  intervalMs: 650,
-  revolutionMs: 4666,
-  spring: { dampingRatio: 0.6, stiffness: 200 },
-  turnDegrees: 90,
-} as const;
+const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
+const checksum =
+  "5b369a09cf80401620e49387116dad4d49dd785eb086bd917a1d1f52142ce8b9";
+if (
+  shapeReference.inputs.composeMaterial3Commit !== revision ||
+  shapeReference.inputs.loadingIndicatorSha256 !== checksum
+) {
+  throw new Error("The Loading Indicator and shape reference pins differ.");
+}
+const referenceUrl = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/LoadingIndicator.kt`;
+const response = await fetch(referenceUrl);
+if (!response.ok) {
+  throw new Error(`Unable to read ${referenceUrl} (${response.status}).`);
+}
+const kotlin = await response.text();
+if (createHash("sha256").update(kotlin).digest("hex") !== checksum) {
+  throw new Error("The pinned LoadingIndicator.kt checksum differs.");
+}
 
-const indeterminateShapes = [
-  materialShapes.SoftBurst,
-  materialShapes.Cookie9Sided,
-  materialShapes.Pentagon,
-  materialShapes.Pill,
-  materialShapes.Sunny,
-  materialShapes.Cookie4Sided,
-  materialShapes.Oval,
+const extract = (pattern: RegExp, name: string): RegExpExecArray => {
+  const match = pattern.exec(kotlin);
+  if (match === null) {
+    throw new Error(`Missing pinned LoadingIndicator.kt ${name}.`);
+  }
+  return match;
+};
+const number = (value: string | undefined, name: string): number => {
+  if (value === undefined || !Number.isFinite(Number(value))) {
+    throw new Error(`Invalid pinned LoadingIndicator.kt ${name}.`);
+  }
+  return Number(value);
+};
+const intervalMs = number(
+  extract(
+    /private const val MorphIntervalMillis = (?<value>\d+)L/u,
+    "morph interval"
+  ).groups?.value,
+  "morph interval"
+);
+const revolutionMs = number(
+  extract(
+    /private const val GlobalRotationDurationMillis = (?<value>\d+)/u,
+    "revolution duration"
+  ).groups?.value,
+  "revolution duration"
+);
+const springValues = extract(
+  /spring\(dampingRatio = (?<damping>[\d.]+)f, stiffness = (?<stiffness>[\d.]+)f, visibilityThreshold = [\d.]+f\)/u,
+  "spring"
+);
+const fullRotation = number(
+  extract(/private const val FullRotation = (?<value>\d+)f/u, "full rotation")
+    .groups?.value,
+  "full rotation"
+);
+const turnDivisor = number(
+  extract(
+    /private const val QuarterRotation = FullRotation \/ (?<value>\d+)f/u,
+    "quarter rotation"
+  ).groups?.value,
+  "quarter rotation"
+);
+const turnDegrees = number(
+  extract(
+    /rotate\(progress \* (?<value>\d+) \+ morphRotationTargetAngle \+ globalRotation.value\)/u,
+    "morph rotation"
+  ).groups?.value,
+  "morph rotation"
+);
+if (turnDegrees !== fullRotation / turnDivisor) {
+  throw new Error("The pinned loading rotation expressions disagree.");
+}
+const determinateRotation = number(
+  extract(
+    /val rotation = -progressValue \* (?<value>\d+)/u,
+    "determinate rotation"
+  ).groups?.value,
+  "determinate rotation"
+);
+const animation = {
+  intervalMs,
+  revolutionMs,
+  spring: {
+    dampingRatio: number(springValues.groups?.damping, "spring damping"),
+    stiffness: number(springValues.groups?.stiffness, "spring stiffness"),
+  },
+  turnDegrees,
+};
+
+const shapeByName = (name: string): RoundedPolygon => {
+  const entry = Object.entries(materialShapes).find(([key]) => key === name);
+  if (entry === undefined) {
+    throw new Error(`Unknown pinned loading shape ${name}.`);
+  }
+  return entry[1];
+};
+const sequence = (name: string): string => {
+  const pattern = new RegExp(
+    `public val ${name}IndicatorPolygons: List<RoundedPolygon> =\\s*listOf\\((?<body>[\\s\\S]*?)\\n\\s*\\)`,
+    "u"
+  );
+  const body = extract(pattern, `${name} sequence`).groups?.body;
+  if (body === undefined) {
+    throw new Error(`Missing pinned ${name} loading sequence.`);
+  }
+  return body.replaceAll(/\/\/[^\n]*/gu, "").trim();
+};
+const indeterminateBody = sequence("Indeterminate");
+if (!/^(?:MaterialShapes\.\w+,\s*)+$/u.test(indeterminateBody)) {
+  throw new Error("Unsupported pinned indeterminate loading sequence.");
+}
+const indeterminateNames = [
+  ...indeterminateBody.matchAll(/MaterialShapes\.(?<name>\w+)/gu),
+].map((match) => match.groups?.name ?? "");
+const indeterminateShapes = indeterminateNames.map(shapeByName);
+const determinateBody = sequence("Determinate");
+const determinateMatch =
+  /^(?:MaterialShapes\.(?<first>\w+)\.transformed\(Matrix\(\)\.apply \{ rotateZ\((?<degrees>\d+)f \/ (?<divisor>\d+)\) \}\)),\s*MaterialShapes\.(?<second>\w+),$/u.exec(
+    determinateBody
+  );
+if (determinateMatch === null) {
+  throw new Error("Unsupported pinned determinate loading sequence.");
+}
+const determinateNames = [
+  determinateMatch.groups?.first ?? "",
+  determinateMatch.groups?.second ?? "",
 ];
-const radians = Math.PI / 10;
+if (
+  JSON.stringify(indeterminateNames) !==
+    JSON.stringify(shapeReference.morphCoverage.indeterminateShapeNames) ||
+  JSON.stringify(determinateNames) !==
+    JSON.stringify(shapeReference.morphCoverage.determinateShapeNames)
+) {
+  throw new Error(
+    "The pinned loading sequences differ from the shape vectors."
+  );
+}
+const radians =
+  (number(determinateMatch.groups?.degrees, "circle rotation") /
+    number(determinateMatch.groups?.divisor, "circle rotation divisor") /
+    fullRotation) *
+  2 *
+  Math.PI;
 const determinateShapes = [
-  materialShapes.Circle.transformed((x, y) => ({
+  shapeByName(determinateNames[0] ?? "").transformed((x, y) => ({
     x: x * Math.cos(radians) - y * Math.sin(radians),
     y: x * Math.sin(radians) + y * Math.cos(radians),
   })),
-  materialShapes.SoftBurst,
+  shapeByName(determinateNames[1] ?? ""),
 ];
 
 const cssDirectory = new URL("../../../css/components/", import.meta.url);
@@ -220,7 +348,7 @@ if (firstEndpoint === undefined) {
 const restingShape = polygonCss(firstEndpoint);
 morphFrames.push(keyframe("100%", `clip-path: ${restingShape};`));
 
-const turnsPerRevolution = 360 / animation.turnDegrees;
+const turnsPerRevolution = fullRotation / animation.turnDegrees;
 const rotation = (degrees: number): string =>
   `calc(${degrees}deg * var(--ui-m3e-loading-indicator-turn-direction))`;
 
@@ -237,7 +365,7 @@ const rotationFrames = Array.from({ length: turnsPerRevolution }, (_, turn) =>
 rotationFrames.push(
   keyframe(
     "100%",
-    `transform: rotate(${rotation(360 + animation.turnDegrees)});`
+    `transform: rotate(${rotation(fullRotation + animation.turnDegrees)});`
   )
 );
 
@@ -258,7 +386,7 @@ const determinateFrames = Array.from(
       contour(determinate.asCubics(progress), determinateScale)
     );
 
-    return `${root}:where([data-ui-m3e-progress-frame="${index}"]) {\n  --ui-m3e-loading-indicator-progress-shape: ${polygon};\n  --ui-m3e-loading-indicator-progress-angle: ${-180 * progress}deg;\n}`;
+    return `${root}:where([data-ui-m3e-progress-frame="${index}"]) {\n  --ui-m3e-loading-indicator-progress-shape: ${polygon};\n  --ui-m3e-loading-indicator-progress-angle: ${-determinateRotation * progress}deg;\n}`;
   }
 );
 
@@ -292,7 +420,7 @@ ${rotationFrames.join("\n")}
 }
 \n@keyframes ui-m3e-loading-indicator-revolve {
   from { rotate: 0deg; }
-  to { rotate: ${rotation(360)}; }
+  to { rotate: ${rotation(fullRotation)}; }
 }
 \n@keyframes ui-m3e-loading-indicator-fade {
   from { opacity: 0; }

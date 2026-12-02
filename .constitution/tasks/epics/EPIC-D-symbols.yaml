@@ -100,7 +100,9 @@ closeout:
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
-      item: "Document source and manual-name inputs, the CLI and Vite entry points, the emitted assets, and the on-demand development strategy in the symbols tool contract and ADR-0007."
+      item: "Document default Vite discovery from retained client modules and HTML entries, explicit source and manual-name inputs, the emitted assets, and the on-demand development strategy in the symbols tool contract and ADR-0007."
+    - stage: tech-spec
+      item: "Record the shared symbol.load-failure report in diagnostics alignment under ADR-0010 and preserve the consumer core peer and optional Vite peer in package alignment under ADR-0001."
     - stage: architecture
       item: "Use the Vite browser observations to revisit Risk 7. A symbol first referenced after startup rendered in Chromium, Firefox, and WebKit after a 1,348-byte WOFF2 transfer."
   follow_ups: []
@@ -117,6 +119,10 @@ closeout:
       kind: pattern
       paths: [packages/symbols/src/vite.ts, packages/symbols/src/development.ts, packages/core/src/diagnostics/catalog.ts]
       commit: ded8011f0bd3fdec619b03efddcd223e9384c86f
+    - summary: "Use the built client module graph and HTML entries for default Vite discovery. Preserve explicit sources, manual names, and the application’s shared core peer. Declare Vite as an optional peer for plugin consumers."
+      kind: contract_shape
+      paths: [packages/symbols/src/vite.ts, packages/symbols/package.json, pnpm-lock.yaml]
+      commit: 21d4ac725a6e5c0793713fb332cc21d576dc682f
     - summary: "Measure emitted Node tool JavaScript with the Size Limit file plugin."
       kind: convention
       paths: [.size-limit.json]

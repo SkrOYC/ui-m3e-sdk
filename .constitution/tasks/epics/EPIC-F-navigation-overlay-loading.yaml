@@ -160,7 +160,10 @@ tickets:
       evidence: "The polygon morph animates continuously in all three engines from the generated keyframes; under reduced motion a fade replaces the morph; progress semantics are exposed to assistive technology in both contained and uncontained forms."
     flows: [one-design-language, operate-by-any-means, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/css/components/loading-indicator.generated.css]
+        justification: Generate the family dimensions and equal-point polygon keyframes from pinned component tokens and verified shape data.
   - id: MEW-F005
     title: "Navigation, overlay, and loading conformance with baselines"
     type: Feature

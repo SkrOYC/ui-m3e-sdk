@@ -18,6 +18,9 @@
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "axe-core": "catalog:"
+  },
   "devDependencies": {
     "@ui-m3e-sdk/core": "workspace:*",
     "tsdown": "catalog:",

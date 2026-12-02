@@ -1,0 +1,47 @@
+@layer ui-sdk;
+
+@layer ui-sdk {
+  :where(ui-button) {
+    display: contents;
+  }
+}
+
+.specimen,
+#feedback,
+#accessible {
+  min-block-size: 48px;
+  min-inline-size: 48px;
+}
+
+#direction {
+  display: flex;
+  gap: 1rem;
+}
+
+#feedback {
+  transition: transform 400ms;
+}
+
+#feedback[aria-pressed="true"] {
+  transform: translateX(1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #feedback:not(.broken) {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  #feedback {
+    background-color: ButtonFace;
+    border: 2px solid ButtonText;
+    color: ButtonText;
+  }
+
+  #feedback.broken {
+    forced-color-adjust: none;
+    color: ButtonFace;
+  }
+}

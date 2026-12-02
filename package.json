@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
+    "conformance": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/conformance conformance",
+    "conformance:oldest": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/conformance conformance:oldest",
     "format:check": "oxfmt --check",
     "intake": "node tools/intake/intake.ts generate",
     "intake:check": "node tools/intake/intake.ts check",
-    "lint": "pnpm --filter @ui-m3e-sdk/core build && oxlint && node tools/lint/check-css.ts",
+    "lint": "pnpm --filter @ui-m3e-sdk/conformance... build && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
     "test": "pnpm --filter @ui-m3e-sdk/web... build && vitest run",
-    "typecheck": "pnpm --filter @ui-m3e-sdk/core build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && pnpm -r typecheck"
+    "typecheck": "pnpm --filter @ui-m3e-sdk/conformance... build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && pnpm -r typecheck"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",

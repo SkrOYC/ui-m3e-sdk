@@ -1,0 +1,72 @@
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    svelte(),
+    {
+      name: "server-rendered-fixtures",
+      configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+          const path = new URL(request.url ?? "/", "http://localhost");
+          if (
+            !path.pathname.startsWith("/fixtures/") ||
+            path.pathname.includes(".")
+          ) {
+            next();
+            return;
+          }
+
+          const respond = async (): Promise<void> => {
+            try {
+              const module: unknown = await server.ssrLoadModule(
+                "/fixtures/server.ts"
+              );
+              if (
+                typeof module !== "object" ||
+                module === null ||
+                !("renderFixture" in module) ||
+                typeof module.renderFixture !== "function"
+              ) {
+                throw new TypeError("The fixture server renderer is missing.");
+              }
+              const html: unknown = Reflect.apply(
+                module.renderFixture,
+                undefined,
+                [path.pathname, path.searchParams]
+              );
+              if (typeof html !== "string") {
+                response.statusCode = 404;
+                response.end("Unknown fixture");
+                return;
+              }
+              response.setHeader("Content-Type", "text/html; charset=utf-8");
+              response.end(
+                await server.transformIndexHtml(path.pathname, html)
+              );
+            } catch (error: unknown) {
+              response.statusCode = 500;
+              response.end("Unable to render fixture.");
+              server.config.logger.error(
+                error instanceof Error ? error.message : String(error)
+              );
+            }
+          };
+
+          void respond();
+        });
+      },
+    },
+  ],
+  resolve: {
+    dedupe: ["@ui-sdk/core", "react", "react-dom", "svelte"],
+  },
+  server: {
+    host: "127.0.0.1",
+    port: 4173,
+    strictPort: true,
+  },
+  ssr: {
+    noExternal: ["@ui-sdk/svelte"],
+  },
+});

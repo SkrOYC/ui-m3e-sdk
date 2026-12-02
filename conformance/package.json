@@ -1,0 +1,31 @@
+{
+  "name": "@ui-m3e-sdk/conformance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "conformance": "playwright test --project=chromium --project=firefox --project=webkit",
+    "conformance:oldest": "playwright test --project=oldest-chromium",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@sveltejs/vite-plugin-svelte": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@ui-m3e-sdk/core": "workspace:*",
+    "@ui-m3e-sdk/testing": "workspace:*",
+    "@ui-m3e-sdk/web": "workspace:*",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "@ui-sdk/svelte": "catalog:",
+    "@ui-sdk/web": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "svelte": "catalog:",
+    "svelte-check": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

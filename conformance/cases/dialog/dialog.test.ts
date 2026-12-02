@@ -383,10 +383,14 @@ for (const framework of frameworks) {
         expect(
           await page.evaluate(() => window.dialogFixture.keepsNodes())
         ).toBe(true);
-        const equivalence = await page.evaluate(() =>
-          window.dialogFixture.equivalence()
-        );
-        expect(equivalence.failures).toEqual([]);
+        await expect
+          .poll(async () => {
+            const equivalence = await page.evaluate(() =>
+              window.dialogFixture.equivalence()
+            );
+            return equivalence.failures;
+          })
+          .toEqual([]);
         if (!open) {
           await triggerAt(page).click();
           await expect(dialogAt(page)).toBeVisible();

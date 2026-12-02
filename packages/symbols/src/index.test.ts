@@ -419,9 +419,10 @@ describe("symbols package", () => {
     try {
       await server.listen();
       const url = server.resolvedUrls?.local[0] ?? "";
-      const module = await (
-        await fetch(new URL("@id/__x00__virtual:ui-m3e-symbols-dev", url))
-      ).text();
+      const moduleResponse = await fetch(
+        new URL("@id/__x00__virtual:ui-m3e-symbols-dev", url)
+      );
+      const module = await moduleResponse.text();
       const diagnosticsPath =
         /import\s*\{\s*reportDiagnostic\s*\}\s*from\s*["'](?<path>[^"']+)["']/u.exec(
           module

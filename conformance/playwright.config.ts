@@ -20,14 +20,23 @@ const origin = "http://127.0.0.1:4173";
 
 export default defineConfig({
   projects: [
-    { name: "chromium", use: { browserName: "chromium" } },
+    {
+      name: "chromium",
+      use: {
+        browserName: "chromium",
+        launchOptions: { args: ["--disable-lcd-text"] },
+      },
+    },
     { name: "firefox", use: { browserName: "firefox" } },
     { name: "webkit", use: { browserName: "webkit" } },
     {
       name: "oldest-chromium",
       use: {
         browserName: "chromium",
-        launchOptions: { executablePath: OLDEST_CHROMIUM_EXECUTABLE },
+        launchOptions: {
+          args: ["--disable-lcd-text"],
+          executablePath: OLDEST_CHROMIUM_EXECUTABLE,
+        },
       },
     },
   ],

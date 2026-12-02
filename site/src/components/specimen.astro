@@ -16,36 +16,95 @@ const { framework, lang, code } = Astro.props;
 
 <section data-framework={framework}>
   <h3>{framework}</h3>
-  <div class="stage not-content" data-ui-m3e-region data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
-    <slot />
+  <div class="panels">
+    <div class="stage not-content" data-ui-m3e-region data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
+      <slot />
+    </div>
+    <div class="source" role="region" aria-label={`${framework} example source`} tabindex="0">
+      <Code {code} {lang} meta="wrap" />
+    </div>
   </div>
-  <Code {code} {lang} meta="wrap" />
 </section>
 
 <style>
   section {
-    flex: 1 1 calc(var(--sl-content-width) / 4);
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+
+  .panels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--sl-nav-pad-x);
+    margin-block-start: var(--sl-nav-pad-x);
+  }
+
+  .stage,
+  .source {
     min-inline-size: 0;
     margin-block: 0;
   }
 
   .stage {
+    flex: 1 1 min(100%, calc(var(--sl-content-width) * 3 / 8));
     display: grid;
     justify-items: start;
     padding: var(--sl-nav-pad-x);
+    border: thin solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface);
-    outline: thin solid var(--md-sys-color-outline-variant);
     color: var(--md-sys-color-on-surface);
     color-scheme: light;
+  }
+
+  .source {
+    flex: 2 1 min(100%, calc(var(--sl-content-width) * 9 / 20));
+    max-block-size: min(50svb, calc(var(--sl-nav-height) * 4));
+    overflow: auto;
+  }
+
+  .source:focus-visible {
+    outline: medium solid var(--sl-color-accent);
+  }
+
+  @media print {
+    .source {
+      max-block-size: none;
+      overflow: visible;
+    }
   }
 
   :global(:root[data-theme="dark"]) .stage {
     color-scheme: dark;
   }
 
-  .stage:has(:global([data-ui-m3e="navigation"])) {
-    overflow-x: auto;
-    padding-inline: 0;
+  .stage :global(.specimen-demo) {
+    display: grid;
+    gap: var(--sl-nav-pad-x);
+    justify-items: start;
+    max-inline-size: 100%;
+  }
+
+  .stage :global(.specimen-card-content) {
+    display: grid;
+    padding: var(--sl-nav-pad-x);
+  }
+
+  .stage :global(.specimen-detail) {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--sl-text-sm);
+  }
+
+  .stage :global(.specimen-indicators) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sl-nav-pad-x);
+  }
+
+  .stage :global(.specimen-indicators > div) {
+    display: grid;
+    gap: calc(var(--sl-nav-pad-x) / 2);
+    justify-items: center;
   }
 </style>

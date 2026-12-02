@@ -19,6 +19,12 @@ decisions:
         cons:
           - "The @m3e package scope belongs to another library, so the two would be confused"
           - "Still refers to Google's system"
+      - name: Keep the existing ui-m3e-sdk name and package scope
+        pros:
+          - Preserves existing package imports and attribute selectors
+          - Uses the same name for the project and its GitHub repository
+        cons:
+          - "The m3e abbreviation still refers to Google's system"
       - name: Name containing the word Material
         pros:
           - Clearest for search and recognition
@@ -38,10 +44,15 @@ decisions:
         - tasks/epics/EPIC-A-tooling.yaml
         - tasks/epics/EPIC-B-foundations.yaml
         - tasks/epics/EPIC-D-symbols.yaml
-    status: open
+    status: closed
     asked:
       date: 2026-11-28
       in: reports/2026-11-28-interview-prd.md
+    ruling:
+      ref: Project owner in chat on 2026-12-02
+      date: 2026-12-02
+      summary: "The owner chose the existing @ui-m3e-sdk package scope, approved making the repository public, and authorized renaming the repository to match. The project name is ui-m3e-sdk, and the existing data-ui-m3e attribute prefix is final."
+      chosen: Keep the existing ui-m3e-sdk name and package scope
   - id: OD-02
     question: "How does a ready-made web component deliver complete markup from a server, given the Foundation Library's elements build their inner parts only in the browser?"
     blocks:
@@ -182,7 +193,7 @@ decisions:
     closure: spike
     spike: SPK-MEW-OD006
     interim:
-      assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback), driving the in-page checks through a standard browser-automation driver once OD-01 makes the repository public."
+      assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback) drives the in-page checks through a standard browser-automation driver."
       applied_by:
         - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
         - tech-spec/guidelines.md

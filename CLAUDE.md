@@ -1,4 +1,4 @@
-# ui-sdk-m3e — Agent Instructions
+# ui-m3e-sdk — Agent Instructions
 
 Instructions for any coding assistant working in this repository. The canonical guidelines live in [`.constitution/tech-spec/guidelines.md`](.constitution/tech-spec/guidelines.md): read it before changing code. Its frontmatter lists every verification command and the repository layout; its body holds the development model, coding standards, and what each check covers. When this file and the guidelines disagree, the guidelines win.
 

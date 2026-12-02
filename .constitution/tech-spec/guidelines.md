@@ -116,7 +116,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - Every check except the cloud run runs locally in devenv and on GitHub Actions for every change. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
 - A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
 - The documentation site deploys to GitHub Pages (github.io); Cloudflare remains a future option (K8).
-- The repository becomes public once OD-01 is closed.
+- GitHub hosts the public `SkrOYC/ui-m3e-sdk` repository (OD-01).
 
 ## Coding standards
 

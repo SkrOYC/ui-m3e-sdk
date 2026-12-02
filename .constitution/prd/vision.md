@@ -2,7 +2,7 @@
 
 ## Executive summary
 
-This product is an independent, open-source implementation of Material 3 Expressive, Google's 2025 revision of Material Design, as a component library for the web. It's built on a Foundation Library that supplies accessible behavior without appearance. The library adds what makes an interface Material: Color Roles and Theme generation, the Type Scale, shape and shape change, spring motion, elevation, and the components the Foundation Library lacks.
+`ui-m3e-sdk` is a web component library and an independent implementation of Material 3 Expressive, Google's 2025 revision of Material Design. The project has no affiliation with Google. It's built on a Foundation Library that supplies accessible behavior without appearance. The library adds what makes an interface Material: Color Roles and Theme generation, the Type Scale, shape and shape change, spring motion, elevation, and the components the Foundation Library lacks.
 
 It exists for teams that run several applications in different frameworks and want one design language across them. Two more properties set it apart: an Operating Agent can operate every component, as a condition of release, and a Coding Assistant reads documentation that ships inside the installed Release.
 
@@ -16,7 +16,7 @@ It exists for teams that run several applications in different frameworks and wa
 - **Priorities.** P0 means the product fails its purpose without it. P1 means expected, and it can trail P0. P2 means nice to have, and it never blocks a Release.
 - **Stability.** A 1.0 Release waits until the Foundation Library is stable.
 - **Agent label.** The means of connecting an Operating Agent is labeled preview while the Foundation Library calls it experimental.
-- **Naming.** Product and package names contain neither "Material" nor "Google", and every public description says the library is an independent implementation, not affiliated with Google. The name itself is open (OD-01); the repository name is a working title.
+- **Naming.** The project and repository are named `ui-m3e-sdk`, and its packages use the `@ui-m3e-sdk` scope (OD-01). Product and package names contain neither "Material" nor "Google", and every public description identifies the library as an independent implementation with no affiliation with Google.
 - **License.** Apache License 2.0.
 
 ## Appendix: Operator preferences

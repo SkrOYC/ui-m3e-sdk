@@ -13,7 +13,7 @@ A page must load one copy of the library and of the Foundation Library (`archite
 
 ## Decision
 
-- Publish six packages at one version: `core`, `svelte`, `react`, `web`, `symbols`, and `testing`. Only their scope waits on OD-01, and so does the first public Release.
+- Publish six packages at one version under the `@ui-m3e-sdk` scope (OD-01): `core`, `svelte`, `react`, `web`, `symbols`, and `testing`.
 - Each adapter exports `.` and one entry per component. `web` also exports `./server`. `core` exports `./theme`, `./settings`, `./blocks`, `./descriptions`, `./diagnostics`, and `./css/*`.
 - The Foundation Library, the frameworks, and `core` are peers only. Ranges: the Foundation Library at `^0.1.0-beta.17`, `svelte >=5.33`, `react >=19`, and `core` at the exact Release version.
 - `core` registers itself once per page. The library reports, during development, a second copy of `core` or of the Foundation Library copy that an adapter loads.

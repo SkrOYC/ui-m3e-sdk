@@ -1,0 +1,92 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { render } from "svelte/server";
+
+import { renderTextField } from "../../../packages/web/src/text-field/server.js";
+import { fields } from "./fields.js";
+import { TextFields } from "./fixture.js";
+import SvelteTextFields from "./fixture.svelte";
+
+const webTextFields = (): string =>
+  fields
+    .map((field) =>
+      renderTextField({
+        ...field,
+        leadingIcon: [
+          { attributes: { "data-ui-m3e-symbol": "person" }, tag: "span" },
+        ],
+        trailingIcon: [
+          { attributes: { "data-ui-m3e-symbol": "info" }, tag: "span" },
+        ],
+      })
+    )
+    .join("");
+
+export const renderFixture = (
+  path: string,
+  params: URLSearchParams
+): string | undefined => {
+  const framework = path.split("/").at(3);
+  if (framework === undefined) {
+    return undefined;
+  }
+  let markup: string;
+  switch (framework) {
+    case "react": {
+      markup = renderToString(createElement(TextFields));
+      break;
+    }
+    case "svelte": {
+      markup = render(SvelteTextFields).body;
+      break;
+    }
+    case "web": {
+      markup = webTextFields();
+      break;
+    }
+    default: {
+      return undefined;
+    }
+  }
+
+  const density =
+    ["0", "-1", "-2", "-3"].find((level) => level === params.get("density")) ??
+    "0";
+  const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
+
+  return `<!doctype html>
+<html lang="en" dir="${dir}" data-ui-m3e-scheme="light" data-ui-m3e-motion="auto" data-ui-m3e-density="${density}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text Field conformance</title>
+  <link rel="stylesheet" href="/cases/text-field/fixture.css">
+</head>
+<body>
+  <main>
+    <form aria-label="Profile">
+      <div id="fields" data-framework="${framework}">${markup}</div>
+      <button type="submit">Save profile</button>
+      <button type="reset">Reset profile</button>
+    </form>
+  </main>
+  <script type="module" src="/cases/text-field/client.ts"></script>
+</body>
+</html>`;
+};

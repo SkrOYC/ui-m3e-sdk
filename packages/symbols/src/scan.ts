@@ -144,6 +144,12 @@ const scanMarkup = (source: string, names: Set<string>): void => {
   }
 };
 
+export const scanSymbolText = (source: string): readonly string[] => {
+  const names = new Set<string>();
+  scanMarkup(source, names);
+  return [...names];
+};
+
 const scanPath = async (
   source: string,
   names: Set<string>,

@@ -28,6 +28,7 @@ import {
 } from "./assets.js";
 import { buildSymbolAssets } from "./build.js";
 import { getCodePoint } from "./codepoints.js";
+import { scanSymbolText } from "./scan.js";
 import type { SymbolScanOptions } from "./scan.js";
 
 const devClient = "virtual:ui-m3e-symbols-dev";
@@ -40,9 +41,16 @@ const assetRequest = /^(?<name>[a-z0-9_]+)\.(?<extension>css|woff2)$/u;
 export const materialSymbols = (options: SymbolScanOptions = {}): Plugin => {
   let config: ResolvedConfig;
   const devCache = new Map<string, ReturnType<typeof createSymbolAssets>>();
+  const moduleNames = new Map<string, readonly string[]>();
+  const htmlNames = new Map<string, readonly string[]>();
 
   return {
     name: "ui-m3e-symbols",
+    enforce: "pre",
+    buildStart() {
+      moduleNames.clear();
+      htmlNames.clear();
+    },
     configResolved(resolved) {
       config = resolved;
     },
@@ -120,7 +128,11 @@ export const materialSymbols = (options: SymbolScanOptions = {}): Plugin => {
         return devClientId;
       }
       if (id === diagnostics && importer === devClientId) {
-        return await this.resolve(id, devClientFile, { skipSelf: true });
+        return (
+          (await this.resolve(id, path.join(config.root, "index.html"), {
+            skipSelf: true,
+          })) ?? (await this.resolve(id, devClientFile, { skipSelf: true }))
+        );
       }
       return null;
     },
@@ -130,6 +142,17 @@ export const materialSymbols = (options: SymbolScanOptions = {}): Plugin => {
       }
       const source = await readFile(devClientFile, "utf-8");
       return `${source}\nobserveDevelopmentSymbols(${JSON.stringify(`${config.base}${devAssets}`)});`;
+    },
+    transform(code, id) {
+      if (config.command === "build" && config.build.ssr === false) {
+        const names = scanSymbolText(code);
+        if (id.endsWith(".html")) {
+          htmlNames.set(id, names);
+        } else {
+          moduleNames.set(id, names);
+        }
+      }
+      return null;
     },
     transformIndexHtml: {
       order: "post",
@@ -164,15 +187,39 @@ export const materialSymbols = (options: SymbolScanOptions = {}): Plugin => {
         ];
       },
     },
-    async generateBundle() {
+    async generateBundle(_output, bundle) {
       if (config.command !== "build" || config.build.ssr !== false) {
         return;
       }
 
-      const assets = await buildSymbolAssets({
-        ...options,
-        root: options.root ?? config.root,
-      });
+      const explicitSources =
+        options.sources !== undefined || options.root !== undefined;
+      const names = new Set(options.manual);
+      if (!explicitSources) {
+        for (const values of htmlNames.values()) {
+          for (const name of values) {
+            names.add(name);
+          }
+        }
+        for (const output of Object.values(bundle)) {
+          if (output.type !== "chunk") {
+            continue;
+          }
+          for (const [id, module] of Object.entries(output.modules)) {
+            if (module.renderedLength === 0) {
+              continue;
+            }
+            for (const name of moduleNames.get(id) ?? []) {
+              names.add(name);
+            }
+          }
+        }
+      }
+      const assets = await buildSymbolAssets(
+        explicitSources
+          ? { ...options, root: options.root ?? config.root }
+          : { sources: [], manual: [...names] }
+      );
       this.emitFile({
         type: "asset",
         fileName: stylesheetFile,

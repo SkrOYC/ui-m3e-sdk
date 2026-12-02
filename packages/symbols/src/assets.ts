@@ -34,6 +34,7 @@ const symbolSelector = "[data-ui-m3e-symbol]";
 
 export const symbolLayout = `[data-ui-m3e-symbol] {
   display: inline-block;
+  position: relative;
   flex: none;
   inline-size: 1em;
   block-size: 1em;
@@ -159,6 +160,7 @@ ${selector}::after {
   content: "${codePoint}" / "";
   font-family: "${blank}";
   position: absolute;
+  inset: 0;
   opacity: 0;
   pointer-events: none;
 }

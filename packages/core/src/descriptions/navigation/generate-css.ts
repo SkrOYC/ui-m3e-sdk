@@ -17,7 +17,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
-import { widthRanges } from "../../settings/width.ts";
+import { widthRanges } from "../../../dist/settings/index.js";
 
 const repository = new URL("../../../../../", import.meta.url);
 const componentCss = new URL("packages/core/css/components/", repository);

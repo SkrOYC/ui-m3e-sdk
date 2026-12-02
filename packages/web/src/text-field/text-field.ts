@@ -55,12 +55,12 @@ export class TextFieldElement extends HTMLElement {
   }
 
   get value(): string {
-    return this.input?.value ?? this.#value ?? this.getAttribute("value") ?? "";
+    return this.#value ?? this.input?.value ?? this.getAttribute("value") ?? "";
   }
 
   set value(value: string) {
     const input = this.querySelector("ui-input");
-    if (input) {
+    if (input && this.#value === undefined) {
       input.value = value;
       this.#updateCount();
     } else {
@@ -70,6 +70,12 @@ export class TextFieldElement extends HTMLElement {
 
   connectedCallback(): void {
     this.dataset.uiM3e = "text-field-web-wrapper";
+    this.dataset.uiM3eWrapper = "";
+    if (Object.hasOwn(this, "value")) {
+      const value: unknown = Reflect.get(this, "value");
+      Reflect.deleteProperty(this, "value");
+      this.#value = String(value);
+    }
     if (this.input === null && this.ownerDocument.readyState === "loading") {
       this.ownerDocument.addEventListener("DOMContentLoaded", this.#connect, {
         once: true,
@@ -96,10 +102,16 @@ export class TextFieldElement extends HTMLElement {
     if (foundation === null) {
       return;
     }
-    const pending = this.#value;
-    if (pending !== undefined) {
-      this.#value = undefined;
-      foundation.value = pending;
+    if (this.#value !== undefined) {
+      queueMicrotask(() => {
+        const pending = this.#value;
+        if (!this.isConnected || pending === undefined) {
+          return;
+        }
+        this.#value = undefined;
+        foundation.value = pending;
+        this.#updateCount();
+      });
     }
 
     if (this.querySelector(countMarker) === null) {

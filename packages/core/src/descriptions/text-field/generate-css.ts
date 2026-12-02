@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
@@ -23,6 +24,106 @@ const output = new URL(
   "../../../css/components/text-field.generated.css",
   import.meta.url
 );
+const pinnedCommit = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
+const pinnedAggregate =
+  "bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381";
+const index: unknown = JSON.parse(
+  read("../../../../../reference/values/generated/index.json")
+);
+if (
+  typeof index !== "object" ||
+  index === null ||
+  !("source" in index) ||
+  typeof index.source !== "object" ||
+  index.source === null ||
+  !("commit" in index.source) ||
+  index.source.commit !== pinnedCommit ||
+  !("aggregateSha256" in index.source) ||
+  index.source.aggregateSha256 !== pinnedAggregate
+) {
+  throw new Error("Text Field tokens do not match the pinned Compose source.");
+}
+
+interface ComposeSource {
+  readonly path: string;
+  readonly sha256: string;
+  readonly declarations: readonly string[];
+}
+const rawLayout: unknown = JSON.parse(read("./compose-layout.json"));
+if (!Array.isArray(rawLayout)) {
+  throw new TypeError("Missing Compose layout extraction.");
+}
+const layout: ComposeSource[] = rawLayout.map((source: unknown) => {
+  if (
+    typeof source !== "object" ||
+    source === null ||
+    !("path" in source) ||
+    typeof source.path !== "string" ||
+    !("sha256" in source) ||
+    typeof source.sha256 !== "string" ||
+    !("declarations" in source) ||
+    !Array.isArray(source.declarations) ||
+    !source.declarations.every(
+      (declaration: unknown) => typeof declaration === "string"
+    )
+  ) {
+    throw new TypeError("Invalid Compose layout extraction.");
+  }
+  return {
+    path: source.path,
+    sha256: source.sha256,
+    declarations: source.declarations,
+  };
+});
+if (process.argv.includes("--verify-compose")) {
+  await Promise.all(
+    layout.map(async (source) => {
+      const url = `https://raw.githubusercontent.com/androidx/androidx/${pinnedCommit}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/${source.path}`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Cannot fetch pinned Compose source: ${url}`);
+      }
+      const contents = await response.text();
+      const digest = createHash("sha256").update(contents).digest("hex");
+      if (
+        digest !== source.sha256 ||
+        source.declarations.some(
+          (declaration) => !contents.includes(declaration)
+        )
+      ) {
+        throw new Error(
+          `Compose layout extraction differs from ${source.path}.`
+        );
+      }
+    })
+  );
+}
+const composeDeclarations = layout.flatMap((source) => source.declarations);
+const dimension = (pattern: RegExp, expectedCount = 1): string => {
+  const matches = composeDeclarations.flatMap((declaration) => [
+    ...declaration.matchAll(pattern),
+  ]);
+  if (
+    matches.length !== expectedCount ||
+    matches.some((match) => match.groups?.value !== matches[0]?.groups?.value)
+  ) {
+    throw new Error(
+      `Missing or inconsistent Compose dimension: ${String(pattern)}`
+    );
+  }
+  return `${matches[0]?.groups?.value}px`;
+};
+const minWidth = dimension(/public val MinWidth: Dp = (?<value>\d+)\.dp/gu, 2);
+const padding = dimension(
+  /internal val TextFieldPadding\s+get\(\) = (?<value>\d+)\.dp/gu
+);
+const supportingGap = dimension(
+  /internal val SupportingTopPadding\s+get\(\) = (?<value>\d+)\.dp/gu
+);
+const labelGap = dimension(
+  /private val OutlinedTextFieldInnerPadding\s+get\(\) = (?<value>\d+)\.dp/gu
+);
+
 const data: unknown = JSON.parse(
   read("../../../../../reference/values/generated/comp-tokens.json")
 );
@@ -96,10 +197,10 @@ const css = `${header}
   --ui-m3e-text-field-default-filled-icon-size: ${getToken("--md-filled-text-field-leading-icon-size")};
   --ui-m3e-text-field-default-outlined-icon-size: ${getToken("--md-outlined-text-field-leading-icon-size")};
   /* TextFieldDefaults.MinWidth and TextFieldImpl padding at the pinned Compose revision. */
-  --ui-m3e-text-field-default-width: 280px;
-  --ui-m3e-text-field-padding: 16px;
-  --ui-m3e-text-field-supporting-gap: 4px;
-  --ui-m3e-text-field-label-gap: 4px;
+  --ui-m3e-text-field-default-width: ${minWidth};
+  --ui-m3e-text-field-padding: ${padding};
+  --ui-m3e-text-field-supporting-gap: ${supportingGap};
+  --ui-m3e-text-field-label-gap: ${labelGap};
 }
 
 ${variants.join("\n\n")}

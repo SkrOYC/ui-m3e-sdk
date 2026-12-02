@@ -65,6 +65,33 @@ export const renderFixture = (
     }
   }
 
+  const probe = params.get("probe");
+  if (framework === "web" && probe === "bare") {
+    markup =
+      '<ui-m3e-text-field label="Bare field" value="attribute" show-character-count maxlength="20"></ui-m3e-text-field>';
+  } else if (framework === "web" && probe === "states") {
+    markup = [
+      renderTextField({
+        id: "disabled-field",
+        label: "Disabled field",
+        disabled: true,
+        defaultValue: "disabled",
+      }),
+      renderTextField({
+        id: "readonly-field",
+        label: "Readonly field",
+        readOnly: true,
+        defaultValue: "readonly",
+      }),
+      renderTextField({
+        id: "invalid-field",
+        label: "Invalid field",
+        invalid: true,
+        errorText: "Invalid value",
+      }),
+    ].join("");
+  }
+
   const density =
     ["0", "-1", "-2", "-3"].find((level) => level === params.get("density")) ??
     "0";
@@ -86,6 +113,7 @@ export const renderFixture = (
       <button type="reset">Reset profile</button>
     </form>
   </main>
+  ${framework === "web" && (probe === "bare" || probe === "upgrade") ? '<script>document.querySelector("ui-m3e-text-field").value = "before upgrade";</script>' : ""}
   <script type="module" src="/cases/text-field/client.ts"></script>
 </body>
 </html>`;

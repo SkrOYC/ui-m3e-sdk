@@ -51,6 +51,8 @@ const present = (condition?: boolean): string | undefined =>
   condition === true ? "" : undefined;
 const length = (value?: number): string | undefined =>
   value === undefined ? undefined : String(value);
+const messageMarker = (value?: string): string | undefined =>
+  value === undefined || value === "" ? "" : undefined;
 
 export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
   const { defaultValue, disabled, id, invalid, name, readOnly, required } =
@@ -112,7 +114,10 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
     }
     surface.push(
       {
-        attributes: { "data-ui-m3e": "text-field-foundation-input" },
+        attributes: {
+          "data-ui-m3e": "text-field-foundation-input",
+          "data-ui-m3e-wrapper": "",
+        },
         children: [
           {
             attributes: {
@@ -144,6 +149,7 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
           ...labelAttributes,
           "data-required": requiredAttribute,
           "data-ui-m3e": "text-field-foundation-label",
+          "data-ui-m3e-wrapper": "",
           for: id,
           id: `${id}-field-label-wrapper`,
         },
@@ -181,6 +187,7 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
       attributes: {
         ...error,
         ...textFieldPart("error-text"),
+        "data-message": messageMarker(props.errorText),
         hidden: present(invalid !== true),
       },
       children: props.errorText === undefined ? [] : [props.errorText],
@@ -203,6 +210,7 @@ export const textFieldMarkup = (props: TextFieldProps): MarkupElement => {
     return {
       attributes: {
         "data-ui-m3e": "text-field-web-wrapper",
+        "data-ui-m3e-wrapper": "",
         locale: props.locale,
       },
       children: [

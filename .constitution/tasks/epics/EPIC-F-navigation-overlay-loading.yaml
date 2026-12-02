@@ -222,24 +222,32 @@ closeout:
   follow_ups:
     - MEW-G001 integrates the preview family entry points, mixed-framework conformance, and application symbol subsets.
     - Resolve the outstanding MEW-F005 Menu placement observation before First Tier Release readiness in MEW-H004.
-    - MEW-H003 covers real desktop Safari and the oldest Firefox.
+    - MEW-H003 covers real desktop Safari and the oldest Firefox. Its Firefox run must check Loading Indicator region motion overrides where CSS @scope is unavailable.
   code_decisions:
     - summary: Use one server-rendered Navigation tree across all Width Ranges and derive the media conditions from the shared range thresholds.
       kind: pattern
       paths: [packages/core/src/behaviors/navigation, packages/core/src/descriptions/navigation, packages/core/css/components/navigation.generated.css]
       commit: d113b48
-    - summary: Derive the ordinary initially open Menu offset from the pinned Foundation popup gap and verify its appearance through activation.
+    - summary: Anchor the ordinary initially open Menu outside document flow with the pinned Foundation popup gap. Use the existing Material opacity token for themed overlay shadows.
       kind: pattern
-      paths: [packages/core/css/components/menu.css, packages/core/css/components/menu.generated.css, conformance/cases/menu/menu.test.ts]
-      commit: 9b66109
-    - summary: Render ordered Dialog Parts with stable keys and use the last supplied body as the accessible description across adapters.
+      paths: [packages/core/css/components/menu.css, packages/core/css/components/dialog.css, packages/core/css/components/menu.generated.css, conformance/cases/menu/menu.test.ts]
+      commit: 968a0a1
+    - summary: Render ordered Dialog Parts with stable keys. The last headline and body supply the accessible name and description. A named trigger supplies the name when the headline is omitted.
       kind: contract_shape
       paths: [packages/svelte/src/dialog, packages/react/src/dialog, packages/web/src/dialog]
-      commit: a38f824
-    - summary: Generate a continuous indeterminate Loading Indicator with 64-point contours from verified shape data and use a finite opacity fade for reduced motion.
+      commit: c831e3b
+    - summary: Generate a continuous indeterminate Loading Indicator with 64-point contours from verified shape data and motion inputs extracted from the checksum-pinned Kotlin source. Use a finite opacity fade for reduced motion.
       kind: pattern
       paths: [packages/core/src/descriptions/loading-indicator, packages/core/css/components/loading-indicator.generated.css, conformance/cases/loading-indicator/loading-indicator.test.ts]
-      commit: 57e61d2
+      commit: bb8423a
+    - summary: Fill authored Navigation and Loading Indicator light DOM through Foundation and adopt the original native Parts when prepared markup is present.
+      kind: pattern
+      paths: [packages/web/src/navigation/index.ts, packages/web/src/loading-indicator/index.ts, conformance/cases/navigation/web-fill.test.ts, conformance/cases/loading-indicator/web-fill.test.ts]
+      commit: 2f4fe1c
+    - summary: Adopt a native trigger and staged light-DOM template into an SDK-owned overlay host. Preserve authored nodes and host attributes, forward live overlay options, and deliver one cancellable event from its actual owned target.
+      kind: contract_shape
+      paths: [packages/web/src/menu/fill.ts, packages/web/src/dialog/fill.ts, conformance/cases/menu/web-fill.test.ts, conformance/cases/dialog/web-fill.test.ts]
+      commit: 511abfa
     - summary: Capture each case from Svelte once for each pinned browser and compare independent adapter renders exactly. Measure five-by-five touch samples inside the required 48 CSS px geometry.
       kind: convention
       paths: [conformance/cases/navigation, conformance/cases/menu, conformance/cases/dialog, conformance/cases/loading-indicator, packages/testing/src/accessibility.ts]

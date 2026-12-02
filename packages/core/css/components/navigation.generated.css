@@ -1,0 +1,42 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Generated from reference/values/generated/comp-tokens.json. */
+
+[data-ui-m3e="navigation"] {
+  --ui-m3e-navigation-bar-vertical-item-active-indicator-height: 32px;
+  --ui-m3e-navigation-bar-vertical-item-active-indicator-width: 56px;
+  --ui-m3e-navigation-bar-vertical-item-container-between-space: 6px;
+  --ui-m3e-navigation-bar-vertical-item-icon-size: 24px;
+  --ui-m3e-navigation-bar-container-height: 64px;
+  --ui-m3e-navigation-bar-item-active-indicator-icon-label-space: 4px;
+  --ui-m3e-navigation-rail-baseline-item-container-height: 64px;
+  --ui-m3e-navigation-rail-baseline-item-container-vertical-space: 6px;
+  --ui-m3e-navigation-rail-baseline-item-icon-size: 24px;
+  --ui-m3e-navigation-rail-collapsed-container-width: 96px;
+  --ui-m3e-navigation-rail-collapsed-item-vertical-space: 4px;
+  --ui-m3e-navigation-rail-collapsed-top-space: 44px;
+  --ui-m3e-navigation-rail-expanded-container-width-maximum: 360px;
+  --ui-m3e-navigation-rail-expanded-container-width-minimum: 220px;
+  --ui-m3e-navigation-rail-expanded-top-space: 44px;
+  --ui-m3e-navigation-rail-horizontal-item-active-indicator-height: 56px;
+  --ui-m3e-navigation-rail-horizontal-item-full-width-leading-space: 16px;
+  --ui-m3e-navigation-rail-horizontal-item-full-width-trailing-space: 16px;
+  --ui-m3e-navigation-rail-horizontal-item-icon-label-space: 8px;
+  --ui-m3e-navigation-rail-vertical-item-active-indicator-height: 32px;
+  --ui-m3e-navigation-rail-vertical-item-active-indicator-width: 56px;
+  --ui-m3e-navigation-rail-vertical-item-icon-label-space: 4px;
+}

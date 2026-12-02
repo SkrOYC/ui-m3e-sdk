@@ -194,4 +194,8 @@ tickets:
       constraints: [NFC-01, NFC-04, NFC-05]
     flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: deferred
+    deferred_to: Stage 3 ADR-0006 server placement
+    deviations:
+      - files: [packages/testing/src/accessibility.ts]
+        justification: Inset the touch checker samples past browser rounding at shared row boundaries while retaining the 48 × 48 CSS px area and five-by-five grid.

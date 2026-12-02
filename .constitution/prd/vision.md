@@ -17,7 +17,7 @@ It exists for teams that run several applications in different frameworks and wa
 - **Stability.** A 1.0 Release waits until the Foundation Library is stable.
 - **Agent label.** The means of connecting an Operating Agent is labeled preview while the Foundation Library calls it experimental.
 - **Naming.** The project and repository are named `ui-m3e-sdk`, and its packages use the `@ui-m3e-sdk` scope (OD-01). Product and package names contain neither "Material" nor "Google", and every public description identifies the library as an independent implementation with no affiliation with Google.
-- **License.** Apache License 2.0.
+- **License.** [Apache License 2.0](../../LICENSE). The core package includes [third-party notices](../../packages/core/NOTICE).
 
 ## Appendix: Operator preferences
 

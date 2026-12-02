@@ -1,0 +1,13 @@
+ui-m3e-sdk core
+
+The shape implementation and generated design references include material adapted from AndroidX Compose Material3 and AndroidX Graphics Shapes 1.0.1.
+
+Copyright 2021-2026 The Android Open Source Project
+https://github.com/androidx/androidx
+
+This package bundles portions of Material Color Utilities 0.4.0.
+
+Copyright 2021-2025 Google LLC
+https://github.com/material-foundation/material-color-utilities
+
+These portions are licensed under the Apache License, Version 2.0. See LICENSE.

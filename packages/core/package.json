@@ -2,9 +2,11 @@
   "name": "@ui-m3e-sdk/core",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "files": [
     "css",
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "type": "module",
   "main": "./dist/index.js",

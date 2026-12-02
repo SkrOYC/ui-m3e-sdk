@@ -133,6 +133,7 @@ ADR-0008 holds the browser strategy. What each command covers:
 
 - `pnpm conformance` drives real fixture pages for each Launch Framework, including a fixture application built with the symbols tool, so it covers the component surface, the server markup step, and the symbols tool without a separate recipe.
 - `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
+- Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.
 - `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released whose gates don't pass.
 - **Not covered:** the documentation site's live examples and the installable instructions are built but not driven. Real Safari and the oldest Firefox can't run on Linux; `pnpm conformance:cloud` waits on OD-06.
 - A Component Family's status changes to released in a commit that names the passing run and the owner's approval of appearance and motion.

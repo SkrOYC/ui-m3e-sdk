@@ -1,4 +1,21 @@
 entries:
+  - version: v0.0.5
+    date: 2026-12-02
+    changed:
+      - "EPIC-D Material Symbols build tool and fallback delivery archived: 3 tickets, 11 points, 2304 diff lines, 0 review rounds"
+      - "EPIC-E First Tier form, selection, and surface families archived: 4 tickets, 16 points, 9166 diff lines, 0 review rounds"
+      - "MEW-F005 deferred to Stage 3 ADR-0006 server placement: A script-blocked initially open Menu at the viewport edge differs from its settled placement in all four pinned browser projects. The ordinary initially open case, activated edge collision, and stable-case picture comparisons have separate evidence."
+      - "EPIC-F First Tier adaptive navigation, overlay, and loading indicator families archived: 4 tickets, 20 points, 9861 diff lines, 0 review rounds"
+    added:
+      - "Follow-up from EPIC-F: MEW-G001 integrates the preview family entry points, mixed-framework conformance, and application symbol subsets."
+      - "Follow-up from EPIC-F: Resolve the outstanding MEW-F005 Menu placement observation before First Tier Release readiness in MEW-H004."
+      - "Follow-up from EPIC-F: MEW-H003 covers real desktop Safari and the oldest Firefox. Its Firefox run must check Loading Indicator region motion overrides where CSS @scope is unavailable."
+    by: reconcile
+    fast_lane_through: c5312517a14012b8629fecf012818a04a62ff661
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.9
   - version: v0.0.4
     date: 2026-12-02
     changed:

@@ -51,7 +51,7 @@ scope:
   tech_spec_patchable: []
 tickets:
   - id: MEW-E001
-    title: "Text Field across the three Launch Frameworks"
+    title: Text Field across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: []
@@ -80,7 +80,7 @@ tickets:
       - files: [packages/core/css/components/text-field.generated.css]
         justification: Derive family-local numeric CSS fallbacks from the pinned Material Reference while preserving Theme overrides and the authored stylesheet rules.
   - id: MEW-E002
-    title: "Switch across the three Launch Frameworks"
+    title: Switch across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: []
@@ -108,11 +108,11 @@ tickets:
       - files: [packages/core/css/components/switch.generated.css]
         justification: Generate local Switch numeric fallbacks from pinned component token values while preserving Theme overrides.
       - files: [packages/core/css/base.css]
-        justification: Share the nearest region's effects timing across Switch and Card while preserving the existing spatial settings and each family's Theme duration.
+        justification: "Share the nearest region's effects timing across Switch and Card while preserving the existing spatial settings and each family's Theme duration."
       - files: [packages/core/src/theme/base-css.test.ts]
         justification: Verify the first actual CSS statement and motion rule selector with the license notice and additional motion declaration present.
   - id: MEW-E003
-    title: "Card across the three Launch Frameworks"
+    title: Card across the three Launch Frameworks
     type: Feature
     effort: 3
     depends_on: []
@@ -153,7 +153,7 @@ tickets:
         - conformance/cases/switch
         - conformance/cases/card
     verification:
-      command: pnpm conformance:oldest
+      command: "pnpm conformance:oldest"
       expected: "`pnpm conformance:oldest` exits 0 for Text Field, Switch, and Card; SSR equivalence, RTL, forced colors, and reduced motion all pass; pictures match the devenv baselines with 0 pixel difference."
     stop_conditions:
       - "A family fails the oldest-Chromium run: hold that family's released-candidate status, record the failing checks, and escalate to the owner as a CAP-074 question; do not patch around a real incompatibility."
@@ -163,7 +163,11 @@ tickets:
       supplementary: [contract_test]
       evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
       constraints: [NFC-01, NFC-04, NFC-05]
-    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    flows:
+      - one-design-language
+      - operate-by-any-means
+      - operate-for-a-person
+      - judge-and-upgrade
     certainty: assumed
     status: done
     deviations:
@@ -177,23 +181,23 @@ closeout:
   changelog_entries:
     - directory: tech-spec
       type: added
-      text: Added preview Text Field, Switch, and Card implementations with native form and Agent Bridge behavior and exact picture comparisons across the four pinned browsers.
+      text: "Added preview Text Field, Switch, and Card implementations with native form and Agent Bridge behavior and exact picture comparisons across the four pinned browsers."
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
-      item: Record the Switch press behavior as a Material Reference Deviation. Compose Switch.kt at 919e948eaa351c590e7e6fc89d4014fad7a6e78c keeps the track shape fixed and snaps the pressed thumb. The SDK uses the velocity-preserving spring required by MEW-E002, keeps the pinned resting geometry and pressed thumb size, and brings the track to the Theme's medium corner shape at full press.
+      item: "Record the Switch press behavior as a Material Reference Deviation. Compose Switch.kt at 919e948eaa351c590e7e6fc89d4014fad7a6e78c keeps the track shape fixed and snaps the pressed thumb. The SDK uses the velocity-preserving spring required by MEW-E002, keeps the pinned resting geometry and pressed thumb size, and brings the track to the Theme's medium corner shape at full press."
     - stage: tech-spec
       item: Record the Text Field server locale contract. A caller passes the server-selected locale to preserve the initial character count through activation. The browser can resolve an ancestor language when that explicit input is omitted. Automatic server propagation would require a Region context in the rendering contract.
   follow_ups: []
   code_decisions:
-    - summary: Derive Text Field's local CSS defaults from pinned component tokens and checksum-verified Compose layout declarations. Ordinary generation runs offline.
+    - summary: "Derive Text Field's local CSS defaults from pinned component tokens and checksum-verified Compose layout declarations. Ordinary generation runs offline."
       kind: pattern
       paths:
         - packages/core/src/descriptions/text-field/generate-css.ts
         - packages/core/src/descriptions/text-field/compose-layout.json
         - packages/core/css/components/text-field.generated.css
-      commit: "cc8b6fc"
-    - summary: Preserve native label and description associations in Text Field server markup, including author-supplied IDs and error states, before the Foundation Library binds the control.
+      commit: cc8b6fc
+    - summary: "Preserve native label and description associations in Text Field server markup, including author-supplied IDs and error states, before the Foundation Library binds the control."
       kind: convention
       paths:
         - packages/core/src/descriptions/text-field/presentation.ts
@@ -207,27 +211,27 @@ closeout:
         - packages/web/src/switch/index.ts
         - packages/web/src/switch/server.ts
         - packages/core/src/behaviors/card/behavior.ts
-      commit: "22e48f0"
-    - summary: Inherit an effects scale from the nearest region to honor full, reduced, and auto motion for Switch and Card while preserving each component's Theme duration.
+      commit: 22e48f0
+    - summary: "Inherit an effects scale from the nearest region to honor full, reduced, and auto motion for Switch and Card while preserving each component's Theme duration."
       kind: convention
       paths:
         - packages/core/css/base.css
         - packages/core/css/components/card.css
         - packages/core/css/components/switch.css
-      commit: "95f179e"
+      commit: 95f179e
     - summary: Compare logical Text Field Parts across equivalent Foundation wrappers while preserving exact per-framework server markup and full browser accessibility trees. Verify the inactive Web error host separately and require the visible error Part and description in all adapters.
       kind: convention
       paths:
         - conformance/cases/text-field/family-parity-client.ts
         - conformance/cases/text-field/family-release.test.ts
         - conformance/cases/text-field/ssr-states.test.ts
-      commit: "5ed14d0"
-    - summary: Reflect the Web Text Field's native form attributes synchronously so the input's validity and form data are available in the same task.
+      commit: 5ed14d0
+    - summary: "Reflect the Web Text Field's native form attributes synchronously so the input's validity and form data are available in the same task."
       kind: convention
       paths:
         - packages/web/src/text-field/text-field.ts
         - conformance/cases/text-field/text-field.test.ts
-      commit: "73cfc19"
+      commit: 73cfc19
     - summary: Fill Web Switch and Card native Parts from their structured markup in client-only pages. Preserve prepared node identity and let the pinned Foundation lifecycle rebind when the Card target changes.
       kind: convention
       paths:
@@ -235,5 +239,25 @@ closeout:
         - packages/web/src/card/index.ts
         - conformance/cases/card/card.test.ts
         - conformance/cases/switch/switch.test.ts
-      commit: "14de697"
+      commit: 14de697
   settled: []
+  actuals:
+    diff_lines: 9166
+    files_touched: 78
+    milestones: 16
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-E001
+        diff_lines: 3143
+        review_rounds: 0
+      - id: MEW-E002
+        diff_lines: 4276
+        review_rounds: 0
+      - id: MEW-E003
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-E004
+        diff_lines: 1747
+        review_rounds: 0
+    merged_commit: c531251
+    measured_at: 2026-12-02

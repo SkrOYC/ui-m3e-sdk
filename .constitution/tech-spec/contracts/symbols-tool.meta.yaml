@@ -2,6 +2,9 @@ artifact_path: packages/symbols
 surface: cli
 flows: [adopt-gradually, operate-by-any-means]
 boundaries: [BND-09]
-certainty: assumed
-assumption: "SPK-MEW-OD004 exercised the subset and scan in a scratch project; no artifact exists."
-settles_when: "A fixture application built with the tool shows its symbols with only the subset loaded, and keeps their space when the font request fails."
+certainty: settled
+evidence:
+  kind: repository
+  date: 2026-12-02
+  ref: conformance/symbols/symbols.test.ts
+  note: "A fixture built with the public Vite tool loads only one small font subset, paints an interpolated FILL midpoint, and retains an empty 24 by 24 icon square and accessible name when the font fails in all four browser projects."

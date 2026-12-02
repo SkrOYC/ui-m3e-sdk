@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.9
+    date: 2026-12-02
+    by: reconcile
+    added:
+      - "Added the Material Symbols CLI and Vite plugin, development delivery for symbols first seen after startup, and browser conformance for font transfer, FILL animation, blank fallback, and custom icons."
+      - "Added preview Text Field, Switch, and Card implementations with native form and Agent Bridge behavior and exact picture comparisons across the four pinned browsers."
+      - "Added preview Adaptive Navigation, Menu, Dialog, and Loading Indicator families across Svelte, React, and Web, with immutable per-browser reference pictures and public Release Gate checks."
   - version: v0.0.8
     date: 2026-12-02
     changed: ["guidelines.md: layout conformance now exists"]

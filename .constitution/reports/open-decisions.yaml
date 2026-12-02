@@ -23,8 +23,7 @@ decisions:
         pros:
           - Preserves existing package imports and attribute selectors
           - Uses the same name for the project and its GitHub repository
-        cons:
-          - "The m3e abbreviation still refers to Google's system"
+        cons: ["The m3e abbreviation still refers to Google's system"]
       - name: Name containing the word Material
         pros:
           - Clearest for search and recognition

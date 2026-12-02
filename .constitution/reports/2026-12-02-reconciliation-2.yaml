@@ -1,0 +1,90 @@
+date: 2026-12-02
+commit: c531251
+epics: [D, E, F]
+routed:
+  - stage: tech-spec
+    item: "Document default Vite discovery from retained client modules and HTML entries, explicit source and manual-name inputs, the emitted assets, and the on-demand development strategy in the symbols tool contract and ADR-0007."
+    from: D
+  - stage: tech-spec
+    item: Record the shared symbol.load-failure report in diagnostics alignment under ADR-0010 and preserve the consumer core peer and optional Vite peer in package alignment under ADR-0001.
+    from: D
+  - stage: architecture
+    item: "Use the Vite browser observations to revisit Risk 7. A symbol first referenced after startup rendered in Chromium, Firefox, and WebKit after a 1,348-byte WOFF2 transfer."
+    from: D
+  - stage: tech-spec
+    item: "code decision (convention): Discover family tests under conformance/cases and symbols tests under conformance/symbols. Let a family-local server.ts render its extensionless fixture routes through the existing Vite harness. [conformance/playwright.config.ts, conformance/vite.config.ts] at 706b9423a0573d29940e39f0a1aad5f4c4a69f49"
+    from: D
+  - stage: tech-spec
+    item: "code decision (contract_shape): Expose a build-only CLI and Vite plugin that emit identical CSS and WOFF2 from literal source names and a manual list. Use a code-point table checked against the pinned Outlined face. [packages/symbols/package.json, packages/symbols/src/index.ts, packages/symbols/src/codepoints.generated.ts] at ded8011f0bd3fdec619b03efddcd223e9384c86f"
+    from: D
+  - stage: tech-spec
+    item: "code decision (pattern): Serve per-name subsets on first use during development and send one symbol.load-failure report per affected name through the shared core catalog where browser font reporting is reliable. [packages/symbols/src/vite.ts, packages/symbols/src/development.ts, packages/core/src/diagnostics/catalog.ts] at ded8011f0bd3fdec619b03efddcd223e9384c86f"
+    from: D
+  - stage: tech-spec
+    item: "code decision (contract_shape): Use the built client module graph and HTML entries for default Vite discovery. Preserve explicit sources, manual names, and the application’s shared core peer. Declare Vite as an optional peer for plugin consumers. [packages/symbols/src/vite.ts, packages/symbols/package.json, pnpm-lock.yaml] at 21d4ac725a6e5c0793713fb332cc21d576dc682f"
+    from: D
+  - stage: tech-spec
+    item: "code decision (convention): Measure emitted Node tool JavaScript with the Size Limit file plugin. [.size-limit.json] at ded8011f0bd3fdec619b03efddcd223e9384c86f"
+    from: D
+  - stage: tech-spec
+    item: "Record the Switch press behavior as a Material Reference Deviation. Compose Switch.kt at 919e948eaa351c590e7e6fc89d4014fad7a6e78c keeps the track shape fixed and snaps the pressed thumb. The SDK uses the velocity-preserving spring required by MEW-E002, keeps the pinned resting geometry and pressed thumb size, and brings the track to the Theme's medium corner shape at full press."
+    from: E
+  - stage: tech-spec
+    item: Record the Text Field server locale contract. A caller passes the server-selected locale to preserve the initial character count through activation. The browser can resolve an ancestor language when that explicit input is omitted. Automatic server propagation would require a Region context in the rendering contract.
+    from: E
+  - stage: tech-spec
+    item: "code decision (pattern): Derive Text Field's local CSS defaults from pinned component tokens and checksum-verified Compose layout declarations. Ordinary generation runs offline. [packages/core/src/descriptions/text-field/generate-css.ts, packages/core/src/descriptions/text-field/compose-layout.json, packages/core/css/components/text-field.generated.css] at cc8b6fc"
+    from: E
+  - stage: tech-spec
+    item: "code decision (convention): Preserve native label and description associations in Text Field server markup, including author-supplied IDs and error states, before the Foundation Library binds the control. [packages/core/src/descriptions/text-field/presentation.ts, packages/react/src/text-field/text-field.tsx, packages/svelte/src/text-field/text-field.svelte, packages/web/src/text-field/server.ts] at 44e8494"
+    from: E
+  - stage: tech-spec
+    item: "code decision (pattern): Adopt the prepared native controls for Web Switch using the pinned Foundation primitive. Route Card activation through Foundation dispatch so the application can veto the action and observe its agent origin. [packages/web/src/switch/index.ts, packages/web/src/switch/server.ts, packages/core/src/behaviors/card/behavior.ts] at 22e48f0"
+    from: E
+  - stage: tech-spec
+    item: "code decision (convention): Inherit an effects scale from the nearest region to honor full, reduced, and auto motion for Switch and Card while preserving each component's Theme duration. [packages/core/css/base.css, packages/core/css/components/card.css, packages/core/css/components/switch.css] at 95f179e"
+    from: E
+  - stage: tech-spec
+    item: "code decision (convention): Compare logical Text Field Parts across equivalent Foundation wrappers while preserving exact per-framework server markup and full browser accessibility trees. Verify the inactive Web error host separately and require the visible error Part and description in all adapters. [conformance/cases/text-field/family-parity-client.ts, conformance/cases/text-field/family-release.test.ts, conformance/cases/text-field/ssr-states.test.ts] at 5ed14d0"
+    from: E
+  - stage: tech-spec
+    item: "code decision (convention): Reflect the Web Text Field's native form attributes synchronously so the input's validity and form data are available in the same task. [packages/web/src/text-field/text-field.ts, conformance/cases/text-field/text-field.test.ts] at 73cfc19"
+    from: E
+  - stage: tech-spec
+    item: "code decision (convention): Fill Web Switch and Card native Parts from their structured markup in client-only pages. Preserve prepared node identity and let the pinned Foundation lifecycle rebind when the Card target changes. [packages/web/src/switch/index.ts, packages/web/src/card/index.ts, conformance/cases/card/card.test.ts, conformance/cases/switch/switch.test.ts] at 14de697"
+    from: E
+  - stage: tech-spec
+    item: "Record in ADR-0006 that the existing description forms express the three observed Navigation Width Ranges. Resolve the script-blocked initially open Menu edge placement against Foundation's activated collision behavior before releasing the family."
+    from: F
+  - stage: tech-spec
+    item: "Carry the generated family stylesheet inputs, overlay transport distinctions, and immutable family baseline procedure into the next technical alignment."
+    from: F
+  - stage: tech-spec
+    item: "code decision (pattern): Use one server-rendered Navigation tree across all Width Ranges and derive the media conditions from the shared range thresholds. [packages/core/src/behaviors/navigation, packages/core/src/descriptions/navigation, packages/core/css/components/navigation.generated.css] at d113b48"
+    from: F
+  - stage: tech-spec
+    item: "code decision (pattern): Anchor the ordinary initially open Menu outside document flow with the pinned Foundation popup gap. Use the existing Material opacity token for themed overlay shadows. [packages/core/css/components/menu.css, packages/core/css/components/dialog.css, packages/core/css/components/menu.generated.css, conformance/cases/menu/menu.test.ts] at 968a0a1"
+    from: F
+  - stage: tech-spec
+    item: "code decision (contract_shape): Render ordered Dialog Parts with stable keys. The last headline and body supply the accessible name and description. A named trigger supplies the name when the headline is omitted. [packages/svelte/src/dialog, packages/react/src/dialog, packages/web/src/dialog] at c831e3b"
+    from: F
+  - stage: tech-spec
+    item: "code decision (pattern): Generate a continuous indeterminate Loading Indicator with 64-point contours from verified shape data and motion inputs extracted from the checksum-pinned Kotlin source. Use a finite opacity fade for reduced motion. [packages/core/src/descriptions/loading-indicator, packages/core/css/components/loading-indicator.generated.css, conformance/cases/loading-indicator/loading-indicator.test.ts] at bb8423a"
+    from: F
+  - stage: tech-spec
+    item: "code decision (pattern): Fill authored Navigation and Loading Indicator light DOM through Foundation and adopt the original native Parts when prepared markup is present. [packages/web/src/navigation/index.ts, packages/web/src/loading-indicator/index.ts, conformance/cases/navigation/web-fill.test.ts, conformance/cases/loading-indicator/web-fill.test.ts] at 2f4fe1c"
+    from: F
+  - stage: tech-spec
+    item: "code decision (contract_shape): Adopt a native trigger and staged light-DOM template into an SDK-owned overlay host. Preserve authored nodes and host attributes, forward live overlay options, and deliver one cancellable event from its actual owned target. [packages/web/src/menu/fill.ts, packages/web/src/dialog/fill.ts, conformance/cases/menu/web-fill.test.ts, conformance/cases/dialog/web-fill.test.ts] at 511abfa"
+    from: F
+  - stage: tech-spec
+    item: "code decision (convention): Capture each case from Svelte once for each pinned browser and compare independent adapter renders exactly. Measure five-by-five touch samples inside the required 48 CSS px geometry. [conformance/cases/navigation, conformance/cases/menu, conformance/cases/dialog, conformance/cases/loading-indicator, packages/testing/src/accessibility.ts] at f99fef1"
+    from: F
+  - stage: tech-spec
+    item: "code decision (convention): Pre-bundle the registered family fixture clients and wait for settled browser overlay state before capturing Parts and accessibility trees. [conformance/vite.config.ts, conformance/cases/navigation/gates.ts] at 974074a"
+    from: F
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-E004/manifest.yaml: MEW-E004"
+  - ".constitution/evidence/MEW-F005/manifest.yaml: MEW-F005"

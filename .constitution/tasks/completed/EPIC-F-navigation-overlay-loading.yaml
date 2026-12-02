@@ -53,11 +53,10 @@ scope:
     - conformance/cases/menu
     - conformance/cases/dialog
     - conformance/cases/loading-indicator
-  tech_spec_patchable:
-    - tech-spec/contracts/component-surface.meta.yaml
+  tech_spec_patchable: [tech-spec/contracts/component-surface.meta.yaml]
 tickets:
   - id: MEW-F001
-    title: "Adaptive Navigation across the three Launch Frameworks"
+    title: Adaptive Navigation across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: []
@@ -86,7 +85,7 @@ tickets:
       - files: [packages/core/css/components/navigation.generated.css]
         justification: Generate marker-scoped dimensions from the pinned Material Reference and media conditions from the shared Width Ranges.
   - id: MEW-F002
-    title: "Menu across the three Launch Frameworks"
+    title: Menu across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: [MEW-F001]
@@ -114,7 +113,7 @@ tickets:
       - files: [packages/core/css/components/menu.generated.css]
         justification: Generate Menu and divider dimensions from the pinned Material Reference and the initially open popup gap from the pinned Foundation Library.
   - id: MEW-F003
-    title: "Dialog across the three Launch Frameworks"
+    title: Dialog across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: [MEW-F001]
@@ -142,7 +141,7 @@ tickets:
       - files: [packages/core/css/components/dialog.generated.css]
         justification: Generate Dialog dimensions and typography from the pinned Material Reference for use by the authored stylesheet.
   - id: MEW-F004
-    title: "Loading Indicator across the three Launch Frameworks"
+    title: Loading Indicator across the three Launch Frameworks
     type: Feature
     effort: 5
     depends_on: [MEW-F001]
@@ -182,7 +181,7 @@ tickets:
         - conformance/cases/dialog
         - conformance/cases/loading-indicator
     verification:
-      command: pnpm conformance:oldest
+      command: "pnpm conformance:oldest"
       expected: "`pnpm conformance:oldest` exits 0 for Adaptive Navigation, Menu, Dialog, and Loading Indicator; Width Range transitions, SSR equivalence, RTL, forced colors, and reduced motion all pass; pictures match the devenv baselines with 0 pixel difference."
     stop_conditions:
       - "A family fails the oldest-Chromium run: hold that family's released-candidate status, record the failing checks, and escalate to the owner as a CAP-074 question; do not patch around a real incompatibility."
@@ -192,13 +191,17 @@ tickets:
       supplementary: [contract_test]
       evidence: "One baseline per case and browser (Chromium, Firefox, WebKit, and the oldest Chromium), including each Width Range form, captured in devenv from the Svelte rendering first; each baseline is then compared independently against the React, Web, and GitHub Actions renderings in that same browser with a 0-pixel diff threshold using `pnpm conformance` and `pnpm conformance:oldest`, never regenerated from the run under test; every automated NFC-01 Release Gate passes in all three frameworks; touch-target measurements satisfy NFC-04; no functional failure appears in the Linux-available local browsers (NFC-05), with real desktop Safari and the oldest Firefox waiting on MEW-H003."
       constraints: [NFC-01, NFC-04, NFC-05]
-    flows: [one-design-language, operate-by-any-means, operate-for-a-person, judge-and-upgrade]
+    flows:
+      - one-design-language
+      - operate-by-any-means
+      - operate-for-a-person
+      - judge-and-upgrade
     certainty: assumed
     status: deferred
     deferred_to: Stage 3 ADR-0006 server placement
     deviations:
       - files: [packages/testing/src/accessibility.ts]
-        justification: Inset the touch checker samples past browser rounding at shared row boundaries while retaining the 48 × 48 CSS px area and five-by-five grid.
+        justification: "Inset the touch checker samples past browser rounding at shared row boundaries while retaining the 48 × 48 CSS px area and five-by-five grid."
       - files: [conformance/vite.config.ts]
         justification: Scan family client entries during startup so dependency discovery cannot reload a fixture during the browser checks.
 closeout:
@@ -206,54 +209,103 @@ closeout:
   tickets_deferred:
     - id: MEW-F005
       route: Stage 3 ADR-0006 server placement
-      reason: A script-blocked initially open Menu at the viewport edge differs from its settled placement in all four pinned browser projects. The ordinary initially open case, activated edge collision, and stable-case picture comparisons have separate evidence.
+      reason: "A script-blocked initially open Menu at the viewport edge differs from its settled placement in all four pinned browser projects. The ordinary initially open case, activated edge collision, and stable-case picture comparisons have separate evidence."
   points_completed: 20
   spec_patches: []
   changelog_entries:
     - directory: tech-spec
       type: added
-      text: Added preview Adaptive Navigation, Menu, Dialog, and Loading Indicator families across Svelte, React, and Web, with immutable per-browser reference pictures and public Release Gate checks.
+      text: "Added preview Adaptive Navigation, Menu, Dialog, and Loading Indicator families across Svelte, React, and Web, with immutable per-browser reference pictures and public Release Gate checks."
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
-      item: Record in ADR-0006 that the existing description forms express the three observed Navigation Width Ranges. Resolve the script-blocked initially open Menu edge placement against Foundation's activated collision behavior before releasing the family.
+      item: "Record in ADR-0006 that the existing description forms express the three observed Navigation Width Ranges. Resolve the script-blocked initially open Menu edge placement against Foundation's activated collision behavior before releasing the family."
     - stage: tech-spec
-      item: Carry the generated family stylesheet inputs, overlay transport distinctions, and immutable family baseline procedure into the next technical alignment.
+      item: "Carry the generated family stylesheet inputs, overlay transport distinctions, and immutable family baseline procedure into the next technical alignment."
   follow_ups:
-    - MEW-G001 integrates the preview family entry points, mixed-framework conformance, and application symbol subsets.
+    - "MEW-G001 integrates the preview family entry points, mixed-framework conformance, and application symbol subsets."
     - Resolve the outstanding MEW-F005 Menu placement observation before First Tier Release readiness in MEW-H004.
     - MEW-H003 covers real desktop Safari and the oldest Firefox. Its Firefox run must check Loading Indicator region motion overrides where CSS @scope is unavailable.
   code_decisions:
     - summary: Use one server-rendered Navigation tree across all Width Ranges and derive the media conditions from the shared range thresholds.
       kind: pattern
-      paths: [packages/core/src/behaviors/navigation, packages/core/src/descriptions/navigation, packages/core/css/components/navigation.generated.css]
+      paths:
+        - packages/core/src/behaviors/navigation
+        - packages/core/src/descriptions/navigation
+        - packages/core/css/components/navigation.generated.css
       commit: d113b48
     - summary: Anchor the ordinary initially open Menu outside document flow with the pinned Foundation popup gap. Use the existing Material opacity token for themed overlay shadows.
       kind: pattern
-      paths: [packages/core/css/components/menu.css, packages/core/css/components/dialog.css, packages/core/css/components/menu.generated.css, conformance/cases/menu/menu.test.ts]
+      paths:
+        - packages/core/css/components/menu.css
+        - packages/core/css/components/dialog.css
+        - packages/core/css/components/menu.generated.css
+        - conformance/cases/menu/menu.test.ts
       commit: 968a0a1
     - summary: Render ordered Dialog Parts with stable keys. The last headline and body supply the accessible name and description. A named trigger supplies the name when the headline is omitted.
       kind: contract_shape
-      paths: [packages/svelte/src/dialog, packages/react/src/dialog, packages/web/src/dialog]
+      paths:
+        - packages/svelte/src/dialog
+        - packages/react/src/dialog
+        - packages/web/src/dialog
       commit: c831e3b
     - summary: Generate a continuous indeterminate Loading Indicator with 64-point contours from verified shape data and motion inputs extracted from the checksum-pinned Kotlin source. Use a finite opacity fade for reduced motion.
       kind: pattern
-      paths: [packages/core/src/descriptions/loading-indicator, packages/core/css/components/loading-indicator.generated.css, conformance/cases/loading-indicator/loading-indicator.test.ts]
+      paths:
+        - packages/core/src/descriptions/loading-indicator
+        - packages/core/css/components/loading-indicator.generated.css
+        - conformance/cases/loading-indicator/loading-indicator.test.ts
       commit: bb8423a
     - summary: Fill authored Navigation and Loading Indicator light DOM through Foundation and adopt the original native Parts when prepared markup is present.
       kind: pattern
-      paths: [packages/web/src/navigation/index.ts, packages/web/src/loading-indicator/index.ts, conformance/cases/navigation/web-fill.test.ts, conformance/cases/loading-indicator/web-fill.test.ts]
+      paths:
+        - packages/web/src/navigation/index.ts
+        - packages/web/src/loading-indicator/index.ts
+        - conformance/cases/navigation/web-fill.test.ts
+        - conformance/cases/loading-indicator/web-fill.test.ts
       commit: 2f4fe1c
-    - summary: Adopt a native trigger and staged light-DOM template into an SDK-owned overlay host. Preserve authored nodes and host attributes, forward live overlay options, and deliver one cancellable event from its actual owned target.
+    - summary: "Adopt a native trigger and staged light-DOM template into an SDK-owned overlay host. Preserve authored nodes and host attributes, forward live overlay options, and deliver one cancellable event from its actual owned target."
       kind: contract_shape
-      paths: [packages/web/src/menu/fill.ts, packages/web/src/dialog/fill.ts, conformance/cases/menu/web-fill.test.ts, conformance/cases/dialog/web-fill.test.ts]
+      paths:
+        - packages/web/src/menu/fill.ts
+        - packages/web/src/dialog/fill.ts
+        - conformance/cases/menu/web-fill.test.ts
+        - conformance/cases/dialog/web-fill.test.ts
       commit: 511abfa
     - summary: Capture each case from Svelte once for each pinned browser and compare independent adapter renders exactly. Measure five-by-five touch samples inside the required 48 CSS px geometry.
       kind: convention
-      paths: [conformance/cases/navigation, conformance/cases/menu, conformance/cases/dialog, conformance/cases/loading-indicator, packages/testing/src/accessibility.ts]
+      paths:
+        - conformance/cases/navigation
+        - conformance/cases/menu
+        - conformance/cases/dialog
+        - conformance/cases/loading-indicator
+        - packages/testing/src/accessibility.ts
       commit: f99fef1
     - summary: Pre-bundle the registered family fixture clients and wait for settled browser overlay state before capturing Parts and accessibility trees.
       kind: convention
       paths: [conformance/vite.config.ts, conformance/cases/navigation/gates.ts]
       commit: 974074a
   settled: []
+  actuals:
+    diff_lines: 9861
+    files_touched: 103
+    milestones: 12
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-F001
+        diff_lines: 2252
+        review_rounds: 0
+      - id: MEW-F002
+        diff_lines: 3637
+        review_rounds: 0
+      - id: MEW-F003
+        diff_lines: 424
+        review_rounds: 0
+      - id: MEW-F004
+        diff_lines: 1800
+        review_rounds: 0
+      - id: MEW-F005
+        diff_lines: 1748
+        review_rounds: 0
+    merged_commit: c531251
+    measured_at: 2026-12-02

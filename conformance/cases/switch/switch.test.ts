@@ -26,6 +26,138 @@ const expectDuration = (values: readonly string[], expected: string): void => {
   expect(values.every((value) => value === expected)).toBe(true);
 };
 
+test("Switch Web fills a bare host and retains native form behavior across reconnects", async ({
+  page,
+}) => {
+  await page.goto("/cases/switch/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.id = "bare-switch-form";
+    const host = document.createElement("ui-m3e-switch");
+    host.setAttribute("aria-label", "Bare switch");
+    host.setAttribute("name", "choice");
+    host.setAttribute("value", "yes");
+    host.setAttribute("default-checked", "");
+    host.setAttribute("icons", "selected");
+    const icon = document.createElement("span");
+    icon.slot = "selected-icon";
+    icon.textContent = "✓";
+    host.append(icon);
+    const inactive = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
+    inactive.setAttribute("slot", "unselected-icon");
+    inactive.setAttribute("id", "inactive-switch-icon");
+    const title = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "title"
+    );
+    title.textContent = "Inactive icon";
+    inactive.append(title);
+    host.append(inactive);
+    form.append(host);
+    document.body.append(form);
+  });
+  const form = page.locator("#bare-switch-form");
+  const control = form.getByRole("switch", { name: "Bare switch" });
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await expect(control.locator(marker("switch-selected-icon"))).toHaveText("✓");
+  await expect(control.locator(marker("switch-selected-icon"))).toBeVisible();
+  const inactive = form.locator("#inactive-switch-icon");
+  await expect(inactive).toBeHidden();
+  await expect(inactive).toHaveAttribute("slot", "unselected-icon");
+  await expect(page.getByRole("img", { name: "Inactive icon" })).toHaveCount(0);
+  expect(
+    await form.evaluate((element: HTMLFormElement) => [
+      ...new FormData(element),
+    ])
+  ).toEqual([["choice", "yes"]]);
+  await control.click();
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  await form.evaluate((element: HTMLFormElement) => {
+    element.reset();
+  });
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await form.locator("ui-m3e-switch").evaluate((host) => {
+    const parent = host.parentElement;
+    host.remove();
+    setTimeout(() => {
+      parent?.append(host);
+    }, 50);
+  });
+  await control.click();
+  await expect(control).toHaveAttribute("aria-checked", "false");
+  await expect(form.locator("button")).toHaveCount(1);
+  await expect(form.locator("input")).toHaveCount(1);
+});
+
+test("Switch Web honors a checked property set before connection", async ({
+  page,
+}) => {
+  await page.goto("/cases/switch/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  await page.evaluate(() => {
+    const form = document.createElement("form");
+    form.id = "property-switch-form";
+    const host = document.createElement("ui-m3e-switch");
+    host.setAttribute("aria-label", "Property switch");
+    host.setAttribute("name", "choice");
+    Reflect.set(host, "checked", true);
+    form.append(host);
+    document.body.append(form);
+  });
+  const form = page.locator("#property-switch-form");
+  const control = form.getByRole("switch", { name: "Property switch" });
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await expect(control).not.toHaveAttribute("data-unchecked");
+  expect(
+    await form.evaluate((element: HTMLFormElement) => [
+      ...new FormData(element),
+    ])
+  ).toEqual([["choice", "on"]]);
+  await form.evaluate((element: HTMLFormElement) => {
+    element.reset();
+  });
+  await expect(control).toHaveAttribute("aria-checked", "false");
+});
+
+test("Switch Web preserves a checked property on prepared markup", async ({
+  page,
+}) => {
+  await page.goto("/cases/switch/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  const markup = renderSwitch({
+    attributes: { "aria-label": "Prepared property" },
+    name: "prepared",
+  });
+  await page.evaluate((html) => {
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    const original = parsed.querySelector("ui-m3e-switch");
+    if (original === null) {
+      throw new Error("Missing prepared Switch.");
+    }
+    const form = document.createElement("form");
+    form.id = "prepared-property-form";
+    const host = document.importNode(original, true);
+    Reflect.set(host, "checked", true);
+    form.append(host);
+    document.body.append(form);
+  }, markup);
+  const form = page.locator("#prepared-property-form");
+  const control = form.getByRole("switch", { name: "Prepared property" });
+  await expect(control).toHaveAttribute("aria-checked", "true");
+  await expect(control).not.toHaveAttribute("data-unchecked");
+  await expect(control.locator(marker("switch-thumb"))).not.toHaveAttribute(
+    "data-unchecked"
+  );
+  await form.evaluate((element: HTMLFormElement) => {
+    element.reset();
+  });
+  await expect(control).toHaveAttribute("aria-checked", "false");
+});
+
 test("Switch Web server normalizes attributes and keeps component state authoritative", async ({
   page,
 }) => {
@@ -45,6 +177,58 @@ test("Switch Web server normalizes attributes and keeps component state authorit
   await expect(button).toHaveAttribute("aria-checked", "false");
   await expect(button).toHaveAttribute("type", "button");
   await expect(button).toBeEnabled();
+});
+
+test("Switch Web adopts prepared markup while the document is still loading", async ({
+  page,
+}) => {
+  await page.goto("/cases/switch/web");
+  const markup = renderSwitch({
+    attributes: { "aria-label": "Streamed switch" },
+    name: "streamed",
+  });
+  const adopted = await page.evaluate(async (html) => {
+    const frame = document.createElement("iframe");
+    frame.src = "/cases/switch/web";
+    // The frame must finish loading before its document is reopened for parsing.
+    // oxlint-disable-next-line promise/avoid-new
+    const loaded = new Promise<void>((resolve) => {
+      frame.addEventListener(
+        "load",
+        () => {
+          resolve();
+        },
+        { once: true }
+      );
+    });
+    document.body.append(frame);
+    await loaded;
+    const win = frame.contentWindow;
+    if (win === null) {
+      throw new Error("Missing frame.");
+    }
+    const doc = win.document;
+    doc.open();
+    // document.write keeps the parser open between the two chunks.
+    // oxlint-disable-next-line typescript/no-deprecated
+    doc.write(html.replace("</ui-m3e-switch>", ""));
+    const button = doc.querySelector("ui-m3e-switch > button");
+    const input = doc.querySelector("ui-m3e-switch > input");
+    // oxlint-disable-next-line typescript/no-deprecated
+    doc.write("</ui-m3e-switch>");
+    doc.close();
+    // oxlint-disable-next-line promise/avoid-new
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    return (
+      button !== null &&
+      input !== null &&
+      button === doc.querySelector("ui-m3e-switch > button") &&
+      input === doc.querySelector("ui-m3e-switch > input")
+    );
+  }, markup);
+  expect(adopted).toBe(true);
 });
 
 for (const framework of frameworks) {
@@ -125,6 +309,7 @@ for (const framework of frameworks) {
     await expect(notifications).toHaveAttribute("aria-checked", "false");
     await notifications.press("Space");
     await expect(notifications).toHaveAttribute("aria-checked", "true");
+    await expect(notifications).not.toHaveAttribute("data-unchecked");
     await wifi.click();
     await expect(wifi.locator(marker("switch-selected-icon"))).toBeHidden();
     await expect(wifi.locator(marker("switch-unselected-icon"))).toBeVisible();

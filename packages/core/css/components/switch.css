@@ -26,6 +26,11 @@
   display: contents;
 }
 
+[data-ui-m3e="switch-wrapper"]
+  > :where([slot="selected-icon"], [slot="unselected-icon"]) {
+  display: none;
+}
+
 [data-ui-m3e="switch"] {
   --ui-m3e-switch-selection: 0;
   --ui-m3e-switch-press: var(--ui-m3e-switch-press-progress, 0);

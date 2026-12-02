@@ -24,6 +24,108 @@ const expectDuration = (values: readonly string[], expected: string): void => {
   expect(values.every((value) => value === expected)).toBe(true);
 };
 
+test("Card Web fills bare hosts and changes native elements with clickable", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  await page.evaluate(() => {
+    const host = document.createElement("ui-m3e-card");
+    host.id = "bare-card";
+    const child = document.createElement("span");
+    child.textContent = "Bare details";
+    child.id = "bare-card-content";
+    host.append(child);
+    host.addEventListener("activate", () => {
+      host.dataset.activations = String(
+        Number(host.dataset.activations ?? 0) + 1
+      );
+    });
+    document.body.append(host);
+  });
+  const host = page.locator("ui-m3e-card").filter({ hasText: "Bare details" });
+  await expect(host.locator(':scope > div[data-ui-m3e="card"]')).toHaveText(
+    "Bare details"
+  );
+  await expect(page.locator("#bare-card")).toHaveCount(1);
+  await host.evaluate((element) => {
+    element.setAttribute("clickable", "");
+  });
+  const button = host.getByRole("button", { name: "Bare details" });
+  await expect(button).toHaveAttribute("type", "button");
+  await button.click();
+  await expect(host).toHaveAttribute("data-activations", "1");
+  await host.evaluate((element) => {
+    element.setAttribute("clickable", "false");
+  });
+  await expect(host.locator(':scope > div[data-ui-m3e="card"]')).toHaveText(
+    "Bare details"
+  );
+  await expect(host.getByRole("button")).toHaveCount(0);
+  await expect(
+    host.locator(':scope > div[data-ui-m3e="card"]')
+  ).not.toHaveAttribute("type");
+  await host.evaluate((element) => {
+    element.setAttribute("clickable", "true");
+  });
+  await button.click();
+  await expect(host).toHaveAttribute("data-activations", "2");
+  await expect(page.locator("#bare-card-content")).toHaveCount(1);
+  await host.evaluate((element) => {
+    element.setAttribute("disabled", "");
+  });
+  await expect(button).toBeDisabled();
+  await host.evaluate((element) => {
+    element.removeAttribute("disabled");
+    element.addEventListener(
+      "activate",
+      (event) => {
+        event.preventDefault();
+      },
+      {
+        once: true,
+      }
+    );
+    element.remove();
+    setTimeout(() => {
+      document.body.append(element);
+    }, 50);
+  });
+  await button.click();
+  await expect(host).toHaveAttribute("data-activations", "3");
+  await button.click();
+  await expect(host).toHaveAttribute("data-activations", "4");
+});
+
+test("Card Web changes a prepared server control without replacing its content", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  const host = page
+    .locator("ui-m3e-card")
+    .filter({ hasText: "filled" })
+    .first();
+  await host.evaluate((element) => {
+    const control = element.querySelector<HTMLElement>('[data-ui-m3e="card"]');
+    if (control === null) {
+      throw new Error("Missing Card control.");
+    }
+    control.dataset.testPrepared = "";
+    element.setAttribute("clickable", "");
+  });
+  const button = host.getByRole("button", { name: "filled" });
+  await expect(button).toHaveAttribute("data-test-prepared", "");
+  await expect(button).toHaveAttribute("type", "button");
+  await host.evaluate((element) => {
+    element.removeAttribute("clickable");
+  });
+  await expect(
+    host.locator(':scope > div[data-ui-m3e="card"]')
+  ).toHaveAttribute("data-test-prepared", "");
+  await expect(host.getByRole("button")).toHaveCount(0);
+});
+
 test("Card Web server normalizes attributes and keeps component state authoritative", async ({
   page,
 }) => {
@@ -37,6 +139,52 @@ test("Card Web server normalizes attributes and keeps component state authoritat
   const button = page.locator("button");
   await expect(button).toHaveAttribute("type", "button");
   await expect(button).toBeEnabled();
+});
+
+test("Card Web adopts prepared markup while the document is still loading", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  const markup = renderCard({ children: ["Streamed card"], clickable: true });
+  const adopted = await page.evaluate(async (html) => {
+    const frame = document.createElement("iframe");
+    frame.src = "/cases/card/web";
+    // The frame must finish loading before its document is reopened for parsing.
+    // oxlint-disable-next-line promise/avoid-new
+    const loaded = new Promise<void>((resolve) => {
+      frame.addEventListener(
+        "load",
+        () => {
+          resolve();
+        },
+        { once: true }
+      );
+    });
+    document.body.append(frame);
+    await loaded;
+    const win = frame.contentWindow;
+    if (win === null) {
+      throw new Error("Missing frame.");
+    }
+    const doc = win.document;
+    doc.open();
+    // document.write keeps the parser open between the two chunks.
+    // oxlint-disable-next-line typescript/no-deprecated
+    doc.write(html.replace("</ui-m3e-card>", ""));
+    const original = doc.querySelector("ui-m3e-card > button");
+    // oxlint-disable-next-line typescript/no-deprecated
+    doc.write("</ui-m3e-card>");
+    doc.close();
+    // oxlint-disable-next-line promise/avoid-new
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    return (
+      original !== null &&
+      original === doc.querySelector("ui-m3e-card > button")
+    );
+  }, markup);
+  expect(adopted).toBe(true);
 });
 
 for (const framework of frameworks) {

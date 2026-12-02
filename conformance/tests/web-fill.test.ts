@@ -731,6 +731,139 @@ test("disabled transitions preserve action types and controlled toggle state acr
   }
 });
 
+test("prepared hosts retain option removals made before registration", async ({
+  page,
+}) => {
+  const markup = [
+    renderButton({
+      disabled: true,
+      focusableWhenDisabled: true,
+      label: ["Early submit"],
+      type: "submit",
+    }),
+    renderButton({
+      disabled: true,
+      focusableWhenDisabled: true,
+      label: ["Early text toggle"],
+      toggle: true,
+      type: "submit",
+    }),
+    renderIconButton({
+      attributes: { "aria-label": "Early reset" },
+      disabled: true,
+      focusableWhenDisabled: true,
+      icon: ["+"],
+      type: "reset",
+    }),
+    renderIconButton({
+      attributes: { "aria-label": "Early icon toggle" },
+      disabled: true,
+      focusableWhenDisabled: true,
+      icon: ["+"],
+      toggle: true,
+      type: "submit",
+    }),
+  ];
+  await page.addInitScript((sources) => {
+    if (
+      customElements.get("ui-m3e-button") ||
+      customElements.get("ui-m3e-icon-button")
+    ) {
+      throw new Error("Controls were registered before the test setup");
+    }
+    const hosts = sources.flatMap((source) =>
+      [
+        ["disabled"],
+        ["focusable-when-disabled"],
+        ["disabled", "focusable-when-disabled"],
+      ].map((removed) => {
+        const template = document.createElement("template");
+        template.innerHTML = source;
+        const host = template.content.firstElementChild;
+        if (!(host instanceof HTMLElement)) {
+          throw new TypeError("Missing host");
+        }
+        for (const name of removed) {
+          host.removeAttribute(name);
+        }
+        Reflect.set(host, "originalControl", host.querySelector("button"));
+        return host;
+      })
+    );
+    Reflect.set(window, "earlyOptionHosts", hosts);
+  }, markup);
+  await page.goto("/fixtures/buttons-web");
+  await expect(page.locator("[data-button-pilot]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const hosts: unknown = Reflect.get(window, "earlyOptionHosts");
+    if (
+      !Array.isArray(hosts) ||
+      !hosts.every((host) => host instanceof HTMLElement)
+    ) {
+      throw new TypeError("Missing hosts");
+    }
+    for (const host of hosts) {
+      document.body.append(host);
+    }
+  });
+  const expected = Array.from({ length: 12 }, (_, index) => {
+    const option = index % 3;
+    let actionType = "button";
+    if (index < 3) {
+      actionType = "submit";
+    } else if (index >= 6 && index < 9) {
+      actionType = "reset";
+    }
+    return {
+      disabled: option === 1,
+      focusable: option === 0,
+      foundationDisabled: option === 1,
+      foundationFocusable: option === 0,
+      nativeDisabled: option === 1,
+      type: actionType,
+      kept: true,
+    };
+  });
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() => {
+          const hosts: unknown = Reflect.get(window, "earlyOptionHosts");
+          if (
+            !Array.isArray(hosts) ||
+            !hosts.every((host) => host instanceof HTMLElement)
+          ) {
+            throw new TypeError("Missing hosts");
+          }
+          return hosts.map((host) => {
+            const foundation = host.firstElementChild;
+            const control = host.querySelector("button");
+            if (
+              !(foundation instanceof HTMLElement) ||
+              !(control instanceof HTMLButtonElement)
+            ) {
+              throw new TypeError("Missing prepared control");
+            }
+            return {
+              disabled: host.hasAttribute("disabled"),
+              focusable: host.hasAttribute("focusable-when-disabled"),
+              foundationDisabled: foundation.hasAttribute("disabled"),
+              foundationFocusable: foundation.hasAttribute(
+                "focusable-when-disabled"
+              ),
+              nativeDisabled: control.disabled,
+              type: control.type,
+              kept: Reflect.get(host, "originalControl") === control,
+            };
+          });
+        })
+    )
+    .toEqual(expected);
+});
+
 test("prepared inner-only disabled options are adopted by the host", async ({
   page,
 }) => {
@@ -751,10 +884,12 @@ test("prepared inner-only disabled options are adopted by the host", async ({
     }),
   ]
     .map((source) =>
-      source.replace(
-        /^(?<host><ui-m3e-[^>]+) disabled="" focusable-when-disabled=""/u,
-        "$<host>"
-      )
+      source
+        .replace(' data-ui-m3e-prepared=""', "")
+        .replace(
+          /^(?<host><ui-m3e-[^>]+) disabled="" focusable-when-disabled=""/u,
+          "$<host>"
+        )
     )
     .join("");
   await page.goto("/fixtures/buttons-web");

@@ -12,6 +12,7 @@ import { uiM3eAttributePrefix } from "@ui-m3e-sdk/core/diagnostics";
 import { button } from "@ui-sdk/core/button";
 import { toggle } from "@ui-sdk/core/toggle";
 
+import { preparedAttribute } from "../button/prepared.js";
 import { foundationPartAttributes } from "./foundation.js";
 import { renderMarkup } from "./markup.js";
 import type { MarkupElement, MarkupNode } from "./markup.js";
@@ -168,6 +169,7 @@ export const buttonMarkup = (props: ButtonProps): MarkupElement => {
     tag: "ui-m3e-button",
     attributes: {
       [uiM3eAttributePrefix]: "button-wrapper",
+      [preparedAttribute]: "",
       "data-ui-m3e-wrapper": "",
       disabled: props.disabled === true ? "" : undefined,
       "focusable-when-disabled":
@@ -197,6 +199,7 @@ export const iconButtonMarkup = (props: IconButtonProps): MarkupElement => ({
   tag: "ui-m3e-icon-button",
   attributes: {
     [uiM3eAttributePrefix]: "icon-button-wrapper",
+    [preparedAttribute]: "",
     "data-ui-m3e-wrapper": "",
     disabled: props.disabled === true ? "" : undefined,
     "focusable-when-disabled":

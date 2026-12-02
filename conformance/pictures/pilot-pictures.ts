@@ -42,9 +42,9 @@ export const capturePilotPicture = async (
       }))
     );
   expect(controlFonts.length).toBeGreaterThan(0);
-  expect(controlFonts.filter(({ family }) => family !== "Pilot Roboto")).toEqual(
-    []
-  );
+  expect(
+    controlFonts.filter(({ family }) => family !== "Pilot Roboto")
+  ).toEqual([]);
   const { viewport, overflows } = await locator.evaluate((element) => ({
     viewport: {
       width: window.innerWidth,

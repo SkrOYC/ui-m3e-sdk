@@ -1,0 +1,21 @@
+@import "@ui-m3e-sdk/core/css/base.css";
+@import "@ui-m3e-sdk/core/css/components/button.css";
+@import "@ui-m3e-sdk/core/css/components/icon-button.css";
+
+body {
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
+}
+
+section,
+.pilot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.pilot-row {
+  inline-size: 100%;
+}

@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
+import Pilot from "./pilot.svelte";
 import { ReactSpecimen } from "./react-specimen.js";
 import {
   agentConfirmation,
@@ -47,6 +48,22 @@ export const renderFixture = (
   params: URLSearchParams
 ): string | undefined => {
   const name = urlPath.slice("/fixtures/".length);
+  if (name === "buttons-svelte") {
+    const broken = params.has("broken");
+    return `<!doctype html>
+      <html lang="en" data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Button pilot</title>
+          <link rel="stylesheet" href="/fixtures/pilot.css">
+        </head>
+        <body>
+          <main data-button-pilot ${broken ? "data-broken" : ""}>${render(Pilot, { props: { broken } }).body}</main>
+          <script type="module" src="/fixtures/pilot-client.ts"></script>
+        </body>
+      </html>`;
+  }
   const fixture = frameworks.find((framework) => framework === name);
   if (name !== "mixed" && name !== "gates" && fixture === undefined) {
     return undefined;

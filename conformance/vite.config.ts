@@ -67,6 +67,6 @@ export default defineConfig({
     strictPort: true,
   },
   ssr: {
-    noExternal: ["@ui-sdk/svelte"],
+    noExternal: ["@ui-sdk/svelte", "@ui-m3e-sdk/svelte"],
   },
 });

@@ -1,0 +1,387 @@
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+
+const pilot = "[data-button-pilot]";
+const path = "/fixtures/buttons-svelte";
+const buttonSurface = '[data-ui-m3e="button-surface"]';
+const iconSurface = '[data-ui-m3e="icon-button-surface"]';
+const pressed = "data-ui-m3e-pressed";
+
+const open = async (page: Page, suffix = ""): Promise<void> => {
+  const response = await page.goto(path + suffix);
+  expect(response?.ok()).toBe(true);
+  await expect(page.locator(pilot)).toHaveAttribute("data-ready", "");
+};
+
+const startRadius = async (surface: Locator): Promise<number> =>
+  await surface.evaluate((element) => {
+    const value = getComputedStyle(element).borderStartStartRadius;
+    // Percentages in a computed radius retain their formula until layout.
+    const probe = document.createElement("span");
+    probe.style.position = "absolute";
+    probe.style.insetInlineStart = "0";
+    probe.style.inlineSize = value;
+    element.append(probe);
+    const radius = probe.getBoundingClientRect().width;
+    probe.remove();
+    return radius;
+  });
+
+const sizes = [
+  { font: "14px", height: 32, icon: 20, name: "x-small", selected: 12 },
+  { font: "14px", height: 40, icon: 24, name: "small", selected: 12 },
+  { font: "16px", height: 56, icon: 24, name: "medium", selected: 16 },
+  { font: "24px", height: 96, icon: 32, name: "large", selected: 28 },
+  { font: "32px", height: 136, icon: 40, name: "x-large", selected: 28 },
+] as const;
+
+const palettes = [
+  {
+    idle: "surface-container-low",
+    name: "elevated",
+    off: "surface-container-low",
+    on: "primary",
+  },
+  { idle: "primary", name: "filled", off: "surface-container", on: "primary" },
+  {
+    idle: "secondary-container",
+    name: "tonal",
+    off: "secondary-container",
+    on: "secondary",
+  },
+  {
+    idle: "transparent",
+    name: "outlined",
+    off: "transparent",
+    on: "inverse-surface",
+  },
+  { idle: "transparent", name: "text" },
+] as const;
+
+const iconPalettes = [
+  { idle: "transparent", name: "standard", on: "transparent" },
+  { idle: "primary", name: "filled", on: "primary" },
+  { idle: "secondary-container", name: "tonal", on: "secondary" },
+  { idle: "transparent", name: "outlined", on: "inverse-surface" },
+] as const;
+
+const expectSurface = async (
+  surface: Locator,
+  height: number,
+  role: string
+): Promise<void> => {
+  const actual = await surface.evaluate((part, colorRole) => {
+    const colorProbe = document.createElement("span");
+    colorProbe.style.backgroundColor =
+      colorRole === "transparent"
+        ? colorRole
+        : `var(--md-sys-color-${colorRole})`;
+    part.append(colorProbe);
+    const expected = getComputedStyle(colorProbe).backgroundColor;
+    const style = getComputedStyle(part);
+    const properties = {
+      background: style.backgroundColor,
+      expected,
+      height: style.blockSize,
+    };
+    colorProbe.remove();
+    return properties;
+  }, role);
+  expect(actual.height).toBe(`${String(height)}px`);
+  expect(actual.background).toBe(actual.expected);
+};
+
+test("Svelte pilot matches server markup, accessibility, and Foundation agent actions", async ({
+  browser,
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "warning" || message.type() === "error") {
+      errors.push(message.text());
+    }
+  });
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    javaScriptEnabled: false,
+  });
+  try {
+    const server = await context.newPage();
+    const response = await server.goto(path);
+    expect(response?.ok()).toBe(true);
+    const serverPilot = server.locator(pilot);
+    await expect(serverPilot).not.toHaveAttribute("data-ready");
+    await expect(server.locator("#hidden-action")).toBeHidden();
+    await expect(
+      server.getByRole("button", { name: "Add draft" })
+    ).toBeVisible();
+    const markup = await serverPilot.innerHTML();
+
+    await open(page);
+    await expect(page.locator("#hidden-action")).toBeHidden();
+    for (const gate of [
+      await page.evaluate(
+        (html) => window.buttonPilot.equivalence(html),
+        markup
+      ),
+      await page.evaluate(async () => await window.buttonPilot.accessibility()),
+      await page.evaluate(async () => await window.buttonPilot.operability()),
+    ]) {
+      expect(gate.failures, gate.name).toEqual([]);
+      expect(gate.pass, gate.name).toBe(true);
+    }
+    await expect(
+      page.getByRole("button", { name: "Keep draft" })
+    ).toHaveAttribute("data-source", "agent");
+    await expect(
+      page
+        .getByRole("button", { name: "Add draft" })
+        .locator('[data-ui-m3e="icon-button-icon"] svg')
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Follow topic" })
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("every Material size, variant, and toggle state uses the pinned surfaces", async ({
+  page,
+}) => {
+  await open(page);
+  await Promise.all(
+    sizes.flatMap(({ font, height, icon, name, selected }) => [
+      ...palettes.map(async (palette) => {
+        const action = page.locator(`#button-${palette.name}-${name}`);
+        await expectSurface(
+          action.locator(buttonSurface),
+          height,
+          palette.idle
+        );
+        await expect(action).toHaveCSS("font-size", font);
+        if (!("off" in palette)) {
+          await expect(action).not.toHaveAttribute("aria-pressed");
+          return;
+        }
+        const states = [
+          ["off", palette.off],
+          ["on", palette.on],
+        ] as const;
+        await Promise.all(
+          states.map(async ([state, color]) => {
+            const toggle = page.locator(
+              `#toggle-${palette.name}-${name}-${state}`
+            );
+            const surface = toggle.locator(buttonSurface);
+            await expect(toggle).toHaveAttribute(
+              "aria-pressed",
+              String(state === "on")
+            );
+            await expectSurface(surface, height, color);
+            expect(await startRadius(surface)).toBe(
+              state === "on" ? selected : height / 2
+            );
+          })
+        );
+      }),
+      ...iconPalettes.map(async (palette) => {
+        const control = page.locator(`#icon-${palette.name}-${name}`);
+        await expectSurface(control.locator(iconSurface), height, palette.idle);
+        await expect(
+          control.locator('[data-ui-m3e="icon-button-icon"]')
+        ).toHaveCSS("inline-size", `${String(icon)}px`);
+        const toggle = page.locator(`#icon-toggle-${palette.name}-${name}`);
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        await expectSurface(toggle.locator(iconSurface), height, palette.on);
+        expect(await startRadius(toggle.locator(iconSurface))).toBe(selected);
+      }),
+    ])
+  );
+});
+
+test("native keyboard and pointer input play press motion and activate the Foundation controls", async ({
+  page,
+}) => {
+  await open(page);
+  const action = page.getByRole("button", { name: "Compose" });
+  const toggle = page.getByRole("button", { name: "Follow topic" });
+  const surface = action.locator(buttonSurface);
+  await action.focus();
+  await page.keyboard.down("Space");
+  await expect(action).toHaveAttribute(pressed, "");
+  await expect.poll(async () => await startRadius(surface)).toBe(8);
+  await expect(action).toHaveAttribute("data-count", "0");
+  await page.keyboard.up("Space");
+  await expect(action).not.toHaveAttribute(pressed);
+  await expect(action).toHaveAttribute("data-count", "1");
+  await expect.poll(async () => await startRadius(surface)).toBe(20);
+
+  await action.hover();
+  await page.mouse.down();
+  await expect(action).toHaveAttribute(pressed, "");
+  await expect.poll(async () => await startRadius(surface)).toBe(8);
+  await page.mouse.up();
+  await expect(action).toHaveAttribute("data-count", "2");
+  await expect(action).not.toHaveAttribute(pressed);
+
+  await toggle.focus();
+  await page.keyboard.down("Enter");
+  await expect(toggle).toHaveAttribute(pressed, "");
+  await page.keyboard.up("Enter");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).not.toHaveAttribute(pressed);
+  await expect(
+    page.getByRole("button", { name: "Publishing unavailable" })
+  ).toBeDisabled();
+  const focusable = page.getByRole("button", { name: "Retry unavailable" });
+  await expect(focusable).toHaveAttribute("aria-disabled", "true");
+  await focusable.focus();
+  await expect(focusable).toBeFocused();
+});
+
+test("a scripted press keeps moving in its original direction immediately after release", async ({
+  page,
+}) => {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await open(page);
+  const control = page.getByRole("button", { name: "Compose" });
+  const surface = control.locator(buttonSurface);
+  const event = { button: 0, pointerId: 1, pointerType: "mouse" };
+  await control.dispatchEvent("pointerdown", event);
+  await page.clock.runFor(16);
+  const moving = await startRadius(surface);
+  expect(moving).toBeLessThan(20);
+  expect(moving).toBeGreaterThan(8);
+
+  await control.dispatchEvent("pointerup", event);
+  const released = await startRadius(surface);
+  expect(Math.abs(released - moving)).toBeLessThan(0.75);
+  await page.clock.runFor(16);
+  expect(await startRadius(surface)).toBeLessThan(released);
+  await page.clock.runFor(750);
+  expect(await startRadius(surface)).toBeCloseTo(20, 1);
+  await expect(control).not.toHaveAttribute("data-ui-m3e-press-motion");
+});
+
+test("real touch activates a 48px target without enlarging the icon surface", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    hasTouch: true,
+    viewport: { height: 640, width: 420 },
+  });
+  try {
+    const page = await context.newPage();
+    await open(page);
+    const target = page.getByRole("button", { name: "Add draft" });
+    const gate = await page.evaluate(() => window.buttonPilot.touchTarget());
+    expect(gate.failures, gate.name).toEqual([]);
+    expect(gate.pass, gate.name).toBe(true);
+    await expect(target).toHaveCSS("inline-size", "48px");
+    await expect(target).toHaveCSS("block-size", "48px");
+    await expect(target.locator(iconSurface)).toHaveCSS("inline-size", "28px");
+    await expect(target.locator(iconSurface)).toHaveCSS("block-size", "32px");
+    await target.evaluate((control) => {
+      control.addEventListener(
+        "pointerdown",
+        (event) => {
+          control.dataset.testTouch = String(
+            event instanceof PointerEvent &&
+              event.pointerType === "touch" &&
+              Object.hasOwn(control.dataset, "uiM3ePressed")
+          );
+        },
+        { once: true }
+      );
+    });
+    await target.tap({ position: { x: 2, y: 2 } });
+    await expect(target).toHaveAttribute("data-count", "1");
+    await expect(target).toHaveAttribute("data-test-touch", "true");
+    await expect(target).not.toHaveAttribute(pressed);
+  } finally {
+    await context.close();
+  }
+});
+
+test("reduced motion snaps shape and the script-blocked page still provides pointer feedback", async ({
+  browser,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  const action = page.getByRole("button", { name: "Compose" });
+  const surface = action.locator(buttonSurface);
+  const pressedDuration = await action.evaluate((control) => {
+    const face = control.querySelector('[data-ui-m3e="button-surface"]');
+    if (face === null) {
+      throw new TypeError("Missing Button surface");
+    }
+    const event = { button: 0, pointerId: 1, pointerType: "mouse" };
+    control.dispatchEvent(new PointerEvent("pointerdown", event));
+    return getComputedStyle(face).transitionDuration;
+  });
+  expect(pressedDuration).toBe("0s");
+  expect(await startRadius(surface)).toBe(8);
+  await action.dispatchEvent("pointerup", {
+    button: 0,
+    pointerId: 1,
+    pointerType: "mouse",
+  });
+  await expect(action).not.toHaveAttribute(pressed);
+  expect(await startRadius(surface)).toBe(20);
+
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    javaScriptEnabled: false,
+  });
+  try {
+    const server = await context.newPage();
+    const response = await server.goto(path);
+    expect(response?.ok()).toBe(true);
+    const control = server.getByRole("button", { name: "Compose" });
+    const face = control.locator(buttonSurface);
+    await expect.poll(async () => await startRadius(face)).toBe(20);
+    await control.hover();
+    await server.mouse.down();
+    await expect.poll(async () => await startRadius(face)).toBe(8);
+    await expect(control).not.toHaveAttribute(pressed);
+    await server.mouse.up();
+    await expect.poll(async () => await startRadius(face)).toBe(20);
+  } finally {
+    await context.close();
+  }
+});
+
+test("an unnamed custom Icon Button emits the diagnostic and fails accessibility", async ({
+  page,
+}) => {
+  const reports: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning" && message.text().startsWith("[")) {
+      reports.push(message.text());
+    }
+  });
+  await open(page, "?broken");
+  const gate = await page.evaluate(
+    async () => await window.buttonPilot.accessibility()
+  );
+  expect(gate.name).toBe("accessibility");
+  expect(gate.pass).toBe(false);
+  expect(gate.failures.join("\n")).toContain("button-name");
+  expect(
+    reports.filter((report) =>
+      report.includes("icon-button.missing-accessible-name")
+    )
+  ).toHaveLength(1);
+  expect(
+    reports.filter((report) => report.includes("button.text-toggle"))
+  ).toHaveLength(1);
+  await expect(
+    page.getByRole("button", { name: "Text toggle request" })
+  ).not.toHaveAttribute("aria-pressed");
+});

@@ -18,13 +18,13 @@
 
   import Control from "../button/control.svelte";
 
-  let { icon, variant, size, shape, width, toggle, ...attributes }: IconButtonProps = $props();
+  let { icon, variant, size, shape, width, toggle, pressed = $bindable(), pressed: ownerPressed, ...attributes }: IconButtonProps = $props();
   const root = $derived(componentPartAttributes(iconButtonDescription, "root", { shape, size, toggle, variant, width }));
   const surface = componentPartAttributes(iconButtonDescription, "surface");
   const iconPart = componentPartAttributes(iconButtonDescription, "icon");
 </script>
 
-<Control {...attributes} {...root} checkName={reportUnnamedIconButton} toggle={toggle === true}>
+<Control {...attributes} {...root} bind:pressed={() => ownerPressed, (value) => { pressed = value; }} checkName={reportUnnamedIconButton} toggle={toggle === true}>
   <span {...surface}>
     <span {...iconPart} aria-hidden="true">{@render icon()}</span>
   </span>

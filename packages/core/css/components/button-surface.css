@@ -31,6 +31,10 @@
     var(--ui-m3e-button-default-easing)
   );
   --ui-m3e-button-motion-duration: var(
+    --ui-m3e-motion-duration-fast-spatial,
+    var(--ui-m3e-button-default-duration)
+  );
+  --ui-m3e-button-default-duration: var(
     --md-sys-motion-spring-fast-spatial-duration,
     0s
   );
@@ -47,7 +51,10 @@
   padding: 0;
   place-items: center;
   transition: --ui-m3e-button-selection
-    var(--md-sys-motion-spring-fast-spatial-duration, 0s)
+    var(
+      --ui-m3e-motion-duration-fast-spatial,
+      var(--ui-m3e-button-default-duration)
+    )
     var(--ui-m3e-button-easing);
   vertical-align: middle;
 }
@@ -192,6 +199,7 @@
   [data-ui-m3e="button"],
   [data-ui-m3e="icon-button"] {
     --ui-m3e-button-default-easing: step-start;
+    --ui-m3e-button-default-duration: 0s;
   }
 }
 
@@ -215,11 +223,22 @@
     outline: medium solid Highlight;
   }
 
-  [data-ui-m3e="button"]:where([data-pressed]) > [data-ui-m3e="button-surface"],
-  [data-ui-m3e="icon-button"]:where([data-pressed])
+  [data-ui-m3e="button"]:where([data-pressed]):where(
+      :not(:disabled, [aria-disabled="true"])
+    )
+    > [data-ui-m3e="button-surface"],
+  [data-ui-m3e="icon-button"]:where([data-pressed]):where(
+      :not(:disabled, [aria-disabled="true"])
+    )
     > [data-ui-m3e="icon-button-surface"] {
     background-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  [data-ui-m3e="button"]:where(:disabled, [aria-disabled="true"]),
+  [data-ui-m3e="icon-button"]:where(:disabled, [aria-disabled="true"]) {
+    color: GrayText;
+    outline-color: GrayText;
   }
 }

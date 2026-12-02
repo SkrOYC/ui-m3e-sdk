@@ -242,6 +242,126 @@ test("native keyboard and pointer input play press motion and activate the Found
   await expect(focusable).toBeFocused();
 });
 
+test("toggle bindings update their owners, controlled values stay controlled, and disabled toggles ignore activation", async ({
+  page,
+}) => {
+  await open(page);
+  const bound = async (id: string): Promise<void> => {
+    const control = page.locator(`#${id}`);
+    await control.click();
+    await expect(control).toHaveAttribute("aria-pressed", "true");
+    await expect(control).toHaveAttribute("data-owner", "true");
+    await control.press("Space");
+    await expect(control).toHaveAttribute("aria-pressed", "false");
+    await expect(control).toHaveAttribute("data-owner", "false");
+  };
+  const controlled = async (id: string): Promise<void> => {
+    const control = page.locator(`#${id}`);
+    await control.click();
+    await expect(control).toHaveAttribute("aria-pressed", "false");
+  };
+  const disabled = async (id: string): Promise<void> => {
+    const control = page.locator(`#${id}`);
+    await control.focus();
+    await expect(control).toBeFocused();
+    await control.press("Space");
+    await control.click({ force: true });
+    await expect(control).toHaveAttribute("aria-pressed", "true");
+    await expect(control).toHaveAttribute("data-clicks", "0");
+    await expect(control).toHaveAttribute("data-changes", "0");
+  };
+  await bound("bound-button");
+  await bound("bound-icon");
+  await controlled("controlled-button");
+  await controlled("controlled-icon");
+  await disabled("disabled-toggle");
+  await disabled("disabled-icon-toggle");
+});
+
+test("forced colors distinguish disabled selected controls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page);
+  await Promise.all(
+    ["disabled-toggle", "disabled-icon-toggle", "native-disabled-toggle"].map(
+      async (id) => {
+        const control = page.locator(`#${id}`);
+        const styles = await control.evaluate((element) => {
+          const surface = element.firstElementChild;
+          if (surface === null) {
+            throw new TypeError("Missing surface");
+          }
+          const probe = document.createElement("span");
+          probe.style.color = "GrayText";
+          element.append(probe);
+          const result = {
+            color: getComputedStyle(element).color,
+            disabledColor: getComputedStyle(probe).color,
+            adjustment: getComputedStyle(surface).getPropertyValue(
+              "forced-color-adjust"
+            ),
+            supportsAdjustment: CSS.supports("forced-color-adjust", "none"),
+          };
+          probe.remove();
+          return result;
+        });
+        expect(styles.color).toBe(styles.disabledColor);
+        if (styles.supportsAdjustment) {
+          expect(styles.adjustment).toBe("auto");
+        }
+      }
+    )
+  );
+  if (await page.evaluate(() => CSS.supports("forced-color-adjust", "none"))) {
+    await expect(
+      page.locator("#toggle-filled-small-on").locator(buttonSurface)
+    ).toHaveCSS("forced-color-adjust", "none");
+  }
+});
+
+test("reduced motion removes selection and fallback press transitions while full overrides the preference", async ({
+  browser,
+}) => {
+  await Promise.all(
+    (["auto", "reduced", "full"] as const).map(async (setting) => {
+      const context = await browser.newContext({
+        baseURL: test.info().project.use.baseURL,
+        javaScriptEnabled: false,
+        reducedMotion: setting === "reduced" ? "no-preference" : "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await page.goto(path);
+        await page.locator("html").evaluate((root, value) => {
+          root.dataset.uiM3eMotion = value;
+        }, setting);
+        const control = page.locator("#toggle-filled-small-on");
+        const surface = control.locator(buttonSurface);
+        const duration = setting === "full" ? "0.408333s" : "0s";
+        await expect(control).toHaveCSS("transition-duration", duration);
+        await expect(surface).toHaveCSS("transition-duration", duration);
+        if (setting !== "full") {
+          await control.hover();
+          await page.mouse.down();
+          expect(await startRadius(surface)).toBe(8);
+          expect(
+            await surface.evaluate((element) => element.getAnimations().length)
+          ).toBe(0);
+          await page.mouse.up();
+          expect(await startRadius(surface)).toBe(12);
+        }
+        const fade = await surface.evaluate(
+          (element) => getComputedStyle(element, "::before").transitionDuration
+        );
+        expect(Number(fade.replace("s", ""))).toBeGreaterThan(0);
+      } finally {
+        await context.close();
+      }
+    })
+  );
+});
+
 test("a scripted press keeps moving in its original direction immediately after release", async ({
   page,
 }) => {
@@ -334,6 +454,18 @@ test("reduced motion snaps shape and the script-blocked page still provides poin
   });
   await expect(action).not.toHaveAttribute(pressed);
   expect(await startRadius(surface)).toBe(20);
+
+  const toggle = page.getByRole("button", { name: "Follow topic" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(
+    await toggle.evaluate((element) => ({
+      animations: element.getAnimations().length,
+      selection: getComputedStyle(element)
+        .getPropertyValue("--ui-m3e-button-selection")
+        .trim(),
+    }))
+  ).toEqual({ animations: 0, selection: "1" });
 
   const context = await browser.newContext({
     baseURL: test.info().project.use.baseURL,

@@ -20,7 +20,7 @@
     disabled,
     onclick,
     onPressedChange,
-    pressed,
+    pressed = $bindable(),
     toggle,
     type,
     value,
@@ -51,9 +51,13 @@
     {defaultPressed}
     disabled={disabled ?? undefined}
     {onPressedChange}
-    {pressed}
+    bind:pressed
     value={typeof value === "string" ? value : undefined}
-    onclick={onclick === undefined ? undefined : (event) => onclick?.(event, { source: sourceOf(event) })}
+    onclick={onclick === undefined ? undefined : (event) => {
+      if (!event.currentTarget.matches(':disabled, [aria-disabled="true"]')) {
+        onclick?.(event, { source: sourceOf(event) });
+      }
+    }}
   >
     {#snippet render({ props })}
       {@render root(props)}

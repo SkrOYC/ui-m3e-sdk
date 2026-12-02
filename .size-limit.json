@@ -17,7 +17,8 @@
   },
   {
     "name": "@ui-m3e-sdk/symbols",
-    "path": "packages/symbols/dist/index.js"
+    "path": "packages/symbols/dist/**/*.js",
+    "rolldown": false
   },
   {
     "name": "@ui-m3e-sdk/testing",

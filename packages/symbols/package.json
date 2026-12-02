@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
+  "bin": {
+    "ui-m3e-symbols": "./dist/cli.js"
+  },
   "files": [
     "dist"
   ],
@@ -19,8 +22,19 @@
     "build": "tsdown",
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@ui-m3e-sdk/core": "workspace:*",
+    "material-symbols": "catalog:",
+    "opentype.js": "catalog:",
+    "subset-font": "catalog:"
+  },
   "devDependencies": {
+    "@types/opentype.js": "1.3.10",
+    "@types/subset-font": "2.3.0",
+    "fontverter": "2.1.0",
+    "harfbuzzjs": "1.6.4",
     "tsdown": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vite": "catalog:"
   }
 }

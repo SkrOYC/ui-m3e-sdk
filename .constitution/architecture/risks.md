@@ -2,7 +2,7 @@
 
 | # | Risk | Would change | Mitigation or probe |
 | :--- | :--- | :--- | :--- |
-| 1 | `SPK-MEW-OD003` measured appearance, upgrade, forms, motion, and preferences in four browsers. The oldest Firefox and Safari, physical keyboards, and the NFC-01 reference pictures remain unmeasured. | BND-04, BND-05, CAP-020 | The cloud browser run before each Release, and the person's review of the First Tier. |
+| 1 | `SPK-MEW-OD003` measured appearance, upgrade, forms, motion, and preferences in four browsers. The First Tier reviews found unverified Expressive coverage and gaps in the supported-browser matrix. | BND-04, BND-05, BND-08, NFC-01, NFC-05 | Measure native browser coverage early, then verify the final browser matrix and complete the person's review before promotion. Independently collect size, response, and motion measurements to guide later families. |
 | 2 | The server markup step reads part attributes through the Foundation Library's testing entry. | BND-07 | Report upstream and ask for a production entry (ruling A32); record the dependence publicly. |
 | 3 | The server markup step copies the Foundation Library's composition rules, and activation doesn't repair wrong markup. | BND-07 | BND-08 compares server markup with the settled activated markup (attributes are rewritten briefly during activation) for every component of that adapter, on every Foundation Library upgrade. The server step also writes a form control's name, which the Foundation Library's attribute reader omits. |
 | 4 | Hand-written adapters drift apart. | BND-07, NFC-01 | BND-08 runs the same checks against each adapter. |

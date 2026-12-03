@@ -1,0 +1,15 @@
+{
+  "name": "@ui-m3e-sdk/provenance-probe",
+  "version": "0.0.2",
+  "description": "Trusted publishing and provenance probe for ui-m3e-sdk",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SkrOYC/ui-m3e-sdk.git",
+    "directory": "tools/release/provenance-probe"
+  },
+  "files": [
+    "README.md",
+    "LICENSE"
+  ]
+}

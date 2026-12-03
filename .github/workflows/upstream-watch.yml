@@ -1,0 +1,136 @@
+name: Upstream conformance watch
+
+on:
+  schedule:
+    - cron: "31 6 * * 2"
+
+permissions: {}
+
+concurrency:
+  group: upstream-conformance-watch
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      candidates: ${{ steps.candidates.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Find newer Foundation and Material releases
+        id: candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          matrix=$(bash tools/release/discover-upstream.sh)
+          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
+          jq . <<< "$matrix" >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    name: Check ${{ matrix.upstream }} ${{ matrix.version }}
+    needs: discover
+    if: fromJSON(needs.discover.outputs.candidates).include[0] != null
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.candidates) }}
+    env:
+      CANDIDATE: ${{ matrix.candidate }}
+    defaults:
+      run:
+        shell: devenv shell -- bash -eo pipefail {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install Nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+      - name: Use the devenv cache
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: devenv
+          skipPush: true
+      - name: Install devenv at the locked modules revision
+        shell: bash
+        run: |
+          devenv_revision="$(nix eval --impure --raw --expr '(builtins.fromJSON (builtins.readFile ./devenv.lock)).nodes.devenv.locked.rev')"
+          nix profile add "github:cachix/devenv/${devenv_revision}#devenv"
+      - name: Select Foundation Library in this checkout
+        if: matrix.upstream == 'foundation'
+        run: |
+          catalog="$(pnpm config get catalog --json | jq -c --arg version "$CANDIDATE" '
+            with_entries(if (.key | test("^@ui-sdk/(core|react|svelte|web)$")) then .value = $version else . end)
+          ')"
+          pnpm config set catalog "$catalog" --location project --json
+          pnpm install --no-frozen-lockfile
+          pnpm exec oxfmt pnpm-workspace.yaml
+      - name: Select Material Reference in this checkout
+        if: matrix.upstream == 'material'
+        run: |
+          pnpm install --frozen-lockfile
+          pinned="$(jq -er '.materialReference.commit' tools/release/verified-pins.json)"
+          sed -i "s/$pinned/$CANDIDATE/g" tools/intake/{pinned-source,generate-buttons-css}.ts
+          pnpm intake
+          node tools/intake/generate-buttons-css.ts
+      - name: pnpm lint
+        run: pnpm lint
+      - name: pnpm format:check
+        run: pnpm format:check
+      - name: pnpm typecheck
+        run: pnpm typecheck
+      - name: pnpm intake:check
+        run: pnpm intake:check
+      - name: pnpm build
+        run: pnpm build
+      - name: pnpm site:build
+        run: pnpm site:build
+      - name: pnpm test
+        run: pnpm test
+      - name: pnpm size
+        run: pnpm size
+      - name: pnpm conformance
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance
+      - name: pnpm conformance:oldest
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance:oldest
+      - name: pnpm verify:packages
+        run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm verify:packages
+
+  report:
+    needs: [discover, check]
+    if: always() && needs.discover.result == 'success' && (needs.check.result == 'success' || needs.check.result == 'failure')
+    permissions:
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record upstream candidate results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATES: ${{ needs.discover.outputs.candidates }}
+          GATES: ${{ needs.check.result }}
+        shell: bash
+        run: |
+          candidates=$(jq -r '[.include[] | "\(.upstream) \(.version)"] | join(", ")' <<< "$CANDIDATES")
+          title="Upstream conformance watch ($GATES): $candidates"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json title |
+            jq -r --arg title "$title" 'any(.[]; .title == $title)')
+          if [[ "$existing" == true ]]; then
+            exit 0
+          fi
+
+          body="$RUNNER_TEMP/upstream-watch.md"
+          {
+            printf 'Scheduled candidate checks reported **%s**.\n\n' "$GATES"
+            jq -r '.include[] | "- \(.upstream) \(.version) (\(.candidate))"' <<< "$CANDIDATES"
+            printf '\n[Workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+            printf '\nThe checkout was temporary. Adoption requires a reviewed change and passing Release Gates.\n'
+          } > "$body"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$body"

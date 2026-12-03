@@ -84,9 +84,12 @@ tickets:
       evidence: "The Pages workflow deploys the `pnpm site:build` output to `github.io`; the upstream-watch workflow runs the gates on a schedule against newer upstream versions and opens an issue without adopting them; the Release workflow packs with pnpm and publishes the tarball with npm provenance, with no npm packing inside a package directory; the workflow carries the throwaway provenance stub publish probe steps, with the live probe itself explicitly held for provisioned credentials, a throwaway package name, and the owner-configured trusted publisher. No workflow references an action by a floating tag."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "EPIC-A#follow-up:10934f29fd0d"
+    deviations:
+      - files: [tools/release/discover-upstream.sh, tools/release/provenance-probe]
+        justification: "Keep upstream discovery and the throwaway package sources in the epic’s release tooling scope so they can be inspected and verified independently of a hosted publish."
   - id: MEW-H007
     title: "Cloud browser service and driver spike"
     type: Spike

@@ -4,7 +4,7 @@ entries:
     added:
       - "EPIC-I lands the motion contact sheet helper ahead of everything that shares the root manifest."
       - "EPIC-J reviews each First Tier family in its own ticket, one after another with Menu and Adaptive Navigation first, and ends with a gap summary for the repair pass. It takes priority over the release pipeline in their shared wave."
-      - "MEW-H007 plans the OD-06 cloud browser spike ahead of MEW-H003, held on the owner account."
+      - "MEW-H007 plans the OD-06 cloud browser spike ahead of the live run of MEW-H003, held on the owner account. The runner scaffold does not wait for it."
     changed:
       - "EPIC-H keeps the release pipeline and cloud browsers and runs beside the reviews. Its workflows publish no real package before First Tier promotion."
       - "MEW-H004 is deferred to the Stage 4 pass that follows the family reviews, which also plans every repair, the promotion, and the first Release."

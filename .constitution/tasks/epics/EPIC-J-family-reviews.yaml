@@ -167,7 +167,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J008
     title: "Dialog Expressive family review"
     type: Chore
@@ -189,7 +189,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J009
     title: "Loading Indicator Expressive family review"
     type: Chore
@@ -211,7 +211,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J010
     title: "First Tier gap summary for the repair pass"
     type: Chore
@@ -232,6 +232,6 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress
     replaces:
       - "EPIC-B#follow-up:ac652673d8ee"

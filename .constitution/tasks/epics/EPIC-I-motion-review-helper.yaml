@@ -32,6 +32,33 @@ tickets:
       constraints: [NFC-01]
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "EPIC-B#follow-up:135ca1e44139"
+closeout:
+  tickets_completed: [MEW-I001]
+  tickets_deferred: []
+  points_completed: 2
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: Add a motion contact sheet command for rendered Material pages, direct clips, and SDK recordings.
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups: []
+  obligation_resolutions:
+    - source: "EPIC-B#follow-up:135ca1e44139"
+      outcome: retired
+      evidence:
+        kind: ruling
+        ref: reports/2026-12-02-interview-realign.md
+        date: 2026-12-02
+        note: R3 closes OD-07 and confirms the published graphics-shapes 1.0.1 source.
+      reason: Ruling R3 resolves the outstanding reference-source decision.
+  code_decisions:
+    - summary: The motion review command writes a timestamped PNG and reports requested and browser-presented sample times as JSON. Page discovery lists clips by a one-based index.
+      kind: convention
+      paths: [tools/review-motion]
+      commit: fb0a3555e9b82c64e7e5b228af3b61b9ff1b9f0b
+  settled: []

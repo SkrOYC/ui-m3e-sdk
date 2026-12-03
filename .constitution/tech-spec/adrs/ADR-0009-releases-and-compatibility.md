@@ -18,7 +18,7 @@ Preview Releases can break, always with an adaptation note (A36). Each names one
 - Pack with `pnpm pack`, then `npm publish <tarball>` through trusted publishing. Never pack or publish with npm inside a package directory (`SPK-MEW-OD005`).
 - GitHub Actions workflows:
   - one runs every check on every change;
-  - one builds, packs, and publishes a Release with provenance after the cloud run passes;
+  - one builds, packs, and publishes a Release with provenance after the required browser verification passes. The first real Release also waits for First Tier promotion;
   - one deploys the documentation site to GitHub Pages (github.io), with Cloudflare kept as a future option (K8, amending T8);
   - one runs the gates on a schedule against newer upstream versions and opens an issue without adopting them.
 
@@ -29,4 +29,4 @@ Preview Releases can break, always with an adaptation note (A36). Each names one
 
 ## Consequences
 
-Assumed until observed: the shared version, the scheduled run, and the workflow split are the designers' choices; Changesets works with the pnpm catalog; and provenance works for a pnpm-packed tarball.
+The throwaway pnpm-packed npm probe published with provenance, and GitHub Pages deployed. The real SDK packages still need their publishing setup and a Release that passes the approved gates. Keep browser and promotion evidence bound to the Release revision and verified pins. [Hosted closeout evidence](../../tasks/completed/EPIC-H-release-readiness.yaml#L210)

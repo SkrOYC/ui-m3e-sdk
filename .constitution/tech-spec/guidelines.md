@@ -141,18 +141,19 @@ ADR-0008 holds the browser strategy. What each command covers:
 - `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
 - Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.
 - `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released without passing gates and approved evidence of full applicable coverage.
-- **Not covered:** the documentation site's live examples and the installable instructions are built but not driven. Real Safari and the oldest Firefox can't run on Linux; `pnpm conformance:cloud` waits on OD-06.
+- The documentation site's live examples and the installable instructions are built but have no live checks. The existing `pnpm conformance:cloud` command drives WebDriver. OD-06 must establish which native Safari, release-floor Firefox, and mobile checks GitHub Actions can supply. [Browser verification decision](adrs/ADR-0008-conformance-and-browsers.md)
+- Use `pnpm size` to capture the B9 download-weight reference by package entry. For response and motion comparisons, record the workload, browser, hardware or runner, configuration, and the observed results. Repeat the same setup to investigate regressions. [B9 ruling](../reports/2026-12-03-interview-tasks.md#owner-rulings)
 - A Component Family's status changes to released in a commit that names the passing run, the completed family coverage review, and the owner's approval of appearance and motion.
 
 ### Review Material 3 Expressive fidelity
 
-Use one agent for one Component Family at a time. Start with the applicable official visuals on `m3.material.io`. Record the date, the expected variants, sizes, content positions, configurations, states, motion, and adaptive forms, and the reference examples. Use the pinned sources to trace design values and the SDK's web contracts to verify semantics and accessibility. Confirm applicability on the web before treating a platform-specific example as required.
+Use one agent for one Component Family at a time. Set the target before implementing or revising the family. Record the date and the official examples on `m3.material.io` for every applicable variant, size, Part, content position, configuration, state, motion path, and adaptive form. Use the pinned sources to trace design values and the SDK's web contracts to verify semantics and accessibility. Confirm applicability on the web before treating a platform-specific example as required.
 
 Drive the implementation through the live fixtures. Compare the variants and meaningful visual states with the official examples. Inspect motion at a minimum of four frames per second, raising the rate for short transitions, and check reduced motion where applicable. Inspect the visuals themselves, including the frames between the start and end of a transition. Check Parity across the Launch Frameworks against the reviewed behavior.
 
 Use the repository-owned `pnpm review:motion` helper for one family at a time. Discover video sources from rendered official pages, accept a direct source or a local SDK recording, and produce a timestamped contact sheet using the existing Playwright browser and canvas. Wait for the browser to present each sought frame before drawing it. Preserve aspect ratio and record the source URL or recording, time range, and sampling rate. Put downloaded clips and intermediate files in a task-owned cache and clean them up after review. Save only the evidence needed for the family record. Use the existing browser toolchain with no additional package dependency.
 
-Keep one concise record per family with applicable scope, evidence, and remaining gaps. Record missing or unverified coverage separately from approved Deviations. A family with either kind of coverage gap stays in preview. The owner reviews the evidence before promotion.
+Keep one concise record per family. Link each applicable requirement to a verified case or an open gap. Record approved Deviations with their rationale. A family stays in preview while required coverage is missing or unverified. The owner reviews the evidence before promotion.
 
 ## Early grounding
 
@@ -161,7 +162,7 @@ Each item is the cheapest run that settles an assumption, and the work it holds.
 | Question | Run | Expected | Holds |
 | :--- | :--- | :--- | :--- |
 | Does a pnpm-packed tarball publish with provenance? | The Release workflow, publishing one stub package under a throwaway name | npm shows the provenance attestation | The Release workflow |
-| Which cloud service and driver reach real Safari and the oldest Firefox? | OD-06's spike | One in-page check passes in each | `pnpm conformance:cloud` |
+| Which GitHub Actions runners can cover the required browsers? | OD-06's spike | Native Safari and the release-floor Firefox each execute an in-page check. Record actual versions, the fixture route, and uncovered browsers. | Supported-browser Release Gate |
 | Does the reader accept every token file? | `pnpm intake:check` on the pinned commit | No unknown form | Every stylesheet |
 | Can the pinned Kotlin shape source run to produce vectors? | One shape and one morph, from a JVM added to devenv | Vectors written | The shape port |
 | Does one picture serve all three Launch Frameworks? | `pnpm conformance` on the button | 0 pixel difference between frameworks | The picture baseline layout |

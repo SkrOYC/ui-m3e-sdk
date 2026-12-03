@@ -1,4 +1,14 @@
 entries:
+  - version: v0.0.18
+    date: 2026-12-03
+    changed:
+      - Require a reference-backed Expressive scope and evidence for each applicable family case.
+      - Record Menu, Adaptive Navigation, Switch, and Dialog requirements and the foundations verification still due.
+      - Ground the supported-browser gate in a GitHub Actions investigation and record the hosted provenance and Pages evidence.
+    by: stage
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
   - version: v0.0.17
     date: 2026-12-03
     by: reconcile

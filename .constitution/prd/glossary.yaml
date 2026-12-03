@@ -21,7 +21,7 @@ terms:
     definition: "The rule that a component has the same name, options, and observable behavior in every Launch Framework."
     do_not_use: ["feature parity"]
   - term: "Material Reference"
-    definition: "The dated, pinned sources that define what the library must match: one for numeric values, one for behavior and usage."
+    definition: "The pinned sources for numeric design values and the dated official Material visuals for appearance, anatomy, visible states, and motion."
     do_not_use: ["Material version", "spec version"]
   - term: "Deviation"
     definition: "An intentional, published difference between the library and the Material Reference, with its reason."

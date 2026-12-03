@@ -1,13 +1,13 @@
 constraints:
   - id: NFC-01
     class: archetype
-    statement: "Every released component passes every Release Gate. The Release Gates are CAP-018, CAP-030, CAP-041, CAP-049, CAP-037, CAP-031, CAP-047, CAP-057, and a person's review of appearance and motion against the Material Reference."
+    statement: "Every released component passes every Release Gate. The Release Gates are full applicable CAP-017 coverage, CAP-018, CAP-030, CAP-041, CAP-049, CAP-037, CAP-031, CAP-047, CAP-057, and a person's review of appearance and motion against the Material Reference. Assess coverage with approved Deviations documented under CAP-055 and CAP-056."
     scale: "Count of Release Gate failures across released components, per Launch Framework"
-    meter: "Automated checks for each gated capability, run in every Launch Framework, plus a person's review of appearance, motion, keyboard use, and screen reader use, with pictures kept to catch later changes"
+    meter: "One review of full applicable Material 3 Expressive coverage per Component Family, automated checks in every Launch Framework, and a person's review of appearance, motion, keyboard use, and screen reader use, with pictures kept to catch later changes"
     goal: 0
     fail: 1
     certainty: assumed
-    assumption: "Not measured; nothing is built."
+    assumption: "Preview implementations and automated checks exist. Full applicable coverage and human approval remain unverified for the First Tier."
   - id: NFC-02
     class: archetype
     statement: "Text is readable in Themes the library generates."

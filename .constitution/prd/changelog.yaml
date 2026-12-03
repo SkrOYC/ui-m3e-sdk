@@ -1,4 +1,10 @@
 entries:
+  - version: v0.3.0
+    date: 2026-12-02
+    changed:
+      - Make full applicable Material 3 Expressive coverage an explicit Release Gate under CAP-017 and NFC-01.
+      - "Record the official visual reference, published shape source, and self-containment preference from the Realign interview."
+    by: stage
   - version: v0.2.2
     date: 2026-11-29
     fixed:

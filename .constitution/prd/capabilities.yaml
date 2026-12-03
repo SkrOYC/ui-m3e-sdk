@@ -178,15 +178,15 @@ capabilities:
   - id: CAP-017
     group: Component contract
     priority: P0
-    statement: "The library shall provide one ready-made component for each Component Family, with named options for the variants, sizes, and content positions the Material Reference defines."
+    statement: "The library shall provide one ready-made component for each Component Family, with named options for the current Material 3 Expressive variants, sizes, content positions, and configurations that apply on the web. It shall cover their interaction states, motion, and adaptive forms. Where the Material Reference recommends an Expressive replacement for a Baseline design, the Expressive design is the target."
     rationale: Teams expect finished design-system components.
     jobs: [JOB-01]
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
-      date: 2026-11-28
-      note: A10
+      ref: reports/2026-12-02-interview-realign.md
+      date: 2026-12-02
+      note: "R1 clarifies the coverage promised in A10."
   - id: CAP-018
     group: Component contract
     priority: P0

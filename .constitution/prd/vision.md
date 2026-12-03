@@ -25,10 +25,11 @@ These are the owner's technical preferences and the facts the interview gathered
 
 - **Foundation Library:** ui-sdk (`@ui-sdk/core` and its framework packages), `0.1.0-beta.17` at the interview, Apache-2.0, from the `vercel-labs/ui` repository.
 - **Launch Frameworks:** Svelte (where each component is built and verified first), React, and web components. Vue, Solid, and Angular might be promoted later.
-- **Numeric reference:** Jetpack Compose Material3 `1.5.0` (stable 2026-11-18), pinned to an androidx commit: its generated token files, `MaterialShapes`, and the androidx `graphics-shapes` source. No `1.5.0` git tag was found, so take the commit from the release notes' commit range.
+- **Numeric reference.** Jetpack Compose Material3 `1.5.0` (stable 2026-11-18) supplies the generated tokens and `MaterialShapes` at the AndroidX commit identified in the release notes. The release's published `androidx.graphics:graphics-shapes:1.0.1` sources supply the shape and morph reference (OD-07).
 - **Color reference:** `@material/material-color-utilities` `0.4.0`, which covers the 2025 color specification.
-- **Behavior reference:** m3.material.io, read with a rendering fetch on a recorded date. It can't be pinned, and its token tables didn't come through.
+- **Visual reference.** Use [m3.material.io](https://m3.material.io/) to identify the current visual treatments, including appearance, anatomy, interaction states, and motion. Record the date and official example used for each Component Family.
 - **Icons:** Material Symbols as a per-application subset of the variable font, addressed by code point (T13, `SPK-MEW-OD004`).
 - **Reference typeface:** Google Sans Flex.
 - **Browser line:** the "Baseline Widely available" set; newer features only as enhancement.
 - **Tooling:** chosen from the open-source ecosystem's point of view (T1): Node, pnpm, devenv, and ESM only. The owner's personal Bun preference doesn't apply here.
+- **Self-containment.** Reduce external package reliance over time where the SDK can preserve fidelity and compatibility with its own code, platform capabilities, or local generation.

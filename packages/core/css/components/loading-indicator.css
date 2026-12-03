@@ -60,7 +60,8 @@
     var(--ui-m3e-loading-indicator-active-size)
   );
   background-color: var(--ui-m3e-loading-indicator-color);
-  /* An empty inherited flag enables these values. An initial flag triggers the full-motion fallbacks. */
+  /* An empty inherited flag enables these values. An initial flag triggers
+     the full-motion fallbacks. */
   --ui-m3e-loading-indicator-still-animation: var(
       --ui-m3e-loading-indicator-reduced-motion
     )

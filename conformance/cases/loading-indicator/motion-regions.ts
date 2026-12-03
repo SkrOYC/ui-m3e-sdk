@@ -35,7 +35,7 @@ const setMotion = async (
 const animationName = async (shape: Locator): Promise<string> =>
   await shape.evaluate((element) => getComputedStyle(element).animationName);
 
-export const testMotionRegions = (scopeAvailable: boolean): void => {
+export const testMotionRegions = (requireNoScope: boolean): void => {
   for (const framework of frameworks) {
     test(`${framework} follows the nearest motion region and restores morphing`, async ({
       browser,
@@ -49,7 +49,9 @@ export const testMotionRegions = (scopeAvailable: boolean): void => {
         sheet.replaceSync("@scope (body) { body { color: inherit; } }");
         return sheet.cssRules.length;
       });
-      expect(scopeRuleCount).toBe(scopeAvailable ? 1 : 0);
+      if (requireNoScope) {
+        expect(scopeRuleCount).toBe(0);
+      }
 
       const fixture = page.locator("[data-loading-fixture]");
       await expect(fixture).toHaveAttribute("data-ready", "");

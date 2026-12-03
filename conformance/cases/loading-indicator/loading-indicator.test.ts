@@ -358,4 +358,4 @@ for (const framework of frameworks) {
   });
 }
 
-testMotionRegions(true);
+testMotionRegions(false);

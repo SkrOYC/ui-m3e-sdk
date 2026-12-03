@@ -24,4 +24,4 @@ test.use({
 
 test.skip(({ browserName }) => browserName !== "firefox", "Firefox preference");
 
-testMotionRegions(false);
+testMotionRegions(true);

@@ -1,0 +1,37 @@
+id: I
+name: "Motion contact sheet helper"
+kind: tooling
+priority: 6
+capabilities: []
+depends_on: [G]
+estimated_diff_lines: 900
+scope:
+  paths:
+    - tools/review-motion
+    - package.json
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-I001
+    title: "Motion contact sheet helper"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - tools/review-motion
+        - package.json
+    verification:
+      command: pnpm review:motion
+      expected: "Given the official Loading Indicator video or a local clip of known motion in devenv, the command produces one timestamped image canvas per clip at 4 fps by default and at a higher requested sampling rate."
+    stop_conditions:
+      - "The pinned Playwright browser cannot decode an official clip's format: record the format and the page, support the direct media URL and local recording inputs, and escalate the discovery gap to the owner; do not add a media dependency."
+    description: "Build a small repository-owned helper for one family at a time. Discover official video sources from rendered Material pages and support a direct media URL or local SDK recording. Use the existing Playwright browser and canvas to sample decoded frames into a timestamped contact sheet. Use a task-owned cache for intermediate files and keep review tooling out of shipped packages. Record in the closeout that the OD-07 follow-up is retired under ruling R3 of `reports/2026-12-02-interview-realign.md`."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Discover the official Loading Indicator clip, produce its contact sheet from the first frame through the last requested sample, and inspect the rendered shapes at 0.25-second intervals. Confirm that the sheet uses the presented video frames and preserves aspect ratio. Repeat at a higher rate with a local SDK recording. Inspect the outputs and clean up the task cache. The helper runs with this repository's pinned browser tooling and no sibling checkout."
+      constraints: [NFC-01]
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "EPIC-B#follow-up:135ca1e44139"

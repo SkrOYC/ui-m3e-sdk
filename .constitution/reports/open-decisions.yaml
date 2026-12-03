@@ -190,7 +190,7 @@ decisions:
         cons: [Safari problems reach teams first]
     recommendation: A cloud service driving the in-page checks through a standard browser-automation driver
     closure: spike
-    spike: SPK-MEW-OD006
+    spike: SPK-MEW-H007
     interim:
       assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback) drives the in-page checks through a standard browser-automation driver."
       applied_by:

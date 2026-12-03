@@ -1,4 +1,8 @@
 entries:
+  - version: v0.0.16
+    date: 2026-12-03
+    changed: ["guidelines.md: layout tools/review-motion now exists"]
+    by: derive
   - version: v0.0.15
     date: 2026-12-03
     by: reconcile

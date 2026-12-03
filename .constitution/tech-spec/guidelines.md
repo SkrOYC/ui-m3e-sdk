@@ -67,7 +67,6 @@ layout:
     purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
   - path: tools/review-motion
     purpose: Official video and SDK recording contact sheets for Component Family review (BND-08)
-    exists: false
   - path: packages/core/src/theme
     purpose: Theme generation and contrast checks (BND-02)
     exists: true

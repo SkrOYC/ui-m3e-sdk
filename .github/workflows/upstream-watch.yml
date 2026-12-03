@@ -77,10 +77,7 @@ jobs:
         if: matrix.upstream == 'material'
         run: |
           pnpm install --frozen-lockfile
-          pinned="$(jq -er '.materialReference.commit' tools/release/verified-pins.json)"
-          sed -i "s/$pinned/$CANDIDATE/g" tools/intake/{pinned-source,generate-buttons-css}.ts
-          pnpm intake
-          node tools/intake/generate-buttons-css.ts
+          bash tools/release/prepare-material-candidate.sh "$CANDIDATE"
       - name: pnpm lint
         run: pnpm lint
       - name: pnpm format:check
@@ -108,6 +105,7 @@ jobs:
     needs: [discover, check]
     if: always() && needs.discover.result == 'success' && (needs.check.result == 'success' || needs.check.result == 'failure')
     permissions:
+      actions: read
       issues: write
     runs-on: ubuntu-latest
     steps:
@@ -118,8 +116,18 @@ jobs:
           GATES: ${{ needs.check.result }}
         shell: bash
         run: |
-          candidates=$(jq -r '[.include[] | "\(.upstream) \(.version)"] | join(", ")' <<< "$CANDIDATES")
-          title="Upstream conformance watch ($GATES): $candidates"
+          jobs=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100")
+          results=$(jq -ce --argjson candidates "$CANDIDATES" '
+            [.[].jobs[]] as $jobs |
+            [$candidates.include[] | . as $candidate |
+              [$jobs[] | select(.name == "Check \($candidate.upstream) \($candidate.version)")] |
+              if length == 0 then error("Missing candidate job") else max_by(.id) end |
+              if .status != "completed" or (.conclusion | type) != "string" then error("Candidate job has no conclusion") else . end |
+              $candidate + {outcome: .conclusion}
+            ] | sort_by(.upstream, .version, .candidate)
+          ' <<< "$jobs")
+          key=$(printf '%s' "$results" | sha256sum | cut -d ' ' -f 1)
+          title="Upstream conformance watch ($GATES): $key"
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json title |
             jq -r --arg title "$title" 'any(.[]; .title == $title)')
           if [[ "$existing" == true ]]; then
@@ -129,7 +137,7 @@ jobs:
           body="$RUNNER_TEMP/upstream-watch.md"
           {
             printf 'Scheduled candidate checks reported **%s**.\n\n' "$GATES"
-            jq -r '.include[] | "- \(.upstream) \(.version) (\(.candidate))"' <<< "$CANDIDATES"
+            jq -r '.[] | "- \(.upstream) \(.version) (\(.candidate)): **\(.outcome)**"' <<< "$results"
             printf '\n[Workflow run](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
             printf '\nThe checkout was temporary. Adoption requires a reviewed change and passing Release Gates.\n'
           } > "$body"

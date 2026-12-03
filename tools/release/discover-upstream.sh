@@ -30,7 +30,7 @@ if [[ ! "$material_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-zA-Z.-]+)?$ ]]; th
   exit 1
 fi
 material_notes=$(curl -fsSL --retry 3 https://developer.android.com/jetpack/androidx/releases/compose-material3)
-material=$(grep -F "androidx.compose.material3:material3-*:$material_version</code> is released" <<< "$material_notes" |
+material=$({ grep -F "androidx.compose.material3:material3-*:$material_version</code> is released" <<< "$material_notes" || true; } |
   sed -nE 's@.*https://android.googlesource.com/platform/frameworks/support/\+log/[a-f0-9]{40}\.\.([a-f0-9]{40})/compose/material3".*@\1@p')
 if [[ ! "$material" =~ ^[a-f0-9]{40}$ ]]; then
   echo "No unique source commit found for Compose Material3 $material_version" >&2

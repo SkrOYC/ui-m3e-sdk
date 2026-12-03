@@ -24,10 +24,10 @@
 
 ## Decisive pilot or probe
 
-- **Revision and environment:** The “Native browser coverage probe” run was created on 2026-12-03 at `10:07:21 UTC` and last updated at `10:15:05 UTC`. Its head matches the approved MEW-L001 commit `3265fe2a733d0ea6ee23dcc0d280ca7d4607843e`. The workflow ran on a `push` to `feat/epic-l-actions-browser-probe` after milestone review. The workflow uses that branch filter and runs independently of pull requests, the default branch, and release credentials. [Workflow run 47082876252](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252) · [Workflow source](../../.github/workflows/browser-coverage-probe.yml) · [GitHub Actions push event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)
+- **Revision and environment:** The “Native browser coverage probe” run was created on 2026-12-03 at `10:07:21 UTC` and last updated at `10:15:05 UTC`. Its head matches the approved MEW-L001 commit `3265fe2a733d0ea6ee23dcc0d280ca7d4607843e`. The workflow ran on the `push` of `3265fe2` to `feat/epic-l-actions-browser-probe`. The M1 milestone review later approved that commit unchanged, so this run is the run of the reviewed head. The workflow uses that branch filter and runs independently of pull requests, the default branch, and release credentials. [Workflow run 47082876252](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252) · [Workflow source](../../.github/workflows/browser-coverage-probe.yml) · [GitHub Actions push event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)
 - **Public interface and command:** Each job built the fixture dependencies, started Vite and its driver on the runner, and waited for the WebDriver `/status` endpoint and `/fixtures/web`. The workflow ran `pnpm conformance:cloud safari` or `pnpm conformance:cloud firefox`, which invokes `conformance/cloud/run.ts`. [Workflow source](../../.github/workflows/browser-coverage-probe.yml) · [Runner source](../../conformance/cloud/run.ts)
 - **Expected observation:** Each driver opens the required session, negotiates the expected browser and platform or version, and returns an in-page check result from a runner-local fixture. A missing session would leave the browser obligation outstanding and require recording the target, setup, steps, and observed failure or unavailability for Stage 3 and the owner. [Epic ticket](../tasks/epics/EPIC-L-actions-browser-probe.yaml)
-- **Observed result:** Both sessions reached the fixtures and completed all six checks per target. GitHub Actions marked the workflow as failed because the Firefox check command exited with code `1`. Both jobs uploaded `probe.log`, `driver.log`, and `fixture.log` in their respective `browser-coverage-probe-safari` and `browser-coverage-probe-firefox` artifacts. [Run summary and artifacts](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252)
+- **Observed result:** Both sessions reached the fixtures and completed all six checks per target. GitHub Actions marked the workflow as failed because the Firefox check command exited with code `1`. Both jobs uploaded `probe.log`, `driver.log`, and `fixture.log` in their respective `browser-coverage-probe-safari` and `browser-coverage-probe-firefox` artifacts. The Safari `driver.log` is empty (0 bytes) because `safaridriver` wrote nothing to stdout or stderr during the run. [Run summary and artifacts](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252)
 
 ### Target results
 
@@ -40,7 +40,7 @@ In each row, Vite served the base URL on the same runner as the browser. The but
 
 ### Decisive log lines
 
-Safari `probe.log` in [job 144171107979](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107979).
+Safari `probe.log` in [job 144171107979](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107979). The excerpt starts at the WebDriver line and omits the runner and version banners shown in the target results table.
 
 ```text
 WebDriver safari: Safari 27.2 on macOS
@@ -52,11 +52,12 @@ PASS web button accessibility and touch target
 PASS web Loading Indicator server equivalence and region motion (CSS @scope supported)
 ```
 
-Firefox `probe.log` in [job 144171107652](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107652).
+Firefox `probe.log` in [job 144171107652](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107652). The excerpt omits the version banners shown in the target results table.
 
 ```text
 firefox-127.0.tar.bz2: OK
 geckodriver-v0.37.1-linux64.tar.gz: OK
+…
 WebDriver firefox: firefox 127.0 on linux
 PASS svelte button accessibility and touch target
 FAIL svelte Loading Indicator server equivalence and region motion (CSS @scope unavailable)
@@ -69,7 +70,7 @@ FAIL web Loading Indicator server equivalence and region motion (CSS @scope unav
   Reduced region motion should use only the fade. Observed ui-m3e-loading-indicator-morph, ui-m3e-loading-indicator-turn, ui-m3e-loading-indicator-revolve.
 ```
 
-The Firefox failures reproduce the known component defect LOADING-INDICATOR-03, as expected under plan ruling 5. WebDriver reached each fixture and returned the failing in-page result. MEW-H003 observed the same failure in Firefox 157.0 with `@scope` disabled. The sibling repair MEW-K002 is outside the reviewed base. The wave lead's post-rebase run re-measures this check. [Local browser observations](../evidence/MEW-H003/observations.md) · [Sibling repair ticket](../tasks/epics/EPIC-K-confirmed-expressive-repairs.yaml)
+The Firefox failures reproduce the known component defect LOADING-INDICATOR-03, expected on this base because its repair is not on it. WebDriver reached each fixture and returned the failing in-page result. MEW-H003 observed the same failure in Firefox 157.0 with `@scope` disabled. The sibling repair MEW-K002 is outside the reviewed base. The wave lead's post-rebase run re-measures this check. [Local browser observations](../evidence/MEW-H003/observations.md) · [LOADING-INDICATOR-03 record](../../reference/reviews/loading-indicator.md) · [Sibling repair ticket](../tasks/epics/EPIC-K-confirmed-expressive-repairs.yaml)
 
 ### Firefox floor selection
 

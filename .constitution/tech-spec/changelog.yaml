@@ -10,7 +10,9 @@ entries:
     changed:
       - "guidelines.md: the planned devenv additions drop Yarn, Bun, a JDK, Kotlin, and the oldest-Chromium input, which devenv already provides."
       - "contracts/styles-and-settings.md: the Marker row points at the region rules ADR-0003 allows."
-      - "Checked the routed loading-indicator generator command item: tech-spec documents no generator command, so the item concerns the wave plan only and no tech-spec file changed for it."
+      - "stack.yaml: compatibility_policy.pinning now says workflows pin actions by commit SHA and check downloaded browsers and drivers against a SHA-256 in the workflow file."
+      - "guidelines.md: the CSS lint text names tools/lint/check-css.ts and what it checks, and the conformance:cloud text describes the branch-triggered probe and its inert state."
+      - "adrs/ADR-0003.md, adrs/ADR-0006.md, adrs/ADR-0008.md, guidelines.md, stack.yaml: the EPIC-K and EPIC-L adoption notes now say the decision is recorded as built in pull requests #15 and #14 and is assumed until the owner confirms it, and the ADR-0003 marker rule, the ADR-0006 Menu height and the probe's inert state are stated precisely."
     by: stage
     upstream:
       prd: v0.3.1

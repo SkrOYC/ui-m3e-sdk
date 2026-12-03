@@ -269,14 +269,14 @@ bill_of_materials:
     role: tooling
     version: "0c5077e51419868618aeaa5fe8019c62421857d6"
     ecosystem: other
-    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the native-browser probe jobs, which don't load devenv. The commit is tagged v2.2.0. Adopted from EPIC-L by the wave lead under the owner's delegated authority (owner message, 2026-12-03)."
+    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the native-browser probe jobs, which don't load devenv. The commit is tagged v2.2.0. Recorded as built in the merged EPIC-L code (pull request #14); the adoption is assumed until the owner confirms it. The assumption is that the wave lead accepted it while the owner was away, under the owner's delegation given in chat on 2026-12-03."
     certainty: settled
     evidence: { kind: repository, ref: .github/workflows/browser-coverage-probe.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-03", note: "Both probe jobs pin this commit with the v2.2.0 tag in a comment." }
   - name: "geckodriver"
     role: testing
     version: "0.37.1"
     ecosystem: other
-    justification: "WebDriver server for the desktop Firefox floor in the native-browser probe (ADR-0008). Adopted from EPIC-L by the wave lead under the owner's delegated authority (owner message, 2026-12-03)."
+    justification: "WebDriver server for the desktop Firefox floor in the native-browser probe (ADR-0008). Recorded as built in the merged EPIC-L code (pull request #14); the adoption is assumed until the owner confirms it. The assumption is that the wave lead accepted it while the owner was away, under the owner's delegation given in chat on 2026-12-03."
     certainty: settled
     evidence: { kind: repository, ref: .github/workflows/browser-coverage-probe.yml, version: "0.37.1", date: "2026-12-03", note: "Downloaded from the GitHub release and checked against SHA-256 e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e before extraction. Runs 47082876252 and 47173499379 reported geckodriver 0.37.1 (300705c65d1b)." }
 compatibility_policy:

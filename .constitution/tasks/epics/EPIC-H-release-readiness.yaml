@@ -194,7 +194,6 @@ closeout:
     - "Confirm the first hosted GitHub Pages deploy and its github.io URL after the Pages workflow reaches the default branch."
     - "Activate the real Release only after First Tier promotion and passing cloud coverage under ADR-0009. The current Release workflow publishes the throwaway stub."
     - "Complete MEW-H007 and the MEW-H003 live desktop Safari and oldest-Firefox run when an authorized account and fixture route are available. The Firefox run must cover Loading Indicator region motion without CSS @scope."
-    - "Remove the skills@1.10.0 release-age exclusion after the pin clears pnpm’s 1,440-minute cooldown."
   obligation_resolutions:
     - source: "EPIC-A#follow-up:6e21d4067816"
       outcome: delivered
@@ -229,8 +228,8 @@ closeout:
       kind: pattern
       paths: [.github/workflows/upstream-watch.yml, tools/release/discover-upstream.sh, tools/release/prepare-material-candidate.sh]
       commit: f6d4946b60c4e51b33471c53acc7c71eb5416705
-    - summary: "The WebDriver runner accepts provider capabilities and optional authorization through the command environment, verifies browser identity, and requires HTTPS for remote credential transport."
+    - summary: "The WebDriver runner accepts provider capabilities and optional authorization through the command environment, verifies browser identity, and requires HTTPS for all non-loopback WebDriver requests."
       kind: contract_shape
       paths: [conformance/cloud, package.json]
-      commit: 36f32dd0389850f759a5ab597df888098f5d9265
+      commit: f5943ea541a1f2438031a910e221f2f05146ffc0
   settled: []

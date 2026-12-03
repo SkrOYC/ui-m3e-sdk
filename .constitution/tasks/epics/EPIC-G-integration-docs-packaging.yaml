@@ -83,7 +83,18 @@ tickets:
       evidence: "Each family imports through its public subpath in every framework; `@ui-m3e-sdk/web/server` re-exports the server markup of all 8 First Tier families; the mixed page renders all 8 families of all three frameworks on one page and passes the in-page checks; the aggregate stylesheet delivers every component's rules; the size table lists every entry."
     flows: [one-design-language, adopt-gradually]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files:
+          - conformance/playwright.config.ts
+          - packages/core/tsdown.config.ts
+          - packages/core/src/descriptions
+          - packages/react/tsdown.config.ts
+          - packages/react/src
+          - packages/svelte/src
+          - packages/web/tsdown.config.ts
+          - packages/web/src
+        justification: "Added the necessary build entries and peer-based family imports for packed consumers. Registered the mixed fixture and replaced scaffold-only root checks with public browser and server checks."
   - id: MEW-G002
     title: "In-package documentation generator"
     type: Feature
@@ -110,7 +121,10 @@ tickets:
       evidence: "Every publishable package carries an `llms.txt` listing its components and one Markdown page per component generated solely from its description; regenerating after a description change updates only the affected pages."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [.gitignore]
+        justification: "Ignore generated package-root reference files kept outside filtered build output."
   - id: MEW-G003
     title: "Documentation site"
     type: Feature
@@ -132,7 +146,10 @@ tickets:
       evidence: "The build output contains one page per First Tier component with live rendered examples and matching code for each Launch Framework; the Status Table and Deviation list are generated from component descriptions and reference/deviations.json, not hand-written; the setup guide carries the three package-manager and bundler notes verbatim in substance."
     flows: [judge-and-upgrade, apply-a-brand, one-design-language]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [pnpm-workspace.yaml, pnpm-lock.yaml]
+        justification: "Register the site workspace, pin its Astro integrations, and record the resolved dependencies."
   - id: MEW-G004
     title: "Coding Assistant skill"
     type: Feature
@@ -152,7 +169,10 @@ tickets:
       evidence: "The `skills` CLI installs the skill into a scratch project without error; the installed content covers choosing, composing, theming, and Building-Blocks custom component design; every reference file the SKILL.md names exists."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [package.json, pnpm-workspace.yaml, pnpm-lock.yaml, tools/docs/skill-install.test.ts, vitest.config.ts]
+        justification: "Pin the installation CLI and exercise it from the normal test entry without adding test files to the packaged skill."
   - id: MEW-G005
     title: "Package verification across package managers"
     type: Feature
@@ -175,4 +195,108 @@ tickets:
       evidence: "Each of the four package managers installs the tarballs with exactly one copy of core and of the Foundation Library; production builds contain no development report output; every tarball carries its documentation; publint and attw report no errors; the consumer smoke project drives the testing checks successfully."
     flows: [adopt-gradually, judge-and-upgrade, operate-for-a-person]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/core/tsdown.config.ts, pnpm-lock.yaml]
+        justification: "Fix the reproduced Yarn Plug’n’Play Theme import by relocating byte-identical bundled utilities into Core’s ESM scope, and record the pinned verification dependencies."
+closeout:
+  tickets_completed: [MEW-G001, MEW-G002, MEW-G003, MEW-G004, MEW-G005]
+  tickets_deferred: []
+  points_completed: 19
+  spec_patches:
+    - path: tech-spec/adrs/ADR-0001-packages-and-module-identity.md
+      summary: Document the additive family-local Core and shared adapter entry points used by the three adapter packages.
+      commit: e02c7c1250c20a3d740b746cd65cf3b770ac2c3b
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Integrated First Tier package entries, mixed-framework conformance, and compressed entry measurements."
+    - directory: tasks
+      type: added
+      text: "Generated the package and site reference, added responsive live framework examples and guides, and verified installation of the Coding Assistant skill."
+    - directory: tasks
+      type: added
+      text: "Verified the six packed packages in npm, pnpm, Yarn Plug'n'Play, and Bun and exercised the testing package in a packed browser consumer."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "Define the required Material 3 Expressive vertical Menu appearance before Menu promotion. The current SDK uses the documented baseline with a measured 4 px popup radius and full-width square selection. The Expressive variant uses rounded containers and inset rounded selection. See https://m3.material.io/components/menus/specs."
+  follow_ups:
+    - "Review the Expressive vertical Menu appearance gap as part of the Menu family readiness work in MEW-H004."
+  obligation_resolutions:
+    - source: EPIC-F#follow-up:3122b3577a0f
+      outcome: delivered
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: conformance/mixed/mixed.test.ts
+        version: f36159acc1c3f09bc76c25d0f8bf1210505a89a0
+        note: "The built mixed page exercises all First Tier components and verifies its application symbol subset."
+    - source: EPIC-B#follow-up:c4515b5de4c5
+      outcome: delivered
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: tools/verify-packages/archive.ts
+        version: 523210f125400979950c4069e066f3a4bb697a85
+        note: "The packed Core artifact contains the Apache 2.0 LICENSE and the NOTICE identifying Material Color Utilities."
+  code_decisions:
+    - summary: "The Web root provides aggregate browser registration. web/server provides aggregate DOM-free server rendering."
+      kind: contract_shape
+      paths: [packages/web/src/index.ts, packages/web/src/server/index.ts]
+      commit: f36159acc1c3f09bc76c25d0f8bf1210505a89a0
+    - summary: "Per-entry measurements distinguish compressed shipped Svelte source and CSS from minified JavaScript bundles with peers excluded. They provide inputs for download-weight targets."
+      kind: convention
+      paths: [.size-limit.json]
+      commit: f36159acc1c3f09bc76c25d0f8bf1210505a89a0
+    - summary: "Package-root docs hold generated reference outside the compiled output, so filtered component builds preserve the distributable documentation."
+      kind: convention
+      paths: [tools/docs/generate.ts, packages/core/package.json, skills/SKILL.md]
+      commit: f88d4820c09701d75b8d218976cf3e2d05899c25
+    - summary: "The documentation site uses the Astro React, Svelte, and check integrations. The pinned skills CLI verifies a clean installation of the public skill."
+      kind: dependency
+      paths: [site/package.json, pnpm-workspace.yaml, tools/docs/skill-install.test.ts]
+      commit: 08390d9a5487db061b9d8c11e93df99caf596556
+    - summary: "Core emits bundled Material Color Utilities within its ESM scope so Yarn Plug'n'Play resolves the same Theme modules as the other package managers."
+      kind: pattern
+      paths: [packages/core/tsdown.config.ts, tools/verify-packages/installed.ts]
+      commit: 523210f125400979950c4069e066f3a4bb697a85
+    - summary: "The packed gate checks CSS and Svelte assets directly alongside ESM package metadata, four clean consumer installs, and the production reporter and browser checks."
+      kind: pattern
+      paths: [tools/verify-packages/archive.ts, tools/verify-packages/consumer.ts]
+      commit: 523210f125400979950c4069e066f3a4bb697a85
+    - summary: "The component reference gives each framework a responsive live example and exact source row. Long source panels support keyboard scrolling, copy and print."
+      kind: pattern
+      paths: [site/src/components/specimen.astro, site/src/components/specimens.astro, tools/docs/generate.ts]
+      commit: 1c35937de34b60e17c24eee1f79da787223f1614
+  settled:
+    - record: tech-spec/contracts/package-docs.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: tools/verify-packages/archive.ts
+        note: "Actual tarballs include each package's index and the nine description-derived component pages."
+    - record: tech-spec/contracts/documentation.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: tools/docs/generate.ts
+        note: "The package and site renderers share implementation, and the site builds the generated pages with live framework examples."
+    - record: tech-spec/contracts/assistant-instructions.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: tools/docs/skill-install.test.ts
+        note: "The test installs the public skill through the real skills CLI and verifies its installed references."
+    - record: tech-spec/contracts/team-checks.meta.yaml
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: tools/verify-packages/fixtures/smoke.ts
+        note: "The packed consumer passes accessibility, Theme contrast, and agent operability with the public testing package."
+    - record: prd/capabilities.yaml#CAP-061
+      evidence:
+        kind: repository
+        date: "2026-12-02"
+        ref: site/src/content/docs/how-to
+        note: "The built site provides setup, theming, and Operating Agent task guides."

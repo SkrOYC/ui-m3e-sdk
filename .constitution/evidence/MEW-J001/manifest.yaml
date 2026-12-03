@@ -1,0 +1,17 @@
+owner: MEW-J001
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: fa30f9e78579110d53b9c198d2a0f5202ed37bb3
+  command: "Run pnpm review:motion at 12 fps for the official Menu clips and 24 fps for SDK recordings. Drive the 280 × 280 fixture probe and run the family-filtered pnpm conformance checks documented in the review."
+result: pass
+pass_criteria: "Compare dated official and live Menu states, inspect normal and reduced motion, document the viewport-edge observation and scoped Parity results, and record the applicable coverage and its gaps."
+files:
+  - path: ../../../reference/reviews/menu.md
+    role: summary
+  - path: ../../../reference/reviews/evidence/menu-motion.png
+    role: screenshot
+  - path: ../../../reference/reviews/evidence/menu-edge-script-blocked.png
+    role: screenshot
+  - path: ../../../reference/reviews/evidence/menu-edge-activated.png
+    role: screenshot

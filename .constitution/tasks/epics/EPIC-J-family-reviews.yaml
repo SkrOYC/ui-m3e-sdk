@@ -32,7 +32,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "MEW-F005"
       - "EPIC-F#follow-up:20e8d8b8727f"
@@ -57,7 +57,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J003
     title: "Button Expressive family review"
     type: Chore

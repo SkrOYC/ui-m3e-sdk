@@ -1,0 +1,13 @@
+owner: MEW-J007
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: e87747ff601e6c84bbd7e7c99b9a8eb3c94006e6
+  command: "Run pnpm review:motion at the documented sampling rates for official clips and SDK recordings. Drive the live Card fixture and run the four-project Playwright checks documented in the review."
+result: pass
+pass_criteria: "Compare dated official and live Card treatments, including elevated, filled and outlined variants and interactive states. Inspect normal and reduced motion, verify applicable logical corners, and record Parity, coverage gaps and Deviations."
+files:
+  - path: ../../../reference/reviews/card.md
+    role: summary
+  - path: ../../../reference/reviews/evidence/card-motion.png
+    role: screenshot

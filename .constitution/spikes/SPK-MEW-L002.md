@@ -10,7 +10,9 @@ OD-06 asks which required real browsers GitHub Actions can drive and which cases
 
 ## Probe
 
-Serve the fixture on the runner. Identify the available macOS image and native Safari driver. Select the Firefox version from the release-relative NFC-05 window, and measure it through a compatible driver on Linux. Run one existing in-page check on each target and report the image, OS, browser, driver, fixture route, and result. Record the remaining desktop and mobile browser coverage. [Browser verification decision](../tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
+After milestone review, push the reviewed `MEW-L001` commit to the epic branch. The test workflow filters `push` events to that branch and runs independently of any pull request, the default branch, and release credentials. Confirm that the run's head commit matches the reviewed commit. Record the run URL and full commit SHA here before epic closeout. [GitHub Actions push event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)
+
+The workflow serves the fixture on each runner and attempts an in-page check in native Safari on macOS and the Firefox release required by NFC-05 on Linux. In this report, record the image, OS, browser, driver, fixture route, and result for each target. Record the remaining desktop and mobile browser coverage. [Browser verification decision](../tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 
 Observed runs and the resulting recommendation are due during execution. If a runner cannot start a required session, record the exact target, setup, steps, and observed failure or unavailability so the attempt is reproducible. Route the evidence to Stage 3 and the owner. The final browser gate remains open for missing cases.
 

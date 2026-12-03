@@ -171,36 +171,39 @@ decisions:
       summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library."
       chosen: "pnpm workspace, published with npm"
   - id: OD-06
-    question: "Which cloud browser service and which driver check real Safari and the oldest Firefox before a Release, given the main test tool can't drive either?"
-    blocks: [tech-spec/adrs/ADR-0008-conformance-and-browsers.md]
+    question: Which GitHub Actions runner and driver combinations can verify real desktop Safari and the required Firefox floor, and what browser coverage remains due before a Release?
+    blocks:
+      - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+      - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
     options:
-      - name: A cloud service driving the in-page checks through a standard browser-automation driver
+      - name: Drive the in-page checks on GitHub Actions runners
         pros:
-          - Reaches real desktop Safari and old Firefox releases
-          - "The checks already run inside the page, so only the driver changes"
+          - GitHub Actions is available to the project and its macOS images include Safari and SafariDriver.
+          - The existing in-page checks can run against fixtures served on the same runner.
         cons:
-          - A second connector to maintain
-          - Which old versions a service carries is unverified
-      - name: A cloud service through the main test tool
-        pros: [One connector]
+          - The runner images may cover only some of the Safari versions and mobile configurations NFC-05 requires.
+          - The actual sessions and browser floors need measurement.
+      - name: Wait for access to a separate browser service
+        pros:
+          - A service might cover browser versions or mobile configurations unavailable on GitHub-hosted runners.
         cons:
-          - "Offers Safari on iOS only, and its own current Firefox build, so the oldest Firefox and desktop Safari stay unchecked"
-      - name: No cloud run during preview
-        pros: [Nothing to set up]
-        cons: [Safari problems reach teams first]
-    recommendation: A cloud service driving the in-page checks through a standard browser-automation driver
+          - Access is unavailable and the owner directed planning to proceed using GitHub Actions.
+          - Service access alone leaves the supported browser floors and fixture route unverified.
+    recommendation: Drive the in-page checks on GitHub Actions runners
     closure: spike
-    spike: SPK-MEW-H007
+    spike: SPK-MEW-L001
     interim:
-      assumption: "A service with a free open-source tier (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback) drives the in-page checks through a standard browser-automation driver."
+      assumption: Investigate native Safari and the required Firefox floor on GitHub-hosted runners. Keep uncovered NFC-05 cases visible and route them to the owner and Stage 3. BrowserStack access is outside the schedule.
       applied_by:
         - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+        - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
         - tech-spec/guidelines.md
-        - tasks/epics/EPIC-H-release-readiness.yaml
+        - MEW-L001
+        - MEW-Q001
     status: open
     asked:
-      date: 2026-11-29
-      in: reports/2026-11-29-interview-techspec.md
+      date: 2026-12-03
+      in: reports/2026-12-03-interview-tasks.md
   - id: OD-07
     question: "Which graphics-shapes source is the Material Reference for golden shape vectors?"
     blocks: [MEW-B002, MEW-B006]
@@ -256,11 +259,16 @@ decisions:
         - MEW-J010
         - reference/reviews/menu.md
         - reference/reviews/first-tier-gap-summary.md
-    status: proposed
+    status: closed
     asked:
       date: 2026-12-03
-      in: EPIC-J
+      in: reports/2026-12-03-interview-tasks.md
     proposed_by: EPIC-J @ 1599c46
+    ruling:
+      ref: reports/2026-12-03-interview-tasks.md
+      date: 2026-12-03
+      chosen: Include vibrant Menu colors
+      summary: The First Tier Expressive vertical Menu must expose both standard and vibrant colors with applicable contrast and state coverage.
   - id: OD-09
     question: "Which user-controlled fixed-width rail expansion and collapse layouts apply to First Tier web Adaptive Navigation?"
     blocks:
@@ -286,8 +294,13 @@ decisions:
         - MEW-J010
         - reference/reviews/adaptive-navigation.md
         - reference/reviews/first-tier-gap-summary.md
-    status: proposed
+    status: closed
     asked:
       date: 2026-12-03
-      in: EPIC-J
+      in: reports/2026-12-03-interview-tasks.md
     proposed_by: EPIC-J @ 1599c46
+    ruling:
+      ref: reports/2026-12-03-interview-tasks.md
+      date: 2026-12-03
+      chosen: Include documented web rail controls
+      summary: Include user-controlled standard rail expansion and collapse at a fixed width, modal layout, secondary destinations, and the medium horizontal bar. Verify where hidden and compact modal forms apply.

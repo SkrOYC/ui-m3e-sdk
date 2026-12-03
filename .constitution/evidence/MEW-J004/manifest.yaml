@@ -1,0 +1,15 @@
+owner: MEW-J004
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: a4bd88f824f53518ee521fc68face56c6653c65d
+  command: "Run pnpm review:motion at 16 fps for official clips and 24 fps for SDK recordings. Drive the live Icon Button fixture and run the scoped pnpm conformance checks documented in the review."
+result: pass
+pass_criteria: "Compare dated official and live Icon Button treatments, including widths, sizes, shape and selection. Inspect normal and reduced motion, verify applicable logical corners, and record Parity, coverage gaps and Deviations."
+files:
+  - path: ../../../reference/reviews/icon-button.md
+    role: summary
+  - path: ../../../reference/reviews/evidence/icon-button-motion.png
+    role: screenshot
+  - path: ../../../reference/reviews/evidence/icon-button-widths.png
+    role: screenshot

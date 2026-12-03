@@ -79,7 +79,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J004
     title: "Icon Button Expressive family review"
     type: Chore
@@ -101,7 +101,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J005
     title: "Text Field Expressive family review"
     type: Chore
@@ -123,7 +123,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J006
     title: "Switch Expressive family review"
     type: Chore
@@ -145,7 +145,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-J007
     title: "Card Expressive family review"
     type: Chore

@@ -52,10 +52,11 @@ PASS web button accessibility and touch target
 PASS web Loading Indicator server equivalence and region motion (CSS @scope supported)
 ```
 
-Firefox `probe.log` in [job 144171107652](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107652). The excerpt omits the version banners shown in the target results table.
+Firefox `probe.log` in [job 144171107652](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107652). The excerpt leaves out the runner banner, the browser and driver version banners, the geckodriver license text, the fixture URL and command echo, and the final pnpm exit line, and `…` marks each gap between quoted lines.
 
 ```text
 firefox-127.0.tar.bz2: OK
+…
 geckodriver-v0.37.1-linux64.tar.gz: OK
 …
 WebDriver firefox: firefox 127.0 on linux

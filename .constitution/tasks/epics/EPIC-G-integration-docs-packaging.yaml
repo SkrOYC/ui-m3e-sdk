@@ -95,6 +95,8 @@ tickets:
           - packages/web/tsdown.config.ts
           - packages/web/src
         justification: "Added the necessary build entries and peer-based family imports for packed consumers. Registered the mixed fixture and replaced scaffold-only root checks with public browser and server checks."
+      - files: [CLAUDE.md, packages/core/css/components/menu.css, packages/core/css/components/menu.generated.css, packages/core/src/descriptions/menu/generate-css.ts, conformance/cases/menu, conformance/cases/navigation/pictures.ts]
+        justification: "Align shared Menu item states with the Material 3 Expressive appearance target and verify the resulting inset, shape and hit targets across frameworks and browsers."
   - id: MEW-G002
     title: "In-package documentation generator"
     type: Feature
@@ -217,12 +219,12 @@ closeout:
     - directory: tasks
       type: added
       text: "Verified the six packed packages in npm, pnpm, Yarn Plug'n'Play, and Bun and exercised the testing package in a packed browser consumer."
+    - directory: tasks
+      type: fixed
+      text: "Apply Material 3 Expressive Menu item shapes and bootstrap site types before lint."
   candidate_terms: []
-  routed_upstream:
-    - stage: tech-spec
-      item: "Define the required Material 3 Expressive vertical Menu appearance before Menu promotion. The current SDK uses the documented baseline with a measured 4 px popup radius and full-width square selection. The Expressive variant uses rounded containers and inset rounded selection. See https://m3.material.io/components/menus/specs."
-  follow_ups:
-    - "Review the Expressive vertical Menu appearance gap as part of the Menu family readiness work in MEW-H004."
+  routed_upstream: []
+  follow_ups: []
   obligation_resolutions:
     - source: EPIC-F#follow-up:3122b3577a0f
       outcome: delivered
@@ -269,6 +271,14 @@ closeout:
       kind: pattern
       paths: [site/src/components/specimen.astro, site/src/components/specimens.astro, tools/docs/generate.ts]
       commit: 1c35937de34b60e17c24eee1f79da787223f1614
+    - summary: "The shared Menu uses the pinned segmented-menu inset and corner tokens for its item states and popup. Svelte reference pictures and cross-adapter checks cover the resulting appearance."
+      kind: pattern
+      paths: [CLAUDE.md, packages/core/css/components/menu.css, packages/core/src/descriptions/menu/generate-css.ts, conformance/cases/menu/menu.test.ts]
+      commit: 2976aa307158489168141818f2e9d3ed98c2ceb5
+    - summary: "Type-aware lint prepares Astro’s virtual types. The skill reads the package’s installed reference through Yarn’s ESM resolver on Plug’n’Play."
+      kind: convention
+      paths: [package.json, skills/SKILL.md]
+      commit: 1cc76f68f838d574ddf7bf628a3b4d56ec808fca
   settled:
     - record: tech-spec/contracts/package-docs.meta.yaml
       evidence:

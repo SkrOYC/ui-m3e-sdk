@@ -29,7 +29,7 @@ These are the owner's technical preferences and the facts the interview gathered
 - **Color reference:** `@material/material-color-utilities` `0.4.0`, which covers the 2025 color specification.
 - **Visual reference.** Use [m3.material.io](https://m3.material.io/) to identify the current visual treatments, including appearance, anatomy, interaction states, and motion. Record the date and official example used for each Component Family.
 - **Icons:** Material Symbols as a per-application subset of the variable font, addressed by code point (T13, `SPK-MEW-OD004`).
-- **Reference typeface:** Google Sans Flex.
+- **Reference typefaces.** Attribute a face where the Material Reference identifies it. Verify the Expressive Type Scale and distinguish the reference face from fixture fonts and the SDK's device-font default (M10).
 - **Browser line:** the "Baseline Widely available" set; newer features only as enhancement.
 - **Tooling:** chosen from the open-source ecosystem's point of view (T1): Node, pnpm, devenv, and ESM only. The owner's personal Bun preference doesn't apply here.
 - **Self-containment.** Reduce external package reliance over time where the SDK can preserve fidelity and compatibility with its own code, platform capabilities, or local generation.

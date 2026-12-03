@@ -1,0 +1,57 @@
+date: 2026-12-03
+commit: d19c2b0
+epics: [K, L]
+routed:
+  - stage: tech-spec
+    item: "ADR-0003 says every selector starts with the Part marker, while loading-indicator.css now starts rules with the region attribute [data-ui-m3e-motion] to set an inherited component flag (the region rule in ADR-0003 allows declarations on regions). Decide whether region-attribute selectors are an accepted marker form."
+    from: K
+  - stage: tech-spec
+    item: "The plan and guidelines run the loading-indicator generator with node, which fails at c63f9ef because Node can't map its .js specifier to .ts; tools/release/prepare-material-candidate.sh uses bun run --no-env-file. Align the documented command."
+    from: K
+  - stage: tech-spec
+    item: "Inside devenv, LD_LIBRARY_PATH points at an alsa-lib that Chromium 125 can't load (GLIBC_2.43), so pnpm conformance:oldest launches only with LD_LIBRARY_PATH unset. Fix the devenv environment or the oldest-Chromium wrapper."
+    from: K
+  - stage: tech-spec
+    item: "code decision (pattern): Motion regions set an inherited component flag (--ui-m3e-loading-indicator-reduced-motion: empty for reduced, initial for full) that the indicator's still-* values read, replacing @scope rules, so the nearest region decides at any depth. [packages/core/css/components/loading-indicator.css] at 13d86dc"
+    from: K
+  - stage: tech-spec
+    item: "code decision (convention): A launch-option override that only one engine accepts lives in its own top-level test file that shares a case module (no-scope.test.ts with firefoxUserPrefs; no-anchor.test.ts with a Chromium flag limited to the oldest-chromium worker). [conformance/cases/loading-indicator/no-scope.test.ts, conformance/cases/loading-indicator/motion-regions.ts, conformance/cases/menu/no-anchor.test.ts] at 2b12318"
+    from: K
+  - stage: tech-spec
+    item: "code decision (pattern): Before activation, an initially open Menu is fixed and anchored to its own trigger (anchor-name on menu-trigger, anchor-scope on menu), with self-relative anchor() insets and named @position-try rules that reproduce the Foundation Library's start-aligned shift; stretch-capable engines get a five-entry capped list because Chromium honors at most five fallbacks. The anchored path requires anchor-scope support, because shared anchor names otherwise resolve another Menu's trigger. [packages/core/css/components/menu.css, packages/core/src/descriptions/menu/generate-css.ts] at 0f0944a"
+    from: K
+  - stage: tech-spec
+    item: "code decision (convention): The Menu generator emits a @supports not (anchor) fallback into menu.generated.css, using the settings module's compact width range and a 320 CSS px height cap with no pinned source (OD-10). [packages/core/src/descriptions/menu/generate-css.ts, packages/core/css/components/menu.generated.css] at 2b12318"
+    from: K
+  - stage: tech-spec
+    item: "code decision (other): position-try: none !important on activated (popover) Menu content works around a Chromium 156 renderer crash and overrides the Foundation Library's inline flip-y (OD-11). [packages/core/css/components/menu.css] at 841e6cb"
+    from: K
+  - stage: tech-spec
+    item: "OD-06 stays open. SPK-MEW-L002 recommends driving the in-page checks on GitHub Actions runners for current desktop Safari (macos-26 with the bundled SafariDriver) and the NFC-05 desktop Firefox floor (the checksummed Mozilla archive build with geckodriver 0.37.1 on ubuntu-24.04), with the floor recomputed for each Release date. Align ADR-0008 and ADR-0009 and put the OD-06 ruling to the owner. MEW-L002 is done, but the epic lead closed no register entry."
+    from: L
+  - stage: tech-spec
+    item: "SPK-MEW-L002 leaves these NFC-05 cases without a measured route: the oldest Safari in the window (17.6, on no hosted image), mobile Safari, Chrome, Edge, and Firefox, desktop Edge, and current desktop Firefox on a hosted runner. Each needs a route or an owner-approved limitation before the supported-browser Release Gate."
+    from: L
+  - stage: prd
+    item: "NFC-05 Firefox floor: decide whether Firefox ESR releases count as the oldest version released within the 30 months before a Release. The 115 ESR line received updates inside the window (115.12.0esr on 2024-06-11 through 115.46.0esr on 2026-11-24). SPK-MEW-L002 used the first mainline release on or after the boundary, Firefox 127.0 for the 2026-12-03 probe. Stage 3 applies the answer to ADR-0008 and the probe workflow."
+    from: L
+  - stage: tasks
+    item: "Assign the retirement of .github/workflows/browser-coverage-probe.yml. It stays on master, where its push filter (feat/epic-l-actions-browser-probe only) keeps it from running, until a workflow replaces it; EPIC-Q owns browser-verification.yml but not this file, so no planned ticket retires it."
+    from: L
+  - stage: tech-spec
+    item: "code decision (pattern): The hosted browser probe provisions pnpm through pnpm/action-setup (packageManager pnpm 12.9.0), Node 24.22.2 through setup-node, and Bun 1.4.4 through oven-sh/setup-bun instead of devenv. The jobs need only the fixture build and a WebDriver client, and devenv on macOS would also provision Playwright browsers, a JDK, and Kotlin. [.github/workflows/browser-coverage-probe.yml] at 3265fe2"
+    from: L
+  - stage: tech-spec
+    item: "code decision (dependency): oven-sh/setup-bun v2.2.0 is a new pinned action (0c5077e51419868618aeaa5fe8019c62421857d6). [.github/workflows/browser-coverage-probe.yml] at 3265fe2"
+    from: L
+  - stage: tech-spec
+    item: "code decision (pattern): The Firefox floor comes from the Mozilla archive tarball and geckodriver 0.37.1 from its GitHub release, each checked against a SHA-256 pinned in the workflow before extraction. Safari uses the image's bundled safaridriver after sudo safaridriver --enable. [.github/workflows/browser-coverage-probe.yml, conformance/cloud/README.md] at 3265fe2"
+    from: L
+  - stage: tech-spec
+    item: "code decision (convention): Each probe job writes ANSI-free probe, driver, and fixture logs under $RUNNER_TEMP/browser-probe, appends the probe log to the step summary, and uploads them as browser-coverage-probe-safari or browser-coverage-probe-firefox with if: always(). Hosted jobs use WebDriver port 4444 and the fixture's configured port 4173. [.github/workflows/browser-coverage-probe.yml] at 3265fe2"
+    from: L
+proposed_decisions: [OD-10, OD-11, OD-12]
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-K001/manifest.yaml: MEW-K001"
+  - ".constitution/spikes/SPK-MEW-L002.md: MEW-L002"

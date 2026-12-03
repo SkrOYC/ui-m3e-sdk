@@ -171,7 +171,7 @@ decisions:
       summary: "pnpm rewrote every internal reference when packing; npm, pnpm, Yarn, and Bun each installed one copy of the library core and of the Foundation Library."
       chosen: "pnpm workspace, published with npm"
   - id: OD-06
-    question: Which GitHub Actions runner and driver combinations can verify real desktop Safari and the required Firefox floor, and what browser coverage remains due before a Release?
+    question: "Which GitHub Actions runner and driver combinations can verify real desktop Safari and the required Firefox floor, and what browser coverage remains due before a Release?"
     blocks:
       - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
       - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
@@ -271,8 +271,7 @@ decisions:
       summary: The First Tier Expressive vertical Menu must expose both standard and vibrant colors with applicable contrast and state coverage.
   - id: OD-09
     question: "Which user-controlled fixed-width rail expansion and collapse layouts apply to First Tier web Adaptive Navigation?"
-    blocks:
-      - "reference/reviews/adaptive-navigation.md#gaps"
+    blocks: ["reference/reviews/adaptive-navigation.md#gaps"]
     options:
       - name: Include documented web rail controls
         pros:
@@ -303,4 +302,113 @@ decisions:
       ref: reports/2026-12-03-interview-tasks.md
       date: 2026-12-03
       chosen: Include documented web rail controls
-      summary: Include user-controlled standard rail expansion and collapse at a fixed width, modal layout, secondary destinations, and the medium horizontal bar. Verify where hidden and compact modal forms apply.
+      summary: "Include user-controlled standard rail expansion and collapse at a fixed width, modal layout, secondary destinations, and the medium horizontal bar. Verify where hidden and compact modal forms apply."
+  - id: OD-10
+    question: "In supported browsers without CSS anchor positioning and anchor-scope (Chrome and Edge 125 to 130, Firefox 127 to 146, and Safari 17.6 to 18.x inside the NFC-05 window), how should an initially open Menu be placed before activation with scripts blocked?"
+    blocks: [MEW-K001, MEW-Q001]
+    options:
+      - name: Generated compact fallback
+        pros:
+          - "Meets the 280 × 280 acceptance in engines without the anchored path (verified natively in Chromium 125, which lacks anchor-scope, and in Chromium 125 with anchor positioning disabled at launch)."
+          - "Applies only where anchor positioning or anchor-scope is unsupported; anchored engines keep invoker-relative placement with collision handling."
+          - "Keeps several Menus on one page under their own invokers, which shared anchor names can't guarantee without anchor-scope."
+          - "Its width boundary comes from the settings module's compact width range."
+        cons:
+          - "Ignores the invoker's position: below 600 CSS px wide and at most 320 CSS px tall it pins the popup to the block-end and inline-end corner, so an ordinary compact Menu can jump at activation in those engines."
+          - The 320 CSS px height cap has no pinned source.
+          - "An edge Menu on a taller compact viewport, for example 360 × 640, still overflows before activation in those engines."
+      - name: Invoker-relative placement only
+        pros: [No jump in any ordinary case and no invented breakpoint.]
+        cons:
+          - "The script-blocked edge Menu overflows the viewport before activation in those engines, so the acceptance isn't met there."
+      - name: Viewport-relative placement for every compact width
+        pros:
+          - "Keeps more edge cases reachable in those engines, including 360 × 640."
+        cons:
+          - "Moves every initially open compact Menu away from its invoker before activation in those engines, so ordinary Menus jump on phones."
+    recommendation: Generated compact fallback
+    closure: ruling
+    ruler: owner
+    waiting_on: MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x
+    interim:
+      assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
+      applied_by:
+        - packages/core/src/descriptions/menu/generate-css.ts
+        - packages/core/css/components/menu.generated.css
+        - packages/core/css/components/menu.css
+        - conformance/cases/menu/no-anchor.test.ts
+        - conformance/cases/menu/edge-placement.test.ts
+        - reference/reviews/menu.md
+    status: proposed
+    asked:
+      date: 2026-12-03
+      in: EPIC-K
+    proposed_by: EPIC-K @ d19c2b0
+  - id: OD-11
+    question: "Should activated Menus in anchor-capable browsers give up the Foundation Library's inline CSS flip fallback (position-try-fallbacks: flip-y, used when no transition runs, for example under reduced motion) to avoid a Chromium 156 renderer crash after a pre-activation try fallback?"
+    blocks: [MEW-K001]
+    options:
+      - name: Keep the reset on popover content
+        pros:
+          - "0 crashes in 18 Playwright runs and 12 probe runs in Chromium 156; without the reset, 18 of 18 runs crashed."
+          - Keeps the script-blocked edge repair and pixel parity in the ordinary case.
+        cons:
+          - "Under reduced motion, an activated Menu that needs a flip leaves the Foundation Library's anchoring mode for its scripted placement, which can lag a frame while scrolling. It still flips: in Chromium 156 at 1000 × 800, resizing to 1000 × 700 moved the popup to the top side and resizing back restored the bottom side."
+          - "position-try: none !important on [popover] also blocks a consumer override of position-try on activated Menus."
+      - name: Drop the pre-activation try fallbacks
+        pros: ["No reset, so the Foundation Library's flip-y stays."]
+        cons:
+          - "The script-blocked edge Menu loses its reachable placement in anchor-capable browsers, so MEW-K001's acceptance isn't met."
+      - name: Wait for a Chromium fix
+        pros: [Removes the trade-off once the browser is fixed.]
+        cons:
+          - "No public fix or minimal reproduction yet (the outside repro crashed about 1 in 20); the first option applies meanwhile."
+    recommendation: Keep the reset on popover content
+    closure: ruling
+    ruler: owner
+    waiting_on: "A Chromium bug report with a minimal reproduction, and the owner's judgment of the reduced-motion flip loss"
+    interim:
+      assumption: "position-try: none !important applies to [data-ui-m3e=\"menu-content\"]:where([popover]) inside the anchor @supports block; the crash matrix is recorded in reference/reviews/menu.md."
+      applied_by:
+        - packages/core/css/components/menu.css
+        - reference/reviews/menu.md
+    status: proposed
+    asked:
+      date: 2026-12-03
+      in: EPIC-K
+    proposed_by: EPIC-K @ d19c2b0
+  - id: OD-12
+    question: "When an initially open Menu fits on neither side of its invoker before activation, should its scripts-blocked placement match the Foundation Library's roomier-side choice, at the cost of a measured but heuristic threshold in the try list?"
+    blocks: [MEW-K001]
+    options:
+      - name: Keep the reviewed try lists and record the limit
+        pros:
+          - "Reviewed three times; the corner matrix and the 280 × 280 and 360 × 640 acceptance cases pass in all four local projects."
+          - The popup stays next to its invoker with every row reachable.
+        cons:
+          - "In a 360 CSS px tall viewport with a 321 CSS px popup, 24 of 48 mid-band cases change side at activation (Chromium 156 and WebKit 27.2, and Chromium 125 before it moved to the fallback path, open above at invoker y 100 to 130; Firefox 157 opens below at y 160 to 200), with height changes up to 112 CSS px."
+      - name: Threshold on the scrolling tries below
+        pros:
+          - "Measured on c454c6a plus the variant: all 48 mid-band cases and the existing corner matrix match the activated placement exactly in Chromium 156, Chromium 125, Firefox 157, and WebKit 27.2; 0 crashes in 54 Chromium runs."
+          - "Uses only anchor-capable features already relied on (anchor-size(), dvb units)."
+        cons:
+          - "An approximation of the Foundation Library's side rule inferred from measured placements, verified only at 360 × 360 with one popup height; other heights and zoom levels are unmeasured."
+          - "Not yet independently reviewed; it was measured locally but not committed, because the wave lead's time-box closed the repair first."
+      - name: "position-try-order: most-block-size"
+        pros: ["One property; fixed all 48 mid-band cases in all four engines."]
+        cons:
+          - "Moves the existing 360 × 900 mid-height case above the invoker (y = 125 against the activated y = 502) in all four engines, because it prefers the roomier side even when the popup fits below after its inline shift."
+    recommendation: Threshold on the scrolling tries below
+    closure: ruling
+    ruler: owner
+    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix."
+    interim:
+      assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
+      applied_by:
+        - packages/core/css/components/menu.css
+        - reference/reviews/menu.md
+    status: proposed
+    asked:
+      date: 2026-12-03
+      in: EPIC-K
+    proposed_by: EPIC-K @ d19c2b0

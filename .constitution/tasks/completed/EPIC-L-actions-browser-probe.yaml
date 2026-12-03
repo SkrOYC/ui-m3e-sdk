@@ -7,9 +7,9 @@ depends_on: [H]
 estimated_diff_lines: 900
 scope:
   paths:
-    - .github/workflows/browser-coverage-probe.yml
+    - ".github/workflows/browser-coverage-probe.yml"
     - conformance/cloud
-    - .constitution/spikes/SPK-MEW-L002.md
+    - ".constitution/spikes/SPK-MEW-L002.md"
   tech_spec_patchable: []
 tickets:
   - id: MEW-L001
@@ -18,14 +18,14 @@ tickets:
     effort: 2
     depends_on: []
     scope:
-      in: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
+      in: [".github/workflows/browser-coverage-probe.yml", conformance/cloud]
     verification:
-      command: pnpm conformance:cloud
+      command: "pnpm conformance:cloud"
       expected: The WebDriver runner reaches the fixture and completes an in-page check with a local driver. The test workflow filters push events to the epic branch only.
-    description: Prepare a GitHub Actions test workflow that runs only on pushes to the epic branch, independently of a pull request, the default branch, and release credentials. Serve the fixture on each runner. Set up native Safari on macOS and the Firefox release required by NFC-05 on Linux. After milestone review, push the reviewed commit to the epic branch and capture the run for MEW-L002 before closeout.
+    description: "Prepare a GitHub Actions test workflow that runs only on pushes to the epic branch, independently of a pull request, the default branch, and release credentials. Serve the fixture on each runner. Set up native Safari on macOS and the Firefox release required by NFC-05 on Linux. After milestone review, push the reviewed commit to the epic branch and capture the run for MEW-L002 before closeout."
     acceptance:
       mode: runbook_probe
-      evidence: Record the local WebDriver run, driver setup, fixture route, and in-page result. Verify the workflow trigger scope and its independence from the Release workflow and release credentials.
+      evidence: "Record the local WebDriver run, driver setup, fixture route, and in-page result. Verify the workflow trigger scope and its independence from the Release workflow and release credentials."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
@@ -35,9 +35,9 @@ tickets:
     effort: 2
     depends_on: [MEW-L001]
     scope:
-      in: [.constitution/spikes/SPK-MEW-L002.md]
+      in: [".constitution/spikes/SPK-MEW-L002.md"]
     verification:
-      command: pnpm conformance:cloud
+      command: "pnpm conformance:cloud"
       expected: "A report links the epic-branch push run to the reviewed MEW-L001 commit SHA and identifies runner and browser versions, fixture reachability, observed WebDriver results, and remaining NFC-05 cases."
     stop_conditions:
       - "If an image or driver cannot open a required target, record the missing case and route the measured options to Stage 3 and the owner. Continue independent repair and readiness work."
@@ -60,10 +60,10 @@ closeout:
   changelog_entries:
     - directory: tasks
       type: added
-      text: "Added a branch-triggered GitHub Actions probe that runs the WebDriver checks in native desktop Safari on macOS and the NFC-05 Firefox floor on Linux against fixtures served on each runner."
+      text: Added a branch-triggered GitHub Actions probe that runs the WebDriver checks in native desktop Safari on macOS and the NFC-05 Firefox floor on Linux against fixtures served on each runner.
     - directory: tasks
       type: added
-      text: "Measured native Safari 27.2 and Firefox 127.0 on GitHub-hosted runners in SPK-MEW-L002 and listed the NFC-05 browser cases still due."
+      text: Measured native Safari 27.2 and Firefox 127.0 on GitHub-hosted runners in SPK-MEW-L002 and listed the NFC-05 browser cases still due.
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
@@ -86,22 +86,38 @@ closeout:
         ref: SPK-MEW-L002
         date: 2026-12-03
         version: 37c2a53
-        note: "MEW-L002 replaced MEW-H007 under owner ruling M9. Run 47082876252 drove native desktop Safari 27.2 on macos-26 and the Firefox 127.0 floor on ubuntu-24.04 through WebDriver against runner-local fixtures. OD-06 remains open for Stage 3 and the owner."
+        note: MEW-L002 replaced MEW-H007 under owner ruling M9. Run 47082876252 drove native desktop Safari 27.2 on macos-26 and the Firefox 127.0 floor on ubuntu-24.04 through WebDriver against runner-local fixtures. OD-06 remains open for Stage 3 and the owner.
   code_decisions:
     - summary: "The hosted browser probe provisions pnpm through pnpm/action-setup (packageManager pnpm 12.9.0), Node 24.22.2 through setup-node, and Bun 1.4.4 through oven-sh/setup-bun instead of devenv. The jobs need only the fixture build and a WebDriver client, and devenv on macOS would also provision Playwright browsers, a JDK, and Kotlin."
       kind: pattern
       paths: [".github/workflows/browser-coverage-probe.yml"]
       commit: 3265fe2
-    - summary: "oven-sh/setup-bun v2.2.0 is a new pinned action (0c5077e51419868618aeaa5fe8019c62421857d6)."
+    - summary: oven-sh/setup-bun v2.2.0 is a new pinned action (0c5077e51419868618aeaa5fe8019c62421857d6).
       kind: dependency
       paths: [".github/workflows/browser-coverage-probe.yml"]
       commit: 3265fe2
     - summary: "The Firefox floor comes from the Mozilla archive tarball and geckodriver 0.37.1 from its GitHub release, each checked against a SHA-256 pinned in the workflow before extraction. Safari uses the image's bundled safaridriver after sudo safaridriver --enable."
       kind: pattern
-      paths: [".github/workflows/browser-coverage-probe.yml", conformance/cloud/README.md]
+      paths:
+        - ".github/workflows/browser-coverage-probe.yml"
+        - conformance/cloud/README.md
       commit: 3265fe2
     - summary: "Each probe job writes ANSI-free probe, driver, and fixture logs under $RUNNER_TEMP/browser-probe, appends the probe log to the step summary, and uploads them as browser-coverage-probe-safari or browser-coverage-probe-firefox with if: always(). Hosted jobs use WebDriver port 4444 and the fixture's configured port 4173."
       kind: convention
       paths: [".github/workflows/browser-coverage-probe.yml"]
       commit: 3265fe2
   settled: []
+  actuals:
+    diff_lines: 418
+    files_touched: 5
+    milestones: 6
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-L001
+        diff_lines: 398
+        review_rounds: 0
+      - id: MEW-L002
+        diff_lines: 20
+        review_rounds: 0
+    merged_commit: d19c2b0
+    measured_at: 2026-12-03

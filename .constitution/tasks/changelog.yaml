@@ -1,4 +1,34 @@
 entries:
+  - version: v0.3.1
+    date: 2026-12-03
+    changed:
+      - "EPIC-K Confirmed Menu and Loading Indicator repairs archived: 2 tickets, 8 points, 1888 diff lines, 0 review rounds"
+      - "EPIC-L GitHub Actions browser coverage probe archived: 2 tickets, 4 points, 418 diff lines, 0 review rounds"
+    added:
+      - "Follow-up from EPIC-K: reference/reviews/first-tier-gap-summary.md still lists MENU-06 and LOADING-INDICATOR-03 as before this epic; the file is outside EPIC-K's scope (Step-0 ruling 5)."
+      - "Follow-up from EPIC-K: MEW-Q001: exercise conformance/cases/loading-indicator/no-scope.test.ts behavior and the Menu's generated no-anchor fallback in native Firefox 127 to 146 and Safari 17.6 to 18.x; locally the fallback ran in Chromium 125 (natively, since it lacks anchor-scope, and with anchor positioning disabled) and the no-@scope case in Firefox 157 with the preference off."
+      - "Follow-up from EPIC-K: Check that consumer CSS minifiers keep the empty custom-property value --ui-m3e-loading-indicator-reduced-motion: ; (the PostCSS whitespace-only-value class of bug)."
+      - "Follow-up from EPIC-K: File a Chromium bug for the renderer crash when a fixed, anchored element that applied a position-try fallback becomes a popover and receives an inline position-try-fallbacks: flip-y (EPIC-K reproduced it 18 of 18 in the Menu suite and about 1 in 20 standalone); remove the [popover] reset once fixed (OD-11)."
+      - "Follow-up from EPIC-K: Firefox 157 resolves justify-self: self-start against the parent's direction when dir is set only on a parent of an anchored element; consider a Firefox bug report."
+      - "Follow-up from EPIC-K: OD-10, OD-11, and OD-12 need the owner's rulings; their interim assumptions are applied in the paths each lists."
+      - "Follow-up from EPIC-K: Unmeasured Menu cases: edge placement under a transformed or contained ancestor, vertical writing modes, and other viewport and popup heights for the neither-side-fits case."
+      - "Follow-up from EPIC-K: The final gate at fef862b had six failures outside EPIC-K: four Chromium text-field density pictures (cases/text-field/family-pictures.test.ts, 4 changed RGBA pixels each: density -1 for Svelte, React, and web, and density -2 for Svelte; an isolated rerun reproduced only the two Svelte cases; hosted CI on 6f7af34 failed a different one, React density -3, in the pull_request run and passed in the push run; that fixture loads only base.css and text-field.css, which this branch does not change) and two Firefox tests/web-fill.test.ts timeouts on button fixtures under a host load average near 38 (one passed on rerun). Check them on master and in hosted CI."
+      - "Follow-up from EPIC-K: OD-12: the threshold variant for the neither-side-fits case needs an independent review before adoption; its diff is in the EPIC-K pull request description."
+      - "Follow-up from EPIC-K: Owner housekeeping: leaf roles couldn't remove their scratch directories ~/.cache/ui-m3e-sdk/epic-K/m2-fix2/ and ~/.cache/ui-m3e-sdk/epic-K/review/m2b/ (recursive removal was denied by the permission layer)."
+      - Added a branch-triggered GitHub Actions probe that runs the WebDriver checks in native desktop Safari on macOS and the NFC-05 Firefox floor on Linux against fixtures served on each runner.
+      - Measured native Safari 27.2 and Firefox 127.0 on GitHub-hosted runners in SPK-MEW-L002 and listed the NFC-05 browser cases still due.
+      - "Follow-up from EPIC-L: After EPIC-K merges and this branch is rebased, the rebase push re-runs browser-coverage-probe. Record that run's Firefox 127.0 Loading Indicator reduced-motion result, which MEW-K002 should turn into a pass, in the PR and in MEW-Q001's evidence. The workflow pins 127.0, the floor for the 2026-12-03 probe date, so that run measures the same floor. A later Release recomputes the floor from Mozilla's release history: by the same rule it is 127.0.1 for dates from 2026-12-12 through 2026-12-19 and 127.0.2 from 2026-12-20 through 2026-12-25; recompute it for any later date."
+      - "Follow-up from EPIC-L: Propose a local WebDriver driver for devenv.nix through Stage 3. The MEW-L001 local probe used chromedriver and Chromium 157.0.8103.78 built outside devenv from the locked nixpkgs revision with nix build --no-link github:cachix/devenv-nixpkgs/958ba64a6f8820ccb96a433a2e28bfd5f5e91fd7#chromedriver github:cachix/devenv-nixpkgs/958ba64a6f8820ccb96a433a2e28bfd5f5e91fd7#chromium."
+      - "Follow-up from EPIC-L: Report a Safari failure that is a lost WebDriver session rather than a failed check as a runner result. Safari on macOS arm64 hosted runners can lose its session mid-run (actions/runner-images issue 14585); run 47082876252 did not."
+    by: reconcile
+    fixed:
+      - "Repaired MENU-06 locally: at 280 × 280 CSS px with scripts blocked, an initially open edge Menu stays in the viewport with every action reachable in both inline directions across the Launch Frameworks; anchor-capable engines also keep its activated placement at other edges, while older engines use the compact fallback (OD-10) pending native checks in MEW-Q001."
+      - "Repaired the local part of LOADING-INDICATOR-03: the Loading Indicator follows the nearest motion region with or without CSS @scope."
+    fast_lane_through: d19c2b0bf95c730698ab0e337ab8d9c3131070be
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
+      tech-spec: v0.0.18
   - version: v0.3.0
     date: 2026-12-03
     added:

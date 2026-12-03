@@ -19,18 +19,18 @@ An epic joins a wave when every dependency is completed or sits in an earlier wa
 | Wave | Epic | Kind | Open points | Owns | May patch | Depends on |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | EPIC-I Motion contact sheet helper | tooling | 2 | `tools/review-motion`, `package.json` | — | — |
-| 2 | EPIC-H Release pipeline and cloud browsers | product | 13 | `.changeset`, `tools/release`, `conformance/cloud`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/upstream-watch.yml`, `reference/readiness`, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | `tech-spec/adrs/ADR-0008-conformance-and-browsers.md`, `tech-spec/adrs/ADR-0009-releases-and-compatibility.md`, `tech-spec/guidelines.md` | EPIC-I |
 | 2 | EPIC-J First Tier Expressive family reviews | product | 17 | `reference/reviews` | — | EPIC-I |
+| 2 | EPIC-H Release pipeline and cloud browsers | product | 13 | `.changeset`, `tools/release`, `conformance/cloud`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/upstream-watch.yml`, `reference/readiness`, `package.json`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml` | `tech-spec/adrs/ADR-0008-conformance-and-browsers.md`, `tech-spec/adrs/ADR-0009-releases-and-compatibility.md`, `tech-spec/guidelines.md` | EPIC-I |
 
 ## Build order
 
 ```mermaid
 flowchart LR
-  H["EPIC-H Release pipeline and cloud browsers (13)"]
   I["EPIC-I Motion contact sheet helper (2)"]
   J["EPIC-J First Tier Expressive family reviews (17)"]
-  I --> H
+  H["EPIC-H Release pipeline and cloud browsers (13)"]
   I --> J
+  I --> H
 ```
 
 An arrow points from a prerequisite to the epic that depends on it, so it reads in the order work flows, the same direction as the longest chain above.
@@ -39,9 +39,9 @@ An arrow points from a prerequisite to the epic that depends on it, so it reads 
 
 A dependency-respecting listing, not a chain: `needs` names a ticket's own `depends_on` inside its epic, and a ticket without one has no in-epic dependency. Readiness is epic-level: a ticket finished on an unmerged branch satisfies no other epic's dependency until the containing PR merges.
 
-- **EPIC-H:** MEW-H001, MEW-H002 (needs MEW-H001), MEW-H007, MEW-H003 (needs MEW-H001, MEW-H007), MEW-H004 (deferred; needs MEW-H002)
 - **EPIC-I:** MEW-I001
-- **EPIC-J:** MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009, MEW-J010 (needs MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009)
+- **EPIC-J:** MEW-J001, MEW-J002 (needs MEW-J001), MEW-J003 (needs MEW-J002), MEW-J004 (needs MEW-J003), MEW-J005 (needs MEW-J004), MEW-J006 (needs MEW-J005), MEW-J007 (needs MEW-J006), MEW-J008 (needs MEW-J007), MEW-J009 (needs MEW-J008), MEW-J010 (needs MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009)
+- **EPIC-H:** MEW-H001, MEW-H002 (needs MEW-H001), MEW-H007, MEW-H003 (needs MEW-H001, MEW-H007), MEW-H004 (deferred; needs MEW-H002)
 
 ## Outstanding obligations
 

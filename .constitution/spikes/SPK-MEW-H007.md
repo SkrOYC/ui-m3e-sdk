@@ -3,7 +3,7 @@
 ## Effort budget
 
 - **Budget:** 2 story points
-- **Spent:** not started. Planned by the Stage 4 pass of 2026-12-02 and held until the owner provides a cloud browser account.
+- **Spent:** not started. Planned by Stage 4 and held until the owner provides a cloud browser account.
 
 ## Question
 
@@ -20,12 +20,12 @@
 ## Codebase baseline
 
 - **State today:** the checks in `packages/testing/src` run on DOM elements with no Playwright import. The conformance fixtures expose page functions such as `window.familyReleaseGates`, and the harness that calls them is bound to Playwright (`conformance/cases/navigation/gates.ts`). `conformance/cloud` doesn't exist.
-- **Discovered constraints:** the repository is public, so the open-source tiers are available. No cloud browser account exists (L4 in `reports/2026-12-02-interview-tasks.md`). BrowserStack's open-source program asks for an account and a project URL and covers Automate (W2 in the same record). The service's Firefox floor is unverified (V1 and V3 in `reports/2026-11-30-interview-tasks.md`).
+- **Discovered constraints:** the repository is public, so the open-source tiers are available. No cloud browser account exists (L4 in `reports/2026-12-02-interview-tasks.md`). BrowserStack's open-source program asks for an account and a project URL and covers Automate (W2 in the same record). The fixture pages are served by a local Vite server, so a cloud browser needs a tunnel or a public host, and devenv provides no tunnel client. The service's Firefox floor is unverified (V1 and V3 in `reports/2026-11-30-interview-tasks.md`).
 
 ## Decisive pilot or probe
 
 - **Revision and environment:** not run.
-- **Public interface and command:** query the service's browser list with the owner's credentials, then drive one fixture page's in-page check through a standard WebDriver session in each required browser.
+- **Public interface and command:** query the service's browser list with the owner's credentials, establish the route from its browsers to the fixture pages, then drive one fixture page's in-page check through a standard WebDriver session in each required browser.
 - **Expected observation:** the check returns the same result it returns locally under `pnpm conformance`, in desktop macOS Safari and in the oldest required Firefox.
 - **Observed result:** not run.
 

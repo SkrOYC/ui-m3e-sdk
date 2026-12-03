@@ -1,0 +1,11 @@
+owner: MEW-I001
+mode: runbook_probe
+produced:
+  date: 2026-12-02
+  commit: fb0a3555e9b82c64e7e5b228af3b61b9ff1b9f0b
+  command: pnpm review:motion
+result: pass
+pass_criteria: "Discover and sample the official Loading Indicator clip at 4 fps. Sample a local SDK recording at a higher rate. Inspect the presented frames and verify the thumbnails preserve the source aspect ratios."
+files:
+  - path: observations.md
+    role: summary

@@ -86,13 +86,14 @@ tickets:
     status: done
 decisions:
   - id: OD-10
-    question: "In supported browsers without CSS anchor positioning (Firefox 127 to 146 and Safari 17.6 to 18.x inside the NFC-05 window), how should an initially open Menu be placed before activation with scripts blocked?"
+    question: "In supported browsers without CSS anchor positioning and anchor-scope (Chrome and Edge 125 to 130, Firefox 127 to 146, and Safari 17.6 to 18.x inside the NFC-05 window), how should an initially open Menu be placed before activation with scripts blocked?"
     blocks: [MEW-K001, MEW-Q001]
     options:
       - name: Generated compact fallback
         pros:
-          - "Meets the 280 × 280 acceptance in engines without anchor positioning (verified in Chromium 125 with anchor positioning disabled at launch)."
-          - "Applies only where anchor positioning is unsupported, so current browsers keep invoker-relative placement."
+          - "Meets the 280 × 280 acceptance in engines without the anchored path (verified natively in Chromium 125, which lacks anchor-scope, and in Chromium 125 with anchor positioning disabled at launch)."
+          - "Applies only where anchor positioning or anchor-scope is unsupported; anchored engines keep invoker-relative placement with collision handling."
+          - "Keeps several Menus on one page under their own invokers, which shared anchor names can't guarantee without anchor-scope."
           - "Its width boundary comes from the settings module's compact width range."
         cons:
           - "Ignores the invoker's position: below 600 CSS px wide and at most 320 CSS px tall it pins the popup to the block-end and inline-end corner, so an ordinary compact Menu can jump at activation in those engines."
@@ -113,11 +114,13 @@ decisions:
     ruler: owner
     waiting_on: "MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x"
     interim:
-      assumption: "Engines without anchor positioning use the generated compact fallback (width below the compact range and height at most 320 CSS px); everything else keeps the invoker-relative rule."
+      assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:
         - packages/core/src/descriptions/menu/generate-css.ts
         - packages/core/css/components/menu.generated.css
+        - packages/core/css/components/menu.css
         - conformance/cases/menu/no-anchor.test.ts
+        - conformance/cases/menu/edge-placement.test.ts
         - reference/reviews/menu.md
     status: proposed
     asked: { date: "2026-12-03", in: EPIC-K }
@@ -164,7 +167,7 @@ decisions:
           - "Reviewed three times; the corner matrix and the 280 × 280 and 360 × 640 acceptance cases pass in all four local projects."
           - "The popup stays next to its invoker with every row reachable."
         cons:
-          - "In a 360 CSS px tall viewport with a 321 CSS px popup, 24 of 48 mid-band cases change side at activation (Chromium 156, Chromium 125, and WebKit 27.2 open above at invoker y 100 to 130; Firefox 157 opens below at y 160 to 200), with height changes up to 112 CSS px."
+          - "In a 360 CSS px tall viewport with a 321 CSS px popup, 24 of 48 mid-band cases change side at activation (Chromium 156 and WebKit 27.2, and Chromium 125 before it moved to the fallback path, open above at invoker y 100 to 130; Firefox 157 opens below at y 160 to 200), with height changes up to 112 CSS px."
       - name: Threshold on the scrolling tries below
         pros:
           - "Measured on c454c6a plus the variant: all 48 mid-band cases and the existing corner matrix match the activated placement exactly in Chromium 156, Chromium 125, Firefox 157, and WebKit 27.2; 0 crashes in 54 Chromium runs."
@@ -180,7 +183,7 @@ decisions:
     recommendation: Threshold on the scrolling tries below
     closure: ruling
     ruler: owner
-    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a is in the EPIC-K pull request description, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix."
+    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix."
     interim:
       assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
       applied_by:
@@ -197,7 +200,7 @@ closeout:
   changelog_entries:
     - directory: tasks
       type: fixed
-      text: "Repaired MENU-06: an initially open Menu stays inside the viewport with every action reachable before activation, in both inline directions across the Launch Frameworks."
+      text: "Repaired MENU-06 locally: at 280 × 280 CSS px with scripts blocked, an initially open edge Menu stays in the viewport with every action reachable in both inline directions across the Launch Frameworks; anchor-capable engines also keep its activated placement at other edges, while older engines use the compact fallback (OD-10) pending native checks in MEW-Q001."
     - directory: tasks
       type: fixed
       text: "Repaired the local part of LOADING-INDICATOR-03: the Loading Indicator follows the nearest motion region with or without CSS @scope."
@@ -211,13 +214,13 @@ closeout:
       item: "Inside devenv, LD_LIBRARY_PATH points at an alsa-lib that Chromium 125 can't load (GLIBC_2.43), so pnpm conformance:oldest launches only with LD_LIBRARY_PATH unset. Fix the devenv environment or the oldest-Chromium wrapper."
   follow_ups:
     - "reference/reviews/first-tier-gap-summary.md still lists MENU-06 and LOADING-INDICATOR-03 as before this epic; the file is outside EPIC-K's scope (Step-0 ruling 5)."
-    - "MEW-Q001: exercise conformance/cases/loading-indicator/no-scope.test.ts behavior and the Menu's generated no-anchor fallback in native Firefox 127 to 146 and Safari 17.6 to 18.x; only Chromium 125 with anchor positioning disabled and Firefox 157 with @scope disabled were run locally."
+    - "MEW-Q001: exercise conformance/cases/loading-indicator/no-scope.test.ts behavior and the Menu's generated no-anchor fallback in native Firefox 127 to 146 and Safari 17.6 to 18.x; locally the fallback ran in Chromium 125 (natively, since it lacks anchor-scope, and with anchor positioning disabled) and the no-@scope case in Firefox 157 with the preference off."
     - "Check that consumer CSS minifiers keep the empty custom-property value --ui-m3e-loading-indicator-reduced-motion: ; (the PostCSS whitespace-only-value class of bug)."
     - "File a Chromium bug for the renderer crash when a fixed, anchored element that applied a position-try fallback becomes a popover and receives an inline position-try-fallbacks: flip-y (EPIC-K reproduced it 18 of 18 in the Menu suite and about 1 in 20 standalone); remove the [popover] reset once fixed (OD-11)."
     - "Firefox 157 resolves justify-self: self-start against the parent's direction when dir is set only on a parent of an anchored element; consider a Firefox bug report."
     - "OD-10, OD-11, and OD-12 need the owner's rulings; their interim assumptions are applied in the paths each lists."
     - "Unmeasured Menu cases: edge placement under a transformed or contained ancestor, vertical writing modes, and other viewport and popup heights for the neither-side-fits case."
-    - "The final gate at fef862b had six failures outside EPIC-K: four Chromium text-field density pictures (cases/text-field/family-pictures.test.ts, 4 changed RGBA pixels, deterministic on rerun; that fixture loads only base.css and text-field.css, which this branch does not change) and two Firefox tests/web-fill.test.ts timeouts on button fixtures under a host load average near 38 (one passed on rerun). Check them on master and in hosted CI."
+    - "The final gate at fef862b had six failures outside EPIC-K: four Chromium text-field density pictures (cases/text-field/family-pictures.test.ts, 4 changed RGBA pixels each: density -1 for Svelte, React, and web, and density -2 for Svelte; an isolated rerun reproduced only the two Svelte cases; hosted CI on 6f7af34 failed a different one, React density -3, in the pull_request run and passed in the push run; that fixture loads only base.css and text-field.css, which this branch does not change) and two Firefox tests/web-fill.test.ts timeouts on button fixtures under a host load average near 38 (one passed on rerun). Check them on master and in hosted CI."
     - "OD-12: the threshold variant for the neither-side-fits case needs an independent review before adoption; its diff is in the EPIC-K pull request description."
     - "Owner housekeeping: leaf roles couldn't remove their scratch directories ~/.cache/ui-m3e-sdk/epic-K/m2-fix2/ and ~/.cache/ui-m3e-sdk/epic-K/review/m2b/ (recursive removal was denied by the permission layer)."
   code_decisions:
@@ -232,10 +235,10 @@ closeout:
         - conformance/cases/loading-indicator/motion-regions.ts
         - conformance/cases/menu/no-anchor.test.ts
       commit: 2b12318
-    - summary: "Before activation, an initially open Menu is fixed and anchored to its own trigger (anchor-name on menu-trigger, anchor-scope on menu), with self-relative anchor() insets and named @position-try rules that reproduce the Foundation Library's start-aligned shift; stretch-capable engines get a five-entry capped list because Chromium honors at most five fallbacks."
+    - summary: "Before activation, an initially open Menu is fixed and anchored to its own trigger (anchor-name on menu-trigger, anchor-scope on menu), with self-relative anchor() insets and named @position-try rules that reproduce the Foundation Library's start-aligned shift; stretch-capable engines get a five-entry capped list because Chromium honors at most five fallbacks. The anchored path requires anchor-scope support, because shared anchor names otherwise resolve another Menu's trigger."
       kind: pattern
-      paths: [packages/core/css/components/menu.css]
-      commit: c454c6a
+      paths: [packages/core/css/components/menu.css, packages/core/src/descriptions/menu/generate-css.ts]
+      commit: 0f0944a
     - summary: "The Menu generator emits a @supports not (anchor) fallback into menu.generated.css, using the settings module's compact width range and a 320 CSS px height cap with no pinned source (OD-10)."
       kind: convention
       paths:

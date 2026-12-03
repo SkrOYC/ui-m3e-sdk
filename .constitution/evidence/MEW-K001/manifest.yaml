@@ -2,11 +2,11 @@ owner: MEW-K001
 mode: visual_regression
 produced:
   date: "2026-12-03"
-  commit: fef862b
-  command: "Inside devenv: pnpm conformance (chromium, firefox, webkit) and pnpm conformance:oldest with LD_LIBRARY_PATH unset, with __EGL_VENDOR_LIBRARY_FILENAMES set from PLAYWRIGHT_MESA_EGL_VENDOR. The Menu cases are conformance/cases/menu/edge-placement.test.ts, menu-anchors.test.ts, no-anchor.test.ts, and menu.test.ts."
+  commit: 0f0944a
+  command: "Inside devenv: pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/menu --project=chromium --project=firefox --project=webkit, then --project=oldest-chromium with LD_LIBRARY_PATH unset, with __EGL_VENDOR_LIBRARY_FILENAMES set from PLAYWRIGHT_MESA_EGL_VENDOR. The repository-wide pnpm conformance and pnpm conformance:oldest gate ran at fef862b."
   host: "Local Linux devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
 result: pass
-pass_criteria: "At 280 × 280 CSS px with page scripts blocked, the initially open edge Menu stays in the viewport with every row reachable in both inline directions for Svelte, React, and web components, and its script-blocked and activated pictures match these committed Svelte references with zero changed decoded RGBA pixels in each project. Across the corner matrix (block-end inline-end, block-end inline-start, block-start inline-end, and mid-height inline-end at 280 × 280, 360 × 640, and 360 × 900), script-blocked and activated popup bounds agree within 1 CSS px. The ordinary script-blocked picture at 1000 × 800 still equals the activated one."
+pass_criteria: "At 280 × 280 CSS px with page scripts blocked, the initially open edge Menu stays in the viewport with every row reachable in both inline directions for Svelte, React, and web components, and its script-blocked and activated pictures match these committed Svelte references with zero changed decoded RGBA pixels in each project. In engines with anchor positioning and anchor-scope, across the corner matrix (block-end inline-end, block-end inline-start, block-start inline-end, and mid-height inline-end at 280 × 280, 360 × 640, and 360 × 900), script-blocked and activated popup bounds agree within 1 CSS px. In every engine, two Menus in normal flow keep each popup under its own trigger, and the ordinary script-blocked picture at 1000 × 800 still equals the activated one."
 files:
   - path: ../../../conformance/cases/menu/baselines/chromium/edge-script-blocked-ltr.png
     sha256: 2f53432d25286688fcaced6676e6cd1412223f94aa8c4ff7296d79a031e44a76
@@ -57,12 +57,12 @@ files:
     bytes: 9711
     role: baseline
   - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-script-blocked-ltr.png
-    sha256: b1248d03edd28ba16da32394432a651d9c5dfe296c4bc01fb1c890fc5dbfe4bb
-    bytes: 8425
+    sha256: c496e11286ded7421c1d6dca9a5b3004284e1424fc1441739d0ab5f5f2308e0b
+    bytes: 8663
     role: baseline
   - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-script-blocked-rtl.png
-    sha256: 1849c7a2173e2f75af280724df14f8700d8df9fd9d59e747ace42d5e14a7a8ee
-    bytes: 8482
+    sha256: 9ece5c234c1f07153a63f0b26151ebc9c9cb957cf31083d63fc62229c137652f
+    bytes: 8731
     role: baseline
   - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-activated-ltr.png
     sha256: b1248d03edd28ba16da32394432a651d9c5dfe296c4bc01fb1c890fc5dbfe4bb
@@ -73,6 +73,6 @@ files:
     bytes: 8482
     role: baseline
   - path: summary.md
-    sha256: 7302272fdf604f59da82ef334499b2d904c53795353817d12627b6485662fa6b
-    bytes: 1722
+    sha256: cf8d6289e2f3d2090969d81afccf0703e3c8cefbcb5c607570fde4c913471f74
+    bytes: 2621
     role: measurement

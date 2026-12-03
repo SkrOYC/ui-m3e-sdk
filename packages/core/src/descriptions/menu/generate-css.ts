@@ -18,6 +18,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
+import { widthRangeMediaFeature } from "../../../dist/settings/index.js";
+
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const source = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt`;
 const checksum =
@@ -129,7 +131,34 @@ for (const [name, key, unit] of numericTokens) {
 }
 
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
-const generated = `${notice}/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n`;
+const compactHeight = 320;
+const fallback = `@supports not (inset-block-start: anchor(end)) {
+  [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+  }
+
+  @media ${widthRangeMediaFeature("compact")} and (max-height: ${compactHeight}px) {
+    [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
+      --ui-m3e-menu-block-reserve: min(
+        25dvb,
+        var(--md-sys-touch-target-minimum) + 2 *
+          var(--ui-m3e-menu-viewport-margin)
+      );
+      --ui-m3e-menu-unpositioned-block-limit: calc(
+        100dvb - 2 * var(--ui-m3e-menu-block-reserve)
+      );
+      --ui-m3e-menu-unpositioned-gap: 0;
+
+      position: fixed;
+      inset-block: auto var(--ui-m3e-menu-block-reserve);
+      inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    }
+  }
+}
+`;
+const generated = `${notice}/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n\n${fallback}`;
 
 if (process.argv.includes("--check")) {
   if ((await readFile(output, "utf-8")) !== generated) {

@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.14
+    date: 2026-12-02
+    fixed:
+      - "guidelines.md: the review-motion command is owned by MEW-I001, following the helper into its own epic."
+    by: stage
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
   - version: v0.0.13
     date: 2026-12-02
     added:

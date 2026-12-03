@@ -47,7 +47,7 @@ verification_commands:
     label: review-motion
     command: "pnpm review:motion"
     exists: false
-    owner: MEW-H005
+    owner: MEW-I001
   - name: bench
     label: size
     command: pnpm size

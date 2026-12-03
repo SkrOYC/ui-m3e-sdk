@@ -189,3 +189,61 @@ decisions:
     status: proposed
     asked: { date: "2026-12-03", in: EPIC-K }
     proposed_by: "EPIC-K c454c6a"
+closeout:
+  tickets_completed: [MEW-K002, MEW-K001]
+  tickets_deferred: []
+  points_completed: 8
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: fixed
+      text: "Repaired MENU-06: an initially open Menu stays inside the viewport with every action reachable before activation, in both inline directions across the Launch Frameworks."
+    - directory: tasks
+      type: fixed
+      text: "Repaired the local part of LOADING-INDICATOR-03: the Loading Indicator follows the nearest motion region with or without CSS @scope."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "ADR-0003 says every selector starts with the Part marker, while loading-indicator.css now starts rules with the region attribute [data-ui-m3e-motion] to set an inherited component flag (the region rule in ADR-0003 allows declarations on regions). Decide whether region-attribute selectors are an accepted marker form."
+    - stage: tech-spec
+      item: "The plan and guidelines run the loading-indicator generator with node, which fails at c63f9ef because Node can't map its .js specifier to .ts; tools/release/prepare-material-candidate.sh uses bun run --no-env-file. Align the documented command."
+    - stage: tech-spec
+      item: "Inside devenv, LD_LIBRARY_PATH points at an alsa-lib that Chromium 125 can't load (GLIBC_2.43), so pnpm conformance:oldest launches only with LD_LIBRARY_PATH unset. Fix the devenv environment or the oldest-Chromium wrapper."
+  follow_ups:
+    - "reference/reviews/first-tier-gap-summary.md still lists MENU-06 and LOADING-INDICATOR-03 as before this epic; the file is outside EPIC-K's scope (Step-0 ruling 5)."
+    - "MEW-Q001: exercise conformance/cases/loading-indicator/no-scope.test.ts behavior and the Menu's generated no-anchor fallback in native Firefox 127 to 146 and Safari 17.6 to 18.x; only Chromium 125 with anchor positioning disabled and Firefox 157 with @scope disabled were run locally."
+    - "Check that consumer CSS minifiers keep the empty custom-property value --ui-m3e-loading-indicator-reduced-motion: ; (the PostCSS whitespace-only-value class of bug)."
+    - "File a Chromium bug for the renderer crash when a fixed, anchored element that applied a position-try fallback becomes a popover and receives an inline position-try-fallbacks: flip-y (EPIC-K reproduced it 18 of 18 in the Menu suite and about 1 in 20 standalone); remove the [popover] reset once fixed (OD-11)."
+    - "Firefox 157 resolves justify-self: self-start against the parent's direction when dir is set only on a parent of an anchored element; consider a Firefox bug report."
+    - "OD-10, OD-11, and OD-12 need the owner's rulings; their interim assumptions are applied in the paths each lists."
+    - "Unmeasured Menu cases: edge placement under a transformed or contained ancestor, vertical writing modes, and other viewport and popup heights for the neither-side-fits case."
+    - "The final gate at fef862b had six failures outside EPIC-K: four Chromium text-field density pictures (cases/text-field/family-pictures.test.ts, 4 changed RGBA pixels, deterministic on rerun; that fixture loads only base.css and text-field.css, which this branch does not change) and two Firefox tests/web-fill.test.ts timeouts on button fixtures under a host load average near 38 (one passed on rerun). Check them on master and in hosted CI."
+    - "OD-12: the threshold variant for the neither-side-fits case needs an independent review before adoption; its diff is in the EPIC-K pull request description."
+    - "Owner housekeeping: leaf roles couldn't remove their scratch directories ~/.cache/ui-m3e-sdk/epic-K/m2-fix2/ and ~/.cache/ui-m3e-sdk/epic-K/review/m2b/ (recursive removal was denied by the permission layer)."
+  code_decisions:
+    - summary: "Motion regions set an inherited component flag (--ui-m3e-loading-indicator-reduced-motion: empty for reduced, initial for full) that the indicator's still-* values read, replacing @scope rules, so the nearest region decides at any depth."
+      kind: pattern
+      paths: [packages/core/css/components/loading-indicator.css]
+      commit: 13d86dc
+    - summary: "A launch-option override that only one engine accepts lives in its own top-level test file that shares a case module (no-scope.test.ts with firefoxUserPrefs; no-anchor.test.ts with a Chromium flag limited to the oldest-chromium worker)."
+      kind: convention
+      paths:
+        - conformance/cases/loading-indicator/no-scope.test.ts
+        - conformance/cases/loading-indicator/motion-regions.ts
+        - conformance/cases/menu/no-anchor.test.ts
+      commit: 2b12318
+    - summary: "Before activation, an initially open Menu is fixed and anchored to its own trigger (anchor-name on menu-trigger, anchor-scope on menu), with self-relative anchor() insets and named @position-try rules that reproduce the Foundation Library's start-aligned shift; stretch-capable engines get a five-entry capped list because Chromium honors at most five fallbacks."
+      kind: pattern
+      paths: [packages/core/css/components/menu.css]
+      commit: c454c6a
+    - summary: "The Menu generator emits a @supports not (anchor) fallback into menu.generated.css, using the settings module's compact width range and a 320 CSS px height cap with no pinned source (OD-10)."
+      kind: convention
+      paths:
+        - packages/core/src/descriptions/menu/generate-css.ts
+        - packages/core/css/components/menu.generated.css
+      commit: 2b12318
+    - summary: "position-try: none !important on activated (popover) Menu content works around a Chromium 156 renderer crash and overrides the Foundation Library's inline flip-y (OD-11)."
+      kind: other
+      paths: [packages/core/css/components/menu.css]
+      commit: 841e6cb
+  settled: []

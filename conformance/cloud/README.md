@@ -27,7 +27,7 @@ Set these variables in the shell that runs the command. Keep any credentials in 
 
 | Variable | Value | When required |
 | --- | --- | --- |
-| `WEBDRIVER_URL` | WebDriver server base URL, including any path prefix such as `/wd/hub`. Use HTTPS for the selected service. | Every run |
+| `WEBDRIVER_URL` | WebDriver server base URL, including any path prefix such as `/wd/hub`. Use HTTPS for the selected service. HTTPS is required outside loopback when `WEBDRIVER_AUTHORIZATION` is set. | Every run |
 | `WEBDRIVER_FIXTURE_URL` | Base URL of the fixture server as reachable from the browser. | Live runs |
 | `WEBDRIVER_FIREFOX_VERSION` | Exact Firefox version measured for the release in MEW-H007. | Firefox runs |
 | `WEBDRIVER_AUTHORIZATION` | Value of the HTTP `Authorization` header, if the endpoint uses one. | When required by the endpoint |

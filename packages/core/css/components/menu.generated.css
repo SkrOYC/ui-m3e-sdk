@@ -31,7 +31,7 @@
   --ui-m3e-menu-disabled-opacity: 0.38;
 }
 
-@supports not (inset-block-start: anchor(self-end)) {
+@supports not ((inset-block-start: anchor(self-end)) and (anchor-scope: all)) {
   [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
     position: absolute;
     inset-block-start: 100%;

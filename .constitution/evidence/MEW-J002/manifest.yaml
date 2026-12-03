@@ -1,0 +1,13 @@
+owner: MEW-J002
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: fa30f9e78579110d53b9c198d2a0f5202ed37bb3
+  command: "Run pnpm review:motion at 8 or 12 fps for the official navigation clips and 24 fps for SDK recordings. Drive the fixture across both Width Range boundaries and run the family-filtered pnpm conformance checks documented in the review."
+result: pass
+pass_criteria: "Compare dated official and live Adaptive Navigation states, inspect normal and reduced motion across both Width Range boundaries, document scoped Parity results, and record applicable coverage and its gaps."
+files:
+  - path: ../../../reference/reviews/adaptive-navigation.md
+    role: summary
+  - path: ../../../reference/reviews/evidence/adaptive-navigation-motion.png
+    role: screenshot

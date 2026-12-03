@@ -18,6 +18,9 @@ One description per component is the source of everything that must be identical
 - Behavior for a Material-only component is written once with the Foundation Library's primitive definition, which also declares its agent actions.
 - The Svelte and React adapters render Foundation Library parts and pass the marker and option attributes; they carry no styles.
 - The web adapter has a pure server function per component that writes complete, escaped light-DOM markup, including a form control's name, and an element that adopts that markup. The same function produces markup ahead of time.
+- Before repair or implementation, record the applicable Expressive target in the family review. Use shared options and Parts to expose the applicable cases with Parity. Include standard and vibrant Menu colors and the documented user-controlled Adaptive Navigation layouts. The family scope rulings are in [OD-08 and OD-09](../../reports/open-decisions.yaml).
+- Verify an initially open Menu at the viewport edge before activation, with scripts blocked, in both inline directions. Preserve reachable content and compare with its activated placement. The placement mechanism follows the evidence of the repair. [First Tier Menu observation](../../../reference/reviews/menu.md#initially-open-at-the-viewport-edge)
+- Enter and Space toggle a focused Switch, including inside a form. Verify that the submit control, reset, and submitted value work as expected. Basic web Dialogs follow Material's `alertdialog` guidance. Verify keyboard and screen-reader behavior and route an observed conflict under CAP-056. [Owner ruling](../../reports/2026-12-03-interview-tasks.md#owner-rulings)
 
 ## Alternatives considered
 

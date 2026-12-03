@@ -17,6 +17,8 @@ Settings are resolved once per region and applied before first paint (C5, C6). R
 - Media queries follow Device Preferences when a setting is automatic, so they hold without script.
 - The application passes a saved choice to the server render. On cached pages, the Foundation Library's inline script applies it before first paint. The library ignores a saved Theme the application no longer provides.
 - A `development` condition in the package's import map selects the reporter; the default maps to no-ops with the same safe fallbacks. A page with no build step loads a development build by its own path.
+- Verify the public Theme and region-settings composition with prepared CSS and runtime application. Cover descendants that adjust contrast inside a named Theme. Document which operation owns the resolved declarations and verify the supported order for callers that use both operations.
+- Evaluate contrast diagnostics against the existing structured contrast report and verify any catalog change with a public failing Theme. Evaluate package `sideEffects` metadata with packed consumers, including development registration and production output, before applying metadata.
 
 ## Alternatives considered
 

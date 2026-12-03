@@ -14,6 +14,7 @@ One appearance layer serves three Launch Frameworks (BND-04). A host page's styl
 ## Decision
 
 - Styles sit outside any cascade layer. Every selector starts with the marker that adapters write on each Part and wrapper element. Option and state qualifiers sit inside `:where()`. Layout uses logical properties.
+- Asymmetric component corners use the logical corner sub-tokens for the applicable shape. Verify their orientation in both inline directions.
 - Design values are custom properties with Google's names. The library declares them only on regions and on its own Parts, never on the page root, so it doesn't restyle Google's components on the same page.
 - The library reads component values through fallbacks to system values and never declares them, so a Theme can override one Component Family on a region.
 - `core` ships one stylesheet per component, a base stylesheet, and an aggregate. The web adapter ships the display rules for its wrapper elements and hidden Parts.

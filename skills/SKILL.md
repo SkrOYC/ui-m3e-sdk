@@ -8,6 +8,12 @@ license: Apache-2.0
 
 Check the app’s installed adapter and core versions first. Open `node_modules/@ui-m3e-sdk/<package>/docs/llms.txt`, then read the page for each component you use. The descriptions in that release specify the shared options, parts, responsive forms, and Operating Agent actions. Check the adapter’s public types for framework-specific props, events, and composition.
 
+For Yarn Plug'n'Play, read the installed core docs through Yarn's filesystem. Use `llms.txt` for the index or `components/button.md` for the Button page.
+
+```sh
+yarn node --input-type=module -e 'import { readFileSync } from "node:fs"; console.log(readFileSync(new URL("../docs/" + process.argv[1], import.meta.resolve("@ui-m3e-sdk/core")), "utf8"))' llms.txt
+```
+
 - To choose a component and compose its parts, read [Choose and compose components](references/composition.md).
 - To set up a brand palette, typography, or region preferences, read [Theme a region](references/theming.md).
 - When no existing family covers the requirement, read [Design with Building Blocks](references/building-blocks.md).

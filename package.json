@@ -11,7 +11,7 @@
     "format:check": "oxfmt --check",
     "intake": "node tools/intake/intake.ts generate",
     "intake:check": "node tools/intake/intake.ts check && node tools/intake/generate-buttons-css.ts --check",
-    "lint": "pnpm --filter @ui-m3e-sdk/conformance... build && oxlint && node tools/lint/check-css.ts",
+    "lint": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/site exec astro sync && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
     "test": "pnpm --filter @ui-m3e-sdk/web... build && vitest run",
     "typecheck": "pnpm --filter @ui-m3e-sdk/conformance... build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && tsc -p tools/docs/tsconfig.json && tsc -p tools/verify-packages/tsconfig.json && pnpm -r typecheck",

@@ -1,0 +1,189 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+
+import { frameworks } from "../../fixtures/shared.js";
+import { assertMatchesPicture } from "../../pictures/compare.js";
+import { baselineDirectory } from "../navigation/pictures.js";
+import {
+  assertActionsReachable,
+  boundsInViewport,
+  compactViewport,
+  fixtureAt,
+  placementMedia,
+  popupAt,
+  supportsAnchoring,
+  triggerAt,
+} from "./initial-placement.js";
+
+const largerViewport = { width: 360, height: 640 };
+const screenshotOptions = { animations: "disabled", scale: "css" } as const;
+
+const openPicture = async (page: Page, path: string) => {
+  await page.route(`**${path}`, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const html = body.replace(
+      "</head>",
+      '<link rel="stylesheet" href="/cases/navigation/picture-fixture.css"><link rel="stylesheet" href="/cases/menu/overlay-picture.css"></head>'
+    );
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto(path);
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() =>
+          [...document.fonts].some(
+            ({ family, status, weight }) =>
+              family.replaceAll('"', "") === "Fixture Roboto" &&
+              status === "loaded" &&
+              weight === "500"
+          )
+        )
+    )
+    .toBe(true);
+  await page.mouse.move(compactViewport.width / 2, compactViewport.height - 1);
+};
+
+const withBlockedScripts = async <T>(
+  browser: Browser,
+  baseURL: string | undefined,
+  viewport: { width: number; height: number },
+  read: (page: Page) => Promise<T>
+): Promise<T> => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport,
+    javaScriptEnabled: false,
+    ...placementMedia,
+  });
+  try {
+    return await read(await context.newPage());
+  } finally {
+    await context.close();
+  }
+};
+
+test.use(placementMedia);
+
+for (const framework of frameworks) {
+  for (const dir of ["ltr", "rtl"] as const) {
+    for (const viewport of [compactViewport, largerViewport]) {
+      test(`${framework} initially open edge Menu at ${viewport.width} × ${viewport.height} stays reachable in ${dir}`, async ({
+        baseURL,
+        browser,
+        page,
+      }, testInfo) => {
+        await page.setViewportSize(viewport);
+        const path = `/cases/menu/${framework}?case=edge&open=true&dir=${dir}`;
+        const withPictures = viewport === compactViewport;
+        const served = await withBlockedScripts(
+          browser,
+          baseURL,
+          viewport,
+          async (blocked) => {
+            await (withPictures
+              ? openPicture(blocked, path)
+              : blocked.goto(path));
+            expect(await supportsAnchoring(blocked)).toBe(true);
+            await expect(fixtureAt(blocked)).not.toHaveAttribute("data-ready");
+            await expect(popupAt(blocked)).not.toHaveAttribute("data-side");
+            const before = await boundsInViewport(popupAt(blocked), viewport);
+            const trigger = await boundsInViewport(
+              triggerAt(blocked),
+              viewport
+            );
+            expect(before.y + before.height).toBeLessThan(trigger.y);
+            const blockedPicture = withPictures
+              ? await blocked.screenshot(screenshotOptions)
+              : undefined;
+            await assertActionsReachable(blocked, viewport);
+            return { before, trigger, blockedPicture };
+          }
+        );
+        const { before, trigger, blockedPicture } = served;
+
+        await (withPictures ? openPicture(page, path) : page.goto(path));
+        await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+        const popup = popupAt(page);
+        await expect(popup).toHaveAttribute("data-side", "top");
+        await expect(popup).toHaveCSS("opacity", "1");
+        const after = await boundsInViewport(popup, viewport);
+        expect(await boundsInViewport(triggerAt(page), viewport)).toEqual(
+          trigger
+        );
+        await testInfo.attach("Menu placement", {
+          body: JSON.stringify(
+            { browser: browser.version(), before, after, trigger },
+            null,
+            2
+          ),
+          contentType: "application/json",
+        });
+
+        if (blockedPicture !== undefined) {
+          const directory = baselineDirectory("menu", testInfo.project.name);
+          const baseline = new URL(`edge-script-blocked-${dir}.png`, directory);
+          await assertMatchesPicture(blockedPicture, baseline);
+          await assertMatchesPicture(
+            await page.screenshot(screenshotOptions),
+            new URL(`edge-activated-${dir}.png`, directory)
+          );
+        }
+      });
+    }
+
+    test(`${framework} ordinary compact Menu preserves bounds in ${dir}`, async ({
+      baseURL,
+      browser,
+      page,
+    }, testInfo) => {
+      await page.setViewportSize(compactViewport);
+      const path = `/cases/menu/${framework}?open=true&dir=${dir}`;
+      const before = await withBlockedScripts(
+        browser,
+        baseURL,
+        compactViewport,
+        async (blocked) => {
+          await blocked.goto(path);
+          await expect(fixtureAt(blocked)).not.toHaveAttribute("data-ready");
+          return await boundsInViewport(popupAt(blocked), compactViewport);
+        }
+      );
+
+      await page.goto(path);
+      await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+      await expect(popupAt(page)).toHaveAttribute("data-side", "bottom");
+      const after = await boundsInViewport(popupAt(page), compactViewport);
+      for (const dimension of ["x", "y", "width", "height"] as const) {
+        expect(
+          Math.abs(before[dimension] - after[dimension])
+        ).toBeLessThanOrEqual(1);
+      }
+      await testInfo.attach("Menu placement", {
+        body: JSON.stringify(
+          { browser: browser.version(), before, after },
+          null,
+          2
+        ),
+        contentType: "application/json",
+      });
+    });
+  }
+}

@@ -15,3 +15,5 @@ Pinned because the three adapters and the checks are built against it at the sam
 | `cases` | Example uses that fixture pages, pictures, and documentation are generated from |
 
 An adapter's option types are derived from `options`; an adapter can't add or rename one.
+
+Before implementing a new family, identify its applicable current Material 3 Expressive variants, sizes, content positions, configurations, interaction states, motion, and adaptive forms. Use that scope to choose `options`, `parts`, `forms`, and representative `cases`. Confirm that the fixtures exercise the public surface in each Launch Framework. Review gaps and approved Deviations using the [fidelity review](../guidelines.md#review-material-3-expressive-fidelity).

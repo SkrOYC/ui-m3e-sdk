@@ -16,7 +16,7 @@ Motion is in styles first, with script only as published exceptions (C9). `SPK-M
 - The library implements the damped spring equation itself, in `blocks`. Build tools sample it into `linear()` easings for both Motion Schemes, and the same module drives scripted motion. Reduced motion removes movement and keeps fades.
 - The Shape Scale is custom properties. Corner changes are transitions on corner radius.
 - Press feedback: script marks the press for every input and drives the corner change with a spring that keeps its speed (T16, T17). Before script loads, a pointer press falls back to a style transition.
-- The library ports the shape math to TypeScript and checks it against vectors produced by running the pinned Kotlin source.
+- The library ports the shape math to TypeScript and checks it against vectors produced from `MaterialShapes` at the pinned Compose commit and the published `androidx.graphics:graphics-shapes:1.0.1` source that Compose declares. The generator verifies the published source checksum. See [OD-07](../../reports/open-decisions.yaml) and [provenance](../../../reference/shapes/generated/provenance.json).
 - Fixed morphs, such as the loading indicator, are computed at build time into polygons with equal point counts and played as keyframes. `clip-path: shape()` is an enhancement only.
 - The published script list: press state and press motion, the point where a ripple starts, morphing between two arbitrary shapes at run time, and motion that follows a gesture.
 
@@ -28,8 +28,9 @@ Motion is in styles first, with script only as published exceptions (C9). `SPK-M
 
 ## Consequences
 
+The Kotlin runner in devenv has produced committed shape and morph vectors with recorded provenance.
+
 Assumed until observed:
 
-- The Kotlin run is unverified, and devenv has no JVM.
 - Every button carries the press script.
 - Sampled polygons look smooth, and the two press paths look alike at rest.

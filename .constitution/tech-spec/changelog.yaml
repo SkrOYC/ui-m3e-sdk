@@ -1,4 +1,17 @@
 entries:
+  - version: v0.0.13
+    date: 2026-12-02
+    added:
+      - Define the reference-first family review and the repository-owned motion contact sheet workflow.
+    changed:
+      - Require verified family coverage before accepting new appearance baselines for promotion.
+      - Prefer self-contained implementation where it preserves fidelity and compatibility.
+    fixed:
+      - Identify the published graphics-shapes 1.0.1 sources as the existing vector reference under OD-07.
+    by: stage
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
   - version: v0.0.12
     date: 2026-12-02
     changed:

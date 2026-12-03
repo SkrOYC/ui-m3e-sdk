@@ -43,6 +43,11 @@ verification_commands:
     command: "pnpm release:check"
     exists: false
     owner: MEW-H001
+  - name: other
+    label: review-motion
+    command: "pnpm review:motion"
+    exists: false
+    owner: MEW-H005
   - name: bench
     label: size
     command: pnpm size
@@ -61,6 +66,9 @@ layout:
     exists: true
   - path: tools
     purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
+  - path: tools/review-motion
+    purpose: "Official video and SDK recording contact sheets for Component Family review (BND-08)"
+    exists: false
   - path: packages/core/src/theme
     purpose: Theme generation and contrast checks (BND-02)
     exists: true
@@ -112,6 +120,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
 - The documentation site deploys to GitHub Pages (github.io); Cloudflare remains a future option (K8).
 - GitHub hosts the public `SkrOYC/ui-m3e-sdk` repository (OD-01).
+- Prefer existing library code, platform capabilities, and local generation for new work where they satisfy fidelity and compatibility. Evaluate external packages by the behavior they supply and the maintenance and consumer cost they add. Use pinned upstream source for reference generation where it makes the result reproducible.
 
 ## Coding standards
 
@@ -135,9 +144,19 @@ ADR-0008 holds the browser strategy. What each command covers:
 - `pnpm conformance` drives real fixture pages for each Launch Framework, including a fixture application built with the symbols tool, so it covers the component surface, the server markup step, and the symbols tool without a separate recipe.
 - `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
 - Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.
-- `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released whose gates don't pass.
+- `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released without passing gates and approved evidence of full applicable coverage.
 - **Not covered:** the documentation site's live examples and the installable instructions are built but not driven. Real Safari and the oldest Firefox can't run on Linux; `pnpm conformance:cloud` waits on OD-06.
-- A Component Family's status changes to released in a commit that names the passing run and the owner's approval of appearance and motion.
+- A Component Family's status changes to released in a commit that names the passing run, the completed family coverage review, and the owner's approval of appearance and motion.
+
+### Review Material 3 Expressive fidelity
+
+Use one agent for one Component Family at a time. Start with the applicable official visuals on `m3.material.io`. Record the date, the expected variants, sizes, content positions, configurations, states, motion, and adaptive forms, and the reference examples. Use the pinned sources to trace design values and the SDK's web contracts to verify semantics and accessibility. Confirm applicability on the web before treating a platform-specific example as required.
+
+Drive the implementation through the live fixtures. Compare the variants and meaningful visual states with the official examples. Inspect motion at a minimum of four frames per second, raising the rate for short transitions, and check reduced motion where applicable. Inspect the visuals themselves, including the frames between the start and end of a transition. Check Parity across the Launch Frameworks against the reviewed behavior.
+
+Use the repository-owned `pnpm review:motion` helper for one family at a time. Discover video sources from rendered official pages, accept a direct source or a local SDK recording, and produce a timestamped contact sheet using the existing Playwright browser and canvas. Wait for the browser to present each sought frame before drawing it. Preserve aspect ratio and record the source URL or recording, time range, and sampling rate. Put downloaded clips and intermediate files in a task-owned cache and clean them up after review. Save only the evidence needed for the family record. Use the existing browser toolchain with no additional package dependency.
+
+Keep one concise record per family with applicable scope, evidence, and remaining gaps. Record missing or unverified coverage separately from approved Deviations. A family with either kind of coverage gap stays in preview. The owner reviews the evidence before promotion.
 
 ## Early grounding
 

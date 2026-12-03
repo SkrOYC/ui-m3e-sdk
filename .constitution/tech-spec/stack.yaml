@@ -38,9 +38,16 @@ bill_of_materials:
     role: library
     version: "919e948eaa351c590e7e6fc89d4014fad7a6e78c"
     ecosystem: other
-    justification: "The numeric Material Reference: Compose Material3 1.5.0 token files, MaterialShapes, and the graphics-shapes source at this androidx commit."
+    justification: "The numeric Material Reference for the Compose Material3 1.5.0 token files and MaterialShapes at this AndroidX commit."
     certainty: settled
     evidence: { kind: external, ref: "https://developer.android.com/jetpack/androidx/releases/compose-material3", version: "919e948eaa351c590e7e6fc89d4014fad7a6e78c", date: "2026-11-29", note: "End commit of the 1.5.0 release range; ruling B1" }
+  - name: "androidx-graphics-shapes"
+    role: library
+    version: "1.0.1"
+    ecosystem: other
+    justification: "The published source used to generate golden shape and morph vectors. The hash is recorded in reference/shapes/generated/provenance.json."
+    certainty: settled
+    evidence: { kind: ruling, ref: reports/2026-12-02-interview-realign.md, date: "2026-12-02", note: "R3 and OD-07 confirm the dependency declared by Compose Material3 1.5.0." }
   - name: "typescript"
     role: language
     version: "6.0.3"

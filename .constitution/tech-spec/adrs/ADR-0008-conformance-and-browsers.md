@@ -17,6 +17,7 @@ Release Gates are framework-neutral checks run against every adapter and given t
 - The checks live in the `testing` package and run inside the page, so a team runs the same code on its own screens.
 - One check compares server markup, with script blocked, against the settled activated markup for every case. It runs again on every Foundation Library upgrade.
 - Parity is checked by comparing each framework's Parts and accessibility tree. One picture baseline per case and browser serves all three frameworks. Pictures are produced only inside devenv and kept in the repository.
+- The Component Family review compares actual renders with the dated official Material visuals. Complete that comparison before accepting a new picture baseline as evidence of the intended appearance. Parity tests then compare the adapters against the reviewed result. The [review method](../guidelines.md#review-material-3-expressive-fidelity) covers scope, motion, and gaps.
 - The oldest Chromium comes from a second nixpkgs input and is driven by the same Playwright through its executable path, as `SPK-MEW-OD003` did. Each Release picks the Chromium version at the start of NFC-05's window.
 - Edge shares Chromium's engine and isn't run separately, which is a stated limitation. The oldest Firefox, real Safari, and mobile browsers belong to the cloud run.
 - Checks that need no browser run in Vitest.

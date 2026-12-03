@@ -1,4 +1,10 @@
 entries:
+  - version: v0.0.12
+    date: 2026-12-02
+    changed:
+      - "guidelines.md: layout site now exists"
+      - "guidelines.md: layout skills now exists"
+    by: derive
   - version: v0.0.11
     date: 2026-12-02
     by: reconcile

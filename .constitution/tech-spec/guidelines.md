@@ -95,10 +95,8 @@ layout:
     purpose: "Fixture pages, Release Gate checks, and pictures (BND-08)"
   - path: site
     purpose: Documentation site (BND-10)
-    exists: false
   - path: skills
     purpose: Installable instructions for Coding Assistants (BND-10)
-    exists: false
   - path: ".github/workflows"
     purpose: GitHub Actions workflows
 commit_convention: "A type prefix (feat, fix, docs, chore, refactor, test) and an imperative subject, then a full body that explains what changed and why. No tool attribution. Prose isn't hard-wrapped."

@@ -19,19 +19,31 @@ WEBDRIVER_URL=http://127.0.0.1:9515 pnpm conformance:cloud local
 
 The local mode defaults to Chrome and uses the fixture base URL `http://127.0.0.1:4173/`. A browser with CSS `@scope` exercises the region motion assertions without supplying the no-`@scope` Firefox observation. If the driver can disable `@scope`, the same assertions test the component with that feature unavailable.
 
-## Run on the selected service
+To use a different fixture port, start Vite with `pnpm --filter @ui-m3e-sdk/conformance exec vite --port 4174 --strictPort` and set `WEBDRIVER_FIXTURE_URL=http://127.0.0.1:4174/` when you run the probe.
 
-Provider selection, credentials, fixture reachability, and live browser verification depend on the MEW-H007 spike. The spike measures desktop macOS Safari and the oldest Firefox required by the 30-month release window in NFC-05. Use the fixture route and Firefox version measured in the spike.
+## Run on GitHub Actions
+
+The browser coverage probe runs only on pushes to `feat/epic-l-actions-browser-probe`. Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `/fixtures/web` page before starting the probe. [Browser coverage probe workflow](../../.github/workflows/browser-coverage-probe.yml)
+
+- The `safari` job enables the bundled `safaridriver` on the `macos-26` Arm64 image and opens a native desktop Safari session.
+- The `firefox` job uses `ubuntu-24.04`. It verifies the SHA-256 digests of the Firefox and geckodriver 0.37.1 archives before extracting them. The session uses the extracted Firefox binary in headless mode.
+
+For the 2026-12-03 probe, the NFC-05 window starts 30 months earlier, on 2024-06-03. Firefox 127.0 is the first mainline release in that window, released on 2024-06-11. CSS `@scope` is disabled by default in Firefox 127.0. The probe uses that shipped default for the region motion check. [NFC-05 browser compatibility constraint](../../.constitution/prd/constraints.yaml)
+
+Find the runner image, OS, browser and driver versions, and probe output in the job log, step summary, and `browser-coverage-probe-safari` or `browser-coverage-probe-firefox` artifact. The `WebDriver` line records the browser and platform negotiated by an observed session. A missing session or a failed check fails the job and is recorded as measured. Track the remaining coverage gaps through MEW-L002 and OD-06. [Browser coverage probe tickets](../../.constitution/tasks/epics/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
+
+## Configure the runner
 
 Set these variables in the shell that runs the command. Keep any credentials in that shell environment.
 
 | Variable | Value | When required |
 | --- | --- | --- |
 | `WEBDRIVER_URL` | WebDriver server base URL, including any path prefix such as `/wd/hub`. HTTPS is required outside loopback. | Every run |
-| `WEBDRIVER_FIXTURE_URL` | Base URL of the fixture server as reachable from the browser. | Live runs |
-| `WEBDRIVER_FIREFOX_VERSION` | Exact Firefox version measured for the release in MEW-H007. | Firefox runs |
+| `WEBDRIVER_FIXTURE_URL` | Base URL of the fixture server as reachable from the browser. | Safari and Firefox runs. Optional for `local`. |
+| `WEBDRIVER_FIREFOX_VERSION` | Exact Firefox version required by the NFC-05 release window. The workflow uses `127.0` for the 2026-12-03 probe. | Firefox runs |
 | `WEBDRIVER_AUTHORIZATION` | Value of the HTTP `Authorization` header, if the endpoint uses one. | When required by the endpoint |
-| `WEBDRIVER_SAFARI_CAPABILITIES` | JSON object of additional capabilities for Safari, including any provider-specific options. The runner requests Safari on macOS. | When required by the endpoint |
-| `WEBDRIVER_FIREFOX_CAPABILITIES` | JSON object of additional capabilities for Firefox, including any provider-specific options. The runner requests the exact configured version. | When required by the endpoint |
+| `WEBDRIVER_LOCAL_CAPABILITIES` | JSON object of capabilities for `local` mode. The runner defaults to Chrome. | Optional |
+| `WEBDRIVER_SAFARI_CAPABILITIES` | JSON object of additional capabilities for Safari. The runner requests Safari on macOS. | Optional |
+| `WEBDRIVER_FIREFOX_CAPABILITIES` | JSON object of additional capabilities for Firefox. The workflow sets `moz:firefoxOptions` to select the floor binary and headless mode. | When the selected binary or other options require it |
 
-Run both browsers with `pnpm conformance:cloud`. Append `safari` or `firefox` to run one browser. The runner rejects a Safari session outside macOS and a Firefox session that reports a different version. The Firefox check requires CSS `@scope` to be unavailable for the region motion observation. If the service cannot supply the required Firefox version, record the service's available version and route the coverage gap through MEW-H007.
+To run both browsers against an endpoint that supports them, use `pnpm conformance:cloud`. Append `safari` or `firefox` to run one browser. The runner requires Safari on macOS and an exact Firefox version match. The Firefox region motion check requires CSS `@scope` to be unavailable.

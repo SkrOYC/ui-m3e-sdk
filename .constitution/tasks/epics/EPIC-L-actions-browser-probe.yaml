@@ -28,7 +28,7 @@ tickets:
       evidence: Record the local WebDriver run, driver setup, fixture route, and in-page result. Verify the workflow trigger scope and its independence from the Release workflow and release credentials.
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress
   - id: MEW-L002
     title: Measure native Safari and the Firefox floor on GitHub Actions
     type: Spike

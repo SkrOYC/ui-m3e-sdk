@@ -79,7 +79,7 @@ const requestedCapabilities = (target: Target): Record<string, unknown> => {
   const version = process.env.WEBDRIVER_FIREFOX_VERSION;
   if (version === undefined || !firefoxVersion.test(version)) {
     throw new Error(
-      "Set WEBDRIVER_FIREFOX_VERSION to the exact NFC-05 Firefox version measured in H007."
+      "Set WEBDRIVER_FIREFOX_VERSION to the exact Firefox version required by the NFC-05 release window."
     );
   }
   return { ...options, browserName: "firefox", browserVersion: version };

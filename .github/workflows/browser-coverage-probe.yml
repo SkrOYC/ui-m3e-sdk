@@ -1,0 +1,190 @@
+name: Native browser coverage probe
+
+on:
+  push:
+    branches: [feat/epic-l-actions-browser-probe]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-coverage-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NO_COLOR: "1"
+  FORCE_COLOR: "0"
+  WEBDRIVER_FIXTURE_URL: http://127.0.0.1:4173/
+  WEBDRIVER_URL: http://127.0.0.1:4444/
+
+jobs:
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - name: Record Safari and runner versions
+        run: |
+          set -o pipefail
+          mkdir "$RUNNER_TEMP/browser-probe"
+          {
+            printf 'Runner image: %s / %s\n' "$ImageOS" "$ImageVersion"
+            sw_vers
+            if safari_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist); then
+              printf 'Safari: %s\n' "$safari_version"
+            fi
+            safaridriver --version
+          } 2>&1 | tee "$RUNNER_TEMP/browser-probe/probe.log"
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.4"
+      - name: Install and build fixture dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @ui-m3e-sdk/conformance... build
+      - name: Probe native Safari
+        run: |
+          set -o pipefail
+          logs="$RUNNER_TEMP/browser-probe"
+          {
+            sudo safaridriver --enable
+            safaridriver -p 4444 >"$logs/driver.log" 2>&1 &
+            pnpm --filter @ui-m3e-sdk/conformance exec vite >"$logs/fixture.log" 2>&1 &
+
+            if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
+              printf 'SafariDriver did not respond at %sstatus\n' "$WEBDRIVER_URL"
+              cat "$logs/driver.log"
+              exit 1
+            fi
+            if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_FIXTURE_URL}fixtures/web"; then
+              printf 'Vite did not serve %sfixtures/web\n' "$WEBDRIVER_FIXTURE_URL"
+              cat "$logs/fixture.log"
+              exit 1
+            fi
+            printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
+            pnpm conformance:cloud safari
+          } 2>&1 | sed -E $'s/\033\\[[0-9;]*m//g' | tee -a "$logs/probe.log"
+      - name: Summarize Safari results
+        if: always()
+        run: |
+          {
+            printf '### Safari probe (%s)\n\n' '${{ job.status }}'
+            printf '```text\n'
+            cat "$RUNNER_TEMP/browser-probe/probe.log"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Safari logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-coverage-probe-safari
+          path: ${{ runner.temp }}/browser-probe/*.log
+          if-no-files-found: error
+
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # NFC-05 floor on 2026-12-03: first mainline release since 2024-06-03.
+      WEBDRIVER_FIREFOX_VERSION: "127.0"
+    steps:
+      - name: Record runner version
+        run: |
+          set -o pipefail
+          mkdir "$RUNNER_TEMP/browser-probe"
+          {
+            printf 'Runner image: %s / %s\n' "$ImageOS" "$ImageVersion"
+            lsb_release -ds
+          } 2>&1 | tee "$RUNNER_TEMP/browser-probe/probe.log"
+      - name: Install Firefox and geckodriver
+        run: |
+          set -o pipefail
+          {
+            cd "$RUNNER_TEMP"
+            curl --fail --silent --show-error --location --max-time 120 \
+              --output firefox-127.0.tar.bz2 \
+              https://archive.mozilla.org/pub/firefox/releases/127.0/linux-x86_64/en-US/firefox-127.0.tar.bz2
+            printf '%s  %s\n' '0d1a523f2348cb3068d792ca7cb31b209d0c6c8e4b95bcd708f4c096a88d0ae9' firefox-127.0.tar.bz2 | sha256sum --check
+            tar -xjf firefox-127.0.tar.bz2
+            ./firefox/firefox --version
+
+            curl --fail --silent --show-error --location --max-time 120 \
+              --output geckodriver-v0.37.1-linux64.tar.gz \
+              https://github.com/mozilla/geckodriver/releases/download/v0.37.1/geckodriver-v0.37.1-linux64.tar.gz
+            printf '%s  %s\n' 'e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e' geckodriver-v0.37.1-linux64.tar.gz | sha256sum --check
+            tar -xzf geckodriver-v0.37.1-linux64.tar.gz
+            ./geckodriver --version
+          } 2>&1 | tee -a "$RUNNER_TEMP/browser-probe/probe.log"
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.4"
+      - name: Install and build fixture dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @ui-m3e-sdk/conformance... build
+      - name: Probe Firefox at the NFC-05 floor
+        run: |
+          set -o pipefail
+          logs="$RUNNER_TEMP/browser-probe"
+          {
+            "$RUNNER_TEMP/geckodriver" --host 127.0.0.1 --port 4444 >"$logs/driver.log" 2>&1 &
+            pnpm --filter @ui-m3e-sdk/conformance exec vite >"$logs/fixture.log" 2>&1 &
+
+            if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
+              printf 'geckodriver did not respond at %sstatus\n' "$WEBDRIVER_URL"
+              cat "$logs/driver.log"
+              exit 1
+            fi
+            if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_FIXTURE_URL}fixtures/web"; then
+              printf 'Vite did not serve %sfixtures/web\n' "$WEBDRIVER_FIXTURE_URL"
+              cat "$logs/fixture.log"
+              exit 1
+            fi
+            printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
+            WEBDRIVER_FIREFOX_CAPABILITIES=$(node -p 'JSON.stringify({"moz:firefoxOptions": {binary: process.argv[1], args: ["-headless"]}})' "$RUNNER_TEMP/firefox/firefox")
+            export WEBDRIVER_FIREFOX_CAPABILITIES
+            pnpm conformance:cloud firefox
+          } 2>&1 | sed -E $'s/\033\\[[0-9;]*m//g' | tee -a "$logs/probe.log"
+      - name: Summarize Firefox results
+        if: always()
+        run: |
+          {
+            printf '### Firefox probe (%s)\n\n' '${{ job.status }}'
+            printf '```text\n'
+            cat "$RUNNER_TEMP/browser-probe/probe.log"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Firefox logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-coverage-probe-firefox
+          path: ${{ runner.temp }}/browser-probe/*.log
+          if-no-files-found: error

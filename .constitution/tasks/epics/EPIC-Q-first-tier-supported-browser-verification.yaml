@@ -4,15 +4,17 @@ kind: tooling
 priority: 9
 capabilities: []
 depends_on: [L, N, O, P]
-estimated_diff_lines: 3050
+estimated_diff_lines: 3500
 scope:
   paths:
     - .github/workflows/browser-verification.yml
+    - .github/workflows/browser-coverage-probe.yml
     - conformance/cloud
     - reference/reviews/browser-verification.md
   tech_spec_patchable:
     - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
     - tech-spec/guidelines.md
+    - tech-spec/stack.yaml
 tickets:
   - id: MEW-Q001
     title: Verify the First Tier supported-browser matrix on GitHub Actions
@@ -26,13 +28,14 @@ tickets:
         - reference/reviews/browser-verification.md
     verification:
       command: pnpm conformance:cloud
-      expected: GitHub Actions records passing required browser checks at the relevant revision and names every uncovered case.
+      expected: "GitHub Actions records passing required browser checks at the relevant revision, including the Loading Indicator no-scope check and the Menu no-anchor fallback check, and names every uncovered case."
     stop_conditions:
       - "If OD-06 has unresolved verification requirements or a required browser still fails, route the exact gap to Stage 3 and the owner and hold the Release epic."
-    description: "Use the First Tier readiness package baseline and case dispositions and the measured OD-06 route to run behavior and picture checks for the NFC-05 matrix. Include desktop Safari and the actual Firefox floor, plus the Loading Indicator no-scope test. Verify Edge and mobile cases where the measured route can reach them."
+      - "If the measured route can't observe the initially open Menu before activation in a required browser without anchor-scope, record that browser's Menu fallback case as uncovered, route it to the owner under OD-10, and hold promotion."
+    description: "Use the First Tier readiness package baseline and case dispositions and the measured OD-06 route to run behavior and picture checks for the NFC-05 matrix from .github/workflows/browser-verification.yml. Include desktop Safari and the actual Firefox floor, plus two checks for supported browsers that lack a CSS feature the library uses: the Loading Indicator no-scope test, and the initially open Menu's generated compact fallback in browsers without CSS anchor positioning and anchor-scope (Chrome and Edge 125 to 130, Firefox 127 to 146, and Safari 17.6 to 18.x; OD-10, MENU-06). Locally the Menu fallback runs only in Chromium 125 (conformance/cases/menu/no-anchor.test.ts and the 280 × 280 cases of edge-placement.test.ts). Verify Edge and mobile cases where the measured route can reach them. Record the native Menu fallback results for the owner's OD-10 ruling."
     acceptance:
       mode: runbook_probe
-      evidence: "Retain the GitHub Actions run and exact OS, browser, driver, and fixture identities at the verification revision. The oldest required Firefox run proves nearest-region reduced motion in all Launch Frameworks with @scope unavailable. Any unsupported required matrix entry remains open and holds promotion."
+      evidence: "Retain the GitHub Actions run and exact OS, browser, driver, and fixture identities at the verification revision. The oldest required Firefox run proves nearest-region reduced motion in all Launch Frameworks with @scope unavailable. The same run proves that, with page scripts blocked, the initially open edge Menu at 280 × 280 CSS px takes the generated compact fallback and keeps every action reachable in both inline directions in all Launch Frameworks. A Safari 17.6 to 18.x or Chrome or Edge 125 to 130 run that the route reaches gives the same Menu proof. Any unsupported required matrix entry, including a browser without anchor-scope that the route can't reach, remains open and holds promotion."
       constraints: [NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
@@ -41,3 +44,25 @@ tickets:
       - MEW-H003
       - "EPIC-H#follow-up:19ed830b32b0"
       - "EPIC-J#follow-up:b7ed0f3ee40d"
+      - "EPIC-K#follow-up:aa9612b96c26"
+  - id: MEW-Q002
+    title: Retire the branch-triggered browser coverage probe
+    type: Chore
+    effort: 1
+    depends_on: [MEW-Q001]
+    scope:
+      in:
+        - .github/workflows/browser-coverage-probe.yml
+        - conformance/cloud/README.md
+    verification:
+      command: pnpm conformance:cloud
+      expected: "browser-verification.yml is the only workflow that runs pnpm conformance:cloud, browser-coverage-probe.yml no longer exists, and no current record names it as the hosted route."
+    stop_conditions:
+      - "If browser-verification.yml doesn't yet cover everything the probe measured (native desktop Safari and the Firefox floor, with the button and Loading Indicator checks), keep the probe workflow and hold this ticket until MEW-Q001 covers it."
+    description: "After MEW-Q001's browser-verification.yml runs the hosted checks, delete .github/workflows/browser-coverage-probe.yml. It stays inert on the default branch because its only trigger is a push to the deleted feat/epic-l-actions-browser-probe branch. Update the records that cite it as the current hosted route: conformance/cloud/README.md, and through spec patches ADR-0008, guidelines.md (the conformance:cloud and probe-log bullets), and stack.yaml (the evidence for oven-sh/setup-bun and geckodriver, and the notes on the actions the probe shares). Leave historical records unchanged: SPK-MEW-L002, the EPIC-L archive, the reconciliation reports, and the changelogs."
+    acceptance:
+      mode: runbook_probe
+      evidence: "git ls-files .github/workflows no longer lists browser-coverage-probe.yml. ADR-0008, guidelines.md, stack.yaml, and conformance/cloud/README.md cite browser-verification.yml and the MEW-Q001 run instead, and the constitution validator reports no decayed evidence. The retained MEW-Q001 run still covers native desktop Safari and the Firefox floor."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned

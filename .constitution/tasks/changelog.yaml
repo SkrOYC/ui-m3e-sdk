@@ -1,4 +1,17 @@
 entries:
+  - version: v0.3.2
+    date: 2026-12-03
+    added:
+      - "MEW-Q002 (Chore, 1 point, after MEW-Q001) retires .github/workflows/browser-coverage-probe.yml once browser-verification.yml replaces it, and updates the records that cite it as the hosted route: conformance/cloud/README.md, ADR-0008, guidelines.md, and stack.yaml. This assigns the retirement routed by reports/2026-12-03-reconciliation-3.yaml."
+    changed:
+      - "EPIC-Q owns .github/workflows/browser-coverage-probe.yml and may patch tech-spec/stack.yaml, whose action and geckodriver evidence cites the probe workflow; estimated_diff_lines rises from 3050 to 3500 for the deletion, the record updates, and the named Menu check."
+      - "MEW-Q001's description, verification, stop conditions, and acceptance evidence name the initially open Menu's generated compact fallback check in browsers without anchor positioning and anchor-scope (OD-10, MENU-06), next to the Loading Indicator no-scope check, and it replaces EPIC-K#follow-up:aa9612b96c26. MEW-Q001 stays at 5 points, because the Menu check was already inside its NFC-05 behavior checks and this patch names it."
+      - "Planned against the observed 1.96 actual-to-estimate ratio over twelve completed epics, with about 515 authored lines and 0.09 review rounds per completed point."
+    by: stage
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
+      tech-spec: v0.0.20
   - version: v0.3.1
     date: 2026-12-03
     changed:

@@ -1,4 +1,20 @@
 entries:
+  - version: v0.2.0
+    date: 2026-12-02
+    added:
+      - "EPIC-I lands the motion contact sheet helper ahead of everything that shares the root manifest."
+      - "EPIC-J reviews each First Tier family in its own ticket, Menu and Adaptive Navigation first, and ends with a gap summary for the repair pass."
+      - "MEW-H007 plans the OD-06 cloud browser spike ahead of MEW-H003, held on the owner account."
+    changed:
+      - "EPIC-H keeps the release pipeline and cloud browsers and runs beside the reviews. Its workflows publish no real package before First Tier promotion."
+      - "MEW-H004 is deferred to the Stage 4 pass that follows the family reviews, which also plans every repair, the promotion, and the first Release."
+      - "Seven outstanding obligations have owners in MEW-H001, MEW-H002, MEW-H003, MEW-I001, MEW-J001, and MEW-J010. Five EPIC-B follow-ups stay outstanding for the post-review pass."
+      - "Planned against an observed actual to estimate ratio of 2.62 over seven completed epics: 9,000 authored diff lines across the three epics, where the earlier 3,200 was not calibrated."
+    by: stage
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
+      tech-spec: v0.0.14
   - version: v0.1.0
     date: 2026-12-02
     added:

@@ -1,0 +1,237 @@
+id: J
+name: "First Tier Expressive family reviews"
+kind: product
+priority: 7
+capabilities:
+  - CAP-017
+depends_on: [I]
+estimated_diff_lines: 2000
+scope:
+  paths:
+    - reference/reviews
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-J001
+    title: "Menu Expressive family review"
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Menu fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Menu family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the vertical Menu treatment, the item label type against the pinned segmented-menu tokens, divider grouping, and the standard and vibrant color configurations, and decide which apply on the web. Known inputs from the fidelity audit: item labels fall back to `label-large` where the pin selects `body-large`, the description has no color configuration, and the popup opacity uses a duration and easing pair. Reproduce the MEW-F005 observation: at a 280 by 280 viewport with scripts blocked, the initially open Menu at the viewport edge renders past the viewport until activation. Record it as a verification gap with its evidence. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Menu record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "MEW-F005"
+      - "EPIC-F#follow-up:20e8d8b8727f"
+  - id: MEW-J002
+    title: "Adaptive Navigation Expressive family review"
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Adaptive Navigation fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Adaptive Navigation family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the navigation bar and the collapsed and expanded rail across the Width Ranges, including whether user-driven rail collapse and expand applies on the web. Known inputs from the fidelity audit: the rail reads Baseline item tokens while the pin provides Expressive rail tokens, and the form switches at a breakpoint without a reviewed transition. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Adaptive Navigation record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J003
+    title: "Button Expressive family review"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Button fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Button family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the variants, sizes, shapes, content positions, and the press and selection shape changes. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Button record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J004
+    title: "Icon Button Expressive family review"
+    type: Chore
+    effort: 1
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Icon Button fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Icon Button family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the variants, sizes, widths, and the press and selection shape changes. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Icon Button record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J005
+    title: "Text Field Expressive family review"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Text Field fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Text Field family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the filled and outlined fields, label movement, supporting text, character count, and error state. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Text Field record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J006
+    title: "Switch Expressive family review"
+    type: Chore
+    effort: 1
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Switch fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Switch family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the track and handle states, the optional icons, and the handle motion. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Switch record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J007
+    title: "Card Expressive family review"
+    type: Chore
+    effort: 1
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Card fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Card family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the elevated, filled, and outlined cards and their interactive states. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Card record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J008
+    title: "Dialog Expressive family review"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Dialog fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Dialog family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the basic dialog layout, its actions, the scrim, and the open and close motion. Known input from the fidelity audit: the popup and scrim opacity use a duration and easing pair. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Dialog record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J009
+    title: "Loading Indicator Expressive family review"
+    type: Chore
+    effort: 1
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "The Loading Indicator fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
+    stop_conditions:
+      - "The review finds a gap: record it and continue. Do not change shipped code, stylesheets, fixtures, or picture baselines in this ticket; every repair is planned by the Stage 4 pass that follows the reviews (L2)."
+      - "An official reference page or clip is unavailable: record the page, the date, and what could not be compared, mark that coverage unverified, and continue with the remaining cases."
+    description: "One agent reviews the Loading Indicator family alone, following the review method in `guidelines.md`. Read the official visual reference on m3.material.io before inspecting the shared source and live fixtures. Record the applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples from `pnpm review:motion`. Review the contained and uncontained indicators and the shape morph sequence against the official clip, including region motion overrides. Check that the family stylesheet uses logical corner sub-tokens wherever a shape is asymmetric. Record every gap that needs an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The Loading Indicator record names the dated official visual target, the relevant pinned inputs, the covered and missing cases, the static and motion evidence examined at the required sampling rate, the corner check result, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-J010
+    title: "First Tier gap summary for the repair pass"
+    type: Chore
+    effort: 1
+    depends_on: [MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009]
+    scope:
+      in:
+        - reference/reviews
+    verification:
+      command: pnpm conformance
+      expected: "`pnpm conformance` still passes unchanged, and one summary under `reference/reviews` lists every gap from the nine family records with its family, kind, and evidence link."
+    stop_conditions:
+      - "A family record is missing or leaves its applicable scope undecided: hold the summary for that family, name what is missing, and escalate to the owner; do not summarize a family as covered without its record."
+    description: "Collect the nine family records into one summary for the owner and the Stage 4 repair pass (L2). List each gap as missing coverage, unverified coverage, or a proposed Deviation, with its family and evidence. Include the logical corner findings from every family, the Menu viewport-edge case, and the scope questions the owner must rule on, such as vibrant Menus and user-driven rail collapse. Plan no repair here."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Every gap in the nine records appears once in the summary with its family, kind, and evidence link, and every family has a stated disposition: verified, or held in preview with its gaps. The corner findings and the open scope questions for the owner are listed separately."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "EPIC-B#follow-up:ac652673d8ee"

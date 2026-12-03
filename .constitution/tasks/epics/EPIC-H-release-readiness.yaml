@@ -1,9 +1,8 @@
 id: H
-name: "Release pipeline, cloud browsers, and First Tier readiness"
+name: "Release pipeline and cloud browsers"
 kind: product
 priority: 6
 capabilities:
-  - CAP-017
   - CAP-051
   - CAP-052
   - CAP-053
@@ -12,19 +11,19 @@ capabilities:
   - CAP-058
   - CAP-059
   - CAP-074
-depends_on: [G]
-estimated_diff_lines: 3200
+depends_on: [G, I]
+estimated_diff_lines: 6000
 scope:
   paths:
     - .changeset
     - tools/release
-    - tools/review-motion
     - conformance/cloud
     - .github/workflows/pages.yml
     - .github/workflows/release.yml
     - .github/workflows/upstream-watch.yml
     - reference/readiness
     - package.json
+    - pnpm-workspace.yaml
     - .github/workflows/ci.yml
   tech_spec_patchable:
     - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
@@ -41,19 +40,23 @@ tickets:
         - .changeset
         - tools/release
         - package.json
+        - pnpm-workspace.yaml
         - .github/workflows/ci.yml
     verification:
       command: pnpm release:check
       expected: "`pnpm release:check` exits 0 on a compliant state and rejects a major version, a minor without adaptation note, an unverified pin, and a released description with a failed gate or missing full coverage evidence."
     stop_conditions:
       - "Changesets cannot express lockstep versioning compatible with the pnpm catalog: hold the versioning setup, record the conflict, and escalate to a Stage 3 patch of ADR-0009; do not hand-edit published versions."
-    description: "Configure lockstep Changesets compatible with the pnpm catalog and implement `pnpm release:check`. Reject a major version before the Foundation Library reaches 1.0, a minor version without an adaptation note (CAP-058), unverified Foundation Library and Material Reference pins (CAP-053), and any description marked `released` without passing Release Gates and an approved record of full applicable coverage (NFC-01, CAP-052). Add the step to `.github/workflows/ci.yml`."
+      - "A same-day Oxc or Ultracite pin is still younger than the cooldown pnpm enforces: keep its exclusion, record the pin and the cooldown in the closeout, and leave the obligation outstanding."
+    description: "Configure lockstep Changesets compatible with the pnpm catalog and implement `pnpm release:check`. Reject a major version before the Foundation Library reaches 1.0, a minor version without an adaptation note (CAP-058), unverified Foundation Library and Material Reference pins (CAP-053), and any description marked `released` without passing Release Gates and an approved record of full applicable coverage (NFC-01, CAP-052). Add the step to `.github/workflows/ci.yml`. Establish the release-age cooldown pnpm enforces, since the workspace sets none explicitly, and remove each `minimumReleaseAgeExclude` entry whose pin is older than it."
     acceptance:
       mode: contract_test
-      evidence: "Each seeded violation is rejected with a message naming the rule. Exercise a released description with incomplete or missing coverage evidence and a preview description with open coverage gaps. The compliant preview and released cases pass. The lockstep configuration keeps all package versions equal through a dry-run version bump."
+      evidence: "Each seeded violation is rejected with a message naming the rule. Exercise a released description with incomplete or missing coverage evidence and a preview description with open coverage gaps. The compliant preview and released cases pass. The lockstep configuration keeps all package versions equal through a dry-run version bump. A frozen install succeeds after the removed exclusions."
     flows: [judge-and-upgrade]
     certainty: assumed
     status: planned
+    replaces:
+      - "EPIC-A#follow-up:6e21d4067816"
   - id: MEW-H002
     title: "Pages, upstream-watch, and Release workflows"
     type: Feature
@@ -64,46 +67,52 @@ tickets:
         - .github/workflows/pages.yml
         - .github/workflows/release.yml
         - .github/workflows/upstream-watch.yml
+        - .github/workflows/ci.yml
     verification:
       command: pnpm release:check
-      expected: "`pnpm release:check` exits 0 with the three workflows present; each workflow's steps reference only guidelines commands and the trusted-publishing publish sequence."
+      expected: "`pnpm release:check` exits 0 with the three workflows present; each workflow's steps reference only guidelines commands and the trusted-publishing publish sequence. Every action in every workflow is pinned to a commit SHA, and the CI workflow has a concurrency group."
     stop_conditions:
-      - "Hold the live throwaway provenance publish probe until npm trusted-publishing credentials and a throwaway package name are provisioned; escalate to the owner for both, and keep the workflow merged but unprobed."
+      - "Hold the live throwaway provenance publish probe until the owner configures an npm trusted publisher for a throwaway stub package in the `ui-m3e-sdk` organization. If npm requires the stub to exist before a trusted publisher can be configured, escalate that first publish to the owner. Keep the workflow merged but unprobed."
+      - "GitHub Pages is not enabled for the repository with GitHub Actions as its source: keep the Pages workflow merged but undeployed and escalate to the owner."
       - "The GitHub Pages deployment would require a custom domain or Cloudflare setup: that is outside the approved envelope (K8); use `github.io` only and escalate any further hosting need to the owner."
-    description: "Add the GitHub Actions workflows for GitHub Pages (`github.io`) documentation deployment (K8), the scheduled upstream conformance watch opening an issue without adopting failing updates (CAP-074), and the trusted-publishing Release (`pnpm pack` then `npm publish <tarball>` with provenance), including the throwaway provenance stub publish probe of `guidelines.md` early grounding: the Release workflow publishing one stub package under a throwaway name so npm shows the provenance attestation."
+    description: "Add the GitHub Actions workflows for GitHub Pages (`github.io`) documentation deployment (K8), the scheduled upstream conformance watch opening an issue without adopting failing updates (CAP-074), and the trusted-publishing Release (`pnpm pack` then `npm publish <tarball>` with provenance), including the throwaway provenance stub publish probe of `guidelines.md` early grounding: the Release workflow publishing one stub package under a throwaway name so npm shows the provenance attestation. The Release workflow uses the Node and npm versions trusted publishing requires and grants `id-token: write` only to the publishing job. It publishes no real package: the first real Release follows First Tier promotion (L1). Pin every action in the four workflows to a commit SHA and add a concurrency group to the CI workflow."
     acceptance:
       mode: contract_test
-      evidence: "The Pages workflow deploys the `pnpm site:build` output to `github.io`; the upstream-watch workflow runs the gates on a schedule against newer upstream versions and opens an issue without adopting them; the Release workflow packs with pnpm and publishes the tarball with npm provenance, with no npm packing inside a package directory; the workflow carries the throwaway provenance stub publish probe steps, with the live probe itself explicitly held for provisioned credentials, a throwaway package name, and a public repository."
+      evidence: "The Pages workflow deploys the `pnpm site:build` output to `github.io`; the upstream-watch workflow runs the gates on a schedule against newer upstream versions and opens an issue without adopting them; the Release workflow packs with pnpm and publishes the tarball with npm provenance, with no npm packing inside a package directory; the workflow carries the throwaway provenance stub publish probe steps, with the live probe itself explicitly held for provisioned credentials, a throwaway package name, and the owner-configured trusted publisher. No workflow references an action by a floating tag."
     flows: [judge-and-upgrade]
     certainty: assumed
     status: planned
+    replaces:
+      - "EPIC-A#follow-up:10934f29fd0d"
   - id: MEW-H003
     title: "Cloud-browser conformance runner"
     type: Feature
     effort: 5
-    depends_on: [MEW-H001]
+    depends_on: [MEW-H001, MEW-H007]
     scope:
       in:
         - conformance/cloud
         - package.json
     verification:
       command: pnpm conformance:cloud
-      expected: "The WebDriver runner scaffold passes its local verification. After SPK-MEW-OD006 confirms provider access, `pnpm conformance:cloud` drives the in-page checks against real desktop macOS Safari and the oldest Firefox."
+      expected: "The WebDriver runner scaffold passes its local verification. After SPK-MEW-H007 confirms provider access, `pnpm conformance:cloud` drives the in-page checks against real desktop macOS Safari and the oldest Firefox."
     stop_conditions:
-      - "Build and locally verify the WebDriver runner scaffold. Hold live cloud-vendor verification, account creation, and purchases until SPK-MEW-OD006 confirms open-source tier access (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback)."
+      - "Build and locally verify the WebDriver runner scaffold. Hold live cloud-vendor verification, account creation, and purchases until SPK-MEW-H007 confirms open-source tier access (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback)."
       - "A vendor cannot carry the oldest Firefox NFC-05 requires: record the available floor and escalate to the owner with the gap; do not silently test a newer floor."
-    description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06."
+    description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06. The conformance harness is bound to Playwright, so the runner drives the same page functions through its own WebDriver harness. The Firefox run checks Loading Indicator region motion overrides where CSS `@scope` is unavailable."
     acceptance:
       mode: contract_test
-      evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-OD006."
+      evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-H007. The check list includes the Loading Indicator region motion override case for a browser without CSS `@scope`."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: open
     status: planned
+    replaces:
+      - "EPIC-F#follow-up:a1582630f99f"
   - id: MEW-H004
     title: "First Tier readiness package"
     type: Chore
     effort: 2
-    depends_on: [MEW-H002, MEW-H006]
+    depends_on: [MEW-H002]
     scope:
       in:
         - reference/readiness
@@ -118,43 +127,28 @@ tickets:
       evidence: "Given every First Tier family's automated gates pass and its family review is available, when the readiness package is assembled, the owner can see the status, Deviations and workarounds, size and line counts, human checklist, reference and evidence for each family, open coverage and verification gaps, and cloud-browser result or pending state. A family with an unresolved gap is marked as blocked for promotion."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
-  - id: MEW-H005
-    title: "Motion contact sheet helper"
-    type: Chore
+    status: deferred
+    deferred_to: "Stage 4 pass after the EPIC-J family reviews (L2 and L3 in reports/2026-12-02-interview-tasks.md)"
+  - id: MEW-H007
+    title: "Cloud browser service and driver spike"
+    type: Spike
     effort: 2
     depends_on: []
     scope:
       in:
-        - tools/review-motion
-        - package.json
-    verification:
-      command: pnpm review:motion
-      expected: "Given the official Loading Indicator video or a local clip of known motion in devenv, the command produces one timestamped image canvas per clip at 4 fps by default and at a higher requested sampling rate."
-    description: "Build a small repository-owned helper for one family at a time. Discover official video sources from rendered Material pages and support a direct media URL or local SDK recording. Use the existing Playwright browser and canvas to sample decoded frames into a timestamped contact sheet. Use a task-owned cache for intermediate files and keep review tooling out of shipped packages."
-    acceptance:
-      mode: runbook_probe
-      evidence: "Discover the official Loading Indicator clip, produce its contact sheet from the first frame through the last requested sample, and inspect the rendered shapes at 0.25-second intervals. Confirm that the sheet uses the presented video frames and preserves aspect ratio. Repeat at a higher rate with a local SDK recording. Inspect the outputs and clean up the task cache. The helper runs with this repository's pinned browser tooling and no sibling checkout."
-      constraints: [NFC-01]
-    flows: [judge-and-upgrade]
-    certainty: assumed
-    status: planned
-  - id: MEW-H006
-    title: "First Tier Expressive family reviews"
-    type: Chore
-    effort: 8
-    depends_on: [MEW-H005]
-    scope:
-      in:
-        - reference/readiness
+        - conformance/cloud
     verification:
       command: pnpm conformance
-      expected: "The relevant fixture checks provide Parity evidence for the reviewed behavior. Each First Tier family has its own dated official visual comparison and gap record."
-    description: "Review Button, Icon Button, Text Field, Switch, Card, Menu, Dialog, Adaptive Navigation, and Loading Indicator independently, with one agent exploring one family at a time. Read the official visual reference before inspecting the shared source and live fixtures. Record applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples as applicable. Record gaps that require an implementation or verification follow-up."
+      expected: "One in-page check that passes locally under `pnpm conformance` also passes through a standard WebDriver session in real desktop macOS Safari and in the oldest Firefox NFC-05 requires, on the chosen service."
+    stop_conditions:
+      - "No cloud browser account exists: hold the spike and the live run of MEW-H003, and escalate to the owner to apply to the BrowserStack open-source program with the public repository URL and provide the credentials as repository secrets. Make no purchase and create no account for the owner."
+      - "The lead candidate cannot carry the oldest Firefox NFC-05 requires: measure the fallback service, record both floors, and leave the choice to the owner."
+    description: "Close OD-06 by measurement. With the owner-provided credentials, list the desktop Safari and Firefox versions the service offers, drive one in-page check from `packages/testing` through a standard WebDriver session in each required browser, and record the result in SPK-MEW-H007 against the options of OD-06. The spike code is discarded."
     acceptance:
       mode: runbook_probe
-      evidence: "For every named First Tier family, the record names the dated official visual target, relevant pinned inputs, covered and missing cases, examined static and motion evidence at the required sampling rate, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it. Review the remaining Menu type and item treatments and Adaptive Navigation rail inputs explicitly."
-      constraints: [NFC-01]
-    flows: [one-design-language, judge-and-upgrade]
+      evidence: "The spike file names the service, the driver, the oldest Firefox and the desktop Safari versions actually offered, and the pass or fail result of one in-page check in each, with a recommendation among the options of OD-06. No spike code is committed."
+    flows: [operate-by-any-means, judge-and-upgrade]
+    spike: SPK-MEW-H007
+    closes_decision: OD-06
     certainty: assumed
     status: planned

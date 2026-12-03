@@ -4,6 +4,7 @@ Instructions for any coding assistant working in this repository. The canonical 
 
 ## Ground rules
 
+- Use Material 3 Expressive as the appearance target. Use m3.material.io as the authority for visuals and the pinned references for numeric tokens.
 - ESM only, TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - No literal design value appears in a stylesheet outside generated files; the selector rules live in ADR-0003 under `.constitution/tech-spec/adrs/`.

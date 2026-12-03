@@ -60,6 +60,20 @@
     var(--ui-m3e-loading-indicator-active-size)
   );
   background-color: var(--ui-m3e-loading-indicator-color);
+  /* An empty inherited flag enables these values. An initial flag triggers the full-motion fallbacks. */
+  --ui-m3e-loading-indicator-still-animation: var(
+      --ui-m3e-loading-indicator-reduced-motion
+    )
+    ui-m3e-loading-indicator-fade
+    var(--md-sys-motion-spring-fast-effects-duration, 0s) ease-out;
+  --ui-m3e-loading-indicator-still-shape: var(
+      --ui-m3e-loading-indicator-reduced-motion
+    )
+    var(--ui-m3e-loading-indicator-resting-shape);
+  --ui-m3e-loading-indicator-still-transform: var(
+      --ui-m3e-loading-indicator-reduced-motion
+    )
+    none;
   animation: var(--ui-m3e-loading-indicator-still-animation, none);
   clip-path: var(--ui-m3e-loading-indicator-resting-shape);
 }
@@ -94,33 +108,20 @@
   );
 }
 
+[data-ui-m3e-motion] {
+  --ui-m3e-loading-indicator-reduced-motion: initial;
+}
+
+[data-ui-m3e-motion]:where([data-ui-m3e-motion="reduced"]) {
+  --ui-m3e-loading-indicator-reduced-motion: ;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-ui-m3e="loading-indicator-shape"] {
-    --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
-      var(--md-sys-motion-spring-fast-effects-duration, 0s) ease-out;
-    --ui-m3e-loading-indicator-still-shape: var(
-      --ui-m3e-loading-indicator-resting-shape
-    );
-    --ui-m3e-loading-indicator-still-transform: none;
-  }
-}
-
-@scope ([data-ui-m3e-motion="reduced"]) to ([data-ui-m3e-motion]) {
-  [data-ui-m3e="loading-indicator-shape"] {
-    --ui-m3e-loading-indicator-still-animation: ui-m3e-loading-indicator-fade
-      var(--md-sys-motion-spring-fast-effects-duration, 0s) ease-out;
-    --ui-m3e-loading-indicator-still-shape: var(
-      --ui-m3e-loading-indicator-resting-shape
-    );
-    --ui-m3e-loading-indicator-still-transform: none;
-  }
-}
-
-@scope ([data-ui-m3e-motion="full"]) to ([data-ui-m3e-motion]) {
-  [data-ui-m3e="loading-indicator-shape"] {
-    --ui-m3e-loading-indicator-still-animation: initial;
-    --ui-m3e-loading-indicator-still-shape: initial;
-    --ui-m3e-loading-indicator-still-transform: initial;
+  [data-ui-m3e-motion]:where(:not([data-ui-m3e-motion="full"])),
+  [data-ui-m3e="loading-indicator-shape"]:where(
+    :not([data-ui-m3e-motion], [data-ui-m3e-motion] *)
+  ) {
+    --ui-m3e-loading-indicator-reduced-motion: ;
   }
 }
 

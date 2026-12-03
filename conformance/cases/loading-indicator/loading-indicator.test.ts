@@ -18,6 +18,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
+import { testMotionRegions } from "./motion-regions.js";
 import { labels } from "./shared.js";
 
 const shapeOf = (indicator: Locator): Locator =>
@@ -356,3 +357,5 @@ for (const framework of frameworks) {
     );
   });
 }
+
+testMotionRegions(true);

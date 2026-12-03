@@ -100,7 +100,11 @@
     var(--md-sys-motion-easing-standard);
 }
 
-@supports (inset-block-start: anchor(self-end)) {
+/*
+ * Chromium 125 to 130 anchor without `anchor-scope`, so a fixed popup would
+ * resolve the last Menu trigger in tree order instead of its own.
+ */
+@supports (inset-block-start: anchor(self-end)) and (anchor-scope: all) {
   [data-ui-m3e="menu"] {
     anchor-scope: --ui-m3e-menu-trigger;
   }

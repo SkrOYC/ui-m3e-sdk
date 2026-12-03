@@ -77,7 +77,10 @@ export const assertActionsReachable = async (
   expect(await triggerAt(page).boundingBox()).toEqual(triggerBefore);
 };
 
+// The same condition as the anchored block in menu.css.
 export const supportsAnchoring = async (page: Page) =>
   await page.evaluate(() =>
-    CSS.supports("inset-block-start", "anchor(self-end)")
+    CSS.supports(
+      "(inset-block-start: anchor(self-end)) and (anchor-scope: all)"
+    )
   );

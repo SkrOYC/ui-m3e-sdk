@@ -62,6 +62,9 @@ const placements = [
   },
 ] as const;
 const screenshotOptions = { animations: "disabled", scale: "css" } as const;
+// Chromium 125 has anchor positioning but no `anchor-scope`, so it takes the
+// generated fallback natively.
+const fallbackProject = "oldest-chromium";
 
 const openPicture = async (page: Page, path: string) => {
   await page.route(`**${path}`, async (route) => {
@@ -147,7 +150,14 @@ for (const framework of frameworks) {
               await (withPictures
                 ? openPicture(blocked, path)
                 : blocked.goto(path));
-              expect(await supportsAnchoring(blocked)).toBe(true);
+              const anchored = await supportsAnchoring(blocked);
+              expect(anchored).toBe(testInfo.project.name !== fallbackProject);
+
+              test.skip(
+                !anchored && viewport !== compactViewport,
+                "The generated fallback only keeps the Menu reachable at 280 × 280 and doesn't reproduce the activated placement elsewhere."
+              );
+
               await expect(fixtureAt(blocked)).not.toHaveAttribute(
                 "data-ready"
               );
@@ -157,19 +167,21 @@ for (const framework of frameworks) {
                 triggerAt(blocked),
                 viewport
               );
-              if (placement.side === "top") {
-                expect(before.y + before.height).toBeLessThan(trigger.y);
-              } else {
-                expect(before.y).toBeGreaterThan(trigger.y + trigger.height);
+              if (anchored) {
+                if (placement.side === "top") {
+                  expect(before.y + before.height).toBeLessThan(trigger.y);
+                } else {
+                  expect(before.y).toBeGreaterThan(trigger.y + trigger.height);
+                }
               }
               const blockedPicture = withPictures
                 ? await blocked.screenshot(screenshotOptions)
                 : undefined;
               await assertActionsReachable(blocked, viewport);
-              return { before, trigger, blockedPicture };
+              return { anchored, before, trigger, blockedPicture };
             }
           );
-          const { before, trigger, blockedPicture } = served;
+          const { anchored, before, trigger, blockedPicture } = served;
 
           await (withPictures ? openPicture(page, path) : page.goto(path));
           await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
@@ -188,10 +200,12 @@ for (const framework of frameworks) {
             ),
             contentType: "application/json",
           });
-          for (const dimension of ["x", "y", "width", "height"] as const) {
-            expect(
-              Math.abs(before[dimension] - after[dimension])
-            ).toBeLessThanOrEqual(1);
+          if (anchored) {
+            for (const dimension of ["x", "y", "width", "height"] as const) {
+              expect(
+                Math.abs(before[dimension] - after[dimension])
+              ).toBeLessThanOrEqual(1);
+            }
           }
 
           if (blockedPicture !== undefined) {
@@ -217,14 +231,17 @@ for (const framework of frameworks) {
     }, testInfo) => {
       await page.setViewportSize(compactViewport);
       const path = `/cases/menu/${framework}?open=true&dir=${dir}`;
-      const before = await withBlockedScripts(
+      const { anchored, before } = await withBlockedScripts(
         browser,
         baseURL,
         compactViewport,
         async (blocked) => {
           await blocked.goto(path);
           await expect(fixtureAt(blocked)).not.toHaveAttribute("data-ready");
-          return await boundsInViewport(popupAt(blocked), compactViewport);
+          return {
+            anchored: await supportsAnchoring(blocked),
+            before: await boundsInViewport(popupAt(blocked), compactViewport),
+          };
         }
       );
 
@@ -232,10 +249,14 @@ for (const framework of frameworks) {
       await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
       await expect(popupAt(page)).toHaveAttribute("data-side", "bottom");
       const after = await boundsInViewport(popupAt(page), compactViewport);
-      for (const dimension of ["x", "y", "width", "height"] as const) {
-        expect(
-          Math.abs(before[dimension] - after[dimension])
-        ).toBeLessThanOrEqual(1);
+      // The generated fallback is viewport-relative at this height, so only
+      // the anchored path reproduces the activated bounds.
+      if (anchored) {
+        for (const dimension of ["x", "y", "width", "height"] as const) {
+          expect(
+            Math.abs(before[dimension] - after[dimension])
+          ).toBeLessThanOrEqual(1);
+        }
       }
       await testInfo.attach("Menu placement", {
         body: JSON.stringify(

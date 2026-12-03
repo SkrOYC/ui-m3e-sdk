@@ -25,45 +25,59 @@ const secondLabel = "Other actions";
 
 test.use({ javaScriptEnabled: false, viewport });
 
-for (const dir of ["ltr", "rtl"] as const) {
-  test(`initially open Menus use their own trigger in ${dir}`, async ({
-    page,
-  }) => {
-    const path = `/cases/menu/web?open=true&dir=${dir}`;
-    await page.route(`**${path}`, async (route) => {
-      const response = await route.fetch();
-      const body = await response.text();
-      const secondMenu = renderMenu({
-        id: "second-menu",
-        defaultOpen: true,
-        icon: fixtureIcon,
-        items,
-        label: secondLabel,
+// The second Menu sits in normal flow after the first, so its trigger is an
+// acceptable anchor for the first popup in engines without `anchor-scope`.
+for (const secondOpen of [false, true]) {
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`an initially open Menu uses its own trigger with a later ${secondOpen ? "open" : "closed"} Menu in ${dir}`, async ({
+      page,
+    }) => {
+      const path = `/cases/menu/web?open=true&dir=${dir}`;
+      await page.route(`**${path}`, async (route) => {
+        const response = await route.fetch();
+        const body = await response.text();
+        const secondMenu = renderMenu({
+          id: "second-menu",
+          defaultOpen: secondOpen,
+          icon: fixtureIcon,
+          items,
+          label: secondLabel,
+        });
+        await route.fulfill({
+          response,
+          body: body.replace("</main>", `${secondMenu}</main>`),
+        });
       });
-      const html = body.replace(
-        "</main>",
-        `</main><div style="position: fixed; inset-block-start: 400px; inset-inline-start: 400px">${secondMenu}</div>`
-      );
-      await route.fulfill({ response, body: html });
-    });
-    await page.goto(path);
+      await page.goto(path);
 
-    await Promise.all(
-      [menuLabel, secondLabel].map(async (name) => {
-        const trigger = await boundsInViewport(
-          page.getByRole("button", { name }),
-          viewport
-        );
-        const popup = await boundsInViewport(
-          page.getByRole("menu", { name }),
-          viewport
-        );
-        const triggerStart =
-          dir === "ltr" ? trigger.x : trigger.x + trigger.width;
-        const popupStart = dir === "ltr" ? popup.x : popup.x + popup.width;
-        expect(popupStart).toBeCloseTo(triggerStart, 1);
-        expect(popup.y - (trigger.y + trigger.height)).toBe(4);
-      })
-    );
-  });
+      const first = await boundsInViewport(
+        page.getByRole("button", { name: menuLabel }),
+        viewport
+      );
+      const second = await boundsInViewport(
+        page.getByRole("button", { name: secondLabel }),
+        viewport
+      );
+      expect(second.x !== first.x || second.y !== first.y).toBe(true);
+
+      const names = secondOpen ? [menuLabel, secondLabel] : [menuLabel];
+      await Promise.all(
+        names.map(async (name) => {
+          const trigger = await boundsInViewport(
+            page.getByRole("button", { name }),
+            viewport
+          );
+          const popup = await boundsInViewport(
+            page.getByRole("menu", { name }),
+            viewport
+          );
+          const triggerStart =
+            dir === "ltr" ? trigger.x : trigger.x + trigger.width;
+          const popupStart = dir === "ltr" ? popup.x : popup.x + popup.width;
+          expect(popupStart).toBeCloseTo(triggerStart, 1);
+          expect(popup.y - (trigger.y + trigger.height)).toBe(4);
+        })
+      );
+    });
+  }
 }

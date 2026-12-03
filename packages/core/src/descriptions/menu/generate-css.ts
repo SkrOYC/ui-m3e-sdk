@@ -132,7 +132,7 @@ for (const [name, key, unit] of numericTokens) {
 
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
 const compactHeight = 320;
-const fallback = `@supports not (inset-block-start: anchor(self-end)) {
+const fallback = `@supports not ((inset-block-start: anchor(self-end)) and (anchor-scope: all)) {
   [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
     position: absolute;
     inset-block-start: 100%;

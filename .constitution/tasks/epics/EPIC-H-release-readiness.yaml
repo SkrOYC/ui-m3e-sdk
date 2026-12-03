@@ -88,8 +88,8 @@ tickets:
     replaces:
       - "EPIC-A#follow-up:10934f29fd0d"
     deviations:
-      - files: [tools/release/discover-upstream.sh, tools/release/provenance-probe]
-        justification: "Keep upstream discovery and the throwaway package sources in the epic’s release tooling scope so they can be inspected and verified independently of a hosted publish."
+      - files: [tools/release/discover-upstream.sh, tools/release/prepare-material-candidate.sh, tools/release/provenance-probe]
+        justification: "Keep upstream discovery, candidate preparation, and the throwaway package sources in the epic’s release tooling scope so they can be inspected and verified independently of a hosted publish."
   - id: MEW-H007
     title: "Cloud browser service and driver spike"
     type: Spike
@@ -113,7 +113,8 @@ tickets:
     spike: SPK-MEW-H007
     closes_decision: OD-06
     certainty: assumed
-    status: planned
+    status: deferred
+    deferred_to: "Resume MEW-H007 after authorized cloud browser access and a reachable fixture route are available, then align OD-06 in Stage 3."
   - id: MEW-H003
     title: "Cloud-browser conformance runner"
     type: Feature
@@ -159,3 +160,77 @@ tickets:
     certainty: assumed
     status: deferred
     deferred_to: "Stage 4 pass after the EPIC-J family reviews (L2 and L3 in reports/2026-12-02-interview-tasks.md)"
+closeout:
+  tickets_completed: [MEW-H001, MEW-H002, MEW-H003]
+  tickets_deferred:
+    - id: MEW-H007
+      route: "Resume MEW-H007 after authorized cloud browser access and a reachable fixture route are available, then align OD-06 in Stage 3."
+      reason: "The repository was created on 2026-11-29 and falls below the three-month project-age threshold for BrowserStack open-source sponsorship. Provider inventory, fixture reachability, and real desktop Safari and Firefox results remain due."
+    - id: MEW-H004
+      route: "Stage 4 pass after the EPIC-J family reviews (L2 and L3 in reports/2026-12-02-interview-tasks.md)"
+      reason: "The readiness package depends on the completed family reviews and promotion dispositions."
+  points_completed: 11
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Added lockstep Changesets and release rules for verified pins, adaptation notes, and promotion evidence."
+    - directory: tasks
+      type: added
+      text: "Added Pages, an upstream conformance watch, and a throwaway npm provenance workflow."
+    - directory: tasks
+      type: added
+      text: "Added a standard WebDriver runner and verified its contract locally across the Launch Frameworks."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tasks
+      item: "Repair Loading Indicator region motion without CSS @scope across Svelte, React, and Web Components. Use the local observation in evidence/MEW-H003/observations.md and confirm the repair on the live Firefox floor required by NFC-05."
+    - stage: tech-spec
+      item: "Keep OD-06 open. Use MEW-H007 to measure available browser versions, the fixture route, and the required in-page check on both browser targets. Align ADR-0008 and the release coverage after measurements."
+    - stage: tasks
+      item: "Assemble MEW-H004 after the EPIC-J family reviews, carry unresolved promotion obligations forward, and require recorded approval before promotion."
+  follow_ups:
+    - "Run the throwaway provenance dispatch for @ui-m3e-sdk/provenance-probe@0.0.2 after release.yml reaches the default branch. Confirm the npm attestation and record the GitHub Actions run."
+    - "Confirm the first hosted GitHub Pages deploy and its github.io URL after the Pages workflow reaches the default branch."
+    - "Activate the real Release only after First Tier promotion and passing cloud coverage under ADR-0009. The current Release workflow publishes the throwaway stub."
+    - "Complete MEW-H007 and the MEW-H003 live desktop Safari and oldest-Firefox run when an authorized account and fixture route are available. The Firefox run must cover Loading Indicator region motion without CSS @scope."
+    - "Remove the skills@1.10.0 release-age exclusion after the pin clears pnpm’s 1,440-minute cooldown."
+  obligation_resolutions:
+    - source: "EPIC-A#follow-up:6e21d4067816"
+      outcome: delivered
+      evidence:
+        kind: repository
+        date: 2026-12-03
+        ref: pnpm-workspace.yaml
+        version: 6294624d85de7955429501468c1b48a929ba79db
+        note: "Removed all 41 expired Oxc and Ultracite exclusions and passed the frozen install."
+    - source: "EPIC-A#follow-up:10934f29fd0d"
+      outcome: delivered
+      evidence:
+        kind: repository
+        date: 2026-12-03
+        ref: .github/workflows/ci.yml
+        version: f9da79bca67bda2c7157df9bebb03bc064befb86
+        note: "Pinned each action to its commit and added CI concurrency."
+  code_decisions:
+    - summary: "The Changesets fixed group includes the six SDK packages and the versioned private conformance workspace. The private site remains unversioned."
+      kind: convention
+      paths: [.changeset/config.json, pnpm-workspace.yaml]
+      commit: 6294624d85de7955429501468c1b48a929ba79db
+    - summary: "The release checker compares exact Foundation catalog and installed versions with the verified pin. Promotion attestations bind passing gates and owner approval to verified pins and the corresponding family review."
+      kind: contract_shape
+      paths: [tools/release/check.ts, tools/release/verified-pins.json, tools/release/README.md]
+      commit: 9b89b4f0fe1f7fa84a381617f5da9620bde5c52c
+    - summary: "The provenance workflow uses an explicit reviewed default-branch SHA, an isolated pnpm pack job, and a tarball-only publishing job with OIDC."
+      kind: pattern
+      paths: [.github/workflows/release.yml, tools/release/provenance-probe]
+      commit: f9da79bca67bda2c7157df9bebb03bc064befb86
+    - summary: "The scheduled watch regenerates trial Material artifacts in the temporary checkout and reports candidate outcomes from a separate issue-writing job."
+      kind: pattern
+      paths: [.github/workflows/upstream-watch.yml, tools/release/discover-upstream.sh, tools/release/prepare-material-candidate.sh]
+      commit: f6d4946b60c4e51b33471c53acc7c71eb5416705
+    - summary: "The WebDriver runner accepts provider capabilities and optional authorization through the command environment, verifies browser identity, and requires HTTPS for remote credential transport."
+      kind: contract_shape
+      paths: [conformance/cloud, package.json]
+      commit: 36f32dd0389850f759a5ab597df888098f5d9265
+  settled: []

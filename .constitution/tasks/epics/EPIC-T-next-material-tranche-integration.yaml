@@ -1,0 +1,77 @@
+id: T
+name: Next Material tranche packaged previews
+kind: product
+priority: 10
+capabilities: [CAP-018, CAP-025, CAP-044, CAP-051, CAP-052]
+depends_on: [R, S]
+estimated_diff_lines: 4700
+scope:
+  paths:
+    - packages/core/package.json
+    - packages/react/package.json
+    - packages/svelte/package.json
+    - packages/web/package.json
+    - packages/core/src/descriptions/index.ts
+    - packages/core/src/index.ts
+    - packages/core/src/behaviors/index.ts
+    - packages/core/tsdown.config.ts
+    - packages/core/css
+    - packages/react/src/index.ts
+    - packages/svelte/src/index.ts
+    - packages/web/src/index.ts
+    - packages/web/src/server/index.ts
+    - packages/react/tsdown.config.ts
+    - packages/svelte/tsdown.config.ts
+    - packages/web/tsdown.config.ts
+    - conformance/mixed
+    - conformance/vite.config.ts
+    - tools/docs
+    - site
+    - reference/reviews
+    - .changeset
+    - pnpm-lock.yaml
+  tech_spec_patchable: [tech-spec/contracts/documentation.meta.yaml]
+tickets:
+  - id: MEW-T001
+    title: Integrate the five family entry points and examples
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/package.json
+        - packages/react/package.json
+        - packages/svelte/package.json
+        - packages/web/package.json
+        - packages/core/src/descriptions/index.ts
+        - packages/core/src/index.ts
+        - packages/core/src/behaviors/index.ts
+        - packages/core/tsdown.config.ts
+        - packages/core/css
+        - packages/react/src/index.ts
+        - packages/svelte/src/index.ts
+        - packages/web/src/index.ts
+        - packages/web/src/server/index.ts
+        - packages/react/tsdown.config.ts
+        - packages/svelte/tsdown.config.ts
+        - packages/web/tsdown.config.ts
+        - conformance/mixed
+        - conformance/vite.config.ts
+        - tools/docs
+        - site
+        - reference/reviews
+        - .changeset
+        - pnpm-lock.yaml
+    verification:
+      command: pnpm verify:packages
+      expected: "The five families have reachable packaged preview surfaces, verified examples, and aligned status records across the Launch Frameworks."
+    stop_conditions:
+      - "If packaged verification shows an import, Parity, or compatibility regression, hold integration until the shared surface is corrected."
+    description: "Connect the family implementations to shared entry points, packaging, documentation, fixture navigation, and the Status Table on the First Tier Release baseline. Keep the new families at preview pending the normal promotion gates."
+    acceptance:
+      mode: contract_test
+      evidence: "Use the packaged public entry points in all Launch Frameworks, build the generated docs and examples, and retain the cross-framework checks and size records for the five families. Show that the First Tier entry points and behavior remain valid."
+      constraints: [NFC-01]
+    flows: [adopt-gradually, one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned

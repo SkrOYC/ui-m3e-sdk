@@ -1,0 +1,34 @@
+id: L
+name: GitHub Actions browser coverage probe
+kind: tooling
+priority: 2
+capabilities: []
+depends_on: [H]
+estimated_diff_lines: 450
+scope:
+  paths: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-L001
+    title: Measure native Safari and the Firefox floor on GitHub Actions
+    type: Spike
+    effort: 2
+    depends_on: []
+    scope:
+      in: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
+    verification:
+      command: pnpm conformance:cloud
+      expected: "A revision-bound report identifies runner and browser versions, fixture reachability, observed WebDriver results, and remaining NFC-05 cases."
+    stop_conditions:
+      - "If an image or driver cannot open a required target, record the missing case and route the measured options to Stage 3 and the owner. Continue independent repair and readiness work."
+    description: "Probe usable GitHub Actions runners with the existing in-page checks. Run native desktop Safari on macOS and select the required Firefox release from NFC-05 on Linux. Record the exact matrix the runner can reach, including coverage still due for older Safari, Edge, and mobile."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Record the runner image, browser, driver, fixture route, and one in-page result per attempted target. Provide the workflow run and a recommendation scoped to the target matrix. A reproducible missing session is a probe result and leaves that browser obligation outstanding."
+      constraints: [NFC-05]
+    flows: [operate-by-any-means, judge-and-upgrade]
+    spike: SPK-MEW-L001
+    closes_decision: OD-06
+    certainty: open
+    status: planned
+    replaces: [MEW-H007]

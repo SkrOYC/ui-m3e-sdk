@@ -1,0 +1,86 @@
+id: K
+name: Confirmed Menu and Loading Indicator repairs
+kind: product
+priority: 1
+capabilities: [CAP-017, CAP-018, CAP-031, CAP-049, CAP-067]
+depends_on: [J]
+estimated_diff_lines: 3400
+scope:
+  paths:
+    - packages/core/src/descriptions/menu
+    - packages/core/css/components/menu.css
+    - packages/core/css/components/menu.generated.css
+    - packages/svelte/src/menu
+    - packages/react/src/menu
+    - packages/web/src/menu
+    - conformance/cases/menu
+    - reference/reviews/menu.md
+    - packages/core/src/descriptions/loading-indicator
+    - packages/core/css/components/loading-indicator.css
+    - packages/core/css/components/loading-indicator.generated.css
+    - packages/svelte/src/loading-indicator
+    - packages/react/src/loading-indicator
+    - packages/web/src/loading-indicator
+    - packages/core/src/behaviors/loading-indicator
+    - conformance/cases/loading-indicator
+    - reference/reviews/loading-indicator.md
+  tech_spec_patchable: [tech-spec/adrs/ADR-0006-descriptions-and-adapters.md]
+tickets:
+  - id: MEW-K001
+    title: Keep the initially open Menu inside the viewport
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/menu
+        - packages/core/css/components/menu.css
+        - packages/core/css/components/menu.generated.css
+        - packages/svelte/src/menu
+        - packages/react/src/menu
+        - packages/web/src/menu
+        - conformance/cases/menu
+        - reference/reviews/menu.md
+    verification:
+      command: pnpm conformance
+      expected: The initially open edge case stays usable before and after activation across the Launch Frameworks.
+    stop_conditions:
+      - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
+    description: "Repair MENU-06 against the observed Expressive placement target and verify server markup, first paint, and activated collision behavior. Keep the reachable menu content, normal opening, and focus behavior."
+    acceptance:
+      mode: visual_regression
+      evidence: "At 280 × 280 CSS px with scripts blocked, initially open Menu stays in the visible viewport and its actions remain reachable in both inline directions across Svelte, React, and web components. Capture comparison evidence after activation and preserve the ordinary placement and existing interaction checks."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces: [MEW-J001, "EPIC-J#follow-up:8608ecf782eb"]
+  - id: MEW-K002
+    title: Honor nearest-region reduced motion without CSS scope
+    type: Feature
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/loading-indicator
+        - packages/core/css/components/loading-indicator.css
+        - packages/core/css/components/loading-indicator.generated.css
+        - packages/svelte/src/loading-indicator
+        - packages/react/src/loading-indicator
+        - packages/web/src/loading-indicator
+        - packages/core/src/behaviors/loading-indicator
+        - conformance/cases/loading-indicator
+        - reference/reviews/loading-indicator.md
+    verification:
+      command: pnpm conformance
+      expected: The Loading Indicator honors nested motion settings in a browser with and without CSS @scope.
+    stop_conditions:
+      - "If the fallback needs a change to the shared region-settings contract, route it to the foundations wave and retain the release-browser check."
+    description: Repair the local part of LOADING-INDICATOR-03 using the MEW-H003 Firefox observation. Keep the required real Firefox floor check in the release browser verification.
+    acceptance:
+      mode: contract_test
+      evidence: "In all three Launch Frameworks under full, reduced, and restored nested motion, the nearest region determines the animation. A run without @scope demonstrates fade-only in the reduced region and restores morphing when full motion resumes."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned

@@ -1,0 +1,76 @@
+id: P
+name: First Tier readiness and B9 reference measurements
+kind: product
+priority: 6
+capabilities: [CAP-017, CAP-051, CAP-052, CAP-055, CAP-058]
+depends_on: [N, O]
+estimated_diff_lines: 4550
+scope:
+  paths:
+    - conformance/vite.config.ts
+    - conformance/playwright.config.ts
+    - conformance/tests
+    - conformance/cases/menu
+    - conformance/cases/switch
+    - reference/readiness
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-P001
+    title: Verify cold fixture readiness for the First Tier
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - conformance/vite.config.ts
+        - conformance/playwright.config.ts
+        - conformance/tests
+        - conformance/cases/menu
+        - conformance/cases/switch
+    verification:
+      command: pnpm conformance
+      expected: Affected fixtures reach their passing state from a clean start and preserve the full conformance result.
+    description: "Resolve MENU-10, BUTTON-05, and SWITCH-06. Reproduce the cold startup path on the affected frameworks and browsers and repair fixture readiness if the observations show a harness defect."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Record clean-start conformance results with dependency and fixture readiness isolated from a warm retry. Show that the Menu, Button, and Switch checks observe the actual fixture state."
+      constraints: [NFC-01]
+    flows: [judge-and-upgrade, one-design-language]
+    certainty: assumed
+    status: planned
+  - id: MEW-P002
+    title: Capture reproducible B9 references
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in: [reference/readiness]
+    verification:
+      command: pnpm size
+      expected: "The readiness record documents repeatable size, responsiveness, and motion measurements for representative First Tier behavior."
+    description: "Measure package download weights, activation or response under representative interactions, and sustained motion. Record adapter line counts and the inputs, environment, and method. Use the measurements as references for regressions and later estimate calibration under M2."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Record per-entry build sizes and instrumented input-to-effect and animation observations for at least one discrete action, one composed interaction, and one sustained motion case. Retain the workload, revision, environment, and run instructions so the next tranche can compare like for like."
+    flows: [judge-and-upgrade, one-design-language]
+    certainty: assumed
+    status: planned
+  - id: MEW-P003
+    title: Assemble First Tier readiness and corner evidence
+    type: Chore
+    effort: 3
+    depends_on: [MEW-P001, MEW-P002]
+    scope:
+      in: [reference/readiness]
+    verification:
+      command: pnpm site:build
+      expected: "The readiness package presents the Status Table, reviews, verified logical corners, B9 data, and remaining approval or coverage items."
+    description: "Deliver the MEW-H004 readiness package. Consolidate dated family coverage, logical corner verification, the Deviations and workarounds, and the person's appearance, motion, keyboard, and screen-reader review. Include operator prerequisites and outstanding browser cases as applicable."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Link all nine family coverage records and their disposition, including Menu and filled Text Field corner checks in both directions and modal rail where applicable. Readiness identifies outstanding proof and covers all B9 references. The later promotion step obtains or records final approval."
+      constraints: [NFC-01, NFC-05]
+    flows: [judge-and-upgrade, one-design-language]
+    certainty: assumed
+    status: planned
+    replaces: [MEW-H004, MEW-J010, "EPIC-J#follow-up:c4fe1b291ae4"]

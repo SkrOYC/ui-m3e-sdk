@@ -1,0 +1,104 @@
+id: R
+name: First Tier promotion and first real Release
+kind: product
+priority: 8
+capabilities:
+  - CAP-051
+  - CAP-052
+  - CAP-053
+  - CAP-054
+  - CAP-055
+  - CAP-058
+  - CAP-068
+  - CAP-074
+depends_on: [P, Q]
+estimated_diff_lines: 4250
+scope:
+  paths:
+    - packages/core/src/descriptions/button/description.ts
+    - packages/core/src/descriptions/icon-button/description.ts
+    - packages/core/src/descriptions/card/description.ts
+    - packages/core/src/descriptions/dialog/description.ts
+    - packages/core/src/descriptions/loading-indicator/description.ts
+    - packages/core/src/descriptions/menu/description.ts
+    - packages/core/src/descriptions/navigation/description.ts
+    - packages/core/src/descriptions/switch/description.ts
+    - packages/core/src/descriptions/text-field/description.ts
+    - tools/release/promotions
+    - reference/readiness
+    - packages/core/package.json
+    - packages/react/package.json
+    - packages/svelte/package.json
+    - packages/web/package.json
+    - packages/testing/package.json
+    - packages/symbols/package.json
+    - conformance/package.json
+    - tools/release
+    - .github/workflows/release.yml
+    - .changeset
+    - pnpm-lock.yaml
+  tech_spec_patchable: [tech-spec/adrs/ADR-0009-releases-and-compatibility.md]
+tickets:
+  - id: MEW-R001
+    title: Promote verified First Tier Component Families
+    type: Chore
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/button/description.ts
+        - packages/core/src/descriptions/icon-button/description.ts
+        - packages/core/src/descriptions/card/description.ts
+        - packages/core/src/descriptions/dialog/description.ts
+        - packages/core/src/descriptions/loading-indicator/description.ts
+        - packages/core/src/descriptions/menu/description.ts
+        - packages/core/src/descriptions/navigation/description.ts
+        - packages/core/src/descriptions/switch/description.ts
+        - packages/core/src/descriptions/text-field/description.ts
+        - tools/release/promotions
+        - reference/readiness
+    verification:
+      command: pnpm release:check
+      expected: "Eligible families have complete reviews, passing Release Gates, and explicit owner approval tied to their verified pins."
+    stop_conditions:
+      - Keep affected descriptions at preview until the owner has approved appearance and motion and the required coverage and browser checks pass.
+    description: Use the readiness package and verified browser evidence to prepare the First Tier promotion. Bind the evidence to the tested Release candidate and name the passing run and owner approval in any promotion commit.
+    acceptance:
+      mode: runbook_probe
+      evidence: "For each promoted family, every required coverage case is verified and the evidence links passing automated checks across all three Launch Frameworks, human keyboard and screen-reader results, and the owner's appearance and motion approval."
+      constraints: [NFC-01, NFC-05]
+    flows: [judge-and-upgrade, one-design-language]
+    certainty: assumed
+    status: planned
+  - id: MEW-R002
+    title: Enable and verify the first real SDK publish
+    type: Feature
+    effort: 5
+    depends_on: [MEW-R001]
+    scope:
+      in:
+        - packages/core/package.json
+        - packages/react/package.json
+        - packages/svelte/package.json
+        - packages/web/package.json
+        - packages/testing/package.json
+        - packages/symbols/package.json
+        - conformance/package.json
+        - tools/release
+        - .github/workflows/release.yml
+        - .changeset
+        - pnpm-lock.yaml
+    verification:
+      command: pnpm verify:packages
+      expected: "The approved Release uses the verified pins, publishes the intended SDK packages through GitHub Actions, and has recorded npm provenance."
+    stop_conditions:
+      - "Hold publishing if trusted publishing configuration, release approval, hosted browser proof, or the verified Release inputs are missing."
+    description: "Prepare the real Release workflow and SDK package publishing metadata after First Tier promotion. Verify the actual package trusted publishers, release notes, packed artifacts, shared version, and selection of the approved revision. Run the real Release only with owner publishing authorization."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Verify the packed inputs and Release checks. Record the approved workflow run, npm package versions and associations, and provenance tied to the reviewed revision. Check that the throwaway package remains separate from the real SDK Release process."
+      constraints: [NFC-01, NFC-05]
+    flows: [adopt-gradually, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces: ["EPIC-H#follow-up:d7009c2d0158"]

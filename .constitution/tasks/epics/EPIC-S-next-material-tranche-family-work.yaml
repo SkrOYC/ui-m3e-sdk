@@ -1,0 +1,201 @@
+id: S
+name: Next Material tranche family implementation
+kind: product
+priority: 9
+capabilities: [CAP-017, CAP-018, CAP-020, CAP-025, CAP-031, CAP-049]
+depends_on: [P]
+estimated_diff_lines: 14500
+scope:
+  paths:
+    - packages/core/src/descriptions/fab
+    - packages/core/src/behaviors/fab
+    - packages/react/src/fab
+    - packages/svelte/src/fab
+    - packages/web/src/fab
+    - conformance/cases/fab
+    - packages/core/css/components/fab.css
+    - packages/core/css/components/fab.generated.css
+    - reference/reviews/fab.md
+    - packages/core/src/descriptions/button-group
+    - packages/core/src/behaviors/button-group
+    - packages/react/src/button-group
+    - packages/svelte/src/button-group
+    - packages/web/src/button-group
+    - conformance/cases/button-group
+    - packages/core/css/components/button-group.css
+    - packages/core/css/components/button-group.generated.css
+    - reference/reviews/button-group.md
+    - packages/core/src/descriptions/checkbox
+    - packages/core/src/behaviors/checkbox
+    - packages/react/src/checkbox
+    - packages/svelte/src/checkbox
+    - packages/web/src/checkbox
+    - conformance/cases/checkbox
+    - packages/core/css/components/checkbox.css
+    - packages/core/css/components/checkbox.generated.css
+    - reference/reviews/checkbox.md
+    - packages/core/src/descriptions/list
+    - packages/core/src/behaviors/list
+    - packages/react/src/list
+    - packages/svelte/src/list
+    - packages/web/src/list
+    - conformance/cases/list
+    - packages/core/css/components/list.css
+    - packages/core/css/components/list.generated.css
+    - reference/reviews/list.md
+    - packages/core/src/descriptions/progress-indicator
+    - packages/core/src/behaviors/progress-indicator
+    - packages/react/src/progress-indicator
+    - packages/svelte/src/progress-indicator
+    - packages/web/src/progress-indicator
+    - conformance/cases/progress-indicator
+    - packages/core/css/components/progress-indicator.css
+    - packages/core/css/components/progress-indicator.generated.css
+    - reference/reviews/progress-indicator.md
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-S001
+    title: Build the Expressive FAB family cases
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/fab
+        - packages/core/src/behaviors/fab
+        - packages/react/src/fab
+        - packages/svelte/src/fab
+        - packages/web/src/fab
+        - conformance/cases/fab
+        - packages/core/css/components/fab.css
+        - packages/core/css/components/fab.generated.css
+        - reference/reviews/fab.md
+    verification:
+      command: pnpm conformance
+      expected: The FAB family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
+    stop_conditions:
+      - "Route missing reference values, shared infrastructure, or public contract changes to Stage 3. Constrain the affected family while other scoped previews continue."
+    description: "Record the dated Expressive target and pinned inputs before implementation. Exercise the applicable FAB sizes and content, focus and motion, and the documented Extended FAB form. Establish the scope of composed menu actions from the official reference. Keep the new source and fixture work in family-specific paths while the first Release retains the shared package metadata and public entry points."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record the expected FAB variants, sizes, Parts, content, states, motion, and adaptive forms. Verify every applicable case through family fixtures in Svelte, React, and web components. Compare unfamiliar size or runtime costs with the B9 measurement method. Keep missing coverage visible in the family review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-S002
+    title: Build the Expressive Button Group family cases
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/button-group
+        - packages/core/src/behaviors/button-group
+        - packages/react/src/button-group
+        - packages/svelte/src/button-group
+        - packages/web/src/button-group
+        - conformance/cases/button-group
+        - packages/core/css/components/button-group.css
+        - packages/core/css/components/button-group.generated.css
+        - reference/reviews/button-group.md
+    verification:
+      command: pnpm conformance
+      expected: The Button Group family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
+    stop_conditions:
+      - "Route missing reference values, shared infrastructure, or public contract changes to Stage 3. Constrain the affected family while other scoped previews continue."
+    description: "Record the dated Expressive target and pinned inputs before implementation. Exercise applicable standard and connected Button Group layouts, selection, responsive arrangements, and interaction between neighboring buttons. Keep the new source and fixture work in family-specific paths while the first Release retains the shared package metadata and public entry points."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record the expected Button Group variants, sizes, Parts, content, states, motion, and adaptive forms. Verify every applicable case through family fixtures in Svelte, React, and web components. Compare unfamiliar size or runtime costs with the B9 measurement method. Keep missing coverage visible in the family review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-S003
+    title: Build the Expressive Checkbox family cases
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/checkbox
+        - packages/core/src/behaviors/checkbox
+        - packages/react/src/checkbox
+        - packages/svelte/src/checkbox
+        - packages/web/src/checkbox
+        - conformance/cases/checkbox
+        - packages/core/css/components/checkbox.css
+        - packages/core/css/components/checkbox.generated.css
+        - reference/reviews/checkbox.md
+    verification:
+      command: pnpm conformance
+      expected: The Checkbox family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
+    stop_conditions:
+      - "Route missing reference values, shared infrastructure, or public contract changes to Stage 3. Constrain the affected family while other scoped previews continue."
+    description: "Record the dated Expressive target and pinned inputs before implementation. Exercise checked, unchecked, and indeterminate states, keyboard and form behavior, and the applicable group and disabled treatments. Keep the new source and fixture work in family-specific paths while the first Release retains the shared package metadata and public entry points."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record the expected Checkbox variants, sizes, Parts, content, states, motion, and adaptive forms. Verify every applicable case through family fixtures in Svelte, React, and web components. Compare unfamiliar size or runtime costs with the B9 measurement method. Keep missing coverage visible in the family review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-S004
+    title: Build the Expressive Lists family cases
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/list
+        - packages/core/src/behaviors/list
+        - packages/react/src/list
+        - packages/svelte/src/list
+        - packages/web/src/list
+        - conformance/cases/list
+        - packages/core/css/components/list.css
+        - packages/core/css/components/list.generated.css
+        - reference/reviews/list.md
+    verification:
+      command: pnpm conformance
+      expected: The Lists family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
+    stop_conditions:
+      - "Route missing reference values, shared infrastructure, or public contract changes to Stage 3. Constrain the affected family while other scoped previews continue."
+    description: "Record the dated Expressive target and pinned inputs before implementation. Exercise applicable standard and segmented Lists, leading and trailing content, selection and state treatments, and repeated rows with a representative count. Keep the new source and fixture work in family-specific paths while the first Release retains the shared package metadata and public entry points."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record the expected Lists variants, sizes, Parts, content, states, motion, and adaptive forms. Verify every applicable case through family fixtures in Svelte, React, and web components. Compare unfamiliar size or runtime costs with the B9 measurement method. Keep missing coverage visible in the family review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-S005
+    title: Build the Expressive Progress Indicator family cases
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/progress-indicator
+        - packages/core/src/behaviors/progress-indicator
+        - packages/react/src/progress-indicator
+        - packages/svelte/src/progress-indicator
+        - packages/web/src/progress-indicator
+        - conformance/cases/progress-indicator
+        - packages/core/css/components/progress-indicator.css
+        - packages/core/css/components/progress-indicator.generated.css
+        - reference/reviews/progress-indicator.md
+    verification:
+      command: pnpm conformance
+      expected: The Progress Indicator family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
+    stop_conditions:
+      - "Route missing reference values, shared infrastructure, or public contract changes to Stage 3. Constrain the affected family while other scoped previews continue."
+    description: "Record the dated Expressive target and pinned inputs before implementation. Exercise applicable linear and circular, determinate and indeterminate Progress Indicator treatments, transitions, steady and sustained motion, and reduced-motion behavior. Keep the new source and fixture work in family-specific paths while the first Release retains the shared package metadata and public entry points."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record the expected Progress Indicator variants, sizes, Parts, content, states, motion, and adaptive forms. Verify every applicable case through family fixtures in Svelte, React, and web components. Compare unfamiliar size or runtime costs with the B9 measurement method. Keep missing coverage visible in the family review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned

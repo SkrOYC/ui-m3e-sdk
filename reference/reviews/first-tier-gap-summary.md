@@ -6,7 +6,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 
 | Family | Disposition |
 | --- | --- |
-| [Menu](menu.md) | Preview. Missing Expressive treatments and unverified placement and state coverage. |
+| [Menu](menu.md) | Preview. Missing Expressive treatments and unverified state coverage. Initially open edge placement is repaired locally, and native checks of its fallback remain open. |
 | [Adaptive Navigation](adaptive-navigation.md) | Preview. Missing Expressive rail, bar, and motion treatments, with integration coverage open. |
 | [Button](button.md) | Preview. Focus shape differs, and the additional shape, content, and rapid-input cases need verification. |
 | [Icon Button](icon-button.md) | Preview. Defaults, tooltip, selection, touch targets, and focus need attention, along with remaining state comparisons. |
@@ -25,7 +25,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 | [MENU-03](menu.md#gaps) | Menu | Missing coverage | Submenu, context invocation, selected checkmark, supporting text, group label, badge, and shortcut cases. |
 | [MENU-04](menu.md#gaps) | Menu | Missing coverage | Asymmetric first and last item corners and active-submenu morph in both directions. |
 | [MENU-05](menu.md#gaps) | Menu | Missing coverage | Legacy opacity, scoped reduced motion, and applicable desktop, anchor, submenu, and touch transitions. |
-| [MENU-06](menu.md#initially-open-at-the-viewport-edge) | Menu | Unverified coverage | Initially open viewport-edge placement before activation. |
+| [MENU-06](menu.md#initially-open-at-the-viewport-edge) | Menu | Unverified coverage | Initially open viewport-edge placement is repaired locally: with scripts blocked at 280 × 280 CSS px every row stays reachable in all four local projects, and engines with `anchor-scope` keep the activated bounds within 1 CSS px. Native checks of the generated fallback in browsers without `anchor-scope` (MEW-Q001, OD-10), the side change when the popup fits on neither side (OD-12), the reduced-motion flip trade-off (OD-11), and transformed or contained ancestors remain open. |
 | [MENU-07](menu.md#gaps) | Menu | Missing coverage | Vertical density padding with reachable targets. |
 | [MENU-08](menu.md#gaps) | Menu | Unverified coverage | Light, dark, and forced color states, long label scrolling, scrollbars, and compact sheet applicability. |
 | [MENU-09](menu.md#gaps) | Menu | Unverified coverage | Official type-to-filter clip returned HTTP 404 on the review date. |
@@ -72,7 +72,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 | [DIALOG-05](dialog.md#gaps) | Dialog | Unverified coverage | Full-screen and custom placement, long labels, large text, and acknowledgment layouts. |
 | [LOADING-INDICATOR-01](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Large contour fidelity, sizing, and embedded or overlay placements. |
 | [LOADING-INDICATOR-02](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Pinned numeric variant and determinate transition scope. |
-| [LOADING-INDICATOR-03](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Nearest motion scope when CSS `@scope` is unavailable. MEW-H003 is a separate browser follow-up. |
+| [LOADING-INDICATOR-03](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Nearest motion region without CSS `@scope` is repaired and verified locally in all three frameworks, including Firefox 157 with `@scope` disabled. MEW-Q001 still verifies the actual oldest supported Firefox and desktop Safari. |
 | [LOADING-INDICATOR-04](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Official contained color artwork labels and image alternative text disagree. |
 
 ## Logical corners
@@ -93,7 +93,9 @@ The logical corner obligation remains open for Menu and filled Text Field, with 
 
 ## Viewport-edge Menu observation
 
-MEW-F005 stays open. At 280 × 280 CSS px, the initially open Menu crossed the viewport edge with JavaScript blocked in all three adapters and in both inline directions. Its bottom edge reached 552 CSS px in left-to-right layout. After activation the popup fit at y = 8 and 208 CSS px tall, while the trigger stayed at y = 220. [Menu observation](menu.md#initially-open-at-the-viewport-edge) · [Before activation](evidence/menu-edge-script-blocked.png) · [After activation](evidence/menu-edge-activated.png)
+MEW-K001 repaired the placement MEW-F005 left open. Before the repair, at 280 × 280 CSS px, the initially open Menu crossed the viewport edge with JavaScript blocked in all three adapters and in both inline directions. Its bottom edge reached 552 CSS px in left-to-right layout. After activation the popup fit at y = 8 and 208 CSS px tall, while the trigger stayed at y = 220. [Before the repair, scripts blocked](evidence/menu-edge-script-blocked.png) · [Before the repair, activated](evidence/menu-edge-activated.png)
+
+In engines with anchor positioning and `anchor-scope`, the scripts-blocked popup now anchors to its own trigger. At 280 × 280 CSS px in Chromium 156 it measures 150 × 208 CSS px at y = 8 in both states, with the trigger at y = 220. Across the corner matrix, its bounds before and after activation match within 1 CSS px in Chromium 156, Firefox 157, and WebKit 27.2. Chrome and Edge 125 to 130, Firefox before 147, and Safari before 26 lack `anchor-scope` and use the generated compact fallback (OD-10). Locally only Chromium 125 takes it, where every row stays reachable at 280 × 280, but the fallback doesn't reproduce the activated placement. Still open: native verification of the fallback in those browsers (MEW-Q001), the side change at activation when the popup fits on neither side of its trigger (OD-12), the reduced-motion flip trade-off of the Chromium 156 crash workaround (OD-11), and edge placement under a transformed or contained ancestor. [Menu observation](menu.md#initially-open-at-the-viewport-edge) · [Scripts blocked, Chromium](../../conformance/cases/menu/baselines/chromium/edge-script-blocked-ltr.png) · [Activated, Chromium](../../conformance/cases/menu/baselines/chromium/edge-activated-ltr.png) · [MEW-K001 evidence](../../.constitution/evidence/MEW-K001/manifest.yaml)
 
 ## Scope decisions
 

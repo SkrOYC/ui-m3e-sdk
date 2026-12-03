@@ -135,7 +135,7 @@ tickets:
       evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-H007. The check list includes the Loading Indicator region motion override case for a browser without CSS `@scope`. The scaffold alone does not deliver that obligation: until the live Firefox run reports, the closeout carries it forward as a follow-up."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: open
-    status: planned
+    status: done
     replaces:
       - "EPIC-F#follow-up:a1582630f99f"
   - id: MEW-H004

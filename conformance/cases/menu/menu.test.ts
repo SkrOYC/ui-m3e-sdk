@@ -159,17 +159,20 @@ for (const framework of frameworks) {
     await trigger.press("ArrowDown");
     await expect(menu).toBeVisible();
     await expect(menu).toHaveAttribute("data-side", "top");
-    const target = await trigger.boundingBox();
-    const popup = await menu.boundingBox();
-    if (target === null || popup === null) {
-      throw new Error("Expected the Menu and its invoker to have bounds.");
-    }
-    expect(popup.x).toBeGreaterThanOrEqual(0);
-    expect(popup.y).toBeGreaterThanOrEqual(0);
-    expect(popup.x + popup.width).toBeLessThanOrEqual(280);
-    expect(popup.y + popup.height).toBeLessThanOrEqual(target.y + 1);
-    expect(popup.x).toBeLessThan(target.x + target.width);
-    expect(popup.x + popup.width).toBeGreaterThan(target.x);
+    // The Foundation Library places in two batches, so wait for the settled bounds.
+    await expect(async () => {
+      const target = await trigger.boundingBox();
+      const popup = await menu.boundingBox();
+      if (target === null || popup === null) {
+        throw new Error("Expected the Menu and its invoker to have bounds.");
+      }
+      expect(popup.x).toBeGreaterThanOrEqual(0);
+      expect(popup.y).toBeGreaterThanOrEqual(0);
+      expect(popup.x + popup.width).toBeLessThanOrEqual(280);
+      expect(popup.y + popup.height).toBeLessThanOrEqual(target.y + 1);
+      expect(popup.x).toBeLessThan(target.x + target.width);
+      expect(popup.x + popup.width).toBeGreaterThan(target.x);
+    }).toPass();
     await expect(menu.getByRole("menuitem", { name: "Rename" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();

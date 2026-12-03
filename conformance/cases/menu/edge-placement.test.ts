@@ -80,6 +80,21 @@ const withBlockedScripts = async <T>(
   }
 };
 
+const injectSubtreeDirection = async (
+  page: Page,
+  path: string,
+  dir: "ltr" | "rtl"
+) => {
+  await page.route(`**${path}`, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({
+      response,
+      body: body.replace("<main ", `<main dir="${dir}" `),
+    });
+  });
+};
+
 test.use(placementMedia);
 
 for (const framework of frameworks) {
@@ -128,6 +143,11 @@ for (const framework of frameworks) {
         expect(await boundsInViewport(triggerAt(page), viewport)).toEqual(
           trigger
         );
+        for (const dimension of ["x", "y", "width", "height"] as const) {
+          expect(
+            Math.abs(before[dimension] - after[dimension])
+          ).toBeLessThanOrEqual(1);
+        }
         await testInfo.attach("Menu placement", {
           body: JSON.stringify(
             { browser: browser.version(), before, after, trigger },
@@ -171,6 +191,51 @@ for (const framework of frameworks) {
       await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
       await expect(popupAt(page)).toHaveAttribute("data-side", "bottom");
       const after = await boundsInViewport(popupAt(page), compactViewport);
+      for (const dimension of ["x", "y", "width", "height"] as const) {
+        expect(
+          Math.abs(before[dimension] - after[dimension])
+        ).toBeLessThanOrEqual(1);
+      }
+      await testInfo.attach("Menu placement", {
+        body: JSON.stringify(
+          { browser: browser.version(), before, after },
+          null,
+          2
+        ),
+        contentType: "application/json",
+      });
+    });
+  }
+
+  for (const [documentDir, subtreeDir] of [
+    ["ltr", "rtl"],
+    ["rtl", "ltr"],
+  ] as const) {
+    test(`${framework} ordinary Menu in a ${subtreeDir} subtree of a ${documentDir} document preserves bounds`, async ({
+      baseURL,
+      browser,
+      page,
+    }, testInfo) => {
+      const viewport = { width: 1000, height: 800 };
+      await page.setViewportSize(viewport);
+      const path = `/cases/menu/${framework}?open=true&dir=${documentDir}`;
+      const before = await withBlockedScripts(
+        browser,
+        baseURL,
+        viewport,
+        async (blocked) => {
+          await injectSubtreeDirection(blocked, path, subtreeDir);
+          await blocked.goto(path);
+          await expect(fixtureAt(blocked)).not.toHaveAttribute("data-ready");
+          return await boundsInViewport(popupAt(blocked), viewport);
+        }
+      );
+
+      await injectSubtreeDirection(page, path, subtreeDir);
+      await page.goto(path);
+      await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+      await expect(popupAt(page)).toHaveAttribute("data-side", "bottom");
+      const after = await boundsInViewport(popupAt(page), viewport);
       for (const dimension of ["x", "y", "width", "height"] as const) {
         expect(
           Math.abs(before[dimension] - after[dimension])

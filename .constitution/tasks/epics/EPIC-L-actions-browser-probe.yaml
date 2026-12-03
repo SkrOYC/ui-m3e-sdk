@@ -21,11 +21,11 @@ tickets:
       in: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
     verification:
       command: pnpm conformance:cloud
-      expected: The probe workflow starts from a pull request and attempts to serve a local fixture to native browser drivers, recording any setup failure.
-    description: Prepare a GitHub Actions probe workflow that can run from a pull request before it reaches the default branch. Provide native Safari and Firefox driver setup and a local fixture route for the existing in-page checks. Keep this workflow separate from release execution.
+      expected: The WebDriver runner reaches the fixture and completes an in-page check with a local driver. The test workflow filters push events to the epic branch only.
+    description: Prepare a GitHub Actions test workflow that runs only on pushes to the epic branch, independently of a pull request, the default branch, and release credentials. Serve the fixture on each runner. Set up native Safari on macOS and the Firefox release required by NFC-05 on Linux. After milestone review, push the reviewed commit to the epic branch and capture the run for MEW-L002 before closeout.
     acceptance:
       mode: runbook_probe
-      evidence: Record the pull request run, runner and driver setup, fixture route, and a reproducible session attempt or setup failure.
+      evidence: Record the local WebDriver run, driver setup, fixture route, and in-page result. Verify the workflow trigger scope and its independence from the Release workflow and release credentials.
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: planned
@@ -38,13 +38,13 @@ tickets:
       in: [.constitution/spikes/SPK-MEW-L002.md]
     verification:
       command: pnpm conformance:cloud
-      expected: "A revision-bound report identifies runner and browser versions, fixture reachability, observed WebDriver results, and remaining NFC-05 cases."
+      expected: "A report links the epic-branch push run to the reviewed MEW-L001 commit SHA and identifies runner and browser versions, fixture reachability, observed WebDriver results, and remaining NFC-05 cases."
     stop_conditions:
       - "If an image or driver cannot open a required target, record the missing case and route the measured options to Stage 3 and the owner. Continue independent repair and readiness work."
-    description: "Probe usable GitHub Actions runners with the existing in-page checks. Run native desktop Safari on macOS and select the required Firefox release from NFC-05 on Linux. Record the exact matrix the runner can reach, including coverage still due for older Safari, Edge, and mobile."
+    description: "Use the MEW-L001 push run to measure native desktop Safari on macOS and the required Firefox release from NFC-05 on Linux. Document the exact matrix the runner can reach, including coverage still due for older Safari, Edge, and mobile. Complete the report before epic closeout."
     acceptance:
       mode: runbook_probe
-      evidence: "Record the runner image, browser, driver, fixture route, and one in-page result per attempted target. Provide the workflow run and a recommendation scoped to the target matrix. A reproducible missing session is a probe result and leaves that browser obligation outstanding."
+      evidence: "Record the workflow run URL, reviewed commit SHA, runner image, browser, driver, fixture route, and one in-page result per attempted target. Provide a recommendation scoped to the target matrix. A reproducible missing session is a probe result and leaves that browser obligation outstanding."
       constraints: [NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     spike: SPK-MEW-L002

@@ -1,0 +1,78 @@
+owner: MEW-K001
+mode: visual_regression
+produced:
+  date: "2026-12-03"
+  commit: fef862b
+  command: "Inside devenv: pnpm conformance (chromium, firefox, webkit) and pnpm conformance:oldest with LD_LIBRARY_PATH unset, with __EGL_VENDOR_LIBRARY_FILENAMES set from PLAYWRIGHT_MESA_EGL_VENDOR. The Menu cases are conformance/cases/menu/edge-placement.test.ts, menu-anchors.test.ts, no-anchor.test.ts, and menu.test.ts."
+  host: "Local Linux devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "At 280 × 280 CSS px with page scripts blocked, the initially open edge Menu stays in the viewport with every row reachable in both inline directions for Svelte, React, and web components, and its script-blocked and activated pictures match these committed Svelte references with zero changed decoded RGBA pixels in each project. Across the corner matrix (block-end inline-end, block-end inline-start, block-start inline-end, and mid-height inline-end at 280 × 280, 360 × 640, and 360 × 900), script-blocked and activated popup bounds agree within 1 CSS px. The ordinary script-blocked picture at 1000 × 800 still equals the activated one."
+files:
+  - path: ../../../conformance/cases/menu/baselines/chromium/edge-script-blocked-ltr.png
+    sha256: 2f53432d25286688fcaced6676e6cd1412223f94aa8c4ff7296d79a031e44a76
+    bytes: 8115
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/chromium/edge-script-blocked-rtl.png
+    sha256: 5af9775a565009ede1ead8806ba54a8ff33d9ed10feb4020ae7c6b9493ebc13c
+    bytes: 8118
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/chromium/edge-activated-ltr.png
+    sha256: 2f53432d25286688fcaced6676e6cd1412223f94aa8c4ff7296d79a031e44a76
+    bytes: 8115
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/chromium/edge-activated-rtl.png
+    sha256: 5af9775a565009ede1ead8806ba54a8ff33d9ed10feb4020ae7c6b9493ebc13c
+    bytes: 8118
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/firefox/edge-script-blocked-ltr.png
+    sha256: c01bb10e2e06d015ea87479bc42688b67fcb456da02396d61a107afd3315160d
+    bytes: 10107
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/firefox/edge-script-blocked-rtl.png
+    sha256: 1fe5da95ce43875141e82b61d9cdc9d479ef63af41e36d0522b8c91c6f7fc36b
+    bytes: 10282
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/firefox/edge-activated-ltr.png
+    sha256: c01bb10e2e06d015ea87479bc42688b67fcb456da02396d61a107afd3315160d
+    bytes: 10107
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/firefox/edge-activated-rtl.png
+    sha256: 1fe5da95ce43875141e82b61d9cdc9d479ef63af41e36d0522b8c91c6f7fc36b
+    bytes: 10282
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/webkit/edge-script-blocked-ltr.png
+    sha256: e6d8cbf1fb73fc58612faf8458e868925a1fc9b75c8ff7110aabf55d4bb5c34f
+    bytes: 9620
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/webkit/edge-script-blocked-rtl.png
+    sha256: cc0eef38b1076987dae84eb7aa22404399882be0eb86f8abcd04ee05eced5e03
+    bytes: 9711
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/webkit/edge-activated-ltr.png
+    sha256: 77f69d706863cc21d31b4e148e5d1152a33cda5486072acc3040b3f04f38e284
+    bytes: 9467
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/webkit/edge-activated-rtl.png
+    sha256: cc0eef38b1076987dae84eb7aa22404399882be0eb86f8abcd04ee05eced5e03
+    bytes: 9711
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-script-blocked-ltr.png
+    sha256: b1248d03edd28ba16da32394432a651d9c5dfe296c4bc01fb1c890fc5dbfe4bb
+    bytes: 8425
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-script-blocked-rtl.png
+    sha256: 1849c7a2173e2f75af280724df14f8700d8df9fd9d59e747ace42d5e14a7a8ee
+    bytes: 8482
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-activated-ltr.png
+    sha256: b1248d03edd28ba16da32394432a651d9c5dfe296c4bc01fb1c890fc5dbfe4bb
+    bytes: 8425
+    role: baseline
+  - path: ../../../conformance/cases/menu/baselines/oldest-chromium/edge-activated-rtl.png
+    sha256: 1849c7a2173e2f75af280724df14f8700d8df9fd9d59e747ace42d5e14a7a8ee
+    bytes: 8482
+    role: baseline
+  - path: summary.md
+    sha256: 7302272fdf604f59da82ef334499b2d904c53795353817d12627b6485662fa6b
+    bytes: 1722
+    role: measurement

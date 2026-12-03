@@ -53,7 +53,7 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces: [MEW-J001, "EPIC-J#follow-up:8608ecf782eb"]
   - id: MEW-K002
     title: Honor nearest-region reduced motion without CSS scope
@@ -171,7 +171,7 @@ decisions:
           - "Uses only anchor-capable features already relied on (anchor-size(), dvb units)."
         cons:
           - "An approximation of the Foundation Library's side rule inferred from measured placements, verified only at 360 × 360 with one popup height; other heights and zoom levels are unmeasured."
-          - "Not yet independently reviewed; it reached the branch after the wave lead's time-box and was set aside."
+          - "Not yet independently reviewed; it was measured locally but not committed, because the wave lead's time-box closed the repair first."
       - name: "position-try-order: most-block-size"
         pros:
           - "One property; fixed all 48 mid-band cases in all four engines."
@@ -180,7 +180,7 @@ decisions:
     recommendation: Threshold on the scrolling tries below
     closure: ruling
     ruler: owner
-    waiting_on: "An independent review of the threshold variant (its 173-line diff against c454c6a was measured in EPIC-K; it adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix)"
+    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a is in the EPIC-K pull request description, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix."
     interim:
       assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
       applied_by:

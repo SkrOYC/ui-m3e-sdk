@@ -52,3 +52,55 @@ tickets:
     certainty: open
     status: done
     replaces: [MEW-H007]
+closeout:
+  tickets_completed: [MEW-L001, MEW-L002]
+  tickets_deferred: []
+  points_completed: 4
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Added a branch-triggered GitHub Actions probe that runs the WebDriver checks in native desktop Safari on macOS and the NFC-05 Firefox floor on Linux against fixtures served on each runner."
+    - directory: tasks
+      type: added
+      text: "Measured native Safari 27.2 and Firefox 127.0 on GitHub-hosted runners in SPK-MEW-L002 and listed the NFC-05 browser cases still due."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "OD-06 stays open. SPK-MEW-L002 recommends driving the in-page checks on GitHub Actions runners for current desktop Safari (macos-26 with the bundled SafariDriver) and the NFC-05 desktop Firefox floor (the checksummed Mozilla archive build with geckodriver 0.37.1 on ubuntu-24.04), with the floor recomputed for each Release date. Align ADR-0008 and ADR-0009 and put the OD-06 ruling to the owner. MEW-L002 is done, but the epic lead closed no register entry."
+    - stage: tech-spec
+      item: "SPK-MEW-L002 leaves these NFC-05 cases without a measured route: the oldest Safari in the window (17.6, on no hosted image), mobile Safari, Chrome, Edge, and Firefox, desktop Edge, and current desktop Firefox on a hosted runner. Each needs a route or an owner-approved limitation before the supported-browser Release Gate."
+    - stage: prd
+      item: "NFC-05 Firefox floor: decide whether Firefox ESR releases count as the oldest version released within the 30 months before a Release. The 115 ESR line received updates inside the window (115.12.0esr on 2024-06-11 through 115.46.0esr on 2026-11-24). SPK-MEW-L002 used the first mainline release on or after the boundary, Firefox 127.0 for the 2026-12-03 probe."
+  follow_ups:
+    - "After EPIC-K merges and this branch is rebased, the rebase push re-runs browser-coverage-probe. Record that run's Firefox 127.0 Loading Indicator reduced-motion result, which MEW-K002 should turn into a pass, in the PR and in MEW-Q001's evidence. The 127.0 floor belongs to the 2026-12-03 probe date; a probe on or after 2026-12-12 takes Firefox 127.0.1."
+    - "Propose a local WebDriver driver for devenv.nix through Stage 3. The MEW-L001 local probe used chromedriver and Chromium 157.0.8103.78 built outside devenv from the locked nixpkgs revision with nix build --no-link github:cachix/devenv-nixpkgs/958ba64a6f8820ccb96a433a2e28bfd5f5e91fd7#chromedriver github:cachix/devenv-nixpkgs/958ba64a6f8820ccb96a433a2e28bfd5f5e91fd7#chromium."
+    - "Keep .github/workflows/browser-coverage-probe.yml on master until EPIC-Q replaces it. Its push filter names only feat/epic-l-actions-browser-probe, so it doesn't run on master."
+    - "Report a Safari failure that is a lost WebDriver session rather than a failed check as a runner result. Safari on macOS arm64 hosted runners can lose its session mid-run (actions/runner-images issue 14585); run 47082876252 did not."
+  obligation_resolutions:
+    - source: MEW-H007
+      outcome: delivered
+      evidence:
+        kind: spike
+        ref: SPK-MEW-L002
+        date: 2026-12-03
+        version: 37c2a53
+        note: "MEW-L002 replaced MEW-H007 under owner ruling M9. Run 47082876252 drove native desktop Safari 27.2 on macos-26 and the Firefox 127.0 floor on ubuntu-24.04 through WebDriver against runner-local fixtures. OD-06 remains open for Stage 3 and the owner."
+  code_decisions:
+    - summary: "The hosted browser probe provisions pnpm through pnpm/action-setup (packageManager pnpm 12.9.0), Node 24.22.2 through setup-node, and Bun 1.4.4 through oven-sh/setup-bun instead of devenv. The jobs need only the fixture build and a WebDriver client, and devenv on macOS would also provision Playwright browsers, a JDK, and Kotlin."
+      kind: pattern
+      paths: [".github/workflows/browser-coverage-probe.yml"]
+      commit: 3265fe2
+    - summary: "oven-sh/setup-bun v2.2.0 is a new pinned action (0c5077e51419868618aeaa5fe8019c62421857d6)."
+      kind: dependency
+      paths: [".github/workflows/browser-coverage-probe.yml"]
+      commit: 3265fe2
+    - summary: "The Firefox floor comes from the Mozilla archive tarball and geckodriver 0.37.1 from its GitHub release, each checked against a SHA-256 pinned in the workflow before extraction. Safari uses the image's bundled safaridriver after sudo safaridriver --enable."
+      kind: pattern
+      paths: [".github/workflows/browser-coverage-probe.yml", conformance/cloud/README.md]
+      commit: 3265fe2
+    - summary: "Each probe job writes ANSI-free probe, driver, and fixture logs under $RUNNER_TEMP/browser-probe, appends the probe log to the step summary, and uploads them as browser-coverage-probe-safari or browser-coverage-probe-firefox with if: always(). Hosted jobs use WebDriver port 4444 and the fixture's configured port 4173."
+      kind: convention
+      paths: [".github/workflows/browser-coverage-probe.yml"]
+      commit: 3265fe2
+  settled: []

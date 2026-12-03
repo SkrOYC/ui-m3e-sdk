@@ -232,6 +232,79 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: in_progress
+    status: done
     replaces:
       - "EPIC-B#follow-up:ac652673d8ee"
+
+decisions:
+  - id: OD-08
+    question: "Should the First Tier web Menu expose the Material 3 Expressive vibrant color configuration?"
+    blocks: ["The repair scope for MENU-02 and Menu promotion"]
+    options:
+      - name: Include vibrant Menu colors
+        pros: ["Covers the color configuration depicted in the current Menu reference."]
+        cons: ["Adds a public configuration and requires additional contrast and state coverage."]
+      - name: Cover standard Menu colors
+        pros: ["Keeps the public configuration surface focused on the standard web treatment."]
+        cons: ["Requires an explicit scope ruling for the documented vibrant treatment."]
+    recommendation: Include vibrant Menu colors
+    closure: ruling
+    ruler: Owner
+    interim:
+      assumption: "Treat vibrant colors as provisionally applicable to the web and keep the missing configuration visible for repair planning."
+      applied_by: [MEW-J001, MEW-J010, reference/reviews/menu.md, reference/reviews/first-tier-gap-summary.md]
+    status: proposed
+    asked:
+      date: 2026-12-03
+      in: EPIC-J
+  - id: OD-09
+    question: "Which user-controlled fixed-width rail expansion and collapse layouts apply to First Tier web Adaptive Navigation?"
+    blocks: ["The repair scope for NAV-03 and NAV-06 and Adaptive Navigation promotion"]
+    options:
+      - name: Include documented web rail controls
+        pros: ["Makes a user-controlled standard rail part of the review and leaves modal and hidden forms visible for applicability analysis."]
+        cons: ["Requires keyboard, focus, content reflow and motion coverage in addition to Width Range changes."]
+      - name: Cover Width Range changes only
+        pros: ["Keeps the public component focused on automatic form and reserves app-controlled composition for the host."]
+        cons: ["Requires an explicit scope ruling for desktop guidance that depicts a user-controlled rail."]
+    recommendation: Include documented web rail controls
+    closure: ruling
+    ruler: Owner
+    interim:
+      assumption: "Record user-controlled standard expansion and collapse as a web coverage gap and keep modal and hidden layouts pending the owner's scope ruling."
+      applied_by: [MEW-J002, MEW-J010, reference/reviews/adaptive-navigation.md, reference/reviews/first-tier-gap-summary.md]
+    status: proposed
+    asked:
+      date: 2026-12-03
+      in: EPIC-J
+
+closeout:
+  tickets_completed:
+    - MEW-J001
+    - MEW-J002
+    - MEW-J003
+    - MEW-J004
+    - MEW-J005
+    - MEW-J006
+    - MEW-J007
+    - MEW-J008
+    - MEW-J009
+    - MEW-J010
+  tickets_deferred: []
+  points_completed: 17
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Record the nine First Tier Material 3 Expressive family reviews and consolidate 54 scoped gaps for repair planning."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tasks
+      item: "Plan First Tier repairs and targeted verification using reference/reviews/first-tier-gap-summary.md, including the owner scope questions and proposed Switch Enter Deviation. The nine families remain in preview."
+    - stage: prd
+      item: "Resolve audit H-01 for CAP-050. The vision names Google Sans Flex, the theming guide describes platform sans-serif, and the summary records the available official and fixture typeface observations for all nine families."
+  follow_ups:
+    - "Carry MEW-F005 and EPIC-F#follow-up:20e8d8b8727f forward. Repair and verify initially open Menu placement at 280 × 280 CSS px before MEW-H004, including scripts blocked, both inline directions, and each Launch Framework. See MENU-06."
+    - "Carry EPIC-B#follow-up:ac652673d8ee forward. Verify logical corner sub-tokens for Expressive Menu edge cases and filled Text Field. Include the modal rail's directional free edge if that form enters scope. See MENU-04, TEXT-FIELD-02, NAV-03, and the summary's logical corner table."
+    - "Use the separate MEW-H003 browser evidence when planning LOADING-INDICATOR-03. Verify nearest-region reduced motion without CSS @scope and retain the real oldest Firefox requirement in MEW-H007."
+  settled: []

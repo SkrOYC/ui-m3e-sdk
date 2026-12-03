@@ -78,4 +78,6 @@ export const assertActionsReachable = async (
 };
 
 export const supportsAnchoring = async (page: Page) =>
-  await page.evaluate(() => CSS.supports("inset-block-start", "anchor(end)"));
+  await page.evaluate(() =>
+    CSS.supports("inset-block-start", "anchor(self-end)")
+  );

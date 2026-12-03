@@ -28,14 +28,18 @@ import {
 
 const test = base.extend({
   launchOptions: [
-    async ({ launchOptions }, use) => {
-      await use({
-        ...launchOptions,
-        args: [
-          ...(launchOptions.args ?? []),
-          "--disable-blink-features=CSSAnchorPositioning",
-        ],
-      });
+    async ({ launchOptions }, use, workerInfo) => {
+      await use(
+        workerInfo.project.name === "oldest-chromium"
+          ? {
+              ...launchOptions,
+              args: [
+                ...(launchOptions.args ?? []),
+                "--disable-blink-features=CSSAnchorPositioning",
+              ],
+            }
+          : launchOptions
+      );
     },
     { scope: "worker" },
   ],
@@ -47,7 +51,6 @@ test.use({
   javaScriptEnabled: false,
 });
 
-// Skipped before the browser fixture so non-Chromium engines never receive the Chromium-only launch flag.
 test.beforeEach(({ browserName: _browserName }, testInfo) => {
   test.skip(
     testInfo.project.name !== "oldest-chromium",

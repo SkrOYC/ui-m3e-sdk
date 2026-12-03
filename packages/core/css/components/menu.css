@@ -100,7 +100,7 @@
     var(--md-sys-motion-easing-standard);
 }
 
-@supports (inset-block-start: anchor(end)) {
+@supports (inset-block-start: anchor(self-end)) {
   [data-ui-m3e="menu"] {
     anchor-scope: --ui-m3e-menu-trigger;
   }
@@ -109,18 +109,16 @@
     anchor-name: --ui-m3e-menu-trigger;
   }
 
-  /* Chromium needs an important reset of the pre-activation try list at top-layer promotion. */
-  [data-ui-m3e="menu-content"]:where([data-side], [popover]) {
+  /*
+   * Chromium 156 can crash the renderer when a popover that had a try fallback
+   * applied before activation receives the Foundation Library's inline
+   * flip-y, so this overrides that list.
+   */
+  [data-ui-m3e="menu-content"]:where([popover]) {
     position-try: none !important;
   }
 
   [data-ui-m3e="menu-content"]:where([data-open]:not([data-side], [popover])) {
-    --ui-m3e-menu-shifted-inline-end: clamp(
-      var(--ui-m3e-menu-viewport-margin),
-      anchor(end),
-      100dvi - var(--ui-m3e-menu-viewport-margin) -
-        var(--ui-m3e-menu-max-inline-size)
-    );
     --ui-m3e-menu-readable-block-size: calc(
       var(--md-sys-touch-target-minimum) + 2 *
         var(
@@ -131,34 +129,32 @@
 
     position: fixed;
     position-anchor: --ui-m3e-menu-trigger;
-    inset-block: anchor(end) var(--ui-m3e-menu-viewport-margin);
-    inset-inline: max(var(--ui-m3e-menu-viewport-margin), anchor(start))
-      var(--ui-m3e-menu-viewport-margin);
+    inset-block: anchor(self-end) var(--ui-m3e-menu-viewport-margin);
+    inset-inline: max(var(--ui-m3e-menu-viewport-margin), anchor(self-start))
+      auto;
+    margin-inline-end: var(--ui-m3e-menu-viewport-margin);
     block-size: max-content;
-    align-self: unsafe start;
-    justify-self: unsafe start;
+    align-self: unsafe self-start;
     position-try:
       flip-block, --ui-m3e-menu-above, --ui-m3e-menu-scroll-below,
       --ui-m3e-menu-shift-below, --ui-m3e-menu-scroll-above;
   }
 
   @position-try --ui-m3e-menu-above {
-    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(start);
-    inset-inline: var(--ui-m3e-menu-viewport-margin)
-      var(--ui-m3e-menu-shifted-inline-end);
+    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(self-start);
+    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    margin-inline-end: 0;
     margin-block: 0 var(--ui-m3e-menu-foundation-gap);
-    align-self: unsafe end;
-    justify-self: unsafe end;
+    align-self: unsafe self-end;
   }
 
   @position-try --ui-m3e-menu-scroll-above {
-    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(start);
-    inset-inline: var(--ui-m3e-menu-viewport-margin)
-      var(--ui-m3e-menu-shifted-inline-end);
+    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(self-start);
+    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    margin-inline-end: 0;
     margin-block: 0 var(--ui-m3e-menu-foundation-gap);
     block-size: auto;
     align-self: stretch;
-    justify-self: unsafe end;
   }
 
   @position-try --ui-m3e-menu-scroll-below {
@@ -168,13 +164,12 @@
   }
 
   @position-try --ui-m3e-menu-shift-below {
-    inset-inline: var(--ui-m3e-menu-viewport-margin)
-      var(--ui-m3e-menu-shifted-inline-end);
+    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    margin-inline-end: 0;
     block-size: auto;
     min-block-size: var(--ui-m3e-menu-readable-block-size);
     max-block-size: max-content;
     align-self: stretch;
-    justify-self: unsafe end;
   }
 }
 

@@ -84,3 +84,74 @@ tickets:
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
+decisions:
+  - id: OD-10
+    question: "In supported browsers without CSS anchor positioning (Firefox 127 to 146 and Safari 17.6 to 18.x inside the NFC-05 window), how should an initially open Menu be placed before activation with scripts blocked?"
+    blocks: [MEW-K001, MEW-Q001]
+    options:
+      - name: Generated compact fallback
+        pros:
+          - "Meets the 280 × 280 acceptance in engines without anchor positioning (verified in Chromium 125 with anchor positioning disabled at launch)."
+          - "Applies only where anchor positioning is unsupported, so current browsers keep invoker-relative placement."
+          - "Its width boundary comes from the settings module's compact width range."
+        cons:
+          - "Ignores the invoker's position: below 600 CSS px wide and at most 320 CSS px tall it pins the popup to the block-end and inline-end corner, so an ordinary compact Menu can jump at activation in those engines."
+          - "The 320 CSS px height cap has no pinned source."
+          - "An edge Menu on a taller compact viewport, for example 360 × 640, still overflows before activation in those engines."
+      - name: Invoker-relative placement only
+        pros:
+          - "No jump in any ordinary case and no invented breakpoint."
+        cons:
+          - "The script-blocked edge Menu overflows the viewport before activation in those engines, so the acceptance isn't met there."
+      - name: Viewport-relative placement for every compact width
+        pros:
+          - "Keeps more edge cases reachable in those engines, including 360 × 640."
+        cons:
+          - "Moves every initially open compact Menu away from its invoker before activation in those engines, so ordinary Menus jump on phones."
+    recommendation: Generated compact fallback
+    closure: ruling
+    ruler: owner
+    waiting_on: "MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x"
+    interim:
+      assumption: "Engines without anchor positioning use the generated compact fallback (width below the compact range and height at most 320 CSS px); everything else keeps the invoker-relative rule."
+      applied_by:
+        - packages/core/src/descriptions/menu/generate-css.ts
+        - packages/core/css/components/menu.generated.css
+        - conformance/cases/menu/no-anchor.test.ts
+        - reference/reviews/menu.md
+    status: proposed
+    asked: { date: "2026-12-03", in: EPIC-K }
+    proposed_by: "EPIC-K 2b12318"
+  - id: OD-11
+    question: "Should activated Menus in anchor-capable browsers give up the Foundation Library's inline CSS flip fallback (position-try-fallbacks: flip-y, used when no transition runs, for example under reduced motion) to avoid a Chromium 156 renderer crash after a pre-activation try fallback?"
+    blocks: [MEW-K001]
+    options:
+      - name: Keep the reset on popover content
+        pros:
+          - "0 crashes in 18 Playwright runs and 12 probe runs in Chromium 156; without the reset, 18 of 18 runs crashed."
+          - "Keeps the script-blocked edge repair and pixel parity in the ordinary case."
+        cons:
+          - "Under reduced motion, an activated Menu doesn't re-flip on scroll or resize until it is reopened; its initial side still comes from the Foundation Library."
+          - "position-try: none !important on [popover] also blocks a consumer override of position-try on activated Menus."
+      - name: Drop the pre-activation try fallbacks
+        pros:
+          - "No reset, so the Foundation Library's flip-y stays."
+        cons:
+          - "The script-blocked edge Menu loses its reachable placement in anchor-capable browsers, so MEW-K001's acceptance isn't met."
+      - name: Wait for a Chromium fix
+        pros:
+          - "Removes the trade-off once the browser is fixed."
+        cons:
+          - "No public fix or minimal reproduction yet (the outside repro crashed about 1 in 20); the first option applies meanwhile."
+    recommendation: Keep the reset on popover content
+    closure: ruling
+    ruler: owner
+    waiting_on: "A Chromium bug report with a minimal reproduction, and the owner's judgment of the reduced-motion flip loss"
+    interim:
+      assumption: "position-try: none !important applies to [data-ui-m3e=\"menu-content\"]:where([popover]) inside the anchor @supports block; the crash matrix is recorded in reference/reviews/menu.md."
+      applied_by:
+        - packages/core/css/components/menu.css
+        - reference/reviews/menu.md
+    status: proposed
+    asked: { date: "2026-12-03", in: EPIC-K }
+    proposed_by: "EPIC-K 2b12318"

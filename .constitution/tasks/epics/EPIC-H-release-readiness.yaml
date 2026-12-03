@@ -3,6 +3,7 @@ name: "Release pipeline, cloud browsers, and First Tier readiness"
 kind: product
 priority: 6
 capabilities:
+  - CAP-017
   - CAP-051
   - CAP-052
   - CAP-053
@@ -12,11 +13,12 @@ capabilities:
   - CAP-059
   - CAP-074
 depends_on: [G]
-estimated_diff_lines: 2600
+estimated_diff_lines: 3200
 scope:
   paths:
     - .changeset
     - tools/release
+    - tools/review-motion
     - conformance/cloud
     - .github/workflows/pages.yml
     - .github/workflows/release.yml
@@ -42,13 +44,13 @@ tickets:
         - .github/workflows/ci.yml
     verification:
       command: pnpm release:check
-      expected: "`pnpm release:check` exits 0 on a compliant state and rejects each seeded violation: a major version, a minor without adaptation note, an unverified pin, and a released description with failing gates."
+      expected: "`pnpm release:check` exits 0 on a compliant state and rejects a major version, a minor without adaptation note, an unverified pin, and a released description with a failed gate or missing full coverage evidence."
     stop_conditions:
       - "Changesets cannot express lockstep versioning compatible with the pnpm catalog: hold the versioning setup, record the conflict, and escalate to a Stage 3 patch of ADR-0009; do not hand-edit published versions."
-    description: "Configure lockstep Changesets compatible with the pnpm catalog and implement `pnpm release:check`, which rejects a major version before the Foundation Library reaches 1.0, a minor version without adaptation note (CAP-058), unverified Foundation Library and Material Reference pins (CAP-053), and any description marked `released` whose gates do not pass (CAP-052, CAP-074), adding the `pnpm release:check` step to `.github/workflows/ci.yml`."
+    description: "Configure lockstep Changesets compatible with the pnpm catalog and implement `pnpm release:check`. Reject a major version before the Foundation Library reaches 1.0, a minor version without an adaptation note (CAP-058), unverified Foundation Library and Material Reference pins (CAP-053), and any description marked `released` without passing Release Gates and an approved record of full applicable coverage (NFC-01, CAP-052). Add the step to `.github/workflows/ci.yml`."
     acceptance:
       mode: contract_test
-      evidence: "Each of the four seeded violations is rejected with a message naming the rule; a compliant tree passes; the lockstep configuration keeps all package versions equal through a dry-run version bump."
+      evidence: "Each seeded violation is rejected with a message naming the rule. Exercise a released description with incomplete or missing coverage evidence and a preview description with open coverage gaps. The compliant preview and released cases pass. The lockstep configuration keeps all package versions equal through a dry-run version bump."
     flows: [judge-and-upgrade]
     certainty: assumed
     status: planned
@@ -101,19 +103,58 @@ tickets:
     title: "First Tier readiness package"
     type: Chore
     effort: 2
-    depends_on: [MEW-H002]
+    depends_on: [MEW-H002, MEW-H006]
     scope:
       in:
         - reference/readiness
     verification:
       command: pnpm release:check
-      expected: "`pnpm release:check` exits 0 with the readiness package present and complete: Status Table, Deviation list, size table, adapter line-count summary, and the human review checklist."
+      expected: "`pnpm release:check` exits 0 with the readiness package present and complete. It includes the Status Table, Deviation list, size table, adapter line counts, and links to each family review and its promotion disposition."
     stop_conditions:
       - "Any First Tier family has failing automated gates when this package is assembled: hold the readiness package, list the failures, and escalate to the owner; do not present a `preview` family as ready for promotion."
-    description: "Produce the First Tier human-review and B9 readiness package under `reference/readiness` with the Status Table (`preview`), the Deviations and upstream workarounds list (CAP-055, CAP-059), the per-entry `pnpm size` table, the adapter line-count summary (Risk 5), and the appearance, motion, keyboard, and screen-reader review checklist (NFC-01). The owner uses the package to review the First Tier, set the B9 performance targets, and authorize promotion to `released`. The readiness package can be completed independently of the cloud-browser runner (MEW-H003), which is required before promotion to `released`."
+    description: "Produce the First Tier human-review and B9 readiness package under `reference/readiness`. Include the Status Table at `preview`, the Deviations and upstream workarounds list (CAP-055, CAP-059), the per-entry `pnpm size` table, adapter line counts (Risk 5), and the NFC-01 family reviews and checklist for appearance, motion, keyboard use, and screen reader use. Carry forward the unresolved MEW-F005 Menu viewport-edge observation. Send confirmed gaps and unresolved verification to Stage 4 for repair or verification before the affected family can be promoted. The owner uses the package to review the First Tier, set the B9 targets, and authorize promotion after the coverage and cloud-browser gates pass."
     acceptance:
       mode: gherkin
-      evidence: "Given every First Tier family's automated gates pass, when the readiness package is generated, then it contains the Status Table at `preview`, the complete Deviation and workaround list, the per-entry size table, the adapter line counts, and the NFC-01 human review checklist, and the owner can rule on promotion from this package alone."
+      evidence: "Given every First Tier family's automated gates pass and its family review is available, when the readiness package is assembled, the owner can see the status, Deviations and workarounds, size and line counts, human checklist, reference and evidence for each family, open coverage and verification gaps, and cloud-browser result or pending state. A family with an unresolved gap is marked as blocked for promotion."
     flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-H005
+    title: "Motion contact sheet helper"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - tools/review-motion
+        - package.json
+    verification:
+      command: pnpm review:motion
+      expected: "Given the official Loading Indicator video or a local clip of known motion in devenv, the command produces one timestamped image canvas per clip at 4 fps by default and at a higher requested sampling rate."
+    description: "Build a small repository-owned helper for one family at a time. Discover official video sources from rendered Material pages and support a direct media URL or local SDK recording. Use the existing Playwright browser and canvas to sample decoded frames into a timestamped contact sheet. Use a task-owned cache for intermediate files and keep review tooling out of shipped packages."
+    acceptance:
+      mode: runbook_probe
+      evidence: "Discover the official Loading Indicator clip, produce its contact sheet from the first frame through the last requested sample, and inspect the rendered shapes at 0.25-second intervals. Confirm that the sheet uses the presented video frames and preserves aspect ratio. Repeat at a higher rate with a local SDK recording. Inspect the outputs and clean up the task cache. The helper runs with this repository's pinned browser tooling and no sibling checkout."
+      constraints: [NFC-01]
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-H006
+    title: "First Tier Expressive family reviews"
+    type: Chore
+    effort: 8
+    depends_on: [MEW-H005]
+    scope:
+      in:
+        - reference/readiness
+    verification:
+      command: pnpm conformance
+      expected: "The relevant fixture checks provide Parity evidence for the reviewed behavior. Each First Tier family has its own dated official visual comparison and gap record."
+    description: "Review Button, Icon Button, Text Field, Switch, Card, Menu, Dialog, Adaptive Navigation, and Loading Indicator independently, with one agent exploring one family at a time. Read the official visual reference before inspecting the shared source and live fixtures. Record applicable variants, sizes, content positions, configurations, states, motion, and adaptive forms, then compare static visuals and timestamped normal-motion and reduced-motion samples as applicable. Record gaps that require an implementation or verification follow-up."
+    acceptance:
+      mode: runbook_probe
+      evidence: "For every named First Tier family, the record names the dated official visual target, relevant pinned inputs, covered and missing cases, examined static and motion evidence at the required sampling rate, and applicable Deviations. The reviewer compares actual renders and records full applicable coverage as verified only where the evidence supports it. Review the remaining Menu type and item treatments and Adaptive Navigation rail inputs explicitly."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
     status: planned

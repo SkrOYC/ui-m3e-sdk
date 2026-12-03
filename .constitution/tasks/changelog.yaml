@@ -1,4 +1,15 @@
 entries:
+  - version: v0.1.0
+    date: 2026-12-02
+    added:
+      - Plan a repository-owned motion contact sheet helper and individual First Tier visual reviews.
+    changed:
+      - Require full applicable Expressive coverage evidence for promotion and include outstanding review findings in First Tier readiness.
+    by: stage
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
+      tech-spec: v0.0.13
   - version: v0.0.6
     date: 2026-12-02
     changed:

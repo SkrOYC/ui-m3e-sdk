@@ -41,7 +41,7 @@ A dependency-respecting listing, not a chain: `needs` names a ticket's own `depe
 
 - **EPIC-I:** MEW-I001
 - **EPIC-J:** MEW-J001, MEW-J002 (needs MEW-J001), MEW-J003 (needs MEW-J002), MEW-J004 (needs MEW-J003), MEW-J005 (needs MEW-J004), MEW-J006 (needs MEW-J005), MEW-J007 (needs MEW-J006), MEW-J008 (needs MEW-J007), MEW-J009 (needs MEW-J008), MEW-J010 (needs MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009)
-- **EPIC-H:** MEW-H001, MEW-H002 (needs MEW-H001), MEW-H003 (needs MEW-H001), MEW-H004 (deferred; needs MEW-H002), MEW-H007
+- **EPIC-H:** MEW-H001, MEW-H002 (needs MEW-H001), MEW-H007, MEW-H003 (needs MEW-H001), MEW-H004 (deferred; needs MEW-H002)
 
 ## Outstanding obligations
 

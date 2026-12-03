@@ -205,7 +205,8 @@ export const captureContactSheet = async (
           context.fillText(
             `${requested.toFixed(3)} s | frame ${presented.toFixed(3)} s`,
             x,
-            y + thumbnailHeight + 16
+            y + thumbnailHeight + 16,
+            cellWidth - gap
           );
           frames.push({ requested, presented });
         }

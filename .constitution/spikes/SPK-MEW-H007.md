@@ -42,7 +42,7 @@
 ## Downstream impact
 
 - **ADRs to write or update:** `tech-spec/adrs/ADR-0008-conformance-and-browsers.md`, through Stage 3.
-- **Tickets unblocked:** MEW-H003.
+- **Tickets unblocked:** the live run of MEW-H003. Its scaffold doesn't wait for this spike.
 - **Work still held:** MEW-H003's live run until this spike reports.
 - **Register entry closed:** OD-06, once the spike reports.
 - **Tickets to add or split:** none known.

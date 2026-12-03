@@ -88,7 +88,7 @@ tickets:
     title: "Cloud-browser conformance runner"
     type: Feature
     effort: 5
-    depends_on: [MEW-H001, MEW-H007]
+    depends_on: [MEW-H001]
     scope:
       in:
         - conformance/cloud
@@ -99,7 +99,7 @@ tickets:
     stop_conditions:
       - "Build and locally verify the WebDriver runner scaffold. Hold live cloud-vendor verification, account creation, and purchases until SPK-MEW-H007 confirms open-source tier access (BrowserStack Automate lead candidate, LambdaTest/TestMu AI fallback)."
       - "A vendor cannot carry the oldest Firefox NFC-05 requires: record the available floor and escalate to the owner with the gap; do not silently test a newer floor."
-    description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06. The conformance harness is bound to Playwright, so the runner drives the same page functions through its own WebDriver harness. The Firefox run checks Loading Indicator region motion overrides where CSS `@scope` is unavailable."
+    description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06. The scaffold and its local verification do not wait for MEW-H007; only vendor selection, credentials, and the live run do. The conformance harness is bound to Playwright, so the runner drives the same page functions through its own WebDriver harness. The Firefox run checks Loading Indicator region motion overrides where CSS `@scope` is unavailable."
     acceptance:
       mode: contract_test
       evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-H007. The check list includes the Loading Indicator region motion override case for a browser without CSS `@scope`. The scaffold alone does not deliver that obligation: until the live Firefox run reports, the closeout carries it forward as a follow-up."
@@ -141,8 +141,8 @@ tickets:
       command: pnpm conformance
       expected: "One in-page check that passes locally under `pnpm conformance` also passes through a standard WebDriver session in real desktop macOS Safari and in the oldest Firefox NFC-05 requires, on the chosen service."
     stop_conditions:
-      - "No cloud browser account exists: hold the spike and the live run of MEW-H003, and escalate to the owner to apply to the BrowserStack open-source program with the public repository URL and make the credentials available to the local devenv session through an untracked environment file. Repository secrets reach only workflow runs and are needed later, if the cloud runner runs in GitHub Actions. Make no purchase and create no account for the owner."
-      - "The cloud browser cannot reach the locally served fixture pages without a tunnel client or a public host that devenv does not provide: record the route the service documents, add no tool or dependency, and route the choice to Stage 3 and the owner."
+      - "No cloud browser account exists: hold the spike and the live run of MEW-H003, and escalate to the owner to apply to the BrowserStack open-source program with the public repository URL and export the credentials as environment variables in the shell that runs the spike. Write them to no file in the repository, and do not enable the devenv dotenv integration, which copies the file into the Nix store. Repository secrets reach only workflow runs and are needed later, if the cloud runner runs in GitHub Actions. Make no purchase and create no account for the owner."
+      - "The cloud browser cannot reach the locally served fixture pages without a tunnel client or a public host that devenv does not provide: record the browser versions already listed and the route the service documents, hold the in-page check and the live run of MEW-H003, add no tool or dependency, and route the choice to Stage 3 and the owner."
       - "The lead candidate cannot carry the oldest Firefox NFC-05 requires: measure the fallback service, record both floors, and leave the choice to the owner."
     description: "Close OD-06 by measurement. With the owner-provided credentials, list the desktop Safari and Firefox versions the service offers, establish how its browsers reach the locally served fixture pages, drive one in-page check from `packages/testing` through a standard WebDriver session in each required browser, and record the result in SPK-MEW-H007 against the options of OD-06. The spike code is discarded."
     acceptance:

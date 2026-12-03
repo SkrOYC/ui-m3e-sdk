@@ -7,6 +7,7 @@
   "scripts": {
     "build": "pnpm -r build && node tools/docs/generate.ts",
     "conformance": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/conformance conformance",
+    "conformance:cloud": "bun run --no-env-file conformance/cloud/run.ts",
     "conformance:oldest": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/conformance conformance:oldest",
     "format:check": "oxfmt --check",
     "intake": "node tools/intake/intake.ts generate",

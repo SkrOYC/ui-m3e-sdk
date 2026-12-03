@@ -1,0 +1,259 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import process from "node:process";
+
+import { frameworks } from "../fixtures/shared.js";
+import type { Framework } from "../fixtures/shared.js";
+import { checkButton, checkLoadingIndicator } from "./checks.js";
+import { isObject, webdriver } from "./webdriver.js";
+import type { Session } from "./webdriver.js";
+
+type Target = "local" | "safari" | "firefox";
+
+const rootUrl = (name: string, fallback?: string): URL => {
+  const raw = process.env[name] ?? fallback;
+  if (raw === undefined || !URL.canParse(raw)) {
+    throw new Error(`Set ${name} to an HTTP(S) URL.`);
+  }
+  const url = new URL(raw);
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.username !== "" ||
+    url.password !== "" ||
+    url.search !== "" ||
+    url.hash !== ""
+  ) {
+    throw new Error(
+      `${name} must be an HTTP(S) base URL without credentials, query, or fragment.`
+    );
+  }
+  if (!url.pathname.endsWith("/")) {
+    url.pathname += "/";
+  }
+  return url;
+};
+
+const capabilitiesFrom = (target: Target): Record<string, unknown> => {
+  const name = `WEBDRIVER_${target.toUpperCase()}_CAPABILITIES`;
+  const raw = process.env[name];
+  if (raw === undefined) {
+    return {};
+  }
+  let capabilities: unknown;
+  try {
+    capabilities = JSON.parse(raw);
+  } catch {
+    throw new Error(`${name} must be a JSON object.`);
+  }
+  if (!isObject(capabilities)) {
+    throw new Error(`${name} must be a JSON object.`);
+  }
+  return capabilities;
+};
+
+const firefoxVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
+const macPlatform = /^mac(?:os| os x)?(?:\s|$)/iu;
+
+const requestedCapabilities = (target: Target): Record<string, unknown> => {
+  const options = capabilitiesFrom(target);
+  if (target === "local") {
+    return { browserName: "chrome", ...options };
+  }
+  if (target === "safari") {
+    return { ...options, browserName: "safari", platformName: "mac" };
+  }
+  const version = process.env.WEBDRIVER_FIREFOX_VERSION;
+  if (version === undefined || !firefoxVersion.test(version)) {
+    throw new Error(
+      "Set WEBDRIVER_FIREFOX_VERSION to the exact NFC-05 Firefox version measured in H007."
+    );
+  }
+  return { ...options, browserName: "firefox", browserVersion: version };
+};
+
+const sessionLabel = (
+  target: Target,
+  requested: Record<string, unknown>,
+  returned: unknown
+): string => {
+  if (
+    !isObject(returned) ||
+    typeof returned.browserName !== "string" ||
+    typeof returned.browserVersion !== "string" ||
+    typeof returned.platformName !== "string"
+  ) {
+    throw new Error(
+      "WebDriver did not return the browser name, browser version, and platform."
+    );
+  }
+  const { browserName, browserVersion, platformName } = returned;
+  const actual = `${browserName} ${browserVersion} on ${platformName}`;
+  if (browserName.toLowerCase() !== requested.browserName) {
+    throw new Error(
+      `Expected browser ${String(requested.browserName)}. WebDriver selected ${actual}.`
+    );
+  }
+  if (target === "safari" && !macPlatform.test(platformName)) {
+    throw new Error(
+      `Expected desktop macOS Safari. WebDriver selected ${actual}.`
+    );
+  }
+  if (target === "firefox" && browserVersion !== requested.browserVersion) {
+    throw new Error(
+      `Expected Firefox ${String(requested.browserVersion)}. WebDriver selected ${actual}.`
+    );
+  }
+  return actual;
+};
+
+const strings = (value: unknown): value is readonly string[] =>
+  Array.isArray(value) &&
+  value.every((item: unknown) => typeof item === "string");
+
+const gatePair = (value: unknown): value is readonly [unknown, unknown] =>
+  Array.isArray(value) && value.length === 2;
+
+const gateFailures = (name: string, gate: unknown): readonly string[] => {
+  if (
+    !isObject(gate) ||
+    gate.name !== name ||
+    typeof gate.pass !== "boolean" ||
+    !strings(gate.failures)
+  ) {
+    throw new Error(`The fixture returned an invalid ${name} result.`);
+  }
+  if (gate.pass && gate.failures.length === 0) {
+    return [];
+  }
+  return gate.failures.length > 0
+    ? gate.failures
+    : [`The ${name} check failed.`];
+};
+
+const logCheck = (name: string, failures: readonly string[]): void => {
+  if (failures.length === 0) {
+    console.info(`PASS ${name}`);
+    return;
+  }
+  console.error(`FAIL ${name}\n  ${failures.join("\n  ")}`);
+  process.exitCode = 1;
+};
+
+const runFramework = async (
+  session: Session,
+  fixture: URL,
+  framework: Framework,
+  requireNoScope: boolean
+): Promise<void> => {
+  await session.navigate(new URL(`fixtures/${framework}`, fixture));
+  const button = await session.evaluate(
+    checkButton,
+    framework,
+    `[data-fixture="${framework}"][data-ready]`
+  );
+  if (!gatePair(button)) {
+    throw new Error("The button fixture returned an invalid result.");
+  }
+  const [accessibility, touchTarget] = button;
+  logCheck(`${framework} button accessibility and touch target`, [
+    ...gateFailures("accessibility", accessibility),
+    ...gateFailures("touch-target", touchTarget),
+  ]);
+
+  await session.navigate(
+    new URL(`cases/loading-indicator/${framework}?motion=full`, fixture)
+  );
+  const loading = await session.evaluate(
+    checkLoadingIndicator,
+    requireNoScope,
+    "[data-loading-fixture][data-ready]"
+  );
+  if (
+    !isObject(loading) ||
+    typeof loading.scopeSupported !== "boolean" ||
+    !strings(loading.failures)
+  ) {
+    throw new Error(
+      "The Loading Indicator fixture returned an invalid result."
+    );
+  }
+  logCheck(
+    `${framework} Loading Indicator server equivalence and region motion (CSS @scope ${loading.scopeSupported ? "supported" : "unavailable"})`,
+    [...gateFailures("server-equivalence", loading.gate), ...loading.failures]
+  );
+};
+
+const run = async (): Promise<void> => {
+  const [target, extra] = process.argv.slice(2);
+  if (
+    extra !== undefined ||
+    (target !== undefined &&
+      target !== "safari" &&
+      target !== "firefox" &&
+      target !== "local")
+  ) {
+    throw new Error("Usage: pnpm conformance:cloud [local|safari|firefox]");
+  }
+  const targets: readonly Target[] =
+    target === undefined ? ["safari", "firefox"] : [target];
+  const sessions = targets.map((browser) => ({
+    browser,
+    capabilities: requestedCapabilities(browser),
+  }));
+  const endpoint = rootUrl("WEBDRIVER_URL");
+  const fixture = rootUrl(
+    "WEBDRIVER_FIXTURE_URL",
+    target === "local" ? "http://127.0.0.1:4173/" : undefined
+  );
+  const driver = webdriver(endpoint, process.env.WEBDRIVER_AUTHORIZATION);
+
+  for (const { browser, capabilities } of sessions) {
+    try {
+      // A remote endpoint may have only one available browser slot.
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await driver.withSession(capabilities, async (session) => {
+        console.info(
+          `WebDriver ${browser}: ${sessionLabel(browser, capabilities, session.capabilities)}`
+        );
+        for (const framework of frameworks) {
+          // One session has one active fixture document at a time.
+          // oxlint-disable-next-line eslint/no-await-in-loop
+          await runFramework(
+            session,
+            fixture,
+            framework,
+            browser === "firefox"
+          );
+        }
+      });
+    } catch (error: unknown) {
+      console.error(
+        `FAIL ${browser}: ${error instanceof Error ? error.message : "WebDriver session failed."}`
+      );
+      process.exitCode = 1;
+    }
+  }
+};
+
+try {
+  await run();
+} catch (error: unknown) {
+  console.error(
+    error instanceof Error ? error.message : "WebDriver conformance failed."
+  );
+  process.exitCode = 1;
+}

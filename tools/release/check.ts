@@ -19,6 +19,14 @@ const passingRunUrl =
 const reviewFile = /^reference\/reviews\/(?:[\w-]+\/)*[\w-]+\.(?:md|json)$/u;
 const isoDate = /^\d{4}-\d{2}-\d{2}$/u;
 const versionHeading = /^## /mu;
+const foundationPackages = ["core", "react", "svelte", "web"] as const;
+const foundationInstalls = [
+  { directory: "packages/core", packages: ["core"] },
+  { directory: "packages/react", packages: ["core", "react"] },
+  { directory: "packages/svelte", packages: ["core", "svelte"] },
+  { directory: "packages/web", packages: ["core", "web"] },
+  { directory: "conformance", packages: foundationPackages },
+] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -54,6 +62,27 @@ interface VerifiedPins {
   materialDate: string;
 }
 
+const checkFoundationInstalls = async (version: string): Promise<void> => {
+  await Promise.all(
+    foundationInstalls.flatMap(({ directory, packages }) =>
+      packages.map(async (name) => {
+        const foundation = await readJson(
+          path.join(
+            root,
+            directory,
+            `node_modules/@ui-sdk/${name}/package.json`
+          )
+        );
+        if (!isRecord(foundation) || foundation.version !== version) {
+          throw new Error(
+            `CAP-053: installed @ui-sdk/${name} in ${directory} must match verified-pins.json.`
+          );
+        }
+      })
+    )
+  );
+};
+
 const checkPins = async (): Promise<VerifiedPins> => {
   const pins = await readJson(
     path.join(import.meta.dirname, "verified-pins.json")
@@ -61,23 +90,27 @@ const checkPins = async (): Promise<VerifiedPins> => {
   const catalog: unknown = JSON.parse(
     pnpm("config", "get", "catalog", "--json")
   );
-  const foundation = await readJson(
-    path.join(root, "packages/core/node_modules/@ui-sdk/core/package.json")
-  );
   if (
     !isRecord(pins) ||
     !isRecord(pins.foundation) ||
     typeof pins.foundation.version !== "string" ||
     !semver.test(pins.foundation.version) ||
-    !isRecord(catalog) ||
-    catalog["@ui-sdk/core"] !== pins.foundation.version ||
-    !isRecord(foundation) ||
-    foundation.version !== pins.foundation.version
+    !isRecord(catalog)
+  ) {
+    throw new Error("CAP-053: invalid Foundation Library pin or catalog.");
+  }
+  const foundationVersion = pins.foundation.version;
+  if (
+    foundationPackages.some(
+      (name) => catalog[`@ui-sdk/${name}`] !== foundationVersion
+    )
   ) {
     throw new Error(
-      "CAP-053: unverified Foundation Library pin. The catalog and installed @ui-sdk/core must match verified-pins.json."
+      "CAP-053: unverified Foundation Library pin. All Foundation catalog entries must match verified-pins.json."
     );
   }
+
+  await checkFoundationInstalls(foundationVersion);
 
   const manifest = await readJson(
     path.join(root, "reference/values/generated/sources.json")

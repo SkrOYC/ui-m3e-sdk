@@ -2,6 +2,8 @@
 
 `pnpm release:check` checks workspace versions, pending Changesets, the verified Foundation Library and Material Reference pair, and release evidence for each description marked `released`. CI runs it after the automated gates. Preview descriptions can have open coverage gaps.
 
+The Foundation check requires the core and three adapter entries in the default catalog, and their installed copies in the packages and conformance workspace, to match the verified version. Published peer ranges remain compatible ranges.
+
 For a promotion, place `promotions/<description-name>.json` here and include the following fields.
 
 | Field | Required evidence |

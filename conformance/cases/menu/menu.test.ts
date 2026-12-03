@@ -25,6 +25,29 @@ const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
 const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
 
 for (const framework of frameworks) {
+  test(`${framework} Menu insets rounded item surfaces without shrinking their touch height`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/menu/${framework}?open=true`);
+    await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+    const popup = popupAt(page);
+    const selected = popup.getByRole("menuitemcheckbox", {
+      name: "Show preview",
+    });
+    const popupBounds = await popup.boundingBox();
+    const itemBounds = await selected.boundingBox();
+    if (popupBounds === null || itemBounds === null) {
+      throw new Error("Expected Menu and selected item bounds.");
+    }
+    expect(itemBounds.x).toBeGreaterThan(popupBounds.x);
+    expect(itemBounds.x + itemBounds.width).toBeLessThan(
+      popupBounds.x + popupBounds.width
+    );
+    expect(itemBounds.height).toBeGreaterThanOrEqual(48);
+    await expect(selected).toHaveCSS("border-radius", "12px");
+    await expect(popup).toHaveCSS("border-radius", "16px");
+  });
+
   for (const display of ["block", "flex"] as const) {
     test(`${framework} initially open Menu preserves ${display} layout on activation`, async ({
       baseURL,

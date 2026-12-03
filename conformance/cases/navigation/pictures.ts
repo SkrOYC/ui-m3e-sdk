@@ -34,7 +34,7 @@ export const pictureCases = {
     { name: "rail", width: medium },
     { name: "expanded-rail", width: expanded },
   ],
-  menu: [{ name: "file-actions", width: 640 }],
+  menu: [{ name: "file-actions-expressive", width: 640 }],
   dialog: [{ name: "share-project", width: 640 }],
   "loading-indicator": [
     { name: "uncontained", width: 640 },

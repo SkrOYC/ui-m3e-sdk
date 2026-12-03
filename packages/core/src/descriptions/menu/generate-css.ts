@@ -96,6 +96,7 @@ if (!record(corpus) || !Array.isArray(corpus.tokens)) {
 }
 const tokens: readonly unknown[] = corpus.tokens;
 const numericTokens = [
+  ["group-padding", "--md-segmented-menu-group-padding", "px"],
   ["icon-size", "--md-list-item-leading-icon-size", "px"],
   ["divider-thickness", "--md-divider-thickness", "px"],
   ["disabled-opacity", "--md-list-item-disabled-label-text-opacity", ""],

@@ -67,11 +67,11 @@
       --md-menu-container-vertical-space,
       var(--ui-m3e-menu-block-padding)
     )
-    0;
+    var(--md-segmented-menu-group-padding, var(--ui-m3e-menu-group-padding));
   border: 0;
   border-radius: var(
     --md-menu-container-shape,
-    var(--md-sys-shape-corner-extra-small)
+    var(--md-segmented-menu-container-shape, var(--md-sys-shape-corner-large))
   );
   background: var(
     --md-menu-container-color,
@@ -87,6 +87,8 @@
     );
   color: var(--md-sys-color-on-surface);
   opacity: 1;
+  /* Keep Chromium's rounded corners identical before and after activation. */
+  will-change: transform;
   transition: opacity var(--md-sys-motion-duration-short3)
     var(--md-sys-motion-easing-standard);
 }
@@ -128,6 +130,10 @@
       var(--ui-m3e-menu-inline-padding)
     )
     var(--md-menu-list-item-trailing-space, var(--ui-m3e-menu-inline-padding));
+  border-radius: var(
+    --md-segmented-menu-item-selected-shape,
+    var(--md-sys-shape-corner-medium)
+  );
   background-color: var(--ui-m3e-menu-item-background, transparent);
   background-image: linear-gradient(
     color-mix(

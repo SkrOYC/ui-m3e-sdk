@@ -1,0 +1,12 @@
+owner: MEW-H003
+mode: contract_test
+produced:
+  date: "2026-12-03"
+  commit: 32f0faab84057c70f444c54f040071c4eace0cd9
+  command: "Run pnpm conformance:cloud for each local case against a loopback WebDriver endpoint backed by Playwright and the existing Vite fixtures."
+  host: "Linux with the locked devenv browser toolchain."
+result: pass
+pass_criteria: "Reach the existing in-page checks in all three frameworks, report the outcome of each check, reject mismatched browser capabilities, and delete every established session."
+files:
+  - path: observations.md
+    role: summary

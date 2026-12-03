@@ -32,6 +32,35 @@ import {
 } from "./initial-placement.js";
 
 const largerViewport = { width: 360, height: 640 };
+const tallViewport = { width: 360, height: 900 };
+
+// The block side is the Foundation Library's choice after activation.
+const placements = [
+  {
+    name: "block-end inline-end corner",
+    param: "edge",
+    side: "top",
+    viewports: [compactViewport, largerViewport],
+  },
+  {
+    name: "block-end inline-start corner",
+    param: "edge-start",
+    side: "top",
+    viewports: [compactViewport, largerViewport],
+  },
+  {
+    name: "block-start inline-end corner",
+    param: "top-end",
+    side: "bottom",
+    viewports: [compactViewport, largerViewport],
+  },
+  {
+    name: "mid-height inline-end edge with room on both sides",
+    param: "mid-end",
+    side: "bottom",
+    viewports: [tallViewport],
+  },
+] as const;
 const screenshotOptions = { animations: "disabled", scale: "css" } as const;
 
 const openPicture = async (page: Page, path: string) => {
@@ -99,74 +128,86 @@ test.use(placementMedia);
 
 for (const framework of frameworks) {
   for (const dir of ["ltr", "rtl"] as const) {
-    for (const viewport of [compactViewport, largerViewport]) {
-      test(`${framework} initially open edge Menu at ${viewport.width} × ${viewport.height} stays reachable in ${dir}`, async ({
-        baseURL,
-        browser,
-        page,
-      }, testInfo) => {
-        await page.setViewportSize(viewport);
-        const path = `/cases/menu/${framework}?case=edge&open=true&dir=${dir}`;
-        const withPictures = viewport === compactViewport;
-        const served = await withBlockedScripts(
-          browser,
+    for (const placement of placements) {
+      for (const viewport of placement.viewports) {
+        test(`${framework} initially open Menu at the ${placement.name} at ${viewport.width} × ${viewport.height} stays reachable in ${dir}`, async ({
           baseURL,
-          viewport,
-          async (blocked) => {
-            await (withPictures
-              ? openPicture(blocked, path)
-              : blocked.goto(path));
-            expect(await supportsAnchoring(blocked)).toBe(true);
-            await expect(fixtureAt(blocked)).not.toHaveAttribute("data-ready");
-            await expect(popupAt(blocked)).not.toHaveAttribute("data-side");
-            const before = await boundsInViewport(popupAt(blocked), viewport);
-            const trigger = await boundsInViewport(
-              triggerAt(blocked),
-              viewport
-            );
-            expect(before.y + before.height).toBeLessThan(trigger.y);
-            const blockedPicture = withPictures
-              ? await blocked.screenshot(screenshotOptions)
-              : undefined;
-            await assertActionsReachable(blocked, viewport);
-            return { before, trigger, blockedPicture };
-          }
-        );
-        const { before, trigger, blockedPicture } = served;
-
-        await (withPictures ? openPicture(page, path) : page.goto(path));
-        await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
-        const popup = popupAt(page);
-        await expect(popup).toHaveAttribute("data-side", "top");
-        await expect(popup).toHaveCSS("opacity", "1");
-        const after = await boundsInViewport(popup, viewport);
-        expect(await boundsInViewport(triggerAt(page), viewport)).toEqual(
-          trigger
-        );
-        for (const dimension of ["x", "y", "width", "height"] as const) {
-          expect(
-            Math.abs(before[dimension] - after[dimension])
-          ).toBeLessThanOrEqual(1);
-        }
-        await testInfo.attach("Menu placement", {
-          body: JSON.stringify(
-            { browser: browser.version(), before, after, trigger },
-            null,
-            2
-          ),
-          contentType: "application/json",
-        });
-
-        if (blockedPicture !== undefined) {
-          const directory = baselineDirectory("menu", testInfo.project.name);
-          const baseline = new URL(`edge-script-blocked-${dir}.png`, directory);
-          await assertMatchesPicture(blockedPicture, baseline);
-          await assertMatchesPicture(
-            await page.screenshot(screenshotOptions),
-            new URL(`edge-activated-${dir}.png`, directory)
+          browser,
+          page,
+        }, testInfo) => {
+          await page.setViewportSize(viewport);
+          const path = `/cases/menu/${framework}?case=${placement.param}&open=true&dir=${dir}`;
+          const withPictures =
+            placement.param === "edge" && viewport === compactViewport;
+          const served = await withBlockedScripts(
+            browser,
+            baseURL,
+            viewport,
+            async (blocked) => {
+              await (withPictures
+                ? openPicture(blocked, path)
+                : blocked.goto(path));
+              expect(await supportsAnchoring(blocked)).toBe(true);
+              await expect(fixtureAt(blocked)).not.toHaveAttribute(
+                "data-ready"
+              );
+              await expect(popupAt(blocked)).not.toHaveAttribute("data-side");
+              const before = await boundsInViewport(popupAt(blocked), viewport);
+              const trigger = await boundsInViewport(
+                triggerAt(blocked),
+                viewport
+              );
+              if (placement.side === "top") {
+                expect(before.y + before.height).toBeLessThan(trigger.y);
+              } else {
+                expect(before.y).toBeGreaterThan(trigger.y + trigger.height);
+              }
+              const blockedPicture = withPictures
+                ? await blocked.screenshot(screenshotOptions)
+                : undefined;
+              await assertActionsReachable(blocked, viewport);
+              return { before, trigger, blockedPicture };
+            }
           );
-        }
-      });
+          const { before, trigger, blockedPicture } = served;
+
+          await (withPictures ? openPicture(page, path) : page.goto(path));
+          await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+          const popup = popupAt(page);
+          await expect(popup).toHaveAttribute("data-side", placement.side);
+          await expect(popup).toHaveCSS("opacity", "1");
+          const after = await boundsInViewport(popup, viewport);
+          expect(await boundsInViewport(triggerAt(page), viewport)).toEqual(
+            trigger
+          );
+          await testInfo.attach("Menu placement", {
+            body: JSON.stringify(
+              { browser: browser.version(), before, after, trigger },
+              null,
+              2
+            ),
+            contentType: "application/json",
+          });
+          for (const dimension of ["x", "y", "width", "height"] as const) {
+            expect(
+              Math.abs(before[dimension] - after[dimension])
+            ).toBeLessThanOrEqual(1);
+          }
+
+          if (blockedPicture !== undefined) {
+            const directory = baselineDirectory("menu", testInfo.project.name);
+            const baseline = new URL(
+              `edge-script-blocked-${dir}.png`,
+              directory
+            );
+            await assertMatchesPicture(blockedPicture, baseline);
+            await assertMatchesPicture(
+              await page.screenshot(screenshotOptions),
+              new URL(`edge-activated-${dir}.png`, directory)
+            );
+          }
+        });
+      }
     }
 
     test(`${framework} ordinary compact Menu preserves bounds in ${dir}`, async ({

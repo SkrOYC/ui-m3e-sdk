@@ -131,7 +131,7 @@ decisions:
           - "0 crashes in 18 Playwright runs and 12 probe runs in Chromium 156; without the reset, 18 of 18 runs crashed."
           - "Keeps the script-blocked edge repair and pixel parity in the ordinary case."
         cons:
-          - "Under reduced motion, an activated Menu doesn't re-flip on scroll or resize until it is reopened; its initial side still comes from the Foundation Library."
+          - "Under reduced motion, an activated Menu that needs a flip leaves the Foundation Library's anchoring mode for its scripted placement, which can lag a frame while scrolling. It still flips: in Chromium 156 at 1000 × 800, resizing to 1000 × 700 moved the popup to the top side and resizing back restored the bottom side."
           - "position-try: none !important on [popover] also blocks a consumer override of position-try on activated Menus."
       - name: Drop the pre-activation try fallbacks
         pros:

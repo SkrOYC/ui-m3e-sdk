@@ -136,40 +136,68 @@
     block-size: max-content;
     align-self: unsafe self-start;
     position-try:
-      flip-block, --ui-m3e-menu-above, --ui-m3e-menu-scroll-below,
-      --ui-m3e-menu-shift-below, --ui-m3e-menu-scroll-above;
+      --ui-m3e-menu-shift-below,
+      flip-block,
+      --ui-m3e-menu-shift-below flip-block,
+      --ui-m3e-menu-scroll,
+      --ui-m3e-menu-scroll-shifted,
+      --ui-m3e-menu-scroll flip-block,
+      --ui-m3e-menu-scroll-shifted flip-block;
   }
 
-  @position-try --ui-m3e-menu-above {
-    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(self-start);
-    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
-    margin-inline-end: 0;
-    margin-block: 0 var(--ui-m3e-menu-foundation-gap);
-    align-self: unsafe self-end;
+  /*
+   * Chromium tries only five fallbacks, so one capped try replaces each
+   * fitting and scrolling pair.
+   */
+  @supports (max-block-size: stretch) or
+    (max-block-size: -webkit-fill-available) {
+    [data-ui-m3e="menu-content"]:where(
+      [data-open]:not([data-side], [popover])
+    ) {
+      position-try:
+        --ui-m3e-menu-shift-below,
+        --ui-m3e-menu-capped flip-block,
+        --ui-m3e-menu-capped-shifted flip-block,
+        --ui-m3e-menu-capped,
+        --ui-m3e-menu-capped-shifted;
+    }
   }
 
-  @position-try --ui-m3e-menu-scroll-above {
-    inset-block: var(--ui-m3e-menu-viewport-margin) anchor(self-start);
-    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
-    margin-inline-end: 0;
-    margin-block: 0 var(--ui-m3e-menu-foundation-gap);
-    block-size: auto;
-    align-self: stretch;
-  }
-
-  @position-try --ui-m3e-menu-scroll-below {
-    block-size: auto;
-    min-block-size: var(--ui-m3e-menu-readable-block-size);
-    align-self: stretch;
-  }
-
+  /*
+   * Each block placement is tried start-aligned, then flush at the margin
+   * where the Foundation Library ends after its shift.
+   */
   @position-try --ui-m3e-menu-shift-below {
     inset-inline: auto var(--ui-m3e-menu-viewport-margin);
     margin-inline-end: 0;
+  }
+
+  @position-try --ui-m3e-menu-scroll {
     block-size: auto;
     min-block-size: var(--ui-m3e-menu-readable-block-size);
-    max-block-size: max-content;
     align-self: stretch;
+  }
+
+  @position-try --ui-m3e-menu-scroll-shifted {
+    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    margin-inline-end: 0;
+    block-size: auto;
+    min-block-size: var(--ui-m3e-menu-readable-block-size);
+    align-self: stretch;
+  }
+
+  @position-try --ui-m3e-menu-capped {
+    min-block-size: var(--ui-m3e-menu-readable-block-size);
+    max-block-size: -webkit-fill-available;
+    max-block-size: stretch;
+  }
+
+  @position-try --ui-m3e-menu-capped-shifted {
+    inset-inline: auto var(--ui-m3e-menu-viewport-margin);
+    margin-inline-end: 0;
+    min-block-size: var(--ui-m3e-menu-readable-block-size);
+    max-block-size: -webkit-fill-available;
+    max-block-size: stretch;
   }
 }
 

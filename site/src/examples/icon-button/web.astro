@@ -2,16 +2,25 @@
 import { renderIconButton } from "@ui-m3e-sdk/web/server";
 
 const markup = renderIconButton({
-  attributes: { "aria-label": "Add to favorites" },
+  attributes: { "aria-label": "Favorite project" },
   icon: [{
     tag: "span",
-    attributes: { "aria-hidden": "true", "data-ui-m3e-symbol": "favorite" },
+    attributes: {
+      "aria-hidden": "true",
+      class: "specimen-favorite",
+      "data-ui-m3e-symbol": "favorite",
+    },
   }],
+  size: "medium",
   toggle: true,
+  variant: "filled",
 });
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-control-row">
+  <Fragment set:html={markup} />
+  <span>River study</span>
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/icon-button";

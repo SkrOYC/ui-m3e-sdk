@@ -2,15 +2,38 @@
 import { renderMenu } from "@ui-m3e-sdk/web/server";
 
 const items = [
-  { kind: "action", label: "Copy", value: "copy" },
-  { kind: "action", label: "Rename", value: "rename" },
+  {
+    kind: "radio-group",
+    value: "sort",
+    label: "Project order",
+    defaultValue: "Recently edited",
+    items: [
+      { label: "Recently edited", value: "Recently edited" },
+      { label: "Name", value: "Name" },
+    ],
+  },
 ] as const;
 
-const markup = renderMenu({ id: "web-menu", items, label: "Project actions" });
+const markup = renderMenu({ id: "web-sort", items, label: "Sort projects" });
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-demo" data-sort-example>
+  <output class="specimen-detail">Sort order: Recently edited</output>
+  <Fragment set:html={markup} />
+</div>
 
 <script>
+  import type { UiMenuElement } from "@ui-m3e-sdk/web/menu";
   import "@ui-m3e-sdk/web/menu";
+
+  for (const example of document.querySelectorAll("[data-sort-example]")) {
+    const menu = example.querySelector<UiMenuElement>("ui-menu");
+    const output = example.querySelector("output");
+
+    if (menu && output) {
+      menu.addEventListener("valuechange", (event) => {
+        output.value = `Sort order: ${event.detail.value}`;
+      }, { capture: true });
+    }
+  }
 </script>

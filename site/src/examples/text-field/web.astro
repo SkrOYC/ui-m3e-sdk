@@ -1,7 +1,15 @@
 ---
 import { renderTextField } from "@ui-m3e-sdk/web/server";
 
-const markup = renderTextField({ id: "web-project", label: "Project name", name: "project" });
+const markup = renderTextField({
+  id: "web-project",
+  label: "Project name",
+  maxLength: 24,
+  name: "project",
+  showCharacterCount: true,
+  supportingText: "Shown in the project list",
+  variant: "outlined",
+});
 ---
 
 <Fragment set:html={markup} />

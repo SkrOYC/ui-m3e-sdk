@@ -1,7 +1,16 @@
 ---
 import { renderButton } from "@ui-m3e-sdk/web/server";
 
-const markup = renderButton({ label: ["Pin project"], toggle: true, variant: "filled" });
+const markup = renderButton({
+  label: ["Follow project"],
+  leadingIcon: [{
+    tag: "span",
+    attributes: { "aria-hidden": "true", "data-ui-m3e-symbol": "notifications" },
+  }],
+  size: "medium",
+  toggle: true,
+  variant: "filled",
+});
 ---
 
 <Fragment set:html={markup} />

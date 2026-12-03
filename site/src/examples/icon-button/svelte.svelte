@@ -3,7 +3,10 @@
 </script>
 
 {#snippet favorite()}
-  <span aria-hidden="true" data-ui-m3e-symbol="favorite"></span>
+  <span aria-hidden="true" class="specimen-favorite" data-ui-m3e-symbol="favorite"></span>
 {/snippet}
 
-<IconButton aria-label="Add to favorites" icon={favorite} toggle />
+<div class="specimen-control-row">
+  <IconButton aria-label="Favorite project" icon={favorite} size="medium" toggle variant="filled" />
+  <span>River study</span>
+</div>

@@ -1,10 +1,17 @@
 ---
 import { renderSwitch } from "@ui-m3e-sdk/web/server";
 
-const markup = renderSwitch({ attributes: { "aria-label": "Notifications" } });
+const markup = renderSwitch({
+  attributes: { id: "web-notifications" },
+  icons: "selected",
+  selectedIcon: [{ tag: "span", attributes: { "data-ui-m3e-symbol": "check" } }],
+});
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-control-row">
+  <label for="web-notifications">Project notifications</label>
+  <Fragment set:html={markup} />
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/switch";

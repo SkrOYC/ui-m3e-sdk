@@ -2,18 +2,43 @@
 import { renderDialog } from "@ui-m3e-sdk/web/server";
 
 const markup = renderDialog({
-  id: "web-share",
-  trigger: "Share",
+  id: "web-visibility",
+  trigger: "Change visibility",
   parts: [
-    { part: "headline", text: "Share project" },
-    { part: "body", text: "Choose who can see this project." },
-    { part: "actions", actions: [{ label: "Cancel", value: "cancel" }] },
+    { part: "headline", text: "Project visibility" },
+    { part: "body", text: "A public project is visible to anyone with its link." },
+    {
+      part: "actions",
+      actions: [
+        { label: "Set private", value: "Private" },
+        { label: "Set public", value: "Public" },
+      ],
+    },
   ],
 });
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-demo" data-visibility-example>
+  <Fragment set:html={markup} />
+  <output class="specimen-detail">Visibility: Private</output>
+</div>
 
 <script>
+  import type { UiDialogElement } from "@ui-m3e-sdk/web/dialog";
   import "@ui-m3e-sdk/web/dialog";
+
+  for (const example of document.querySelectorAll("[data-visibility-example]")) {
+    const dialog = example.querySelector<UiDialogElement>("ui-dialog");
+    const output = example.querySelector("output");
+
+    if (dialog && output) {
+      dialog.addEventListener("openchange", (event) => {
+        const { value: open, returnValue } = event.detail;
+
+        if (!open && typeof returnValue === "string") {
+          output.value = `Visibility: ${returnValue}`;
+        }
+      });
+    }
+  }
 </script>

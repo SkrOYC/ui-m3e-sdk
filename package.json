@@ -14,13 +14,15 @@
     "lint": "pnpm --filter @ui-m3e-sdk/conformance... build && pnpm --filter @ui-m3e-sdk/site exec astro sync && oxlint && node tools/lint/check-css.ts",
     "size": "pnpm build && size-limit",
     "test": "pnpm --filter @ui-m3e-sdk/web... build && vitest run",
-    "typecheck": "pnpm --filter @ui-m3e-sdk/conformance... build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && tsc -p tools/docs/tsconfig.json && tsc -p tools/verify-packages/tsconfig.json && tsc -p tools/review-motion/tsconfig.json && pnpm -r typecheck",
+    "typecheck": "pnpm --filter @ui-m3e-sdk/conformance... build && tsc -p tsconfig.json && tsc -p tools/lint/tsconfig.json && tsc -p tools/intake/tsconfig.json && tsc -p tools/docs/tsconfig.json && tsc -p tools/verify-packages/tsconfig.json && tsc -p tools/review-motion/tsconfig.json && tsc -p tools/release/tsconfig.json && pnpm -r typecheck",
     "site:build": "pnpm build && node tools/docs/generate.ts --site && pnpm --filter @ui-m3e-sdk/site exec astro check && pnpm --filter @ui-m3e-sdk/site exec astro build",
     "verify:packages": "node tools/verify-packages/verify.ts",
-    "review:motion": "node tools/review-motion/review-motion.ts"
+    "review:motion": "node tools/review-motion/review-motion.ts",
+    "release:check": "pnpm --filter @ui-m3e-sdk/core build && node tools/release/check.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",
+    "@changesets/cli": "catalog:",
     "@playwright/test": "catalog:",
     "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",

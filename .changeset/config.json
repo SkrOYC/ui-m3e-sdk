@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "origin/master",
+  "access": "restricted",
+  "format": "auto",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "ignore": ["@ui-m3e-sdk/site"],
+  "fixed": [
+    [
+      "@ui-m3e-sdk/conformance",
+      "@ui-m3e-sdk/core",
+      "@ui-m3e-sdk/react",
+      "@ui-m3e-sdk/svelte",
+      "@ui-m3e-sdk/symbols",
+      "@ui-m3e-sdk/testing",
+      "@ui-m3e-sdk/web"
+    ]
+  ],
+  "linked": [],
+  "updateInternalDependencies": "patch",
+  "stagedPublishing": false,
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
+  "bumpVersionsWithWorkspaceProtocolOnly": true
+}

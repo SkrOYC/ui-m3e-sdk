@@ -14,6 +14,8 @@ const evidenceDirectory = path.join(import.meta.dirname, "promotions");
 const semver =
   /^(?<major>0|[1-9]\d*)\.(?<minor>0|[1-9]\d*)\.(?<patch>0|[1-9]\d*)(?<prerelease>-[\w.-]+)?(?:\+[\w.-]+)?$/u;
 const adaptationNote = /^[ \t]*Adaptation:[ \t]+\S/mu;
+const appliedAdaptationNote =
+  /^[ \t]*(?:- (?:[0-9a-f]{7}: )?)?Adaptation:[ \t]+\S/mu;
 const passingRunUrl =
   /^https:\/\/github\.com\/SkrOYC\/ui-m3e-sdk\/actions\/runs\/[1-9]\d*\/?$/u;
 const reviewFile = /^reference\/reviews\/(?:[\w-]+\/)*[\w-]+\.(?:md|json)$/u;
@@ -219,7 +221,7 @@ const checkAppliedVersion = async (
         const newline = section.indexOf("\n");
         return (
           section.slice(0, newline).trim() === version &&
-          adaptationNote.test(section)
+          appliedAdaptationNote.test(section)
         );
       });
     })

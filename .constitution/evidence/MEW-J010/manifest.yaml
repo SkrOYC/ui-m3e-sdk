@@ -1,0 +1,13 @@
+owner: MEW-J010
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: 71a5ada87689d710c3ac7ee9ceed7a05a0eab4aa
+  command: "Run pnpm conformance --shard N/5 for all five shards in devenv and compare the passing test inventory with the unsharded list."
+result: pass
+pass_criteria: "The complete conformance inventory passes. The synthesis links each family gap once by family and kind, records nine dispositions, and retains the logical corner, viewport-edge, typeface, and owner scope questions."
+files:
+  - path: verification.md
+    role: summary
+  - path: ../../../reference/reviews/first-tier-gap-summary.md
+    role: summary

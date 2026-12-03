@@ -65,6 +65,7 @@ const capabilitiesFrom = (target: Target): Record<string, unknown> => {
   return capabilities;
 };
 
+const loopbackIpv4 = /^127(?:\.\d{1,3}){3}$/u;
 const firefoxVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
 const macPlatform = /^mac(?:os| os x)?(?:\s|$)/iu;
 
@@ -102,7 +103,10 @@ const sessionLabel = (
   }
   const { browserName, browserVersion, platformName } = returned;
   const actual = `${browserName} ${browserVersion} on ${platformName}`;
-  if (browserName.toLowerCase() !== requested.browserName) {
+  if (
+    typeof requested.browserName !== "string" ||
+    browserName.toLowerCase() !== requested.browserName.toLowerCase()
+  ) {
     throw new Error(
       `Expected browser ${String(requested.browserName)}. WebDriver selected ${actual}.`
     );
@@ -215,6 +219,18 @@ const run = async (): Promise<void> => {
     capabilities: requestedCapabilities(browser),
   }));
   const endpoint = rootUrl("WEBDRIVER_URL");
+  if (
+    endpoint.protocol === "http:" &&
+    process.env.WEBDRIVER_AUTHORIZATION !== undefined &&
+    endpoint.hostname !== "localhost" &&
+    endpoint.hostname !== "localhost." &&
+    endpoint.hostname !== "[::1]" &&
+    !loopbackIpv4.test(endpoint.hostname)
+  ) {
+    throw new Error(
+      "WEBDRIVER_URL must use HTTPS outside loopback when authorization is set."
+    );
+  }
   const fixture = rootUrl(
     "WEBDRIVER_FIXTURE_URL",
     target === "local" ? "http://127.0.0.1:4173/" : undefined

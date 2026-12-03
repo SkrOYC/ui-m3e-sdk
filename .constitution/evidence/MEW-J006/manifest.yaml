@@ -1,0 +1,15 @@
+owner: MEW-J006
+mode: runbook_probe
+produced:
+  date: 2026-12-03
+  commit: a4bd88f824f53518ee521fc68face56c6653c65d
+  command: "Run pnpm review:motion at 16 or 24 fps for official clips and 24 fps for SDK recordings. Drive the live Switch fixture and run the scoped pnpm conformance checks documented in the review."
+result: pass
+pass_criteria: "Compare dated official and live Switch track, handle and icon states. Inspect normal and reduced motion, verify applicable logical corners, and record Parity, coverage gaps and Deviations."
+files:
+  - path: ../../../reference/reviews/switch.md
+    role: summary
+  - path: ../../../reference/reviews/evidence/switch-motion.png
+    role: screenshot
+  - path: ../../../reference/reviews/evidence/switch-states.png
+    role: screenshot

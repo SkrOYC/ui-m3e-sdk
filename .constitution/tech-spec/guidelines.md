@@ -36,13 +36,11 @@ verification_commands:
   - name: probe
     label: cloud-browsers
     command: "pnpm conformance:cloud"
-    exists: false
-    owner: MEW-H003
+    exists: true
   - name: other
     label: release-rules
     command: "pnpm release:check"
-    exists: false
-    owner: MEW-H001
+    exists: true
   - name: other
     label: review-motion
     command: "pnpm review:motion"

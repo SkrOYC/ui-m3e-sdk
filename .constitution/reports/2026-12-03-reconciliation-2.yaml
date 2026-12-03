@@ -1,0 +1,52 @@
+date: 2026-12-03
+commit: 1599c46
+epics: [H, J]
+routed:
+  - stage: tasks
+    item: "Repair Loading Indicator region motion without CSS @scope across Svelte, React, and Web Components. Use the local observation in evidence/MEW-H003/observations.md and confirm the repair on the live Firefox floor required by NFC-05."
+    from: H
+  - stage: tech-spec
+    item: "Keep OD-06 open. Use MEW-H007 to measure available browser versions, the fixture route, and the required in-page check on both browser targets. Align ADR-0008 and the release coverage after measurements."
+    from: H
+  - stage: tasks
+    item: "Assemble MEW-H004 after the EPIC-J family reviews, carry unresolved promotion obligations forward, and require recorded approval before promotion."
+    from: H
+  - stage: tech-spec
+    item: "code decision (convention): The Changesets fixed group includes the six SDK packages and the versioned private conformance workspace. The private site remains unversioned. [.changeset/config.json, pnpm-workspace.yaml] at 6294624d85de7955429501468c1b48a929ba79db"
+    from: H
+  - stage: tech-spec
+    item: "code decision (contract_shape): The release checker compares exact Foundation catalog and installed versions with the verified pin. Promotion attestations bind passing gates and owner approval to verified pins and the corresponding family review. [tools/release/check.ts, tools/release/verified-pins.json, tools/release/README.md] at 9b89b4f0fe1f7fa84a381617f5da9620bde5c52c"
+    from: H
+  - stage: tech-spec
+    item: "code decision (pattern): The provenance workflow uses an explicit reviewed default-branch SHA, an isolated pnpm pack job, and a tarball-only publishing job with OIDC. [.github/workflows/release.yml, tools/release/provenance-probe] at f9da79bca67bda2c7157df9bebb03bc064befb86"
+    from: H
+  - stage: tech-spec
+    item: "code decision (pattern): The scheduled watch regenerates trial Material artifacts in the temporary checkout and reports candidate outcomes from a separate issue-writing job. [.github/workflows/upstream-watch.yml, tools/release/discover-upstream.sh, tools/release/prepare-material-candidate.sh] at f6d4946b60c4e51b33471c53acc7c71eb5416705"
+    from: H
+  - stage: tech-spec
+    item: "code decision (contract_shape): The WebDriver runner accepts provider capabilities and optional authorization through the command environment, verifies browser identity, and requires HTTPS for all non-loopback WebDriver requests. [conformance/cloud, package.json] at f5943ea541a1f2438031a910e221f2f05146ffc0"
+    from: H
+  - stage: tasks
+    item: "Plan First Tier repairs and targeted verification using reference/reviews/first-tier-gap-summary.md, including the owner scope questions and proposed Switch Enter Deviation. The nine families remain in preview."
+    from: J
+  - stage: prd
+    item: "Resolve audit H-01 for CAP-050. The vision names Google Sans Flex, the theming guide describes platform sans-serif, and the summary records the available official and fixture typeface observations for all nine families."
+    from: J
+proposed_decisions: [OD-08, OD-09]
+candidate_terms: []
+stale_owners:
+  - ".constitution/spikes/SPK-MEW-H007.md: MEW-H007"
+  - ".constitution/evidence/MEW-J005/manifest.yaml: MEW-J005"
+  - ".constitution/evidence/MEW-J001/manifest.yaml: MEW-J001"
+  - ".constitution/evidence/MEW-J009/manifest.yaml: MEW-J009"
+  - ".constitution/evidence/MEW-J007/manifest.yaml: MEW-J007"
+  - ".constitution/evidence/MEW-J003/manifest.yaml: MEW-J003"
+  - ".constitution/evidence/MEW-J004/manifest.yaml: MEW-J004"
+  - ".constitution/evidence/MEW-J002/manifest.yaml: MEW-J002"
+  - ".constitution/evidence/MEW-J006/manifest.yaml: MEW-J006"
+  - ".constitution/evidence/MEW-H003/manifest.yaml: MEW-H003"
+  - ".constitution/evidence/MEW-J010/manifest.yaml: MEW-J010"
+  - ".constitution/evidence/MEW-J008/manifest.yaml: MEW-J008"
+  - ".constitution/tasks/changelog.yaml: MEW-H001"
+  - ".constitution/tasks/changelog.yaml: MEW-H002"
+  - ".constitution/tasks/changelog.yaml: MEW-H003"

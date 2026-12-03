@@ -1,24 +1,21 @@
 id: J
-name: "First Tier Expressive family reviews"
+name: First Tier Expressive family reviews
 kind: product
 priority: 6
-capabilities:
-  - CAP-017
+capabilities: [CAP-017]
 depends_on: [I]
 estimated_diff_lines: 2000
 scope:
-  paths:
-    - reference/reviews
+  paths: [reference/reviews]
   tech_spec_patchable: []
 tickets:
   - id: MEW-J001
-    title: "Menu Expressive family review"
+    title: Menu Expressive family review
     type: Chore
     effort: 3
     depends_on: []
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Menu fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -33,17 +30,14 @@ tickets:
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "MEW-F005"
-      - "EPIC-F#follow-up:20e8d8b8727f"
+    replaces: [MEW-F005, "EPIC-F#follow-up:20e8d8b8727f"]
   - id: MEW-J002
-    title: "Adaptive Navigation Expressive family review"
+    title: Adaptive Navigation Expressive family review
     type: Chore
     effort: 3
     depends_on: [MEW-J001]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Adaptive Navigation fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -59,13 +53,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J003
-    title: "Button Expressive family review"
+    title: Button Expressive family review
     type: Chore
     effort: 2
     depends_on: [MEW-J002]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Button fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -81,13 +74,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J004
-    title: "Icon Button Expressive family review"
+    title: Icon Button Expressive family review
     type: Chore
     effort: 1
     depends_on: [MEW-J003]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Icon Button fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -103,13 +95,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J005
-    title: "Text Field Expressive family review"
+    title: Text Field Expressive family review
     type: Chore
     effort: 2
     depends_on: [MEW-J004]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Text Field fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -125,13 +116,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J006
-    title: "Switch Expressive family review"
+    title: Switch Expressive family review
     type: Chore
     effort: 1
     depends_on: [MEW-J005]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Switch fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -147,13 +137,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J007
-    title: "Card Expressive family review"
+    title: Card Expressive family review
     type: Chore
     effort: 1
     depends_on: [MEW-J006]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Card fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -169,13 +158,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J008
-    title: "Dialog Expressive family review"
+    title: Dialog Expressive family review
     type: Chore
     effort: 2
     depends_on: [MEW-J007]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Dialog fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -191,13 +179,12 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J009
-    title: "Loading Indicator Expressive family review"
+    title: Loading Indicator Expressive family review
     type: Chore
     effort: 1
     depends_on: [MEW-J008]
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "The Loading Indicator fixture checks pass and provide Parity evidence for the reviewed behavior. The family has its own dated official visual comparison and gap record under `reference/reviews`."
@@ -213,13 +200,21 @@ tickets:
     certainty: assumed
     status: done
   - id: MEW-J010
-    title: "First Tier gap summary for the repair pass"
+    title: First Tier gap summary for the repair pass
     type: Chore
     effort: 1
-    depends_on: [MEW-J001, MEW-J002, MEW-J003, MEW-J004, MEW-J005, MEW-J006, MEW-J007, MEW-J008, MEW-J009]
+    depends_on:
+      - MEW-J001
+      - MEW-J002
+      - MEW-J003
+      - MEW-J004
+      - MEW-J005
+      - MEW-J006
+      - MEW-J007
+      - MEW-J008
+      - MEW-J009
     scope:
-      in:
-        - reference/reviews
+      in: [reference/reviews]
     verification:
       command: pnpm conformance
       expected: "`pnpm conformance` still passes unchanged, and one summary under `reference/reviews` lists every gap from the nine family records with its family, kind, and evidence link."
@@ -233,51 +228,7 @@ tickets:
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "EPIC-B#follow-up:ac652673d8ee"
-
-decisions:
-  - id: OD-08
-    question: "Should the First Tier web Menu expose the Material 3 Expressive vibrant color configuration?"
-    blocks: ["The repair scope for MENU-02 and Menu promotion"]
-    options:
-      - name: Include vibrant Menu colors
-        pros: ["Covers the color configuration depicted in the current Menu reference."]
-        cons: ["Adds a public configuration and requires additional contrast and state coverage."]
-      - name: Cover standard Menu colors
-        pros: ["Keeps the public configuration surface focused on the standard web treatment."]
-        cons: ["Requires an explicit scope ruling for the documented vibrant treatment."]
-    recommendation: Include vibrant Menu colors
-    closure: ruling
-    ruler: Owner
-    interim:
-      assumption: "Treat vibrant colors as provisionally applicable to the web and keep the missing configuration visible for repair planning."
-      applied_by: [MEW-J001, MEW-J010, reference/reviews/menu.md, reference/reviews/first-tier-gap-summary.md]
-    status: proposed
-    asked:
-      date: 2026-12-03
-      in: EPIC-J
-  - id: OD-09
-    question: "Which user-controlled fixed-width rail expansion and collapse layouts apply to First Tier web Adaptive Navigation?"
-    blocks: ["The repair scope for NAV-03 and NAV-06 and Adaptive Navigation promotion"]
-    options:
-      - name: Include documented web rail controls
-        pros: ["Makes a user-controlled standard rail part of the review and leaves modal and hidden forms visible for applicability analysis."]
-        cons: ["Requires keyboard, focus, content reflow and motion coverage in addition to Width Range changes."]
-      - name: Cover Width Range changes only
-        pros: ["Keeps the public component focused on automatic form and reserves app-controlled composition for the host."]
-        cons: ["Requires an explicit scope ruling for desktop guidance that depicts a user-controlled rail."]
-    recommendation: Include documented web rail controls
-    closure: ruling
-    ruler: Owner
-    interim:
-      assumption: "Record user-controlled standard expansion and collapse as a web coverage gap and keep modal and hidden layouts pending the owner's scope ruling."
-      applied_by: [MEW-J002, MEW-J010, reference/reviews/adaptive-navigation.md, reference/reviews/first-tier-gap-summary.md]
-    status: proposed
-    asked:
-      date: 2026-12-03
-      in: EPIC-J
-
+    replaces: ["EPIC-B#follow-up:ac652673d8ee"]
 closeout:
   tickets_completed:
     - MEW-J001
@@ -296,7 +247,7 @@ closeout:
   changelog_entries:
     - directory: tasks
       type: added
-      text: "Record the nine First Tier Material 3 Expressive family reviews and consolidate 54 scoped gaps for repair planning."
+      text: Record the nine First Tier Material 3 Expressive family reviews and consolidate 54 scoped gaps for repair planning.
   candidate_terms: []
   routed_upstream:
     - stage: tasks
@@ -306,5 +257,43 @@ closeout:
   follow_ups:
     - "Carry MEW-F005 and EPIC-F#follow-up:20e8d8b8727f forward. Repair and verify initially open Menu placement at 280 × 280 CSS px before MEW-H004, including scripts blocked, both inline directions, and each Launch Framework. See MENU-06."
     - "Carry EPIC-B#follow-up:ac652673d8ee forward. Verify logical corner sub-tokens for Expressive Menu edge cases and filled Text Field. Include the modal rail's directional free edge if that form enters scope. See MENU-04, TEXT-FIELD-02, NAV-03, and the summary's logical corner table."
-    - "Use the separate MEW-H003 browser evidence when planning LOADING-INDICATOR-03. Verify nearest-region reduced motion without CSS @scope and retain the real oldest Firefox requirement in MEW-H007."
+    - Use the separate MEW-H003 browser evidence when planning LOADING-INDICATOR-03. Verify nearest-region reduced motion without CSS @scope and retain the real oldest Firefox requirement in MEW-H007.
   settled: []
+  actuals:
+    diff_lines: 739
+    files_touched: 39
+    milestones: 2
+    review_rounds: 3
+    per_ticket:
+      - id: MEW-J001
+        diff_lines: 135
+        review_rounds: 1
+      - id: MEW-J002
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-J003
+        diff_lines: 248
+        review_rounds: 1
+      - id: MEW-J004
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-J005
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-J006
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-J007
+        diff_lines: 324
+        review_rounds: 1
+      - id: MEW-J008
+        diff_lines: 2
+        review_rounds: 0
+      - id: MEW-J009
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-J010
+        diff_lines: 30
+        review_rounds: 0
+    merged_commit: 1599c46
+    measured_at: 2026-12-03

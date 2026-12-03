@@ -1,4 +1,29 @@
 entries:
+  - version: v0.2.2
+    date: 2026-12-03
+    changed:
+      - "MEW-H007 deferred to Resume MEW-H007 after authorized cloud browser access and a reachable fixture route are available, then align OD-06 in Stage 3.: The repository was created on 2026-11-29 and falls below the three-month project-age threshold for BrowserStack open-source sponsorship. Provider inventory, fixture reachability, and real desktop Safari and Firefox results remain due."
+      - "MEW-H004 deferred to Stage 4 pass after the EPIC-J family reviews (L2 and L3 in reports/2026-12-02-interview-tasks.md): The readiness package depends on the completed family reviews and promotion dispositions."
+      - "EPIC-H Release pipeline and cloud browsers archived: 3 tickets, 11 points, 2255 diff lines, 1 review rounds"
+      - "EPIC-J First Tier Expressive family reviews archived: 10 tickets, 17 points, 739 diff lines, 3 review rounds"
+    added:
+      - "Added lockstep Changesets and release rules for verified pins, adaptation notes, and promotion evidence."
+      - "Added Pages, an upstream conformance watch, and a throwaway npm provenance workflow."
+      - Added a standard WebDriver runner and verified its contract locally across the Launch Frameworks.
+      - "Follow-up from EPIC-H: Run the throwaway provenance dispatch for @ui-m3e-sdk/provenance-probe@0.0.2 after release.yml reaches the default branch. Confirm the npm attestation and record the GitHub Actions run."
+      - "Follow-up from EPIC-H: Confirm the first hosted GitHub Pages deploy and its github.io URL after the Pages workflow reaches the default branch."
+      - "Follow-up from EPIC-H: Activate the real Release only after First Tier promotion and passing cloud coverage under ADR-0009. The current Release workflow publishes the throwaway stub."
+      - "Follow-up from EPIC-H: Complete MEW-H007 and the MEW-H003 live desktop Safari and oldest-Firefox run when an authorized account and fixture route are available. The Firefox run must cover Loading Indicator region motion without CSS @scope."
+      - Record the nine First Tier Material 3 Expressive family reviews and consolidate 54 scoped gaps for repair planning.
+      - "Follow-up from EPIC-J: Carry MEW-F005 and EPIC-F#follow-up:20e8d8b8727f forward. Repair and verify initially open Menu placement at 280 × 280 CSS px before MEW-H004, including scripts blocked, both inline directions, and each Launch Framework. See MENU-06."
+      - "Follow-up from EPIC-J: Carry EPIC-B#follow-up:ac652673d8ee forward. Verify logical corner sub-tokens for Expressive Menu edge cases and filled Text Field. Include the modal rail's directional free edge if that form enters scope. See MENU-04, TEXT-FIELD-02, NAV-03, and the summary's logical corner table."
+      - "Follow-up from EPIC-J: Use the separate MEW-H003 browser evidence when planning LOADING-INDICATOR-03. Verify nearest-region reduced motion without CSS @scope and retain the real oldest Firefox requirement in MEW-H007."
+    by: reconcile
+    fast_lane_through: 1599c46ddc34c0d7e798a8649b4eb31b72d93d7e
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
+      tech-spec: v0.0.17
   - version: v0.2.1
     date: 2026-12-03
     changed:

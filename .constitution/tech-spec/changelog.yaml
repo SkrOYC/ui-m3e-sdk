@@ -1,4 +1,10 @@
 entries:
+  - version: v0.0.17
+    date: 2026-12-03
+    by: reconcile
+    added:
+      - "Verification command pnpm conformance:cloud now exists (MEW-H003)"
+      - "Verification command pnpm release:check now exists (MEW-H001)"
   - version: v0.0.16
     date: 2026-12-03
     changed: ["guidelines.md: layout tools/review-motion now exists"]

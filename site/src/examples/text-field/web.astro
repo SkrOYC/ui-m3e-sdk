@@ -1,18 +1,38 @@
 ---
 import { renderTextField } from "@ui-m3e-sdk/web/server";
 
-const markup = renderTextField({
-  id: "web-project",
+const filled = renderTextField({
+  defaultValue: "Atlas",
+  id: "web-project-name",
   label: "Project name",
   maxLength: 24,
-  name: "project",
+  name: "project-name",
+  showCharacterCount: true,
+  supportingText: "Shown in the project list",
+  variant: "filled",
+});
+const outlined = renderTextField({
+  defaultValue: "ATLAS",
+  id: "web-project-code",
+  label: "Project code",
+  maxLength: 24,
+  name: "project-code",
   showCharacterCount: true,
   supportingText: "Shown in the project list",
   variant: "outlined",
 });
 ---
 
-<Fragment set:html={markup} />
+<div class="specimen-demo">
+  <div class="specimen-demo">
+    <span class="specimen-detail">Filled</span>
+    <Fragment set:html={filled} />
+  </div>
+  <div class="specimen-demo">
+    <span class="specimen-detail">Outlined</span>
+    <Fragment set:html={outlined} />
+  </div>
+</div>
 
 <script>
   import "@ui-m3e-sdk/web/text-field";

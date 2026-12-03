@@ -1,7 +1,7 @@
 id: H
 name: "Release pipeline and cloud browsers"
 kind: product
-priority: 6
+priority: 7
 capabilities:
   - CAP-051
   - CAP-052
@@ -72,7 +72,7 @@ tickets:
       command: pnpm release:check
       expected: "`pnpm release:check` exits 0 with the three workflows present; each workflow's steps reference only guidelines commands and the trusted-publishing publish sequence. Every action in every workflow is pinned to a commit SHA, and the CI workflow has a concurrency group."
     stop_conditions:
-      - "Hold the live throwaway provenance publish probe until the owner configures an npm trusted publisher for a throwaway stub package in the `ui-m3e-sdk` organization. If npm requires the stub to exist before a trusted publisher can be configured, escalate that first publish to the owner. Keep the workflow merged but unprobed."
+      - "Hold the live throwaway provenance publish probe until the owner configures an npm trusted publisher for a throwaway stub package in the `ui-m3e-sdk` organization. If npm requires the stub to exist before a trusted publisher can be configured, escalate that first publish to the owner. npm expires a new trusted publisher that has not published promptly (W1 in reports/2026-12-02-interview-tasks.md), so ask the owner to configure it only when the probe is ready to run. Keep the workflow merged but unprobed."
       - "GitHub Pages is not enabled for the repository with GitHub Actions as its source: keep the Pages workflow merged but undeployed and escalate to the owner."
       - "The GitHub Pages deployment would require a custom domain or Cloudflare setup: that is outside the approved envelope (K8); use `github.io` only and escalate any further hosting need to the owner."
     description: "Add the GitHub Actions workflows for GitHub Pages (`github.io`) documentation deployment (K8), the scheduled upstream conformance watch opening an issue without adopting failing updates (CAP-074), and the trusted-publishing Release (`pnpm pack` then `npm publish <tarball>` with provenance), including the throwaway provenance stub publish probe of `guidelines.md` early grounding: the Release workflow publishing one stub package under a throwaway name so npm shows the provenance attestation. The Release workflow uses the Node and npm versions trusted publishing requires and grants `id-token: write` only to the publishing job. It publishes no real package: the first real Release follows First Tier promotion (L1). Pin every action in the four workflows to a commit SHA and add a concurrency group to the CI workflow."
@@ -102,7 +102,7 @@ tickets:
     description: "Build the standard WebDriver cloud-browser conformance runner (`pnpm conformance:cloud`) executing the `packages/testing` in-page checks against real desktop macOS Safari and the oldest Firefox (NFC-05), blocked on OD-06. The conformance harness is bound to Playwright, so the runner drives the same page functions through its own WebDriver harness. The Firefox run checks Loading Indicator region motion overrides where CSS `@scope` is unavailable."
     acceptance:
       mode: contract_test
-      evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-H007. The check list includes the Loading Indicator region motion override case for a browser without CSS `@scope`."
+      evidence: "The runner scaffold drives a locally verifiable WebDriver endpoint through the same in-page checks the Playwright harness runs. The runner's configuration documents that vendor selection, credentials, and the live run depend on SPK-MEW-H007. The check list includes the Loading Indicator region motion override case for a browser without CSS `@scope`. The scaffold alone does not deliver that obligation: until the live Firefox run reports, the closeout carries it forward as a follow-up."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: open
     status: planned
@@ -141,12 +141,13 @@ tickets:
       command: pnpm conformance
       expected: "One in-page check that passes locally under `pnpm conformance` also passes through a standard WebDriver session in real desktop macOS Safari and in the oldest Firefox NFC-05 requires, on the chosen service."
     stop_conditions:
-      - "No cloud browser account exists: hold the spike and the live run of MEW-H003, and escalate to the owner to apply to the BrowserStack open-source program with the public repository URL and provide the credentials as repository secrets. Make no purchase and create no account for the owner."
+      - "No cloud browser account exists: hold the spike and the live run of MEW-H003, and escalate to the owner to apply to the BrowserStack open-source program with the public repository URL and make the credentials available to the local devenv session through an untracked environment file. Repository secrets reach only workflow runs and are needed later, if the cloud runner runs in GitHub Actions. Make no purchase and create no account for the owner."
+      - "The cloud browser cannot reach the locally served fixture pages without a tunnel client or a public host that devenv does not provide: record the route the service documents, add no tool or dependency, and route the choice to Stage 3 and the owner."
       - "The lead candidate cannot carry the oldest Firefox NFC-05 requires: measure the fallback service, record both floors, and leave the choice to the owner."
-    description: "Close OD-06 by measurement. With the owner-provided credentials, list the desktop Safari and Firefox versions the service offers, drive one in-page check from `packages/testing` through a standard WebDriver session in each required browser, and record the result in SPK-MEW-H007 against the options of OD-06. The spike code is discarded."
+    description: "Close OD-06 by measurement. With the owner-provided credentials, list the desktop Safari and Firefox versions the service offers, establish how its browsers reach the locally served fixture pages, drive one in-page check from `packages/testing` through a standard WebDriver session in each required browser, and record the result in SPK-MEW-H007 against the options of OD-06. The spike code is discarded."
     acceptance:
       mode: runbook_probe
-      evidence: "The spike file names the service, the driver, the oldest Firefox and the desktop Safari versions actually offered, and the pass or fail result of one in-page check in each, with a recommendation among the options of OD-06. No spike code is committed."
+      evidence: "The spike file names the service, the driver, the route from the cloud browser to the fixture pages, the oldest Firefox and the desktop Safari versions actually offered, and the pass or fail result of one in-page check in each, with a recommendation among the options of OD-06. No spike code is committed."
     flows: [operate-by-any-means, judge-and-upgrade]
     spike: SPK-MEW-H007
     closes_decision: OD-06

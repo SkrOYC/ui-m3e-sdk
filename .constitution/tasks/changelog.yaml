@@ -1,4 +1,16 @@
 entries:
+  - version: v0.2.1
+    date: 2026-12-03
+    changed:
+      - "EPIC-I Motion contact sheet helper archived: 1 tickets, 2 points, 612 diff lines, 2 review rounds"
+    added:
+      - "Add a motion contact sheet command for rendered Material pages, direct clips, and SDK recordings."
+    by: reconcile
+    fast_lane_through: bacf329bb8e0d069cd2644b443fec2e1d2fc371c
+    upstream:
+      prd: v0.3.0
+      architecture: v0.0.5
+      tech-spec: v0.0.15
   - version: v0.2.0
     date: 2026-12-02
     added:

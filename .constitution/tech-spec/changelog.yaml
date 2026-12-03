@@ -1,4 +1,8 @@
 entries:
+  - version: v0.0.15
+    date: 2026-12-03
+    by: reconcile
+    added: ["Verification command pnpm review:motion now exists (MEW-I001)"]
   - version: v0.0.14
     date: 2026-12-02
     fixed:

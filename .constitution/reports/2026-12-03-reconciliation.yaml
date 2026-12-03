@@ -1,0 +1,12 @@
+date: 2026-12-03
+commit: bacf329
+epics: [I]
+routed:
+  - stage: tech-spec
+    item: "code decision (convention): The motion review command writes a timestamped PNG and reports requested and browser-presented sample times as JSON. Page discovery lists clips by a one-based index. [tools/review-motion] at fb0a3555e9b82c64e7e5b228af3b61b9ff1b9f0b"
+    from: I
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-I001/manifest.yaml: MEW-I001"
+  - ".constitution/tasks/changelog.yaml: MEW-I001"

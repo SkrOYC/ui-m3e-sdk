@@ -1,27 +1,23 @@
 id: I
-name: "Motion contact sheet helper"
+name: Motion contact sheet helper
 kind: tooling
 priority: 6
 capabilities: []
 depends_on: [G]
 estimated_diff_lines: 900
 scope:
-  paths:
-    - tools/review-motion
-    - package.json
+  paths: [tools/review-motion, package.json]
   tech_spec_patchable: []
 tickets:
   - id: MEW-I001
-    title: "Motion contact sheet helper"
+    title: Motion contact sheet helper
     type: Chore
     effort: 2
     depends_on: []
     scope:
-      in:
-        - tools/review-motion
-        - package.json
+      in: [tools/review-motion, package.json]
     verification:
-      command: pnpm review:motion
+      command: "pnpm review:motion"
       expected: "Given the official Loading Indicator video or a local clip of known motion in devenv, the command produces one timestamped image canvas per clip at 4 fps by default and at a higher requested sampling rate."
     stop_conditions:
       - "The pinned Playwright browser cannot decode an official clip's format: record the format and the page, support the direct media URL and local recording inputs, and escalate the discovery gap to the owner; do not add a media dependency."
@@ -33,8 +29,7 @@ tickets:
     flows: [judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "EPIC-B#follow-up:135ca1e44139"
+    replaces: ["EPIC-B#follow-up:135ca1e44139"]
 closeout:
   tickets_completed: [MEW-I001]
   tickets_deferred: []
@@ -43,7 +38,7 @@ closeout:
   changelog_entries:
     - directory: tasks
       type: added
-      text: Add a motion contact sheet command for rendered Material pages, direct clips, and SDK recordings.
+      text: "Add a motion contact sheet command for rendered Material pages, direct clips, and SDK recordings."
   candidate_terms: []
   routed_upstream: []
   follow_ups: []
@@ -62,3 +57,14 @@ closeout:
       paths: [tools/review-motion]
       commit: fb0a3555e9b82c64e7e5b228af3b61b9ff1b9f0b
   settled: []
+  actuals:
+    diff_lines: 612
+    files_touched: 7
+    milestones: 1
+    review_rounds: 2
+    per_ticket:
+      - id: MEW-I001
+        diff_lines: 612
+        review_rounds: 2
+    merged_commit: bacf329
+    measured_at: 2026-12-03

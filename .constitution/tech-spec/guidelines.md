@@ -46,8 +46,7 @@ verification_commands:
   - name: other
     label: review-motion
     command: "pnpm review:motion"
-    exists: false
-    owner: MEW-I001
+    exists: true
   - name: bench
     label: size
     command: pnpm size
@@ -67,7 +66,7 @@ layout:
   - path: tools
     purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
   - path: tools/review-motion
-    purpose: "Official video and SDK recording contact sheets for Component Family review (BND-08)"
+    purpose: Official video and SDK recording contact sheets for Component Family review (BND-08)
     exists: false
   - path: packages/core/src/theme
     purpose: Theme generation and contrast checks (BND-02)

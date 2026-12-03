@@ -3,7 +3,7 @@ constraints:
     class: archetype
     statement: "Every released component passes every Release Gate. The Release Gates are full applicable CAP-017 coverage, CAP-018, CAP-030, CAP-041, CAP-049, CAP-037, CAP-031, CAP-047, CAP-057, and a person's review of appearance and motion against the Material Reference. Assess coverage with approved Deviations documented under CAP-055 and CAP-056."
     scale: "Count of Release Gate failures across released components, per Launch Framework"
-    meter: "One review of full applicable Material 3 Expressive coverage per Component Family, automated checks in every Launch Framework, and a person's review of appearance, motion, keyboard use, and screen reader use, with pictures kept to catch later changes"
+    meter: "One dated reference and coverage record per Component Family, verification of every applicable Material 3 Expressive case, automated checks in every Launch Framework, and a person's review of appearance, motion, keyboard use, and screen reader use"
     goal: 0
     fail: 1
     certainty: assumed
@@ -46,9 +46,9 @@ constraints:
     assumption: "Not measured; nothing is built."
 deferred:
   - class: performance (download weight)
-    risk: "Set after First Tier components can be measured (B9). Until then, the pay-for-use promise has no number behind it."
+    risk: "Measure representative First Tier download weights under B9 and use them as reference numbers to investigate regressions. Remeasure when a new family has a different cost profile. A universal size ceiling is deferred under M2."
   - class: performance (responsiveness and motion smoothness)
-    risk: "Set after First Tier components can be measured (B9). Spring motion and shape change could feel uneven on modest devices and go unnoticed until late."
+    risk: "Measure representative First Tier responsiveness and motion under B9. Use the results to investigate regressions and extend the measurements to unfamiliar workloads. Universal performance thresholds are deferred under M2."
   - class: archetype (time to first success)
     risk: "Setup friction across three Launch Frameworks goes unmeasured."
   - class: reliability (stability of the public surface)

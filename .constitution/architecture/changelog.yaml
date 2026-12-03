@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.6
+    date: 2026-12-03
+    changed:
+      - Carry dated reference evidence through preview, promotion, and release.
+      - Use readiness measurements to inform subsequent preview work while required browser evidence holds release.
+    by: stage
+    upstream:
+      prd: v0.3.1
   - version: v0.0.5
     date: 2026-12-02
     changed:

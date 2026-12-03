@@ -24,7 +24,7 @@ bill_of_materials:
     role: runtime
     version: "1.4.4"
     ecosystem: nix
-    justification: "Runs pnpm conformance:cloud and the Loading Indicator generator in tools/release/prepare-material-candidate.sh, and is the Bun install lane of pnpm verify:packages and the Bun case of the web server-entry test. Node stays the tool runtime (T1). pkgs.bun has been in devenv.nix since the workspace scaffold (c51065a), before EPIC-K and EPIC-L; the probe jobs, which don't load devenv, provision the same version through oven-sh/setup-bun."
+    justification: "Runs pnpm conformance:cloud and the Loading Indicator generator in tools/release/prepare-material-candidate.sh, and is the Bun install lane of pnpm verify:packages and the Bun case of the web server-entry test. Running tools with Bun is an exception to ruling T1 (Node as the tool runtime), assumed until the owner confirms it: no record accepts it. The only recorded reason is that Node can't map the generator's .js specifier to .ts at c63f9ef (reports/2026-12-03-reconciliation-3.yaml). pkgs.bun has been in devenv.nix since the workspace scaffold (c51065a), before EPIC-K and EPIC-L; the probe jobs, which don't load devenv, provision the same version through oven-sh/setup-bun."
     certainty: settled
     evidence: { kind: repository, ref: devenv.lock, version: "1.4.4", date: "2026-12-03", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "playwright-driver"
@@ -350,6 +350,6 @@ bill_of_materials:
     certainty: settled
     evidence: { kind: repository, ref: .github/workflows/browser-coverage-probe.yml, version: "0.37.1", date: "2026-12-03", note: "Downloaded from the GitHub release and checked against SHA-256 e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e before extraction. Runs 47082876252 and 47173499379 reported geckodriver 0.37.1 (300705c65d1b)." }
 compatibility_policy:
-  pinning: "Exact versions in the pnpm catalog and pnpm-lock.yaml; ADR-0001 holds the published peer ranges. devenv update changes the five nix pins. The validator reads neither lockfile, so these pins are kept in step by hand. Workflows pin actions by commit SHA and check downloaded browsers and drivers against a SHA-256 in the workflow file."
+  pinning: "Exact versions in the pnpm catalog and pnpm-lock.yaml; ADR-0001 holds the published peer ranges. devenv update changes the five recorded nix pins. Yarn, Kotlin and the JDK from devenv.nix are not recorded yet. The validator reads neither lockfile, so these pins are kept in step by hand. Workflows pin actions by commit SHA and check downloaded browsers and drivers against a SHA-256 in the workflow file."
   lockfiles: ["pnpm-lock.yaml", "devenv.lock"]
   upgrade_boundaries: "ADR-0009 holds the versioning rule. The library adopts another Foundation Library or Material Reference version only as CAP-074 states. The npm playwright version changes only together with the nixpkgs driver."

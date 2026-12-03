@@ -6,7 +6,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 
 | Family | Disposition |
 | --- | --- |
-| [Menu](menu.md) | Preview. Missing Expressive treatments and unverified state coverage. Initially open edge placement is repaired locally, and native checks of its fallback remain open. |
+| [Menu](menu.md) | Preview. Missing Expressive treatments and unverified state and placement coverage. Initially open edge placement is repaired locally: verified where `anchor-scope` exists, and in the generated fallback only at 280 × 280 CSS px. Native checks of that fallback remain open. |
 | [Adaptive Navigation](adaptive-navigation.md) | Preview. Missing Expressive rail, bar, and motion treatments, with integration coverage open. |
 | [Button](button.md) | Preview. Focus shape differs, and the additional shape, content, and rapid-input cases need verification. |
 | [Icon Button](icon-button.md) | Preview. Defaults, tooltip, selection, touch targets, and focus need attention, along with remaining state comparisons. |
@@ -25,7 +25,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 | [MENU-03](menu.md#gaps) | Menu | Missing coverage | Submenu, context invocation, selected checkmark, supporting text, group label, badge, and shortcut cases. |
 | [MENU-04](menu.md#gaps) | Menu | Missing coverage | Asymmetric first and last item corners and active-submenu morph in both directions. |
 | [MENU-05](menu.md#gaps) | Menu | Missing coverage | Legacy opacity, scoped reduced motion, and applicable desktop, anchor, submenu, and touch transitions. |
-| [MENU-06](menu.md#initially-open-at-the-viewport-edge) | Menu | Unverified coverage | Initially open viewport-edge placement is repaired locally: with scripts blocked at 280 × 280 CSS px every row stays reachable in all four local projects, and engines with `anchor-scope` keep the activated bounds within 1 CSS px. Native checks of the generated fallback in browsers without `anchor-scope` (MEW-Q001, OD-10), the side change when the popup fits on neither side (OD-12), the reduced-motion flip trade-off (OD-11), and transformed or contained ancestors remain open. |
+| [MENU-06](menu.md#initially-open-at-the-viewport-edge) | Menu | Unverified coverage | Initially open viewport-edge placement is repaired locally: with scripts blocked at 280 × 280 CSS px every row stays reachable in all four local projects, and engines with `anchor-scope` keep the activated bounds within 1 CSS px across the corner matrix. When the popup fits on neither side of its trigger, the side changes at activation and its height changes by up to 112 CSS px (OD-12). Native checks of the generated fallback in browsers without `anchor-scope` (MEW-Q001, OD-10), the side change when the popup fits on neither side (OD-12), the reduced-motion flip trade-off (OD-11), and transformed or contained ancestors remain open. |
 | [MENU-07](menu.md#gaps) | Menu | Missing coverage | Vertical density padding with reachable targets. |
 | [MENU-08](menu.md#gaps) | Menu | Unverified coverage | Light, dark, and forced color states, long label scrolling, scrollbars, and compact sheet applicability. |
 | [MENU-09](menu.md#gaps) | Menu | Unverified coverage | Official type-to-filter clip returned HTTP 404 on the review date. |
@@ -72,7 +72,7 @@ MEW-J010 consolidates the nine First Tier family reviews completed on 2026-12-03
 | [DIALOG-05](dialog.md#gaps) | Dialog | Unverified coverage | Full-screen and custom placement, long labels, large text, and acknowledgment layouts. |
 | [LOADING-INDICATOR-01](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Large contour fidelity, sizing, and embedded or overlay placements. |
 | [LOADING-INDICATOR-02](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Pinned numeric variant and determinate transition scope. |
-| [LOADING-INDICATOR-03](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Nearest motion region without CSS `@scope` is repaired and verified locally in all three frameworks, including Firefox 157 with `@scope` disabled. MEW-Q001 still verifies the actual oldest supported Firefox and desktop Safari. |
+| [LOADING-INDICATOR-03](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Nearest motion region without CSS `@scope` is repaired and verified locally in all three frameworks, including Firefox 157 with `@scope` disabled. Hosted run 47173499379 passed the Loading Indicator no-`@scope` check in Firefox 127.0 in all three frameworks. MEW-Q001 still verifies the actual oldest supported Firefox and desktop Safari. |
 | [LOADING-INDICATOR-04](loading-indicator.md#gaps) | Loading Indicator | Unverified coverage | Official contained color artwork labels and image alternative text disagree. |
 
 ## Logical corners
@@ -99,8 +99,8 @@ In engines with anchor positioning and `anchor-scope`, the scripts-blocked popup
 
 ## Scope decisions
 
-- Confirm vibrant tertiary-based Menu on the web (OD-08). Determine where the compact bottom sheet, desktop instant opening and type-to-filter belong, and which anchor and submenu transitions are applicable. [Menu review](menu.md)
-- Confirm user-driven standard rail collapse and expansion at fixed width (OD-09), plus secondary destinations, modal and hidden rail, and the medium-width horizontal bar. Decide which scroll effects and destination transitions belong to the application. [Adaptive Navigation review](adaptive-navigation.md)
+- The owner ruled that the First Tier Expressive vertical Menu exposes both standard and vibrant colors with applicable contrast and state coverage (OD-08, `.constitution/reports/open-decisions.yaml`). Determine where the compact bottom sheet, desktop instant opening and type-to-filter belong, and which anchor and submenu transitions are applicable. [Menu review](menu.md)
+- The owner ruled that Adaptive Navigation includes user-controlled standard rail expansion and collapse at a fixed width, modal layout, secondary destinations, and the medium horizontal bar, with hidden and compact modal forms verified where they apply (OD-09, `.constitution/reports/open-decisions.yaml`). Decide which scroll effects and destination transitions belong to the application. [Adaptive Navigation review](adaptive-navigation.md)
 - Decide which Card gestures, dragged appearance, and expansion belong to the standalone family. Decide whether the Dialog includes compact full-screen entry and discard, custom placement, and urgent alert semantics. [Card review](card.md) · [Dialog review](dialog.md)
 - Confirm the web scope for the pinned numeric Loading Indicator and its relationship to determinate Progress Indicator guidance. The Android pull-to-refresh example is application integration. [Loading Indicator review](loading-indicator.md)
 - Resolve open motion targets where the official examples and SDK differ, including the optional repeated Button curve, Switch drag and fades, and the Dialog panel and scrim timings. [Button review](button.md) · [Switch review](switch.md) · [Dialog review](dialog.md)

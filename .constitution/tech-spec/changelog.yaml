@@ -2,9 +2,10 @@ entries:
   - version: v0.0.20
     date: 2026-12-03
     added:
-      - "stack.yaml: Bun 1.4.4 from devenv.nix, and the nine other SHA-pinned workflow actions (actions/checkout, cachix/install-nix-action, cachix/cachix-action, actions/upload-pages-artifact, actions/deploy-pages, pnpm/action-setup, actions/setup-node, actions/upload-artifact, actions/download-artifact), each with the commit MEW-H002 pinned before EPIC-K and EPIC-L."
+      - "stack.yaml: Bun 1.4.4 from devenv.nix, and the nine SHA-pinned workflow actions that weren't recorded (actions/checkout, cachix/install-nix-action, cachix/cachix-action, actions/upload-pages-artifact, actions/deploy-pages, pnpm/action-setup, actions/setup-node, actions/upload-artifact, actions/download-artifact), each with the commit MEW-H002 pinned before EPIC-K and EPIC-L."
     changed:
-      - "stack.yaml: compatibility_policy.pinning counts five nix pins."
+      - "stack.yaml: compatibility_policy.pinning counts five recorded nix pins and says Yarn, Kotlin and the JDK from devenv.nix are not recorded yet; the Bun entry names running tools with Bun an exception to ruling T1, assumed until the owner confirms it, with the reason recorded in reports/2026-12-03-reconciliation-3.yaml."
+      - "guidelines.md and adrs/ADR-0008-conformance-and-browsers.md: EPIC-Q retires the probe workflow (MEW-Q002) once browser-verification.yml replaces it, and the SHA-pinning bullet credits MEW-H002 with the nine actions and EPIC-L with oven-sh/setup-bun only."
       - "contracts/styles-and-settings.meta.yaml: the assumption says what packages/core/css now holds and that the settles_when comparison is still unobserved; the sidecar stays assumed."
       - "guidelines.md: the conformance:oldest note says a parent process, here a Nix-packaged launcher wrapper, exported LD_LIBRARY_PATH rather than the shell, and explains the 487-test run at 47f6c07 (460 passed, 27 skipped) against EPIC-K's earlier 482 passed and 3 skipped."
     by: stage

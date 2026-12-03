@@ -155,3 +155,37 @@ decisions:
     status: proposed
     asked: { date: "2026-12-03", in: EPIC-K }
     proposed_by: "EPIC-K 2b12318"
+  - id: OD-12
+    question: "When an initially open Menu fits on neither side of its invoker before activation, should its scripts-blocked placement match the Foundation Library's roomier-side choice, at the cost of a measured but heuristic threshold in the try list?"
+    blocks: [MEW-K001]
+    options:
+      - name: Keep the reviewed try lists and record the limit
+        pros:
+          - "Reviewed three times; the corner matrix and the 280 × 280 and 360 × 640 acceptance cases pass in all four local projects."
+          - "The popup stays next to its invoker with every row reachable."
+        cons:
+          - "In a 360 CSS px tall viewport with a 321 CSS px popup, 24 of 48 mid-band cases change side at activation (Chromium 156, Chromium 125, and WebKit 27.2 open above at invoker y 100 to 130; Firefox 157 opens below at y 160 to 200), with height changes up to 112 CSS px."
+      - name: Threshold on the scrolling tries below
+        pros:
+          - "Measured on c454c6a plus the variant: all 48 mid-band cases and the existing corner matrix match the activated placement exactly in Chromium 156, Chromium 125, Firefox 157, and WebKit 27.2; 0 crashes in 54 Chromium runs."
+          - "Uses only anchor-capable features already relied on (anchor-size(), dvb units)."
+        cons:
+          - "An approximation of the Foundation Library's side rule inferred from measured placements, verified only at 360 × 360 with one popup height; other heights and zoom levels are unmeasured."
+          - "Not yet independently reviewed; it reached the branch after the wave lead's time-box and was set aside."
+      - name: "position-try-order: most-block-size"
+        pros:
+          - "One property; fixed all 48 mid-band cases in all four engines."
+        cons:
+          - "Moves the existing 360 × 900 mid-height case above the invoker (y = 125 against the activated y = 502) in all four engines, because it prefers the roomier side even when the popup fits below after its inline shift."
+    recommendation: Threshold on the scrolling tries below
+    closure: ruling
+    ruler: owner
+    waiting_on: "An independent review of the threshold variant (its 173-line diff against c454c6a was measured in EPIC-K; it adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix)"
+    interim:
+      assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
+      applied_by:
+        - packages/core/css/components/menu.css
+        - reference/reviews/menu.md
+    status: proposed
+    asked: { date: "2026-12-03", in: EPIC-K }
+    proposed_by: "EPIC-K c454c6a"

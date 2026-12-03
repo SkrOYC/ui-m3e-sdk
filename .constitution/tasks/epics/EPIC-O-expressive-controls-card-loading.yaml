@@ -1,0 +1,217 @@
+id: O
+name: "Expressive controls, Card, and Loading Indicator"
+kind: product
+priority: 5
+capabilities: [CAP-006, CAP-017, CAP-018, CAP-020, CAP-021, CAP-031, CAP-049]
+depends_on: [M]
+estimated_diff_lines: 12600
+scope:
+  paths:
+    - packages/core/src/descriptions/button
+    - packages/core/css/components/button.css
+    - packages/core/css/components/button.generated.css
+    - packages/svelte/src/button
+    - packages/react/src/button
+    - packages/web/src/button
+    - packages/core/css/components/button-surface.css
+    - packages/web/src/server/buttons.ts
+    - reference/reviews/button.md
+    - packages/core/src/descriptions/icon-button
+    - packages/core/css/components/icon-button.css
+    - packages/core/css/components/icon-button.generated.css
+    - packages/svelte/src/icon-button
+    - packages/react/src/icon-button
+    - packages/web/src/icon-button
+    - reference/reviews/icon-button.md
+    - conformance/pilot
+    - conformance/fixtures
+    - conformance/tests
+    - packages/core/src/descriptions/text-field
+    - packages/core/css/components/text-field.css
+    - packages/core/css/components/text-field.generated.css
+    - packages/svelte/src/text-field
+    - packages/react/src/text-field
+    - packages/web/src/text-field
+    - conformance/cases/text-field
+    - reference/reviews/text-field.md
+    - packages/core/src/descriptions/switch
+    - packages/core/css/components/switch.css
+    - packages/core/css/components/switch.generated.css
+    - packages/svelte/src/switch
+    - packages/react/src/switch
+    - packages/web/src/switch
+    - conformance/cases/switch
+    - reference/reviews/switch.md
+    - packages/core/src/descriptions/card
+    - packages/core/css/components/card.css
+    - packages/core/css/components/card.generated.css
+    - packages/svelte/src/card
+    - packages/react/src/card
+    - packages/web/src/card
+    - packages/core/src/behaviors/card
+    - conformance/cases/card
+    - reference/reviews/card.md
+    - packages/core/src/descriptions/loading-indicator
+    - packages/core/css/components/loading-indicator.css
+    - packages/core/css/components/loading-indicator.generated.css
+    - packages/svelte/src/loading-indicator
+    - packages/react/src/loading-indicator
+    - packages/web/src/loading-indicator
+    - packages/core/src/behaviors/loading-indicator
+    - conformance/cases/loading-indicator
+    - reference/reviews/loading-indicator.md
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-O001
+    title: Complete shared Button and Icon Button Expressive coverage
+    type: Feature
+    effort: 8
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/button
+        - packages/core/css/components/button.css
+        - packages/core/css/components/button.generated.css
+        - packages/svelte/src/button
+        - packages/react/src/button
+        - packages/web/src/button
+        - packages/core/css/components/button-surface.css
+        - packages/web/src/server/buttons.ts
+        - reference/reviews/button.md
+        - packages/core/src/descriptions/icon-button
+        - packages/core/css/components/icon-button.css
+        - packages/core/css/components/icon-button.generated.css
+        - packages/svelte/src/icon-button
+        - packages/react/src/icon-button
+        - packages/web/src/icon-button
+        - reference/reviews/icon-button.md
+        - conformance/pilot
+        - conformance/fixtures
+        - conformance/tests
+    verification:
+      command: pnpm conformance
+      expected: "All applicable Button and Icon Button cases pass against their separate references, including the shared focus treatment."
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Address BUTTON-01 through BUTTON-04 and ICON-BUTTON-01 through ICON-BUTTON-06. Include the reference defaults, focus shape, selected glyph and state variants, accessible tooltip, repeated press where applicable, and the touch-target requirement. Keep BUTTON-05 in the shared cold fixture investigation."
+    acceptance:
+      mode: visual_regression
+      evidence: "Use separate family records to compare shape states, variants, width and size options, content choices, motion, keyboard focus, and contrast. Verify reachable 48 CSS px targets and compare the public controls across the Launch Frameworks."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-O002
+    title: "Complete Expressive Text Field layout, content, and feedback"
+    type: Feature
+    effort: 8
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/text-field
+        - packages/core/css/components/text-field.css
+        - packages/core/css/components/text-field.generated.css
+        - packages/svelte/src/text-field
+        - packages/react/src/text-field
+        - packages/web/src/text-field
+        - conformance/cases/text-field
+        - reference/reviews/text-field.md
+    verification:
+      command: pnpm conformance
+      expected: TEXT-FIELD-01 through TEXT-FIELD-07 have verified applicable coverage or a recorded unresolved reference conflict.
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Implement the reference-backed label motion, logical filled corners, outlined metrics, applicable adornments and text area cases, descriptive counts, and error announcements. Resolve the conflicting filled indicator role against the pinned and dated official sources."
+    acceptance:
+      mode: visual_regression
+      evidence: "Compare filled and outlined appearances, including logical corners in both directions. Drive applicable content, state, scroll, and error cases across the Launch Frameworks and verify announcements and keyboard use."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-O003
+    title: "Complete Expressive Switch input, appearance, and motion"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/switch
+        - packages/core/css/components/switch.css
+        - packages/core/css/components/switch.generated.css
+        - packages/svelte/src/switch
+        - packages/react/src/switch
+        - packages/web/src/switch
+        - conformance/cases/switch
+        - reference/reviews/switch.md
+    verification:
+      command: pnpm conformance
+      expected: SWITCH-01 through SWITCH-05 pass the applicable Switch reference and form checks.
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Align track corners, keyboard focus, drag, labels and icons, and normal and reduced motion. Enter and Space toggle in forms under M8. Keep SWITCH-06 in the shared cold fixture investigation."
+    acceptance:
+      mode: visual_regression
+      evidence: "Observe the applicable drag and press states, spatial settling and reduced motion, and confirm focus, form values, reset, Enter and Space, and submission by the form's submit control in all Launch Frameworks."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-O004
+    title: Complete Expressive Card feedback and applicable interactive states
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/card
+        - packages/core/css/components/card.css
+        - packages/core/css/components/card.generated.css
+        - packages/svelte/src/card
+        - packages/react/src/card
+        - packages/web/src/card
+        - packages/core/src/behaviors/card
+        - conformance/cases/card
+        - reference/reviews/card.md
+    verification:
+      command: pnpm conformance
+      expected: CARD-01 through CARD-04 have verified applicable coverage and a recorded integration boundary.
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Cover reference ripple and disabled states, interactive links and nested actions, and applicable gestures and expansion. Use official evidence to establish the placement of collection gestures and application-owned behavior."
+    acceptance:
+      mode: visual_regression
+      evidence: "Compare standalone and interactive Card states, pointer and touch feedback, motion, light and dark appearance, and keyboard and assistive behavior. Record the applicable expanded and dragged cases and verification of the integration handoff."
+      constraints: [NFC-01]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-O005
+    title: "Complete Loading Indicator sizing, composition, and visual evidence"
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/loading-indicator
+        - packages/core/css/components/loading-indicator.css
+        - packages/core/css/components/loading-indicator.generated.css
+        - packages/svelte/src/loading-indicator
+        - packages/react/src/loading-indicator
+        - packages/web/src/loading-indicator
+        - packages/core/src/behaviors/loading-indicator
+        - conformance/cases/loading-indicator
+        - reference/reviews/loading-indicator.md
+    verification:
+      command: pnpm conformance
+      expected: The remaining applicable Loading Indicator cases pass and the numeric and color questions have recorded dispositions.
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Address LOADING-INDICATOR-01, LOADING-INDICATOR-02, and LOADING-INDICATOR-04. Verify the full size range and supported embedded and overlay cases. Establish web applicability of the pinned numeric option and reconcile the contained color reference. Retain the LOADING-INDICATOR-03 fallback verified in EPIC-K."
+    acceptance:
+      mode: visual_regression
+      evidence: "Compare proportional size, large contour fidelity, contained and uncontained colors, and embedded placement. Name the sources behind the numeric and color dispositions. Verify the local no-scope path and retain the real Firefox case for the browser gate."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned

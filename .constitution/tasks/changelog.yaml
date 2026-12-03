@@ -1,4 +1,21 @@
 entries:
+  - version: v0.3.0
+    date: 2026-12-03
+    added:
+      - Plan the confirmed Menu and Loading Indicator repairs and the GitHub Actions browser probe.
+      - Give the five foundations obligations a dedicated wave and plan the remaining applicable First Tier coverage.
+      - Plan readiness, reference measurements, full browser verification, promotion, and the first real Release as separate outcomes.
+      - Plan FAB, Button Group, Checkbox, Lists, and Progress Indicator through family work and packaged preview integration.
+    changed:
+      - Route the archived obligations to active successors and retain their evidence requirements.
+      - Start the next tranche on readiness and B9 reference measurements. Integrate its shared package entry points on the First Tier Release baseline.
+      - Carry Split Button and Radio to the following Material tranche. Plan full shapes when their scope and consumers are clear. Extensions follow Material families and P2 work remains optional.
+      - Calibrate against the observed 2.12 actual-to-estimate ratio across ten completed epics, with about 540 authored lines and 0.10 review rounds per completed point.
+    by: stage
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
+      tech-spec: v0.0.18
   - version: v0.2.2
     date: 2026-12-03
     changed:

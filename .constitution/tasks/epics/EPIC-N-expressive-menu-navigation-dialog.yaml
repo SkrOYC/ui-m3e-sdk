@@ -1,0 +1,180 @@
+id: N
+name: "Expressive Menu, Adaptive Navigation, and Dialog"
+kind: product
+priority: 4
+capabilities: [CAP-006, CAP-017, CAP-018, CAP-027, CAP-031, CAP-049, CAP-056]
+depends_on: [M]
+estimated_diff_lines: 11800
+scope:
+  paths:
+    - packages/core/src/descriptions/menu
+    - packages/core/css/components/menu.css
+    - packages/core/css/components/menu.generated.css
+    - packages/svelte/src/menu
+    - packages/react/src/menu
+    - packages/web/src/menu
+    - conformance/cases/menu
+    - reference/reviews/menu.md
+    - packages/core/src/descriptions/navigation
+    - packages/core/css/components/navigation.css
+    - packages/core/css/components/navigation.generated.css
+    - packages/svelte/src/navigation
+    - packages/react/src/navigation
+    - packages/web/src/navigation
+    - packages/core/src/behaviors/navigation
+    - conformance/cases/navigation
+    - reference/reviews/adaptive-navigation.md
+    - packages/core/src/descriptions/dialog
+    - packages/core/css/components/dialog.css
+    - packages/core/css/components/dialog.generated.css
+    - packages/svelte/src/dialog
+    - packages/react/src/dialog
+    - packages/web/src/dialog
+    - conformance/cases/dialog
+    - reference/reviews/dialog.md
+  tech_spec_patchable:
+    - tech-spec/adrs/ADR-0003-appearance-delivery.md
+    - tech-spec/adrs/ADR-0006-descriptions-and-adapters.md
+tickets:
+  - id: MEW-N001
+    title: Complete Expressive Menu appearance and public configurations
+    type: Feature
+    effort: 8
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/menu
+        - packages/core/css/components/menu.css
+        - packages/core/css/components/menu.generated.css
+        - packages/svelte/src/menu
+        - packages/react/src/menu
+        - packages/web/src/menu
+        - conformance/cases/menu
+        - reference/reviews/menu.md
+    verification:
+      command: pnpm conformance
+      expected: "Standard and vibrant vertical Menu treatments pass the applicable reference, accessibility, and Parity cases."
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Address MENU-01 through MENU-04 and MENU-07. Cover the Expressive label metrics, surface and selection roles, grouping, icon and content slots, contextual and nested actions, density, and asymmetric shapes."
+    acceptance:
+      mode: visual_regression
+      evidence: "Compare standard and vibrant groups to the dated reference in light, dark, and forced colors. Exercise content, selection and focus cases, touch targets, nested actions, and logical corners in both directions. Record verified cases on the Menu review."
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-N002
+    title: Verify Menu motion and applicable adaptive placements
+    type: Feature
+    effort: 5
+    depends_on: [MEW-N001]
+    scope:
+      in:
+        - packages/core/src/descriptions/menu
+        - packages/core/css/components/menu.css
+        - packages/core/css/components/menu.generated.css
+        - packages/svelte/src/menu
+        - packages/react/src/menu
+        - packages/web/src/menu
+        - conformance/cases/menu
+        - reference/reviews/menu.md
+    verification:
+      command: pnpm conformance
+      expected: "Applicable placement, scrolling, and motion cases pass across adapters and preserve MENU-06."
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Resolve MENU-05, MENU-08, and MENU-09. Compare normal and reduced region motion, verify long-label scrolling and focus, and establish where the compact sheet, desktop instant opening, and type-to-filter apply. Keep MENU-10 in the shared cold fixture investigation."
+    acceptance:
+      mode: visual_regression
+      evidence: "Record dated motion comparisons of anchor and submenu transitions, reduced-motion observations, and runnable examples for applicable composed cases. Use a verified replacement source or leave the affected case open if the type-to-filter example remains unavailable."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-N003
+    title: Complete Expressive rail and bar forms
+    type: Feature
+    effort: 8
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/navigation
+        - packages/core/css/components/navigation.css
+        - packages/core/css/components/navigation.generated.css
+        - packages/svelte/src/navigation
+        - packages/react/src/navigation
+        - packages/web/src/navigation
+        - packages/core/src/behaviors/navigation
+        - conformance/cases/navigation
+        - reference/reviews/adaptive-navigation.md
+    verification:
+      command: pnpm conformance
+      expected: "The reference appearance, public layouts, and adaptive Width Ranges pass in each Launch Framework."
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Address NAV-01 through NAV-05 with the Expressive narrow and standard collapsed rail, the content-hugging expanded indicator and full-width hit area, primary and secondary destinations, optional content and states, and medium horizontal bar. Include user-controlled standard and modal rail forms. Verify web applicability of hidden and compact modal forms."
+    acceptance:
+      mode: visual_regression
+      evidence: Compare documented bar and rail forms and states across the Width Ranges and fixed-width controls. Verify accessibility and logical modal corners in both directions where the form applies. Record evidence or an open gap for each conditional case.
+      constraints: [NFC-01, NFC-04]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-N004
+    title: Verify navigation motion and surrounding content
+    type: Feature
+    effort: 5
+    depends_on: [MEW-N003]
+    scope:
+      in:
+        - packages/core/src/descriptions/navigation
+        - packages/core/css/components/navigation.css
+        - packages/core/css/components/navigation.generated.css
+        - packages/svelte/src/navigation
+        - packages/react/src/navigation
+        - packages/web/src/navigation
+        - packages/core/src/behaviors/navigation
+        - conformance/cases/navigation
+        - reference/reviews/adaptive-navigation.md
+    verification:
+      command: pnpm conformance
+      expected: "NAV-06 and NAV-07 have recorded normal and reduced motion, Parity, and integration evidence."
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Verify the indicator and responsive transitions, user-controlled rail motion, focus and selection continuity, and integration with adaptive and independently scrolling content. Use the reference to define the handoff between the library and the surrounding application."
+    acceptance:
+      mode: visual_regression
+      evidence: "Exercise fixed-width and viewport-driven transitions, normal and reduced motion, and content scrolling in each framework. Record comparison evidence and any unresolved applicability or interaction gap."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-N005
+    title: Complete Expressive Dialog forms and interaction
+    type: Feature
+    effort: 8
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/descriptions/dialog
+        - packages/core/css/components/dialog.css
+        - packages/core/css/components/dialog.generated.css
+        - packages/svelte/src/dialog
+        - packages/react/src/dialog
+        - packages/web/src/dialog
+        - conformance/cases/dialog
+        - reference/reviews/dialog.md
+    verification:
+      command: pnpm conformance
+      expected: DIALOG-01 through DIALOG-05 have reference-backed coverage or an explicit open issue.
+    stop_conditions:
+      - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
+    description: "Complete the panel and scrim motion, region overrides, applicable content arrangements and scrolling, basic web alertdialog semantics, compact full-screen and larger custom placement forms. Cover long labels, large text, and acknowledgment and discard composition."
+    acceptance:
+      mode: visual_regression
+      evidence: "Compare normal and reduced panel and scrim samples. Verify keyboard, screen-reader, scrolling, and focus behavior in the applicable forms across the Launch Frameworks. Route an observed accessibility conflict under CAP-056."
+      constraints: [NFC-01, NFC-05]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned

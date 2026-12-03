@@ -1,0 +1,113 @@
+id: M
+name: Foundations obligation review and repairs
+kind: foundation
+priority: 3
+capabilities: [CAP-010, CAP-036, CAP-041, CAP-050, CAP-057]
+depends_on: [K, L]
+estimated_diff_lines: 4150
+scope:
+  paths:
+    - packages/core/src/theme
+    - packages/core/src/settings
+    - conformance/tests
+    - site/src/content/docs/how-to/theming.md
+    - packages/core/src/diagnostics
+    - packages/core/package.json
+    - tools/verify-packages
+    - tools/intake
+    - reference/shapes
+  tech_spec_patchable:
+    - tech-spec/adrs/ADR-0010-settings-and-diagnostics.md
+    - tech-spec/contracts/theme-api.meta.yaml
+    - tech-spec/contracts/settings-api.meta.yaml
+tickets:
+  - id: MEW-M001
+    title: Verify and document Theme and region composition
+    type: Feature
+    effort: 5
+    depends_on: []
+    scope:
+      in:
+        - packages/core/src/theme
+        - packages/core/src/settings
+        - conformance/tests
+        - site/src/content/docs/how-to/theming.md
+    verification:
+      command: pnpm conformance
+      expected: Prepared and runtime Themes agree with the documented region and contrast behavior.
+    stop_conditions:
+      - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
+    description: Determine and document what owns resolved declarations when applyTheme and applyRegionSettings compose. Cover Theme inheritance and contrast-only descendants. Apply the Stage 1 typeface attribution ruling in the theming guide.
+    acceptance:
+      mode: contract_test
+      evidence: "Exercise both public APIs on a shared target and nested named Theme regions. Record declarations and computed colors for explicit and automatic contrast before and after activation, then document the supported calls and observed cases."
+    flows: [apply-a-brand, one-design-language]
+    certainty: assumed
+    status: planned
+    replaces: ["EPIC-B#follow-up:b068361f6da7", "EPIC-B#follow-up:4e352497d6ce"]
+  - id: MEW-M002
+    title: Resolve the contrast diagnostics obligation
+    type: Feature
+    effort: 3
+    depends_on: [MEW-M001]
+    scope:
+      in:
+        - packages/core/src/theme
+        - packages/core/src/diagnostics
+        - conformance/tests
+    verification:
+      command: pnpm verify:packages
+      expected: Public contrast evidence supports a diagnostic catalog change or an authorized retirement.
+    stop_conditions:
+      - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
+    description: "Evaluate how the structured Theme contrast failures relate to component diagnostics. If a supported consumer path needs a catalog entry, implement the approved contract and preserve the existing safe reporting behavior."
+    acceptance:
+      mode: contract_test
+      evidence: "A known failing Theme produces the expected structured report and the approved development diagnostic behavior. Record the environment and consumer result, or an explicit owner ruling with evidence if the integration is retired."
+    flows: [apply-a-brand, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces: ["EPIC-B#follow-up:03a387759af4"]
+  - id: MEW-M003
+    title: Measure package side-effects metadata
+    type: Feature
+    effort: 3
+    depends_on: [MEW-M002]
+    scope:
+      in:
+        - packages/core/package.json
+        - packages/core/src/diagnostics
+        - tools/verify-packages
+    verification:
+      command: pnpm verify:packages
+      expected: Packed consumer evidence supports the metadata disposition and preserves intentional initialization.
+    stop_conditions:
+      - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
+    description: Evaluate tree shaking before enabling sideEffects metadata. Check the development diagnostic and duplicate-version registration and verify production behavior. Record the supported change or request retirement from the owner.
+    acceptance:
+      mode: contract_test
+      evidence: "Compare representative packed consumer builds and document diagnostics initialization and duplicate registration in development, production report stripping, and any bundle effect. Tie the obligation resolution to the evidence and any required ruling."
+    flows: [adopt-gradually, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces: ["EPIC-B#follow-up:496f8b417eb8"]
+  - id: MEW-M004
+    title: Resolve host-specific shape provenance
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in: [tools/intake, reference/shapes]
+    verification:
+      command: pnpm intake:check
+      expected: Reference generation evidence and the supported host policy explain the disposition.
+    stop_conditions:
+      - "If the required second host is unavailable, record the limitation and leave the obligation open."
+    description: "Establish whether reproducible shape intake on a non-Linux host is required. If required, normalize the host-specific provenance and compare the generated artifacts on supported hosts. Otherwise record the trigger and request a retirement ruling if it no longer applies."
+    acceptance:
+      mode: runbook_probe
+      evidence: Record the supported environments and the regeneration result. Delivery requires a matching shape and provenance comparison on the supported hosts. Retirement requires an explicit ruling and a reason.
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces: ["EPIC-B#follow-up:958f26eff580"]

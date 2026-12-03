@@ -20,6 +20,7 @@ const scriptTimeout = 30_000;
 const pageLoadTimeout = 60_000;
 const requestTimeout = 90_000;
 const sessionIdPath = /^session\/[^/]+/u;
+const loopbackIpv4 = /^127(?:\.\d{1,3}){3}$/u;
 
 export interface Session {
   readonly capabilities: unknown;
@@ -35,6 +36,17 @@ export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const webdriver = (endpoint: URL, authorization: string | undefined) => {
+  const baseUrl = new URL(endpoint);
+  if (
+    baseUrl.protocol !== "https:" &&
+    (baseUrl.protocol !== "http:" ||
+      (baseUrl.hostname !== "localhost" &&
+        baseUrl.hostname !== "localhost." &&
+        baseUrl.hostname !== "[::1]" &&
+        !loopbackIpv4.test(baseUrl.hostname)))
+  ) {
+    throw new Error("WEBDRIVER_URL must use HTTPS outside loopback.");
+  }
   const request = async (
     method: "POST" | "DELETE",
     path: string,
@@ -50,7 +62,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
       if (body !== undefined) {
         headers.set("content-type", "application/json; charset=utf-8");
       }
-      response = await fetch(new URL(path, endpoint), {
+      response = await fetch(new URL(path, baseUrl), {
         body: body === undefined ? undefined : JSON.stringify(body),
         headers,
         method,

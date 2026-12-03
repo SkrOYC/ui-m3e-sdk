@@ -59,7 +59,7 @@ boundaries:
     kind: module
     type: "framework-neutral definitions"
     responsibility: "Define each component once: its name, options, option-to-appearance mapping, rules, Parts, agent actions, the form it takes in each Width Range, and status."
-    inputs: ["Material Reference behavior"]
+    inputs: ["Applicable Material Reference scope", "Web interaction requirements"]
     outputs: ["One description per component"]
     depends_on: []
     trust_boundary: false

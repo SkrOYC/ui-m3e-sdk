@@ -1,10 +1,10 @@
 ---
 job: JOB-06
-capabilities: [CAP-051, CAP-052, CAP-053, CAP-054, CAP-055, CAP-056, CAP-057, CAP-058, CAP-068, CAP-074]
+capabilities: [CAP-017, CAP-051, CAP-052, CAP-053, CAP-054, CAP-055, CAP-056, CAP-057, CAP-058, CAP-068, CAP-074]
 boundaries: [BND-01, BND-06, BND-08, BND-10, BND-11]
 view: state
 certainty: assumed
-assumption: "No code exists; nothing exercises this flow."
+assumption: "The Status Table and preview implementations exist. The First Tier has yet to exercise promotion through the complete coverage and approval checks."
 ---
 # Judge readiness and upgrade safely
 
@@ -12,7 +12,7 @@ assumption: "No code exists; nothing exercises this flow."
 stateDiagram-v2
   [*] --> Planned: family listed in the Status Table
   Planned --> Preview: described in BND-06, usable in every Launch Framework
-  Preview --> Released: BND-08 passes the automated gates and a person approves appearance and motion
+  Preview --> Released: Full applicable Expressive coverage is verified, BND-08 passes the automated gates, and a person approves appearance and motion
   Released --> Released: an update is adopted only when every released family still passes
   note right of Preview
     BND-10 derives the Status Table from each description.
@@ -28,4 +28,4 @@ stateDiagram-v2
 
 ## Failure path
 
-If a reference value conflicts with the accessibility requirement, accessibility prevails and the difference joins the Deviation list. If saved values no longer match the pinned reference, the check fails and nothing is released until they're regenerated. If a Foundation Library defect with no workaround blocks a gate, the family stays at preview with the limitation documented. If an update makes a released family fail a gate, the update waits.
+Missing or unverified applicable coverage keeps a Component Family at preview. If a reference value conflicts with the accessibility requirement, accessibility prevails and the difference joins the Deviation list. If saved values no longer match the pinned reference, the check fails and nothing is released until they're regenerated. If a Foundation Library defect with no workaround blocks a gate, the family stays at preview with the limitation documented. If an update makes a released family fail a gate, the update waits.

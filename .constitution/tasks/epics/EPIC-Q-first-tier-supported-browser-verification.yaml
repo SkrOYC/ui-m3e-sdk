@@ -1,9 +1,9 @@
 id: Q
 name: First Tier supported-browser verification
 kind: tooling
-priority: 7
+priority: 9
 capabilities: []
-depends_on: [L, N, O]
+depends_on: [L, N, O, P]
 estimated_diff_lines: 3050
 scope:
   paths:
@@ -29,7 +29,7 @@ tickets:
       expected: GitHub Actions records passing required browser checks at the relevant revision and names every uncovered case.
     stop_conditions:
       - "If OD-06 has unresolved verification requirements or a required browser still fails, route the exact gap to Stage 3 and the owner and hold the Release epic."
-    description: "Use the measured OD-06 route to run behavior and picture checks for the NFC-05 matrix. Include desktop Safari and the actual Firefox floor, plus the Loading Indicator no-scope test. Verify Edge and mobile cases where the measured route can reach them."
+    description: "Use the First Tier readiness package baseline and case dispositions and the measured OD-06 route to run behavior and picture checks for the NFC-05 matrix. Include desktop Safari and the actual Firefox floor, plus the Loading Indicator no-scope test. Verify Edge and mobile cases where the measured route can reach them."
     acceptance:
       mode: runbook_probe
       evidence: "Retain the GitHub Actions run and exact OS, browser, driver, and fixture identities at the verification revision. The oldest required Firefox run proves nearest-region reduced motion in all Launch Frameworks with @scope unavailable. Any unsupported required matrix entry remains open and holds promotion."

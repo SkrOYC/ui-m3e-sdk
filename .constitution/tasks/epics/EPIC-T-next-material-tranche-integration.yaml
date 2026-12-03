@@ -7,6 +7,48 @@ depends_on: [R, S]
 estimated_diff_lines: 4700
 scope:
   paths:
+    - conformance/cases/fab
+    - packages/core/src/descriptions/fab
+    - packages/core/src/behaviors/fab
+    - packages/core/css/components/fab.css
+    - packages/core/css/components/fab.generated.css
+    - packages/react/src/fab
+    - packages/svelte/src/fab
+    - packages/web/src/fab
+    - conformance/cases/button-group
+    - packages/core/src/descriptions/button-group
+    - packages/core/src/behaviors/button-group
+    - packages/core/css/components/button-group.css
+    - packages/core/css/components/button-group.generated.css
+    - packages/react/src/button-group
+    - packages/svelte/src/button-group
+    - packages/web/src/button-group
+    - conformance/cases/checkbox
+    - packages/core/src/descriptions/checkbox
+    - packages/core/src/behaviors/checkbox
+    - packages/core/css/components/checkbox.css
+    - packages/core/css/components/checkbox.generated.css
+    - packages/react/src/checkbox
+    - packages/svelte/src/checkbox
+    - packages/web/src/checkbox
+    - conformance/cases/list
+    - packages/core/src/descriptions/list
+    - packages/core/src/behaviors/list
+    - packages/core/css/components/list.css
+    - packages/core/css/components/list.generated.css
+    - packages/react/src/list
+    - packages/svelte/src/list
+    - packages/web/src/list
+    - conformance/cases/progress-indicator
+    - packages/core/src/descriptions/progress-indicator
+    - packages/core/src/behaviors/progress-indicator
+    - packages/core/css/components/progress-indicator.css
+    - packages/core/css/components/progress-indicator.generated.css
+    - packages/react/src/progress-indicator
+    - packages/svelte/src/progress-indicator
+    - packages/web/src/progress-indicator
+    - tools/verify-packages
+    - .size-limit.json
     - packages/core/package.json
     - packages/react/package.json
     - packages/svelte/package.json
@@ -21,7 +63,6 @@ scope:
     - packages/web/src/index.ts
     - packages/web/src/server/index.ts
     - packages/react/tsdown.config.ts
-    - packages/svelte/tsdown.config.ts
     - packages/web/tsdown.config.ts
     - conformance/mixed
     - conformance/vite.config.ts
@@ -39,6 +80,48 @@ tickets:
     depends_on: []
     scope:
       in:
+        - conformance/cases/fab
+        - packages/core/src/descriptions/fab
+        - packages/core/src/behaviors/fab
+        - packages/core/css/components/fab.css
+        - packages/core/css/components/fab.generated.css
+        - packages/react/src/fab
+        - packages/svelte/src/fab
+        - packages/web/src/fab
+        - conformance/cases/button-group
+        - packages/core/src/descriptions/button-group
+        - packages/core/src/behaviors/button-group
+        - packages/core/css/components/button-group.css
+        - packages/core/css/components/button-group.generated.css
+        - packages/react/src/button-group
+        - packages/svelte/src/button-group
+        - packages/web/src/button-group
+        - conformance/cases/checkbox
+        - packages/core/src/descriptions/checkbox
+        - packages/core/src/behaviors/checkbox
+        - packages/core/css/components/checkbox.css
+        - packages/core/css/components/checkbox.generated.css
+        - packages/react/src/checkbox
+        - packages/svelte/src/checkbox
+        - packages/web/src/checkbox
+        - conformance/cases/list
+        - packages/core/src/descriptions/list
+        - packages/core/src/behaviors/list
+        - packages/core/css/components/list.css
+        - packages/core/css/components/list.generated.css
+        - packages/react/src/list
+        - packages/svelte/src/list
+        - packages/web/src/list
+        - conformance/cases/progress-indicator
+        - packages/core/src/descriptions/progress-indicator
+        - packages/core/src/behaviors/progress-indicator
+        - packages/core/css/components/progress-indicator.css
+        - packages/core/css/components/progress-indicator.generated.css
+        - packages/react/src/progress-indicator
+        - packages/svelte/src/progress-indicator
+        - packages/web/src/progress-indicator
+        - tools/verify-packages
+        - .size-limit.json
         - packages/core/package.json
         - packages/react/package.json
         - packages/svelte/package.json
@@ -53,7 +136,6 @@ tickets:
         - packages/web/src/index.ts
         - packages/web/src/server/index.ts
         - packages/react/tsdown.config.ts
-        - packages/svelte/tsdown.config.ts
         - packages/web/tsdown.config.ts
         - conformance/mixed
         - conformance/vite.config.ts
@@ -67,10 +149,10 @@ tickets:
       expected: "The five families have reachable packaged preview surfaces, verified examples, and aligned status records across the Launch Frameworks."
     stop_conditions:
       - "If packaged verification shows an import, Parity, or compatibility regression, hold integration until the shared surface is corrected."
-    description: "Connect the family implementations to shared entry points, packaging, documentation, fixture navigation, and the Status Table on the First Tier Release baseline. Keep the new families at preview pending the normal promotion gates."
+    description: "Move each family’s implementation, adapter source, and styles from its conformance case into the scoped core and framework package destinations on the First Tier Release baseline. Update family fixtures and tests to use the packaged implementations, and connect shared entry points, packaging, documentation, fixture navigation, and the Status Table. Extend the shared package verifier and size configuration for all five families and their documented adapter entries. Keep the new families at preview pending the normal promotion gates."
     acceptance:
       mode: contract_test
-      evidence: "Use the packaged public entry points in all Launch Frameworks, build the generated docs and examples, and retain the cross-framework checks and size records for the five families. Show that the First Tier entry points and behavior remain valid."
+      evidence: "Use pnpm verify:packages, pnpm conformance, pnpm site:build, and pnpm size to verify the packaged public entries and documentation for all five families in all Launch Frameworks, integrated family fixtures and tests, generated examples, and per-entry size records. Show that the First Tier entry points and behavior remain valid."
       constraints: [NFC-01]
     flows: [adopt-gradually, one-design-language, judge-and-upgrade]
     certainty: assumed

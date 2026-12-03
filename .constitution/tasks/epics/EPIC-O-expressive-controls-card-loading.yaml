@@ -23,7 +23,9 @@ scope:
     - packages/react/src/icon-button
     - packages/web/src/icon-button
     - reference/reviews/icon-button.md
-    - conformance/pilot
+    - conformance/baselines
+    - conformance/pictures
+    - tools/intake/generate-buttons-css.ts
     - conformance/fixtures
     - conformance/tests
     - packages/core/src/descriptions/text-field
@@ -85,7 +87,9 @@ tickets:
         - packages/react/src/icon-button
         - packages/web/src/icon-button
         - reference/reviews/icon-button.md
-        - conformance/pilot
+        - conformance/baselines
+        - conformance/pictures
+        - tools/intake/generate-buttons-css.ts
         - conformance/fixtures
         - conformance/tests
     verification:
@@ -96,7 +100,7 @@ tickets:
     description: "Address BUTTON-01 through BUTTON-04 and ICON-BUTTON-01 through ICON-BUTTON-06. Include the reference defaults, focus shape, selected glyph and state variants, accessible tooltip, repeated press where applicable, and the touch-target requirement. Keep BUTTON-05 in the shared cold fixture investigation."
     acceptance:
       mode: visual_regression
-      evidence: "Use separate family records to compare shape states, variants, width and size options, content choices, motion, keyboard focus, and contrast. Verify reachable 48 CSS px targets and compare the public controls across the Launch Frameworks."
+      evidence: "Use separate family records to compare shape states, variants, width and size options, content choices, motion, keyboard focus, and contrast. Review any replacement shared picture baselines against the official references and verified intended changes, then verify reachable 48 CSS px targets and compare the public controls across the Launch Frameworks."
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
@@ -121,7 +125,7 @@ tickets:
       expected: TEXT-FIELD-01 through TEXT-FIELD-07 have verified applicable coverage or a recorded unresolved reference conflict.
     stop_conditions:
       - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
-    description: "Implement the reference-backed label motion, logical filled corners, outlined metrics, applicable adornments and text area cases, descriptive counts, and error announcements. Resolve the conflicting filled indicator role against the pinned and dated official sources."
+    description: "Implement the reference-backed label motion, logical filled corners, outlined metrics, applicable adornments and text area cases, descriptive counts, and error announcements. Resolve the conflicting filled indicator role against the pinned and dated official sources. Investigate the pre-existing oldest-Chromium Text Field screenshot mismatch in base CI run 47053489845; reproduce and establish its cause before changing any baseline, and do not rewrite a baseline without supporting evidence."
     acceptance:
       mode: visual_regression
       evidence: "Compare filled and outlined appearances, including logical corners in both directions. Drive applicable content, state, scroll, and error cases across the Launch Frameworks and verify announcements and keyboard use."
@@ -161,10 +165,11 @@ tickets:
     title: Complete Expressive Card feedback and applicable interactive states
     type: Feature
     effort: 5
-    depends_on: []
+    depends_on: [MEW-O003]
     scope:
       in:
         - packages/core/src/descriptions/card
+        - packages/core/src/descriptions/switch/generate-css.ts
         - packages/core/css/components/card.css
         - packages/core/css/components/card.generated.css
         - packages/svelte/src/card
@@ -178,7 +183,7 @@ tickets:
       expected: CARD-01 through CARD-04 have verified applicable coverage and a recorded integration boundary.
     stop_conditions:
       - "If a reference case or required capability cannot be verified, keep it open in the family record and route any public contract or scope decision to its owner."
-    description: "Cover reference ripple and disabled states, interactive links and nested actions, and applicable gestures and expansion. Use official evidence to establish the placement of collection gestures and application-owned behavior."
+    description: "Update the shared Switch generator as needed to produce Card generated CSS after MEW-O003. Cover reference ripple and disabled states, interactive links and nested actions, and applicable gestures and expansion. Use official evidence to establish the placement of collection gestures and application-owned behavior."
     acceptance:
       mode: visual_regression
       evidence: "Compare standalone and interactive Card states, pointer and touch feedback, motion, light and dark appearance, and keyboard and assistive behavior. Record the applicable expanded and dragged cases and verification of the integration handoff."

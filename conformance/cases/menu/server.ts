@@ -25,6 +25,8 @@ import { MenuFixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
 import { fixtureIcon, items, menuLabel } from "./shared.js";
 
+const placements = new Set(["edge", "edge-start", "top-end", "mid-end"]);
+
 const renderers: Record<Framework, (defaultOpen: boolean) => string> = {
   react: (defaultOpen) =>
     renderToString(createElement(MenuFixture, { defaultOpen })),
@@ -49,7 +51,8 @@ export const renderFixture = (
     return undefined;
   }
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
-  const variant = params.get("case") === "edge" ? "edge" : "default";
+  const requested = params.get("case") ?? "";
+  const variant = placements.has(requested) ? requested : "default";
   const open = params.get("open") === "true";
 
   return `<!doctype html>

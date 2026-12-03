@@ -18,6 +18,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install Nix
         uses: cachix/install-nix-action@v31
       - name: Use the devenv cache
@@ -54,3 +55,5 @@ jobs:
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance:oldest
       - name: pnpm verify:packages
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm verify:packages
+      - name: pnpm release:check
+        run: pnpm release:check

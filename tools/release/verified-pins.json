@@ -1,0 +1,11 @@
+{
+  "foundation": {
+    "version": "0.1.0-beta.17"
+  },
+  "materialReference": {
+    "date": "2026-11-29",
+    "commit": "919e948eaa351c590e7e6fc89d4014fad7a6e78c",
+    "aggregateSha256": "bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381"
+  },
+  "passingRun": "https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47026128696"
+}

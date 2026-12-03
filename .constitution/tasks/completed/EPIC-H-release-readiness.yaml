@@ -207,6 +207,22 @@ closeout:
         ref: ".github/workflows/ci.yml"
         version: f9da79bca67bda2c7157df9bebb03bc064befb86
         note: Pinned each action to its commit and added CI concurrency.
+    - source: "EPIC-H#follow-up:798e1e401730"
+      outcome: delivered
+      evidence:
+        kind: external
+        date: 2026-12-03
+        ref: https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47049789054
+        version: 1599c46ddc34c0d7e798a8649b4eb31b72d93d7e
+        note: The decoded npm SLSA v1 attestation binds the published probe to this source revision and workflow invocation. https://registry.npmjs.org/-/npm/v1/attestations/@ui-m3e-sdk%2fprovenance-probe@0.0.2
+    - source: "EPIC-H#follow-up:9e18ac37d70a"
+      outcome: delivered
+      evidence:
+        kind: external
+        date: 2026-12-03
+        ref: https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47049660590
+        version: 1599c46ddc34c0d7e798a8649b4eb31b72d93d7e
+        note: The Pages deploy succeeded and https://skroyc.github.io/ui-m3e-sdk/ returned HTTP 200.
   code_decisions:
     - summary: The Changesets fixed group includes the six SDK packages and the versioned private conformance workspace. The private site remains unversioned.
       kind: convention

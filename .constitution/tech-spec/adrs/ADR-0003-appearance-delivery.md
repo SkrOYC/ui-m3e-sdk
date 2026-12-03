@@ -14,6 +14,8 @@ One appearance layer serves three Launch Frameworks (BND-04). A host page's styl
 ## Decision
 
 - Styles sit outside any cascade layer. Every selector starts with the marker that adapters write on each Part and wrapper element. Option and state qualifiers sit inside `:where()`. Layout uses logical properties.
+- In a component stylesheet, a rule may start with a region setting attribute (`data-ui-m3e-theme`, `-scheme`, `-contrast`, `-motion`, or `-density`) only to set an inherited component flag: a library custom property that a marker-first rule of the same component reads. Every other component rule starts with the marker. The Loading Indicator uses this form: each motion region sets `--ui-m3e-loading-indicator-reduced-motion` (empty for reduced, `initial` for full), and the shape Part's still values read it, so the nearest motion region decides at any depth without `@scope`. The base stylesheet's region rules, which set `color-scheme` and the motion and density wiring, also start with their region attribute. Adopted from EPIC-K (pull request #15) by the wave lead under the owner's delegated authority (owner message, 2026-12-03).
+- `pnpm lint` enforces part of this through `tools/lint/check-css.ts`: each selector in an authored stylesheet under `packages/` must start with `data-ui-m3e` or one of its `-contrast`, `-density`, `-motion`, `-scheme`, `-symbol`, or `-theme` forms, any other `data-*` qualifier must sit inside `:where()`, and `@layer` is rejected. The check doesn't inspect what a region-first rule declares, so review enforces the flag-only limit.
 - Asymmetric component corners use the logical corner sub-tokens for the applicable shape. Verify their orientation in both inline directions.
 - Design values are custom properties with Google's names. The library declares them only on regions and on its own Parts, never on the page root, so it doesn't restyle Google's components on the same page.
 - The library reads component values through fallbacks to system values and never declares them, so a Theme can override one Component Family on a region.
@@ -30,3 +32,5 @@ One appearance layer serves three Launch Frameworks (BND-04). A host page's styl
 ## Consequences
 
 Assumed until observed: a team overrides through custom properties, not plain classes; a utility-class framework can't override unlayered rules; and the stylesheet layout is the designers' choice. Google's position on the names is unconfirmed.
+
+The inherited motion flag passed the region motion check in Firefox 127.0 with CSS `@scope` unavailable, in all three Launch Frameworks, in [run 47173499379](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379). Still assumed: consumer CSS minifiers keep the empty flag value `--ui-m3e-loading-indicator-reduced-motion: ;`.

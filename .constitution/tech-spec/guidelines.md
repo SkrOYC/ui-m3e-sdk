@@ -113,6 +113,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 
 - The owner and the agents the owner directs change the code. Issues are welcome; outside pull requests aren't solicited during preview.
 - Run local checks in devenv. GitHub Actions runs the checks configured in the CI workflow. Running the hosted jobs inside devenv is the designers' choice, not a ruling.
+- Workflows pin each action by commit SHA, with its version tag in a comment. The native-browser probe provisions pnpm through `pnpm/action-setup` (the `packageManager` version, 12.9.0), Node.js 24.22.2 through `actions/setup-node`, and Bun 1.4.4 through `oven-sh/setup-bun` instead of devenv. Its jobs need only the fixture build and a WebDriver client, and devenv would also provision the Playwright browsers, a JDK, and Kotlin on macOS. Adopted from EPIC-L (pull request #14) by the wave lead under the owner's delegated authority (owner message, 2026-12-03).
 - A Release is built and published only from GitHub Actions. Test workflows and the Release workflow are separate files.
 - The documentation site deploys to GitHub Pages (github.io); Cloudflare remains a future option (K8).
 - GitHub hosts the public `SkrOYC/ui-m3e-sdk` repository (OD-01).
@@ -124,7 +125,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
 - No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
-- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) plus a repository CSS check enforcing the ADR-0003 selectors and banning literal design values outside generated files; `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
+- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) plus a repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, and unlayered rules in ADR-0003, which also bans literal design values outside generated files; `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification
@@ -141,7 +142,10 @@ ADR-0008 holds the browser strategy. What each command covers:
 - `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
 - Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.
 - `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released without passing gates and approved evidence of full applicable coverage.
-- The documentation site's live examples and the installable instructions are built but have no live checks. The existing `pnpm conformance:cloud` command drives WebDriver. OD-06 must establish which native Safari, release-floor Firefox, and mobile checks GitHub Actions can supply. [Browser verification decision](adrs/ADR-0008-conformance-and-browsers.md)
+- The documentation site's live examples and the installable instructions are built but have no live checks.
+- `pnpm conformance:cloud` drives the in-page checks through WebDriver. The branch-triggered probe runs it in native desktop Safari and the desktop Firefox floor on GitHub-hosted runners. ADR-0008 records the measured results, and OD-06 stays open for the route and for the NFC-05 cases that still have none. [Browser verification decision](adrs/ADR-0008-conformance-and-browsers.md)
+- Each probe job writes ANSI-free `probe.log`, `driver.log`, and `fixture.log` files under `$RUNNER_TEMP/browser-probe`, appends the probe log to the step summary, and uploads the logs as `browser-coverage-probe-safari` or `browser-coverage-probe-firefox` with `if: always()`. Hosted jobs use WebDriver port 4444 and the fixture's configured port 4173. Adopted from EPIC-L (pull request #14) by the wave lead under the owner's delegated authority (owner message, 2026-12-03).
+- `pnpm conformance:oldest` needs `LD_LIBRARY_PATH` unset when the host shell exports one, for example `env -u LD_LIBRARY_PATH direnv exec . pnpm conformance:oldest`. On 2026-12-03, a host value pointing at alsa-lib 1.2.16.1 stopped Chromium 125 from launching (`GLIBC_2.43` not found); with it unset, the suite at `47f6c07` passed 460 tests and skipped 27. `devenv.nix` doesn't set the variable.
 - Use `pnpm size` to capture the B9 download-weight reference by package entry. For response and motion comparisons, record the workload, browser, hardware or runner, configuration, and the observed results. Repeat the same setup to investigate regressions. [B9 ruling](../reports/2026-12-03-interview-tasks.md#owner-rulings)
 - A Component Family's status changes to released in a commit that names the passing run, the completed family coverage review, and the owner's approval of appearance and motion.
 
@@ -172,7 +176,9 @@ Each item is the cheapest run that settles an assumption, and the work it holds.
 
 ## Planned devenv additions
 
-Not in `devenv.nix` yet: Yarn and Bun for `verify:packages`, a JVM and Kotlin for shape vectors, and a second nixpkgs input for the oldest Chromium. Verify each name with `devenv search` before adding it.
+Planned, not in `devenv.nix` yet: a local WebDriver driver for `pnpm conformance:cloud local`, either `chromedriver` or `geckodriver` from nixpkgs. EPIC-L's local probe built chromedriver and Chromium outside devenv from the locked nixpkgs revision. Verify each name with `devenv search` before adding it.
+
+Yarn, Bun, a JDK and Kotlin, and the second nixpkgs input for the oldest Chromium are already in `devenv.nix` and `devenv.yaml`.
 
 ## Documentation for teams
 

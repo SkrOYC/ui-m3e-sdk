@@ -1,4 +1,20 @@
 entries:
+  - version: v0.0.19
+    date: 2026-12-03
+    added:
+      - "ADR-0003: a component rule may start with a region setting attribute only to set an inherited component flag that a marker-first rule reads, as the Loading Indicator's motion regions do; the CSS lint's actual coverage is stated."
+      - "ADR-0006: the anchored pre-activation Menu placement, and the OD-10, OD-11, and OD-12 interim behavior as assumed until the owner rules."
+      - "ADR-0008: engine-specific launch options in their own test files, the probe's browser and driver setup, the measured results of runs 47082876252 and 47173499379, and the NFC-05 cases without a measured route, waiting on the owner."
+      - "stack.yaml: the oven-sh/setup-bun action and geckodriver 0.37.1 used by the probe."
+      - "guidelines.md: SHA-pinned workflow actions, the probe's tool provisioning outside devenv and its log convention, the oldest-Chromium LD_LIBRARY_PATH note, and a planned local WebDriver driver."
+    changed:
+      - "guidelines.md: the planned devenv additions drop Yarn, Bun, a JDK, Kotlin, and the oldest-Chromium input, which devenv already provides."
+      - "contracts/styles-and-settings.md: the Marker row points at the region rules ADR-0003 allows."
+      - "Checked the routed loading-indicator generator command item: tech-spec documents no generator command, so the item concerns the wave plan only and no tech-spec file changed for it."
+    by: stage
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
   - version: v0.0.18
     date: 2026-12-03
     changed:

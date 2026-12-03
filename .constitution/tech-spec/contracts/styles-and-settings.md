@@ -4,7 +4,7 @@ The adapters and the symbols tool write these names, and the stylesheets select 
 
 | Name | Form | Meaning |
 | :--- | :--- | :--- |
-| Marker | `data-ui-m3e="<component>[-<part>]"` | On every Part and wrapper element the library owns; every selector starts with it |
+| Marker | `data-ui-m3e="<component>[-<part>]"` | On every Part and wrapper element the library owns; every selector starts with it, except the region rules ADR-0003 allows |
 | Option | `data-<option>="<value>"` on the root Part | From the description's `attributes` |
 | Pressed | `data-ui-m3e-pressed` | Written by script for every input (ADR-0005) |
 | Foundation state | The Foundation Library's documented state attributes, such as `data-disabled` and `data-invalid` | Read, never written |

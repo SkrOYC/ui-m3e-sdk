@@ -22,6 +22,8 @@ Release Gates are framework-neutral checks run against every adapter and given t
 - Separate Edge verification is a known coverage limitation. The native-browser investigation must measure the Firefox floor and real desktop Safari through WebDriver against runner-local fixtures. Record the negotiated versions and identify the older Safari, mobile, and other NFC-05 cases the runners can exercise.
 - Hold affected promotion and publishing when required browser evidence is missing. Route gaps and measured alternatives to the owner and Stage 3. Keep BrowserStack outside the schedule under M9.
 - Checks that need no browser run in Vitest.
+- A launch option that only one engine accepts, such as a Firefox preference or a Chromium flag, goes in its own top-level test file. That file imports the shared case module and skips the other projects, because launch options are worker-scoped. Examples are `conformance/cases/loading-indicator/no-scope.test.ts` and `conformance/cases/menu/no-anchor.test.ts`. Adopted from EPIC-K (pull request #15) by the wave lead under the owner's delegated authority (owner message, 2026-12-03).
+- The branch-triggered probe in `.github/workflows/browser-coverage-probe.yml` serves the fixtures on each runner and runs `pnpm conformance:cloud` against them. Safari uses the runner image's bundled `safaridriver` after `sudo safaridriver --enable`. The Firefox floor comes from the Mozilla archive build and geckodriver from its GitHub release, each checked against a SHA-256 pinned in the workflow before extraction. The guidelines hold how the probe provisions its tools and keeps its logs. Adopted from EPIC-L (pull request #14) as the way the probe is built, under the same delegated authority. Whether this route serves the supported-browser Release Gate stays open under OD-06.
 
 ## Alternatives considered
 
@@ -31,4 +33,22 @@ Release Gates are framework-neutral checks run against every adapter and given t
 
 ## Consequences
 
-The family reviews record existing picture and Parity coverage. Native browser sessions and coverage of the full release matrix remain open under OD-06. A service inventory or runner image description supports the probe setup. Passing browser results require observed sessions.
+The family reviews record existing picture and Parity coverage. A service inventory or runner image description supports the probe setup. Passing browser results require observed sessions.
+
+The probe measured two desktop targets on GitHub-hosted runners against runner-local fixtures. [SPK-MEW-L002](../../spikes/SPK-MEW-L002.md)
+
+| Run | Head | Safari 27.2, `macos-26`, bundled `safaridriver` | Firefox 127.0, `ubuntu-24.04`, geckodriver 0.37.1, CSS `@scope` unavailable |
+| :--- | :--- | :--- | :--- |
+| [47082876252](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252) | `3265fe2`, before MEW-K002 | 6 of 6 checks passed | The 3 button checks passed. The 3 Loading Indicator checks failed on reduced region motion, reproducing LOADING-INDICATOR-03. |
+| [47173499379](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379) | `40b85fc`, rebased on MEW-K002, the same tree as merged `d19c2b0` | 6 of 6 checks passed | 6 of 6 checks passed |
+
+OD-06 stays open for the owner's ruling. SPK-MEW-L002 recommends this route for current desktop Safari and the desktop Firefox floor, with the floor recomputed for each Release date. Picture comparison and the full applicable Release Gate behavior remain due on both measured targets.
+
+These NFC-05 cases have no measured route. Each waits on the owner for a route or an approved limitation before the supported-browser Release Gate:
+
+- The oldest desktop Safari in the window, 17.6 on the probe date, which no hosted runner image offers
+- Mobile Safari, Chrome, Edge, and Firefox
+- Desktop Edge
+- Current desktop Firefox on a hosted runner
+
+Whether Firefox Extended Support Releases count toward the NFC-05 floor is pending in Stage 1. Until it rules, the probe uses the first mainline release on or after the window start, Firefox 127.0 for 2026-12-03. Report a Safari WebDriver session lost mid-run as a runner result, not a failed check ([runner-images issue 14585](https://github.com/actions/runner-images/issues/14585)).

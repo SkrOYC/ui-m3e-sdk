@@ -1,4 +1,20 @@
 entries:
+  - version: v0.0.6
+    date: 2026-12-02
+    changed:
+      - "EPIC-G First Tier integration, documentation, skill, and package verification archived: 5 tickets, 19 points, 4605 diff lines, 3 review rounds"
+    added:
+      - "Integrated First Tier package entries, mixed-framework conformance, and compressed entry measurements."
+      - "Generated the package and site reference, added responsive live framework examples and guides, and verified installation of the Coding Assistant skill."
+      - "Verified the six packed packages in npm, pnpm, Yarn Plug'n'Play, and Bun and exercised the testing package in a packed browser consumer."
+    by: reconcile
+    fixed:
+      - Apply Material 3 Expressive Menu item shapes and bootstrap site types before lint.
+    fast_lane_through: 44bce8465744d1279dab1d459b8cd0340c8e037a
+    upstream:
+      prd: v0.2.2
+      architecture: v0.0.4
+      tech-spec: v0.0.11
   - version: v0.0.5
     date: 2026-12-02
     changed:

@@ -1,0 +1,33 @@
+date: 2026-12-02
+commit: 44bce84
+epics: [G]
+routed:
+  - stage: tech-spec
+    item: "code decision (contract_shape): The Web root provides aggregate browser registration. web/server provides aggregate DOM-free server rendering. [packages/web/src/index.ts, packages/web/src/server/index.ts] at f36159acc1c3f09bc76c25d0f8bf1210505a89a0"
+    from: G
+  - stage: tech-spec
+    item: "code decision (convention): Per-entry measurements distinguish compressed shipped Svelte source and CSS from minified JavaScript bundles with peers excluded. They provide inputs for download-weight targets. [.size-limit.json] at f36159acc1c3f09bc76c25d0f8bf1210505a89a0"
+    from: G
+  - stage: tech-spec
+    item: "code decision (convention): Package-root docs hold generated reference outside the compiled output, so filtered component builds preserve the distributable documentation. [tools/docs/generate.ts, packages/core/package.json, skills/SKILL.md] at f88d4820c09701d75b8d218976cf3e2d05899c25"
+    from: G
+  - stage: tech-spec
+    item: "code decision (dependency): The documentation site uses the Astro React, Svelte, and check integrations. The pinned skills CLI verifies a clean installation of the public skill. [site/package.json, pnpm-workspace.yaml, tools/docs/skill-install.test.ts] at 08390d9a5487db061b9d8c11e93df99caf596556"
+    from: G
+  - stage: tech-spec
+    item: "code decision (pattern): Core emits bundled Material Color Utilities within its ESM scope so Yarn Plug'n'Play resolves the same Theme modules as the other package managers. [packages/core/tsdown.config.ts, tools/verify-packages/installed.ts] at 523210f125400979950c4069e066f3a4bb697a85"
+    from: G
+  - stage: tech-spec
+    item: "code decision (pattern): The packed gate checks CSS and Svelte assets directly alongside ESM package metadata, four clean consumer installs, and the production reporter and browser checks. [tools/verify-packages/archive.ts, tools/verify-packages/consumer.ts] at 523210f125400979950c4069e066f3a4bb697a85"
+    from: G
+  - stage: tech-spec
+    item: "code decision (pattern): The component reference gives each framework a responsive live example and exact source row. Long source panels support keyboard scrolling, copy and print. [site/src/components/specimen.astro, site/src/components/specimens.astro, tools/docs/generate.ts] at 1c35937de34b60e17c24eee1f79da787223f1614"
+    from: G
+  - stage: tech-spec
+    item: "code decision (pattern): The shared Menu uses the pinned segmented-menu inset and corner tokens for its item states and popup. Svelte reference pictures and cross-adapter checks cover the resulting appearance. [CLAUDE.md, packages/core/css/components/menu.css, packages/core/src/descriptions/menu/generate-css.ts, conformance/cases/menu/menu.test.ts] at 2976aa307158489168141818f2e9d3ed98c2ceb5"
+    from: G
+  - stage: tech-spec
+    item: "code decision (convention): Type-aware lint prepares Astro’s virtual types. The skill reads the package’s installed reference through Yarn’s ESM resolver on Plug’n’Play. [package.json, skills/SKILL.md] at 1cc76f68f838d574ddf7bf628a3b4d56ec808fca"
+    from: G
+proposed_decisions: []
+candidate_terms: []

@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.11
+    date: 2026-12-02
+    by: reconcile
+    changed:
+      - "tech-spec/adrs/ADR-0001-packages-and-module-identity.md: Document the additive family-local Core and shared adapter entry points used by the three adapter packages. (e02c7c1250c20a3d740b746cd65cf3b770ac2c3b, EPIC-G)"
+    added:
+      - "Verification command pnpm verify:packages now exists (MEW-G005)"
+      - "Verification command pnpm site:build now exists (MEW-G003)"
   - version: v0.0.10
     date: 2026-12-02
     changed: ["guidelines.md: layout packages/core/src/behaviors now exists"]

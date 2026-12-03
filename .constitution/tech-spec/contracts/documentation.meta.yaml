@@ -2,6 +2,9 @@ artifact_path: site
 surface: other
 flows: [judge-and-upgrade]
 boundaries: [BND-10]
-certainty: assumed
-assumption: "Not written."
-settles_when: "The site builds with a component page generated from a description, and the same page ships inside the packed package."
+certainty: settled
+evidence:
+  kind: repository
+  date: 2026-12-02
+  ref: tools/docs/generate.ts
+  note: "The package and site renderers share implementation, and the site builds the generated pages with live framework examples."

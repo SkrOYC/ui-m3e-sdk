@@ -19,8 +19,7 @@ verification_commands:
   - name: other
     label: packed-packages
     command: "pnpm verify:packages"
-    exists: false
-    owner: MEW-G005
+    exists: true
   - name: other
     label: reference-drift
     command: "pnpm intake:check"
@@ -50,8 +49,7 @@ verification_commands:
     exists: true
   - name: docs
     command: "pnpm site:build"
-    exists: false
-    owner: MEW-G003
+    exists: true
 layout:
   - path: devenv.nix
     purpose: Toolchain and test browsers

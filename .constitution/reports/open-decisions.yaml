@@ -191,14 +191,14 @@ decisions:
           - Service access alone leaves the supported browser floors and fixture route unverified.
     recommendation: Drive the in-page checks on GitHub Actions runners
     closure: spike
-    spike: SPK-MEW-L001
+    spike: SPK-MEW-L002
     interim:
       assumption: Investigate native Safari and the required Firefox floor on GitHub-hosted runners. Keep uncovered NFC-05 cases visible and route them to the owner and Stage 3. BrowserStack access is outside the schedule.
       applied_by:
         - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
         - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
         - tech-spec/guidelines.md
-        - MEW-L001
+        - MEW-L002
         - MEW-Q001
     status: open
     asked:

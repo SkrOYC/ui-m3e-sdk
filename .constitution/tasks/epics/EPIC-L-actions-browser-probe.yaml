@@ -4,18 +4,38 @@ kind: tooling
 priority: 2
 capabilities: []
 depends_on: [H]
-estimated_diff_lines: 450
+estimated_diff_lines: 900
 scope:
-  paths: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
+  paths:
+    - .github/workflows/browser-coverage-probe.yml
+    - conformance/cloud
+    - .constitution/spikes/SPK-MEW-L002.md
   tech_spec_patchable: []
 tickets:
   - id: MEW-L001
-    title: Measure native Safari and the Firefox floor on GitHub Actions
-    type: Spike
+    title: Prepare branch-triggered browser probe tooling
+    type: Chore
     effort: 2
     depends_on: []
     scope:
       in: [.github/workflows/browser-coverage-probe.yml, conformance/cloud]
+    verification:
+      command: pnpm conformance:cloud
+      expected: The probe workflow starts from a pull request and attempts to serve a local fixture to native browser drivers, recording any setup failure.
+    description: Prepare a GitHub Actions probe workflow that can run from a pull request before it reaches the default branch. Provide native Safari and Firefox driver setup and a local fixture route for the existing in-page checks. Keep this workflow separate from release execution.
+    acceptance:
+      mode: runbook_probe
+      evidence: Record the pull request run, runner and driver setup, fixture route, and a reproducible session attempt or setup failure.
+    flows: [operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-L002
+    title: Measure native Safari and the Firefox floor on GitHub Actions
+    type: Spike
+    effort: 2
+    depends_on: [MEW-L001]
+    scope:
+      in: [.constitution/spikes/SPK-MEW-L002.md]
     verification:
       command: pnpm conformance:cloud
       expected: "A revision-bound report identifies runner and browser versions, fixture reachability, observed WebDriver results, and remaining NFC-05 cases."
@@ -27,7 +47,7 @@ tickets:
       evidence: "Record the runner image, browser, driver, fixture route, and one in-page result per attempted target. Provide the workflow run and a recommendation scoped to the target matrix. A reproducible missing session is a probe result and leaves that browser obligation outstanding."
       constraints: [NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
-    spike: SPK-MEW-L001
+    spike: SPK-MEW-L002
     closes_decision: OD-06
     certainty: open
     status: planned

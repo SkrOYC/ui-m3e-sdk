@@ -2,6 +2,9 @@ artifact_path: packages/core/src/theme
 surface: library
 flows: [apply-a-brand]
 boundaries: [BND-02]
-certainty: assumed
-assumption: "Not written; the entities follow ADR-0004."
-settles_when: "A Theme generated from a Source Color applies to a fixture page, and the contrast check reports a deliberately failing pair."
+certainty: settled
+evidence:
+  kind: measurement
+  ref: evidence/MEW-M001
+  date: 2026-12-04
+  note: "The browser applies a Theme generated from a Source Color, and the packed consumer reports the deliberately failing contrast pair."

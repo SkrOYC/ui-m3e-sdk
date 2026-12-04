@@ -56,7 +56,7 @@ tickets:
         - packages/core/src/diagnostics
         - conformance/tests
     verification:
-      command: pnpm verify:packages
+      command: "pnpm verify:packages"
       expected: Public contrast evidence supports a diagnostic catalog change or an authorized retirement.
     stop_conditions:
       - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
@@ -79,7 +79,7 @@ tickets:
         - packages/core/src/diagnostics
         - tools/verify-packages
     verification:
-      command: pnpm verify:packages
+      command: "pnpm verify:packages"
       expected: Packed consumer evidence supports the metadata disposition and preserves intentional initialization.
     stop_conditions:
       - "If official evidence conflicts or a required behavior needs a public contract change outside the approved envelope, hold the affected case and route the decision to Stage 3 and the owner."
@@ -99,7 +99,7 @@ tickets:
     scope:
       in: [tools/intake, reference/shapes]
     verification:
-      command: pnpm intake:check
+      command: "pnpm intake:check"
       expected: Reference generation evidence and the supported host policy explain the disposition.
     stop_conditions:
       - "If the required second host is unavailable, record the limitation and leave the obligation open."
@@ -131,7 +131,7 @@ closeout:
     - stage: architecture
       item: Align apply-a-brand with the approved contrast catalog retirement. Theme returns structured contrast failures directly to consumers in both builds. The flow currently shows failures sent to BND-11.
     - stage: tech-spec
-      item: Align the Theme and settings guidance with measured declaration ownership. Prepared Theme CSS applies on managed descendants, and runtime application controls its target's inline declarations.
+      item: "Align the Theme and settings guidance with measured declaration ownership. Prepared Theme CSS applies on managed descendants, and runtime application controls its target's inline declarations."
   follow_ups: []
   obligation_resolutions:
     - source: "EPIC-B#follow-up:b068361f6da7"
@@ -147,14 +147,14 @@ closeout:
         kind: measurement
         ref: evidence/MEW-M001
         date: 2026-12-04
-        note: Managed descendants select contrast with prepared declarations. Unmarked descendants inherit the activated parent's declarations. The browser matrix checks both outcomes and the painted Card.
+        note: "Managed descendants select contrast with prepared declarations. Unmarked descendants inherit the activated parent's declarations. The browser matrix checks both outcomes and the painted Card."
     - source: "EPIC-B#follow-up:03a387759af4"
       outcome: retired
       evidence:
         kind: measurement
         ref: evidence/MEW-M001
         date: 2026-12-04
-        note: The packed fixture produces the same actionable, non-mutating Theme contrast report in development and production.
+        note: "The packed fixture produces the same actionable, non-mutating Theme contrast report in development and production."
       reason: The project owner approved retirement when the structured report covers the supported consumer need. The packed consumer evidence met that condition.
     - source: "EPIC-B#follow-up:496f8b417eb8"
       outcome: delivered
@@ -162,14 +162,14 @@ closeout:
         kind: measurement
         ref: evidence/MEW-M001
         date: 2026-12-04
-        note: Packed Vite and Bun checks verify a measurable Theme bundle saving, retained CSS and initialization, and production report stripping.
+        note: "Packed Vite and Bun checks verify a measurable Theme bundle saving, retained CSS and initialization, and production report stripping."
     - source: "EPIC-B#follow-up:958f26eff580"
       outcome: retired
       evidence:
         kind: measurement
         ref: evidence/MEW-M004
         date: 2026-12-04
-        note: Linux intake reproduced the complete set of four shape artifacts, including provenance.
+        note: "Linux intake reproduced the complete set of four shape artifacts, including provenance."
       reason: The project owner approved Linux as the required regeneration host and retirement after a passing Linux regeneration. Reopen the obligation if another regeneration host becomes required.
   code_decisions:
     - summary: Core declares CSS and non-Theme JavaScript entry directories as side-effectful. Pure Theme and vendored color modules are eligible for tree shaking. Packed browser checks preserve development duplicate registration and production stripping.
@@ -182,4 +182,24 @@ closeout:
         kind: measurement
         ref: evidence/MEW-M001
         date: 2026-12-04
-        note: The browser applies a Theme generated from a Source Color, and the packed consumer reports the deliberately failing contrast pair.
+        note: "The browser applies a Theme generated from a Source Color, and the packed consumer reports the deliberately failing contrast pair."
+  actuals:
+    diff_lines: 584
+    files_touched: 12
+    milestones: 3
+    review_rounds: 2
+    per_ticket:
+      - id: MEW-M001
+        diff_lines: 563
+        review_rounds: 2
+      - id: MEW-M002
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-M003
+        diff_lines: 0
+        review_rounds: 0
+      - id: MEW-M004
+        diff_lines: 21
+        review_rounds: 0
+    merged_commit: 6060acb
+    measured_at: 2026-12-04

@@ -1,0 +1,18 @@
+date: 2026-12-04
+commit: 6060acb
+epics: [M]
+routed:
+  - stage: architecture
+    item: Align apply-a-brand with the approved contrast catalog retirement. Theme returns structured contrast failures directly to consumers in both builds. The flow currently shows failures sent to BND-11.
+    from: M
+  - stage: tech-spec
+    item: "Align the Theme and settings guidance with measured declaration ownership. Prepared Theme CSS applies on managed descendants, and runtime application controls its target's inline declarations."
+    from: M
+  - stage: tech-spec
+    item: "code decision (convention): Core declares CSS and non-Theme JavaScript entry directories as side-effectful. Pure Theme and vendored color modules are eligible for tree shaking. Packed browser checks preserve development duplicate registration and production stripping. [packages/core/package.json, tools/verify-packages/consumer.ts] at b3c5fe5"
+    from: M
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-M001/manifest.yaml: MEW-M001"
+  - ".constitution/evidence/MEW-M004/manifest.yaml: MEW-M004"

@@ -1,4 +1,17 @@
 entries:
+  - version: v0.3.3
+    date: 2026-12-04
+    changed:
+      - Document existing prepared and runtime Theme declaration ownership and verify nested contrast through rendered components.
+      - Mark pure Core Theme and vendored color modules as eligible for tree shaking while preserving styles and development registration.
+      - Resolve the extra contrast catalog and cross-host shape provenance obligations with verified consumer and intake evidence.
+      - "EPIC-M Foundations obligation review and repairs archived: 4 tickets, 13 points, 584 diff lines, 2 review rounds"
+    by: reconcile
+    fast_lane_through: 6060acb1c76dcc1a93d35cc5195e503cc099664a
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.6
+      tech-spec: v0.0.20
   - version: v0.3.2
     date: 2026-12-03
     added:

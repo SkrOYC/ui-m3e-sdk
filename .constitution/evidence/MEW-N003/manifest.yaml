@@ -8,8 +8,8 @@ result: pass
 pass_criteria: "The documented standard, narrow, expanded, medium-bar, and hidden-modal fixture cases pass in all Launch Frameworks. The modal mirrors its free logical corners and restores focus. Each framework matches the Svelte baseline in its browser with zero differing decoded pixels."
 files:
   - path: summary.md
-    sha256: 7001fbf420dfe91b2eb87aedaff1b016abdf8e40eeee6296ba5d16defd3b0913
-    bytes: 1614
+    sha256: bbae5593d709c745a74f09d64fab6f9b6c5739d01fe77f73ab6fe2f1d13bd9f8
+    bytes: 1994
     role: summary
   - path: expanded-rail.png
     sha256: 8d3677576af79783161874d9c77b7f231cafaeaed2806cf6124cc939878d6057

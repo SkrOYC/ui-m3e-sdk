@@ -23,6 +23,10 @@ export const variants: readonly NonNullable<CardOptions["variant"]>[] =
   cardDescription.options[0].values;
 export const label = "Open details";
 export const approvalReason = "Open the details card";
+export const schemes = ["light", "dark"] as const;
+export const albumLabel = "Read album notes";
+export const unavailableAlbumLabel = "Unavailable album notes";
+export const albumDestination = "#album-notes";
 export const vetoState = { veto: false };
 export const setVeto = (value: boolean): void => {
   vetoState.veto = value;

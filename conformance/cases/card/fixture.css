@@ -30,6 +30,16 @@ main {
   padding: 24px;
 }
 
+main > section {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  display: grid;
+  gap: 16px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16px;
+}
+
 [data-ui-m3e="card"] {
   min-block-size: 96px;
 }
@@ -37,4 +47,26 @@ main {
 [data-ui-m3e="card"] > span {
   display: block;
   padding: 24px;
+}
+
+main > section [data-ui-m3e="card"] > span,
+main > section details {
+  padding: 16px;
+}
+
+[data-card-collection] {
+  display: grid;
+  gap: 16px;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+[data-collection-item] {
+  list-style: none;
+}
+
+[data-collection-item]:has([data-ui-m3e-card-dragged]) {
+  z-index: 1;
 }

@@ -22,7 +22,15 @@ import { renderCard } from "../../../packages/web/src/card/server.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { Fixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
-import { approvalReason, label, variants } from "./shared.js";
+import {
+  albumDestination,
+  albumLabel,
+  approvalReason,
+  label,
+  schemes,
+  unavailableAlbumLabel,
+  variants,
+} from "./shared.js";
 
 const text = (
   value: string
@@ -52,6 +60,69 @@ const web = (): string =>
       disabled: true,
     }),
     '<output id="card-result" data-count="0"></output>',
+    ...schemes.map((scheme) =>
+      [
+        `<section data-ui-m3e-scheme="${scheme}" aria-label="${scheme}">`,
+        ...variants.map((variant) =>
+          renderCard({
+            attributes: { "data-sample": "interactive" },
+            children: [text(`${variant} action`)],
+            clickable: true,
+            variant,
+          })
+        ),
+        ...variants.map((variant) =>
+          renderCard({
+            attributes: { "data-sample": "disabled" },
+            children: [text(`${variant} unavailable`)],
+            clickable: true,
+            disabled: true,
+            variant,
+          })
+        ),
+        ...variants.map((variant) =>
+          renderCard({
+            attributes: { "data-ui-m3e-card-dragged": "" },
+            children: [text(`${variant} dragged`)],
+            variant,
+          })
+        ),
+        "</section>",
+      ].join("")
+    ),
+    '<section data-composition="" aria-label="Albums">',
+    renderCard({ href: albumDestination, children: [text(albumLabel)] }),
+    renderCard({
+      href: albumDestination,
+      disabled: true,
+      children: [text(unavailableAlbumLabel)],
+    }),
+    renderCard({
+      children: [
+        {
+          tag: "details",
+          children: [
+            { tag: "summary", children: ["Show credits"] },
+            { tag: "p", children: ["Written and recorded by the band."] },
+          ],
+        },
+        {
+          tag: "a",
+          attributes: { href: albumDestination },
+          children: ["Read liner notes"],
+        },
+      ],
+      variant: "outlined",
+    }),
+    '<ol data-card-collection="" aria-label="Album order">',
+    '<li data-collection-item="first" draggable="true">',
+    renderCard({ children: [text("First album")], variant: "elevated" }),
+    '</li><li data-collection-item="second" draggable="true">',
+    renderCard({ children: [text("Second album")], variant: "filled" }),
+    "</li></ol>",
+    '<button type="button" data-reorder="">Swap album order</button>',
+    '<h2 id="album-notes" tabindex="-1">Album notes</h2>',
+    "</section>",
   ].join("");
 
 export const renderFixture = (

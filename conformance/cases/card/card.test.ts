@@ -18,7 +18,13 @@ import { expect, test } from "@playwright/test";
 
 import { renderCard } from "../../../packages/web/src/card/server.js";
 import { frameworks } from "../../fixtures/shared.js";
-import { approvalReason, label, variants } from "./shared.js";
+import {
+  albumDestination,
+  albumLabel,
+  approvalReason,
+  label,
+  variants,
+} from "./shared.js";
 
 const expectDuration = (values: readonly string[], expected: string): void => {
   expect(values.every((value) => value === expected)).toBe(true);
@@ -132,6 +138,40 @@ test("Card Web changes a prepared server control without replacing its content",
     host.locator(':scope > div[data-ui-m3e="card"]')
   ).toHaveAttribute("data-test-prepared", "");
   await expect(host.getByRole("button")).toHaveCount(0);
+});
+
+test("Card Web keeps native link attributes current through element changes", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  const host = page
+    .locator("ui-m3e-card")
+    .filter({ has: page.getByText(albumLabel, { exact: true }) });
+  const link = host.getByRole("link", { name: albumLabel });
+  await expect(link).toHaveAttribute("href", albumDestination);
+  await host.evaluate((element) => {
+    element.setAttribute("disabled", "");
+  });
+  await expect(link).toBeDisabled();
+  await expect(link).not.toHaveAttribute("href");
+  await host.evaluate((element) => {
+    element.setAttribute("href", "#next");
+    element.removeAttribute("disabled");
+  });
+  await expect(link).toHaveAttribute("href", "#next");
+  await host.evaluate((element) => {
+    element.setAttribute("clickable", "");
+    element.removeAttribute("href");
+  });
+  const button = host.getByRole("button", { name: albumLabel });
+  await expect(button).toHaveAttribute("type", "button");
+  await expect(button).not.toHaveAttribute("href");
+  await host.evaluate((element) => {
+    element.setAttribute("href", "");
+  });
+  await expect(link).toHaveAttribute("href", "");
+  await expect(link).not.toHaveAttribute("type");
 });
 
 test("Card Web server normalizes attributes and keeps component state authoritative", async ({

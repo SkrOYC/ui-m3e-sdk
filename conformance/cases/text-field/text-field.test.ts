@@ -180,9 +180,9 @@ for (const framework of ["svelte", "react", "web"]) {
     await page.getByRole("button", { name: "Reset profile" }).click();
     await expect(filled).toHaveValue("Ada");
     await expect(outlined).toHaveValue("reader@example.test");
-    expect(await announcements.first().ariaSnapshot()).not.toContain(
-      "Enter your display name."
-    );
+    await expect
+      .poll(async () => await announcements.first().ariaSnapshot())
+      .not.toContain("Enter your display name.");
     await expect(filled).toHaveAccessibleDescription(
       /Shown on your profile\./u
     );

@@ -8,8 +8,8 @@ result: pass
 pass_criteria: "The standard and vibrant vertical palettes match the dated reference roles. Grouped captures have zero changed pixels across frameworks in the measured browser and conditions. Touch targets stay at least 48 CSS px and the public action and state cases preserve focus and direction."
 files:
   - path: summary.md
-    sha256: d527a5752814781f2013fbc5fe5b9c007212b52df971f2cdff6d0bd05e014598
-    bytes: 2008
+    sha256: ee8edca27f0a2eb0fee096c90e559a7397d6f8cf304349b98006a04ca1fcc752
+    bytes: 2522
     role: summary
   - path: vertical-standard-light.png
     sha256: d01a4fe0eb03ee18e48b5c35a10e76f5595a3b4768da5680d3ea68e9e426ebf6

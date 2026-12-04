@@ -238,15 +238,23 @@ closeout:
         - packages/core/src/descriptions/navigation/description.ts
         - packages/core/css/components/navigation.css
       commit: b607fb1
-    - summary: "Dialog exposes basic, alert, and adaptive forms. The explicit alert uses the Foundation Library's alert semantics, and the CAP-056 Deviation preserves ordinary Dialog semantics for user-initiated tasks."
+    - summary: "Dialog exposes basic, alert, and adaptive forms. Foundation Alert Dialog supplies matching keyboard focus and dismissal. The alert references a scroll-body message when no separate body is supplied. The CAP-056 Deviation preserves ordinary Dialog semantics for user-initiated tasks."
       kind: contract_shape
       paths:
         - packages/core/src/descriptions/dialog/description.ts
         - packages/web/src/dialog/server.ts
         - reference/deviations.json
-      commit: e923233
+      commit: 744c214
     - summary: "Dialog uses independent panel and scrim timing and a stationary reduced-motion path. Its adaptive editor accepts trigger geometry from the host for compact spatial entry."
       kind: pattern
       paths: [packages/core/css/components/dialog.css]
       commit: e923233
+    - summary: "Initially open Menu and Dialog adapters reflect their server presentation until Foundation first commits a closed state. In Web markup the inert helper binds to its owning Foundation root, including inside a shadow root. CSS owns the transitions when these overlays reopen."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+        - packages/core/css/components/dialog.css
+        - packages/web/src/menu/index.ts
+        - packages/web/src/dialog/index.ts
+      commit: e41679c
   settled: []

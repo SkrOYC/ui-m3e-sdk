@@ -133,6 +133,9 @@ tickets:
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
+    deviations:
+      - files: [packages/react/src/index.ts, packages/svelte/src/index.ts]
+        justification: "Expose the additive TextAreaProps type from the same package roots as Text Field. Keep the existing extendable TextFieldProps interfaces and runtime exports."
   - id: MEW-O003
     title: "Complete Expressive Switch input, appearance, and motion"
     type: Feature

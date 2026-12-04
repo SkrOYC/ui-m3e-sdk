@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { TextField } from "../../../packages/react/src/text-field/text-field.js";
 import {
   currencyField,
+  disabledAffixField,
   fixedAreas,
   frameworkFixtureFields,
   longFields,
@@ -50,6 +51,7 @@ const ExpressiveFields = (): React.JSX.Element => (
         </button>
       }
     />
+    <TextField {...disabledAffixField} />
     {longFields.map((field, position) => (
       <TextField
         {...field}

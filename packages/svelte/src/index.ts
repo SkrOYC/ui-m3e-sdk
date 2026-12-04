@@ -28,4 +28,5 @@ export type { NavigationProps } from "./navigation/index.js";
 export { Switch } from "./switch/index.js";
 export type { SwitchProps } from "./switch/index.js";
 export { TextField } from "./text-field/index.js";
+export type { TextAreaProps } from "./text-field/index.js";
 export type { TextFieldProps } from "./text-field/index.js";

@@ -37,7 +37,7 @@ limitations under the License.
     readonly type?: TextFieldType;
   }
 
-  interface TextAreaProps extends TextFieldContent, NativeAttributes<HTMLTextareaAttributes> {
+  export interface TextAreaProps extends TextFieldContent, NativeAttributes<HTMLTextareaAttributes> {
     readonly type: "textarea";
   }
 

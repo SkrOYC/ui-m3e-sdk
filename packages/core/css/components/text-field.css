@@ -45,6 +45,7 @@
     CanvasText
   );
   --ui-m3e-text-field-input-color: var(--ui-m3e-text-field-on-surface);
+  --ui-m3e-text-field-affix-color: var(--ui-m3e-text-field-on-variant);
   --ui-m3e-text-field-leading-color: var(--ui-m3e-text-field-on-variant);
   --ui-m3e-text-field-trailing-color: var(--ui-m3e-text-field-on-variant);
   --ui-m3e-text-field-supporting-color: var(--ui-m3e-text-field-on-variant);
@@ -265,6 +266,7 @@
     transparent
   );
   --ui-m3e-text-field-input-color: var(--ui-m3e-text-field-disabled-content);
+  --ui-m3e-text-field-affix-color: var(--ui-m3e-text-field-disabled-content);
   --ui-m3e-text-field-label-color: var(--ui-m3e-text-field-disabled-content);
   --ui-m3e-text-field-leading-color: var(--ui-m3e-text-field-disabled-content);
   --ui-m3e-text-field-trailing-color: var(--ui-m3e-text-field-disabled-content);
@@ -525,12 +527,16 @@
   );
 }
 
-[data-ui-m3e="text-field"]:where([data-variant="filled"])
+[data-ui-m3e="text-field"]:where(
+    [data-variant="filled"]:not([data-adjacent-label])
+  )
   > [data-ui-m3e="text-field-surface"]:where(
     :focus-within,
     :has([data-ui-m3e="text-field-input"]:not(:placeholder-shown))
   )
-  [data-ui-m3e="text-field-editor"] {
+  [data-ui-m3e="text-field-editor"]:where(
+    :not(:has([data-ui-m3e="text-field-input"]:where(textarea)))
+  ) {
   padding-block-start: var(--md-sys-typescale-body-small-line-height);
 }
 
@@ -616,7 +622,7 @@
 
 [data-ui-m3e="text-field-prefix"],
 [data-ui-m3e="text-field-suffix"] {
-  color: var(--ui-m3e-text-field-on-variant);
+  color: var(--ui-m3e-text-field-affix-color);
   font: var(--ui-m3e-text-field-input-font, inherit);
   letter-spacing: var(--md-sys-typescale-body-large-tracking);
 }
@@ -663,8 +669,11 @@
 }
 
 [data-ui-m3e="text-field-count-description"] {
-  position: absolute;
+  block-size: 0;
   clip-path: inset(50%);
+  inline-size: 0;
+  overflow: hidden;
+  position: absolute;
   white-space: nowrap;
 }
 

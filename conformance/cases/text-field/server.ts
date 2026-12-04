@@ -22,6 +22,7 @@ import { renderTextField } from "../../../packages/web/src/text-field/server.js"
 import {
   authoredDescription,
   currencyField,
+  disabledAffixField,
   fixedAreas,
   frameworkFixtureFields,
   longFields,
@@ -84,6 +85,7 @@ const webExpressiveFields = (): string =>
         },
       ],
     }),
+    renderTextField(disabledAffixField),
     ...longFields.map((field, position) =>
       renderTextField({
         ...field,

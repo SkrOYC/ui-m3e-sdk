@@ -44,7 +44,7 @@ flowchart TD
 - BND-02 depends on no component and no Launch Framework.
 - A component uses another component only through its public form, and uses BND-05 the way a team would.
 - BND-04 selects Parts only by a marker the library writes, never by the Foundation Library's own part names.
-- BND-04 follows Device Preferences directly in styles, so they hold when script never loads. BND-03 adds overrides, saved choice, Density Level, and direction.
+- BND-04 follows Device Preferences directly in styles, so they hold when script never loads. BND-03 applies the effective settings, including overrides, saved choices, and Density Level, to each region. The page supplies direction in its markup.
 - Component markup never carries Theme or settings; they live on the region. Markup prepared ahead of time is therefore valid for any person's saved choice.
 - One Launch Framework has no server rendering of its own. Its adapter in BND-07 carries a server markup step, and owns the display rules for its wrapper elements and for hidden Parts.
 - A description's status becomes released only after BND-08 passes the automated gates and a person approves appearance and motion.

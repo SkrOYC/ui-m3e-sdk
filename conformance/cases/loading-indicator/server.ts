@@ -23,12 +23,42 @@ import { frameworks } from "../../fixtures/shared.js";
 import type { Framework } from "../../fixtures/shared.js";
 import { LoadingIndicatorFixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
-import { examples } from "./shared.js";
+import { examples, placements, sizeLabel, sizes } from "./shared.js";
 
-const renderers: Record<Framework, () => string> = {
-  react: () => renderToString(createElement(LoadingIndicatorFixture)),
-  svelte: () => render(SvelteFixture).body,
-  web: () => examples.map(renderLoadingIndicator).join(""),
+const webCompositions = (): string => `
+    <div data-loading-sizes="">
+      ${sizes
+        .map(
+          (size) => `<div data-loading-size="${size}">
+        ${renderLoadingIndicator({ label: sizeLabel(size, false) })}
+        ${renderLoadingIndicator({ contained: true, label: sizeLabel(size, true) })}
+      </div>`
+        )
+        .join("")}
+    </div>
+    <div data-loading-placement="action">
+      <button type="button" aria-label="Scan device" aria-busy="true" disabled></button>
+      ${renderLoadingIndicator(placements.action)}
+    </div>
+    <div data-loading-placement="tab">
+      <a href="#library" aria-current="page">Library</a>
+      ${renderLoadingIndicator(placements.tab)}
+    </div>
+    <div data-loading-placement="empty">${renderLoadingIndicator(placements.empty)}</div>
+    <div data-loading-placement="overlay">
+      <article id="library" aria-busy="true">Recent articles</article>
+      ${renderLoadingIndicator(placements.overlay)}
+    </div>`;
+
+const renderers: Record<Framework, (compositions: boolean) => string> = {
+  react: (compositions) =>
+    renderToString(createElement(LoadingIndicatorFixture, { compositions })),
+  svelte: (compositions) =>
+    render(SvelteFixture, { props: { compositions } }).body,
+  web: (compositions) =>
+    compositions
+      ? webCompositions()
+      : examples.map(renderLoadingIndicator).join(""),
 };
 
 export const renderFixture = (
@@ -41,6 +71,7 @@ export const renderFixture = (
   if (framework === undefined) {
     return undefined;
   }
+  const compositions = params.has("compositions");
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
   const motionOption = params.get("motion");
   const motion =
@@ -56,7 +87,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/loading-indicator/fixture.css">
       </head>
       <body>
-        <main data-loading-fixture="${framework}">${renderers[framework]()}</main>
+        <main data-loading-fixture="${framework}"${compositions ? ' data-loading-compositions=""' : ""}>${renderers[framework](compositions)}</main>
         <script type="module" src="/cases/loading-indicator/client.ts"></script>
       </body>
     </html>`;

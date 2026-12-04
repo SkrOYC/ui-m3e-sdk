@@ -28,3 +28,15 @@ export const examples: readonly LoadingIndicatorProps[] = [
   { label: labels.determinate, value: 0.42 },
   { contained: true, label: "Uploading photos", value: 0.76 },
 ];
+
+export const sizes = [24, 48, 120, 240] as const;
+
+export const sizeLabel = (size: number, contained: boolean): string =>
+  `${contained ? "Contained" : "Uncontained"} at ${size} pixels`;
+
+export const placements = {
+  action: { contained: true, label: "Scanning device" },
+  tab: { label: "Refreshing library" },
+  empty: { label: "Loading more articles" },
+  overlay: { contained: true, label: "Refreshing articles" },
+} as const satisfies Record<string, LoadingIndicatorProps>;

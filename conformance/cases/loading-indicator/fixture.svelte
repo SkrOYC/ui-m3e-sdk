@@ -19,13 +19,14 @@
 <script lang="ts">
   import { LoadingIndicator } from "../../../packages/svelte/src/loading-indicator/index.js";
 
-  import { examples } from "./shared.js";
+  import { examples, placements, sizeLabel, sizes } from "./shared.js";
 
   interface Props {
+    readonly compositions?: boolean;
     readonly connect?: (setValue: (value: number | null) => void) => void;
   }
 
-  let { connect }: Props = $props();
+  let { compositions = false, connect }: Props = $props();
   let value: number | null | undefined = $state(undefined);
 
   $effect(() => {
@@ -35,6 +36,40 @@
   });
 </script>
 
-{#each examples as example (example.label)}
-  <LoadingIndicator {...example} value={example.value === undefined || value === undefined ? example.value : value} />
-{/each}
+{#if compositions}
+  <div data-loading-sizes="">
+    {#each sizes as size (size)}
+      <div data-loading-size={size}>
+        <LoadingIndicator label={sizeLabel(size, false)} />
+        <LoadingIndicator contained label={sizeLabel(size, true)} />
+      </div>
+    {/each}
+  </div>
+  <div data-loading-placement="action">
+    <button
+      type="button"
+      aria-label="Scan device"
+      aria-busy="true"
+      disabled
+    ></button>
+    <LoadingIndicator {...placements.action} />
+  </div>
+  <div data-loading-placement="tab">
+    <a href="#library" aria-current="page">Library</a>
+    <LoadingIndicator {...placements.tab} />
+  </div>
+  <div data-loading-placement="empty">
+    <LoadingIndicator {...placements.empty} />
+  </div>
+  <div data-loading-placement="overlay">
+    <article id="library" aria-busy="true">Recent articles</article>
+    <LoadingIndicator {...placements.overlay} />
+  </div>
+{:else}
+  {#each examples as example (example.label)}
+    <LoadingIndicator
+      {...example}
+      value={example.value === undefined || value === undefined ? example.value : value}
+    />
+  {/each}
+{/if}

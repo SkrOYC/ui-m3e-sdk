@@ -74,7 +74,9 @@
   let initiallyOpen = $state(untrack(() => open ?? defaultOpen ?? false));
   let root: HTMLDivElement;
   onMount(() => {
-    if (!initiallyOpen) return;
+    if (!initiallyOpen) {
+      return;
+    }
     if (root.querySelector(':scope > [data-ui-m3e="dialog-content"][data-closed]') !== null) {
       initiallyOpen = false;
       return;

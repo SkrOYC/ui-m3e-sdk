@@ -244,8 +244,14 @@ for (const framework of frameworks) {
   test(`Switch ${framework} honors Enter cancellation before toggling in a form`, async ({
     page,
   }) => {
-    await page.goto(`/cases/switch/${framework}`);
+    const response = await page.goto(
+      `/cases/switch/${framework}?diagnostic=enter`
+    );
+    expect(await response?.text()).toContain('id="switch-enter-form"');
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    expect(
+      await page.evaluate(() => window.switchFixture.equivalence())
+    ).toMatchObject({ failures: [], pass: true });
     const form = page.locator("#switch-enter-form");
     const control = form.getByRole("switch", { name: "Enter cancellation" });
     await control.evaluate((element) => {
@@ -289,7 +295,9 @@ for (const framework of frameworks) {
   }) => {
     const response = await page.goto(`/cases/switch/${framework}`);
     expect(response?.ok()).toBe(true);
+    expect(await response?.text()).not.toContain('id="switch-enter-form"');
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    await expect(page.locator("#switch-enter-form")).toHaveCount(0);
     if (framework === "web") {
       const host = page.locator("ui-m3e-switch").first();
       await host.evaluate((element) => {
@@ -433,8 +441,12 @@ for (const framework of frameworks) {
   test(`Switch ${framework} shows focus and visible settings in each color scheme`, async ({
     page,
   }) => {
-    await page.goto(`/cases/switch/${framework}?layout=stacked`);
+    const response = await page.goto(
+      `/cases/switch/${framework}?layout=stacked`
+    );
+    expect(await response?.text()).not.toContain('id="switch-enter-form"');
     await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    await expect(page.locator("#switch-enter-form")).toHaveCount(0);
     const off = page.getByRole("switch", { name: "Notifications" }).first();
     const on = page.getByRole("switch", { name: "Location" }).first();
     const setting = page.getByRole("switch", { name: backupSetting.label });

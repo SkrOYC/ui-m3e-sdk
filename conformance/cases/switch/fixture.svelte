@@ -19,7 +19,7 @@
   import { Switch } from "../../../packages/svelte/src/switch/index.js";
   import { alertsSetting, backupSetting, densities, formId, specimens } from "./shared.js";
 
-  let { stacked = false }: { stacked?: boolean } = $props();
+  let { enter = false, stacked = false }: { enter?: boolean; stacked?: boolean } = $props();
 </script>
 
 <form id={formId}>
@@ -45,17 +45,19 @@
   </Switch>
 </section>
 <output id="switch-result"></output>
-<form id="switch-enter-form">
-  <Switch aria-label="Enter cancellation" name="enter-choice" onkeydown={(event) => {
-    if (event.key === "Enter") {
-      event.currentTarget.dataset.entryChecked = event.currentTarget.getAttribute("aria-checked") ?? "";
-      event.currentTarget.dataset.entryPrevented = String(event.defaultPrevented);
-      if (Object.hasOwn(event.currentTarget.dataset, "cancelEnter")) event.preventDefault();
-    }
-  }} />
-  <button type="submit">Submit Enter form</button>
-  <button type="reset">Reset Enter form</button>
-</form>
+{#if enter}
+  <form id="switch-enter-form">
+    <Switch aria-label="Enter cancellation" name="enter-choice" onkeydown={(event) => {
+      if (event.key === "Enter") {
+        event.currentTarget.dataset.entryChecked = event.currentTarget.getAttribute("aria-checked") ?? "";
+        event.currentTarget.dataset.entryPrevented = String(event.defaultPrevented);
+        if (Object.hasOwn(event.currentTarget.dataset, "cancelEnter")) event.preventDefault();
+      }
+    }} />
+    <button type="submit">Submit Enter form</button>
+    <button type="reset">Reset Enter form</button>
+  </form>
+{/if}
 {#if stacked}
   <section data-switch-settings aria-label="Data settings">
     <div>

@@ -24,7 +24,7 @@
   export interface SwitchProps
     extends SwitchOptions, Omit<ComponentProps<typeof SwitchComponent>, "children" | "controller" | "onkeydown" | "render"> {
     readonly controller?: SwitchController;
-    readonly onkeydown?: (event: KeyboardEvent & { currentTarget: HTMLButtonElement }) => void;
+    readonly onkeydown?: ((event: KeyboardEvent & { currentTarget: HTMLButtonElement }) => void) | null | undefined;
     readonly selectedIcon?: Snippet;
     readonly unselectedIcon?: Snippet;
   }

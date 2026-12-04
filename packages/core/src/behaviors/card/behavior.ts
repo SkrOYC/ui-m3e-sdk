@@ -97,7 +97,11 @@ export const cardBehavior: ReturnType<
       activate: (event) => {
         const { clickable, disabled } = context.store.get();
         const control = context.element("root");
-        if (!clickable || disabled || control?.matches(":disabled") === true) {
+        if (
+          !clickable ||
+          disabled ||
+          control?.matches(":disabled, [aria-disabled='true']") === true
+        ) {
           return false;
         }
         if (forwardingLinkClick) {

@@ -21,13 +21,18 @@ import { Fixture } from "./fixture-react.js";
 
 export const hydrateFixture = async (
   target: HTMLElement,
-  stacked: boolean
+  stacked: boolean,
+  enter: boolean
 ): Promise<void> => {
   // React signals hydration through a commit callback.
   // oxlint-disable-next-line promise/avoid-new
   await new Promise<void>((resolve, reject) => {
-    hydrateRoot(target, createElement(Fixture, { onReady: resolve, stacked }), {
-      onRecoverableError: reject,
-    });
+    hydrateRoot(
+      target,
+      createElement(Fixture, { enter, onReady: resolve, stacked }),
+      {
+        onRecoverableError: reject,
+      }
+    );
   });
 };

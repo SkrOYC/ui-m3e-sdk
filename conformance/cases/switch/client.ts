@@ -48,29 +48,32 @@ if (target === null) {
 const serverMarkup = target.innerHTML;
 const framework = target.dataset.switchFixture;
 const stacked = Object.hasOwn(target.dataset, "switchStacked");
+const enter = Object.hasOwn(target.dataset, "switchEnter");
 if (framework === "react") {
   const { hydrateFixture } = await import("./react-client.js");
-  await hydrateFixture(target, stacked);
+  await hydrateFixture(target, stacked, enter);
 } else if (framework === "web") {
   await import("../../../packages/web/src/switch/index.js");
 } else {
-  hydrate(Fixture, { props: { stacked }, target });
+  hydrate(Fixture, { props: { enter, stacked }, target });
   await tick();
 }
 
 const form = document.querySelector(`#${formId}`);
 const enterForm = document.querySelector<HTMLFormElement>("#switch-enter-form");
-if (enterForm === null) {
+if (enter && enterForm === null) {
   throw new Error("Missing Switch Enter fixture form.");
 }
-enterForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  enterForm.dataset.submissions = String(
-    Number(enterForm.dataset.submissions ?? 0) + 1
-  );
-  enterForm.dataset.values = JSON.stringify([...new FormData(enterForm)]);
-});
-if (framework === "web") {
+if (enterForm !== null) {
+  enterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    enterForm.dataset.submissions = String(
+      Number(enterForm.dataset.submissions ?? 0) + 1
+    );
+    enterForm.dataset.values = JSON.stringify([...new FormData(enterForm)]);
+  });
+}
+if (framework === "web" && enterForm !== null) {
   enterForm.querySelector("ui-m3e-switch")?.addEventListener(
     "keydown",
     (event) => {

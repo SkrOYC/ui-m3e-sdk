@@ -26,11 +26,13 @@ import {
 } from "./shared.js";
 
 interface Props {
+  readonly enter?: boolean;
   readonly onReady?: () => void;
   readonly stacked?: boolean;
 }
 
 export const Fixture = ({
+  enter = false,
   onReady,
   stacked = false,
 }: Props): React.JSX.Element => {
@@ -71,26 +73,28 @@ export const Fixture = ({
         />
       </section>
       <output id="switch-result" />
-      <form id="switch-enter-form">
-        <Switch
-          aria-label="Enter cancellation"
-          name="enter-choice"
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.currentTarget.dataset.entryChecked =
-                event.currentTarget.getAttribute("aria-checked") ?? "";
-              event.currentTarget.dataset.entryPrevented = String(
-                event.defaultPrevented
-              );
-              if (Object.hasOwn(event.currentTarget.dataset, "cancelEnter")) {
-                event.preventDefault();
+      {enter && (
+        <form id="switch-enter-form">
+          <Switch
+            aria-label="Enter cancellation"
+            name="enter-choice"
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.currentTarget.dataset.entryChecked =
+                  event.currentTarget.getAttribute("aria-checked") ?? "";
+                event.currentTarget.dataset.entryPrevented = String(
+                  event.defaultPrevented
+                );
+                if (Object.hasOwn(event.currentTarget.dataset, "cancelEnter")) {
+                  event.preventDefault();
+                }
               }
-            }
-          }}
-        />
-        <button type="submit">Submit Enter form</button>
-        <button type="reset">Reset Enter form</button>
-      </form>
+            }}
+          />
+          <button type="submit">Submit Enter form</button>
+          <button type="reset">Reset Enter form</button>
+        </form>
+      )}
       {stacked && (
         <section data-switch-settings="" aria-label="Data settings">
           <div>

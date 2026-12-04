@@ -49,7 +49,7 @@ const stackedSettings = (): string => {
   return `<section data-switch-settings aria-label="Data settings">${settings}</section>`;
 };
 
-const web = (stacked: boolean): string => {
+const web = (stacked: boolean, enter: boolean): string => {
   const switches = specimens
     .map(({ id, label, ...specimen }) =>
       renderSwitch({
@@ -83,7 +83,9 @@ const web = (stacked: boolean): string => {
     `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form>`,
     `<section aria-label="Optional icons">${optionalIcons}</section>`,
     `<output id="switch-result"></output>`,
-    `<form id="switch-enter-form">${renderSwitch({ attributes: { "aria-label": "Enter cancellation" }, name: "enter-choice" })}<button type="submit">Submit Enter form</button><button type="reset">Reset Enter form</button></form>`,
+    enter
+      ? `<form id="switch-enter-form">${renderSwitch({ attributes: { "aria-label": "Enter cancellation" }, name: "enter-choice" })}<button type="submit">Submit Enter form</button><button type="reset">Reset Enter form</button></form>`
+      : "",
     stacked ? stackedSettings() : "",
   ].join("");
 };
@@ -97,10 +99,11 @@ export const renderFixture = (
     return undefined;
   }
   const stacked = params.get("layout") === "stacked";
+  const enter = params.get("diagnostic") === "enter";
   const content = {
-    react: () => renderToString(createElement(Fixture, { stacked })),
-    svelte: () => render(SvelteFixture, { props: { stacked } }).body,
-    web: () => web(stacked),
+    react: () => renderToString(createElement(Fixture, { enter, stacked })),
+    svelte: () => render(SvelteFixture, { props: { enter, stacked } }).body,
+    web: () => web(stacked, enter),
   };
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
   return `<!doctype html>
@@ -112,7 +115,7 @@ export const renderFixture = (
     <link rel="stylesheet" href="/cases/switch/fixture.css">
   </head>
   <body>
-    <main data-switch-fixture="${framework}"${stacked ? " data-switch-stacked" : ""}>${content[framework]()}</main>
+    <main data-switch-fixture="${framework}"${stacked ? " data-switch-stacked" : ""}${enter ? " data-switch-enter" : ""}>${content[framework]()}</main>
     <script type="module" src="/cases/switch/client.ts"></script>
   </body>
 </html>`;

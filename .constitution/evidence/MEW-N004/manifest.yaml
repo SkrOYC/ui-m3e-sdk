@@ -1,0 +1,25 @@
+owner: MEW-N004
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: b607fb113ae01054d9c72498b31c1535163e9970
+  command: "pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/navigation/expressive.test.ts cases/navigation/pictures.test.ts --project=chromium --project=firefox --project=webkit --project=oldest-chromium, with LD_LIBRARY_PATH unset for Chromium 125. Sample the Svelte Chromium recordings with pnpm review:motion at 12 fps for standard and responsive cases and 24 fps for modal cases. Resample the retained excerpts at 24 fps."
+result: pass
+pass_criteria: "Normal rail motion shows intermediate widths and the modal scrim fades. Reduced motion removes panel travel while retaining the scrim fade. Focus, destination selection, and app-owned scroll position persist in fixed-width and responsive cases in the Launch Frameworks."
+files:
+  - path: summary.md
+    sha256: 81cf80dda3c3283f4127d5069986780bb984ece729eefb354496547b7daedf1b
+    bytes: 1308
+    role: summary
+  - path: standard-entry.png
+    sha256: 69dab7ea1afc631657d232f1f78e727e17157479ee67891917395159354bcc23
+    bytes: 163850
+    role: screenshot
+  - path: modal-entry.png
+    sha256: 43e12a1e7d274f92540f602a3e5be2ffd3f0867bd8b487f21a847b512c1ec543
+    bytes: 93494
+    role: screenshot
+  - path: modal-reduced-exit.png
+    sha256: 7f0fbe409a15e0b4f3d8b05896a8676b638428f3698f6607dee427b0d2a504c9
+    bytes: 78202
+    role: screenshot

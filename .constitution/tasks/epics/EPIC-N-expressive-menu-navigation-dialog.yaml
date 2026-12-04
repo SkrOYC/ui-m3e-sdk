@@ -120,7 +120,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-N004
     title: Verify navigation motion and surrounding content
     type: Feature
@@ -149,7 +149,7 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-N005
     title: Complete Expressive Dialog forms and interaction
     type: Feature

@@ -1,0 +1,30 @@
+owner: MEW-O004
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 6d1f52ac6e2766a13437b9053421983d5e2ca679
+  command: "In devenv with CI EGL, run pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/text-field/family-pictures.test.ts --grep 'card .*expressive-deterministic-composition' in the four configured projects. Capture the browser references using the existing Text Field family capture configuration. Compare the affected composition with the earlier pictures and exercise native disclosure activation and RTL."
+  host: "Linux devenv with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "The whole Card fixture matches the browser-specific reviewed image with zero differing decoded RGBA pixels in all three adapters. The native disclosure retains its accessible name and toggles with Enter. The prior picture files retain their verified digests."
+files:
+  - path: observations.md
+    sha256: ca7b35eee815cb47f66e9abfdf1c0e9a40ae2ba6db67be6ca7879e05ac7948fd
+    bytes: 1456
+    role: summary
+  - path: ../../../conformance/cases/card/baselines/chromium/expressive-deterministic-composition.png
+    sha256: af21a5f7b0f4d2fe8e627ef8803bbd691396e25654c15d2dd8216144b69b4846
+    bytes: 70310
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/firefox/expressive-deterministic-composition.png
+    sha256: 2245ce11e6f5f93265345e1e60c6ffa4f01ff89cc39c1b77653d68152eb7e858
+    bytes: 105102
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/webkit/expressive-deterministic-composition.png
+    sha256: 74e50e39d3689313ec4c06bb3373590e0c652dd558920be8bb3705c4412e77db
+    bytes: 96422
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/oldest-chromium/expressive-deterministic-composition.png
+    sha256: ce97a9d5eb371ee1aa16eca4538a035a0b008380dbf45aa968b65c18d46d25ef
+    bytes: 73253
+    role: baseline

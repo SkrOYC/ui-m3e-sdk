@@ -1,0 +1,7 @@
+# Card composition pictures
+
+Hosted run 47324484261 reported a Firefox mismatch in the nested-link region and WebKit mismatches in all three Launch Frameworks near the disclosure marker and link. The push run reported the same WebKit first pixel and difference count. The hosted runs did not retain actual pictures. [Pull request run](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47324484261) · [Push run](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47324467254)
+
+Paired local fixture captures matched the earlier committed pictures before changing the disclosure marker and the link color. The current fixture uses glyphs in the loaded font for its native disclosure and a Theme role for the nested link. In WebKit, the marker styling changed the measured summary line height from 20 to 19 CSS px and moved the link one CSS px. All changed pixels across the four browser projects fell within the disclosure and nested-link region. The family record gives the measured bounds. [Card family review](../../../reference/reviews/card.md)
+
+The native disclosure kept its accessible name and opened and closed with Enter in all four browser projects. The reusable capture produced four new named references. All 12 exact picture comparisons passed on the integrated source with the current references. The earlier visual-regression manifest retains the initial pictures and their digest references. [Initial Card evidence](../MEW-O004/manifest.yaml)

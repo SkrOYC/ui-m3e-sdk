@@ -18,6 +18,8 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
+import { renderDialog } from "../../../packages/web/src/dialog/server.js";
+
 test("SDK dialog fills native controls and retains authored content", async ({
   page,
 }) => {
@@ -235,6 +237,73 @@ test("filled alerts preserve the template's named and described modal parts", as
   await acknowledge.press("Enter");
   await expect(alert).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test("filled alerts describe an authored scroll message without replacing it", async ({
+  page,
+}) => {
+  await page.goto("/cases/dialog/web");
+  await expect(page.locator("[data-dialog-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.innerHTML =
+      '<ui-m3e-dialog form="alert" id="scroll-alert"><button>Open scroll alert</button><template><ui-alert-dialog-content keep-mounted><ui-alert-dialog-title>Warning</ui-alert-dialog-title><section id="authored-message" data-ui-m3e="dialog-scroll-body" tabindex="0">Save your work.</section><ui-alert-dialog-close>Cancel</ui-alert-dialog-close></ui-alert-dialog-content></template></ui-m3e-dialog>';
+    Reflect.set(
+      window,
+      "authoredScrollMessage",
+      area.querySelector("template")?.content.querySelector("section")
+    );
+    document.body.append(area);
+  });
+  const host = page.locator("#scroll-alert");
+  const trigger = host.getByRole("button", { name: "Open scroll alert" });
+  await trigger.press("Enter");
+  const alert = host.getByRole("alertdialog", { name: "Warning" });
+  await expect(alert).toHaveAccessibleDescription("Save your work.");
+  await expect(alert.getByRole("button", { name: "Cancel" })).toBeFocused();
+  expect(
+    await page.evaluate(
+      () =>
+        Reflect.get(window, "authoredScrollMessage") ===
+        document.querySelector("#authored-message")
+    )
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("an initially open server Dialog clears its guard inside a shadow root", async ({
+  page,
+}) => {
+  const markup = renderDialog({
+    id: "shadow-alert",
+    defaultOpen: true,
+    form: "alert",
+    trigger: "Open shadow alert",
+    parts: [
+      { part: "headline", text: "Shadow warning" },
+      { part: "body", text: "Save first." },
+      { part: "actions", actions: [{ label: "Cancel" }] },
+    ],
+  });
+  await page.goto("/cases/dialog/web");
+  await expect(page.locator("[data-dialog-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate((html) => {
+    const host = document.createElement("div");
+    host.id = "shadow-dialog-host";
+    host.attachShadow({ mode: "open" }).innerHTML = html;
+    document.body.append(host);
+  }, markup);
+  const root = page.locator("#shadow-dialog-host ui-alert-dialog");
+  await expect(root).toHaveAttribute("data-ui-m3e-dialog-initial-open", "");
+  await root.getByRole("button", { name: "Cancel" }).click();
+  await expect(root).not.toHaveAttribute("data-ui-m3e-dialog-initial-open");
 });
 
 test("filled dialog assigns distinct IDs when authored IDs are unsafe", async ({

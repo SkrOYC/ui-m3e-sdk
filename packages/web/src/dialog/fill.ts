@@ -67,6 +67,26 @@ const bubbleOpenChange = (element: HTMLElement): void => {
 
 let nextPartId = 0;
 
+const fillAlertScrollDescription = (root: HTMLElement): void => {
+  if (root.localName !== "ui-alert-dialog") {
+    return;
+  }
+  const owned = (element: Element): boolean => element.closest(owners) === root;
+  const description = [
+    ...root.querySelectorAll("ui-alert-dialog-description"),
+  ].find(owned);
+  const scrollBody = [
+    ...root.querySelectorAll<HTMLElement>('[data-ui-m3e="dialog-scroll-body"]'),
+  ].findLast(owned);
+  if (description === undefined && scrollBody !== undefined) {
+    const wrapper = root.ownerDocument.createElement(
+      "ui-alert-dialog-description"
+    );
+    wrapper.append(...scrollBody.childNodes);
+    scrollBody.append(wrapper);
+  }
+};
+
 export const registerDialogFill = (): void => {
   class DialogFillElement extends HTMLElement {
     static readonly observedAttributes = ["open", "dismissible"];
@@ -245,6 +265,7 @@ export const registerDialogFill = (): void => {
 
     #fillParts(root: HTMLElement): void {
       const tag = root.localName;
+      fillAlertScrollDescription(root);
       for (const [selector, wrapper, part] of [
         [`${tag}-trigger`, "dialog-trigger-wrapper", dialogParts.trigger],
         [`${tag}-close`, "dialog-action-wrapper", dialogParts.action],

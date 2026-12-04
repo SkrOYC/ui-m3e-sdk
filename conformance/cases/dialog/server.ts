@@ -53,12 +53,27 @@ const renderers: Record<Framework, (options: FixtureOptions) => string> = {
   svelte: (props) => render(SvelteFixture, { props }).body,
   web: ({
     example,
+    open,
     defaultOpen,
     omitBody,
     multipleBodies,
     omitHeadline,
     multipleHeadlines,
   }) => {
+    if (example === "scroll-alert") {
+      return renderDialog({
+        id: "dialog-fixture",
+        defaultOpen,
+        open,
+        form: "alert",
+        trigger: alertTrigger,
+        parts: [
+          { part: "headline", text: alertHeadline },
+          { part: "scroll-body", children: [alertBody] },
+          { part: "actions", actions: [{ label: "Cancel", value: "cancel" }] },
+        ],
+      });
+    }
     if (example === "acknowledge") {
       return renderDialog({
         id: "dialog-fixture",
@@ -197,6 +212,7 @@ export const renderFixture = (
   const placement = params.get("placement") === "end" ? "end" : "center";
   const zoom = params.get("text") === "large" ? "large" : "default";
   const open = params.get("open") === "true";
+  const controlled = params.get("controlled") === "true";
   const omitBody = params.get("body") === "false";
   const multipleBodies = params.get("body") === "multiple";
   const omitHeadline = params.get("headline") === "false";
@@ -212,7 +228,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/dialog/fixture.css">
       </head>
       <body data-case="${variant}" data-example="${example}" data-placement="${placement}">
-        <main data-dialog-fixture="${framework}" data-example="${example}" data-default-open="${open}" data-omit-body="${omitBody}" data-multiple-bodies="${multipleBodies}" data-omit-headline="${omitHeadline}" data-multiple-headlines="${multipleHeadlines}" data-direct-body="${directBody}">${renderers[framework]({ example, defaultOpen: open, omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody })}</main>
+        <main data-dialog-fixture="${framework}" data-example="${example}" data-default-open="${open}" data-controlled="${controlled}" data-omit-body="${omitBody}" data-multiple-bodies="${multipleBodies}" data-omit-headline="${omitHeadline}" data-multiple-headlines="${multipleHeadlines}" data-direct-body="${directBody}">${renderers[framework]({ example, defaultOpen: controlled ? undefined : open, open: controlled ? open : undefined, controlled, omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody })}</main>
         <button type="button" id="outside">Outside control</button>
         <script type="module" src="/cases/dialog/client.ts"></script>
       </body>

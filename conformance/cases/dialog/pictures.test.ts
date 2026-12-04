@@ -77,6 +77,7 @@ for (const picture of pictures) {
       );
       await page.addStyleTag({ url: "/cases/navigation/picture-fixture.css" });
       await page.addStyleTag({ url: "/cases/menu/overlay-picture.css" });
+      await page.addStyleTag({ url: "/cases/dialog/picture-fixture.css" });
       await page.evaluate(async () => {
         await Promise.all([
           document.fonts.load('400 16px "Fixture Roboto"'),

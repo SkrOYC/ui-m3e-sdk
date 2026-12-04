@@ -53,7 +53,15 @@ const agent = createAgent({
 
 const options: FixtureOptions = {
   example: dialogExample(target.dataset.example),
-  defaultOpen: target.dataset.defaultOpen === "true",
+  defaultOpen:
+    target.dataset.controlled === "true"
+      ? undefined
+      : target.dataset.defaultOpen === "true",
+  open:
+    target.dataset.controlled === "true"
+      ? target.dataset.defaultOpen === "true"
+      : undefined,
+  controlled: target.dataset.controlled === "true",
   omitBody: target.dataset.omitBody === "true",
   multipleBodies: target.dataset.multipleBodies === "true",
   omitHeadline: target.dataset.omitHeadline === "true",
@@ -77,6 +85,17 @@ if (target.dataset.dialogFixture === "react") {
   const alert = target.querySelector<UiAlertDialogElement>("ui-alert-dialog");
   if (element === null && alert === null) {
     throw new Error("Missing Web Dialog element.");
+  }
+  if (options.controlled === true) {
+    window.addEventListener("dialog-fixture-controlled-open", (event) => {
+      if (
+        event instanceof CustomEvent &&
+        typeof event.detail === "boolean" &&
+        alert !== null
+      ) {
+        alert.open = event.detail;
+      }
+    });
   }
   const recordChange = (event: DialogEvents["openchange"]): void => {
     const { detail } = event;

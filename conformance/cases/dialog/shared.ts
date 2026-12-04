@@ -52,10 +52,18 @@ export const discardActions = [
   { label: "Discard", value: "discard" },
 ];
 
-export type DialogExample = "share" | "scroll" | "acknowledge" | "editor";
+export type DialogExample =
+  | "share"
+  | "scroll"
+  | "acknowledge"
+  | "scroll-alert"
+  | "editor";
 
 export const dialogExample = (value: string | undefined): DialogExample =>
-  value === "scroll" || value === "acknowledge" || value === "editor"
+  value === "scroll" ||
+  value === "acknowledge" ||
+  value === "scroll-alert" ||
+  value === "editor"
     ? value
     : "share";
 
@@ -73,8 +81,9 @@ export const parts: readonly DialogAnatomyPart[] = [
 
 export type FixtureOptions = Pick<
   DialogOptions,
-  "defaultOpen" | "onOpenChange"
+  "open" | "defaultOpen" | "onOpenChange"
 > & {
+  readonly controlled?: boolean;
   readonly omitBody?: boolean;
   readonly multipleBodies?: boolean;
   readonly omitHeadline?: boolean;

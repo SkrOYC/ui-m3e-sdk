@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
+import { cardBehavior, cardTag } from "@ui-m3e-sdk/core/behaviors/card";
 import type { CardOptions } from "@ui-m3e-sdk/core/descriptions/card";
 
 import { foundationPartAttributes } from "../server/foundation.js";
@@ -25,6 +25,7 @@ export interface CardProps extends CardOptions {
   readonly attributes?: Readonly<Record<string, string | undefined>>;
   readonly children: readonly MarkupNode[];
   readonly disabled?: boolean;
+  readonly href?: string;
 }
 
 export const cardMarkup = ({
@@ -32,6 +33,7 @@ export const cardMarkup = ({
   children,
   clickable,
   disabled,
+  href,
   variant,
 }: CardProps): MarkupElement => {
   const normalizedAttributes = Object.fromEntries(
@@ -43,6 +45,7 @@ export const cardMarkup = ({
   const instance = cardBehavior({
     clickable,
     disabled,
+    href,
     id: normalizedAttributes.id ?? "",
     variant,
   });
@@ -54,13 +57,14 @@ export const cardMarkup = ({
         "data-ui-m3e-wrapper": "",
         clickable: clickable === true ? "" : undefined,
         disabled: disabled === true ? "" : undefined,
+        href,
         variant,
       },
       children: [
         {
           attributes: { ...normalizedAttributes, ...partAttributes },
           children,
-          tag: clickable === true ? "button" : "div",
+          tag: cardTag({ clickable, href }),
         },
       ],
       tag: "ui-m3e-card",

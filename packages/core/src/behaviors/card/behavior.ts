@@ -21,13 +21,14 @@ import type {
   SlotDefinition,
 } from "@ui-sdk/core";
 
-import { bindPress } from "../../blocks/press.js";
 import { componentPartAttributes } from "../../descriptions/adapter.js";
 import { cardDescription } from "../../descriptions/card/description.js";
 import type { CardOptions } from "../../descriptions/card/description.js";
+import { attachCardPress } from "./press.js";
 
 export interface CardBehaviorOptions extends CardOptions {
   readonly disabled?: boolean;
+  readonly href?: string;
   readonly onActivate?: (
     event: Event | undefined,
     details: ChangeDetails<"press">
@@ -37,6 +38,7 @@ export interface CardBehaviorOptions extends CardOptions {
 interface CardState {
   readonly clickable: boolean;
   readonly disabled: boolean;
+  readonly href: string | undefined;
   readonly variant: CardOptions["variant"];
 }
 
@@ -49,15 +51,32 @@ type CardSlots = Record<
   SlotDefinition<CardState, CardApi, BaseSlotProps, unknown>
 >;
 
+type CardTag = "a" | "button" | "div";
+
+export const cardTag = ({
+  clickable,
+  href,
+}: Pick<CardBehaviorOptions, "clickable" | "href">): CardTag => {
+  if (href !== undefined) {
+    return "a";
+  }
+  return clickable === true ? "button" : "div";
+};
+
 const readState = ({
   clickable,
   disabled,
+  href,
   variant,
-}: CardBehaviorOptions): CardState => ({
-  clickable: clickable === true,
-  disabled: clickable === true && disabled === true,
-  variant,
-});
+}: CardBehaviorOptions): CardState => {
+  const interactive = clickable === true || href !== undefined;
+  return {
+    clickable: interactive,
+    disabled: interactive && disabled === true,
+    href,
+    variant,
+  };
+};
 
 export const cardBehavior: ReturnType<
   typeof definePrimitive<CardBehaviorOptions, CardState, CardApi, CardSlots>
@@ -66,50 +85,74 @@ export const cardBehavior: ReturnType<
   options: {
     clickable: "boolean",
     disabled: "boolean",
+    href: "string",
     onActivate: "callback",
     variant: "string",
   },
   state: readState,
   sync: readState,
-  api: (context) => ({
-    activate: (event) => {
-      const { clickable, disabled } = context.store.get();
-      if (
-        !clickable ||
-        disabled ||
-        context.element("root")?.matches(":disabled") === true
-      ) {
-        return false;
-      }
-      return !dispatch(context, "onActivate", event, {
-        event,
-        reason: "press",
-      });
-    },
-  }),
+  api: (context) => {
+    let forwardingLinkClick = false;
+    return {
+      activate: (event) => {
+        const { clickable, disabled } = context.store.get();
+        const control = context.element("root");
+        if (!clickable || disabled || control?.matches(":disabled") === true) {
+          return false;
+        }
+        if (forwardingLinkClick) {
+          return true;
+        }
+        if (
+          dispatch(context, "onActivate", event, { event, reason: "press" })
+        ) {
+          return false;
+        }
+        if (event === undefined && control?.localName === "a") {
+          forwardingLinkClick = true;
+          try {
+            control.click();
+          } finally {
+            forwardingLinkClick = false;
+          }
+        }
+        return true;
+      },
+    };
+  },
   slots: (slot) => ({
     root: slot({
-      attrs: ({ clickable, disabled, variant }) => ({
-        ...componentPartAttributes(cardDescription, "root", {
-          clickable,
-          variant,
-        }),
-        disabled: disabled ? "" : undefined,
-        type: clickable ? "button" : undefined,
-      }),
-      bind: (el): (() => void) | undefined => {
-        if (el instanceof HTMLButtonElement) {
-          return bindPress(el).unbind;
-        }
-        return undefined;
+      attrs: ({ clickable, disabled, href, variant }) => {
+        const disabledLink = href !== undefined && disabled;
+        return {
+          ...componentPartAttributes(cardDescription, "root", {
+            clickable,
+            variant,
+          }),
+          "aria-disabled": disabledLink ? "true" : undefined,
+          disabled: href === undefined && disabled ? "" : undefined,
+          href: disabled ? undefined : href,
+          ...(disabledLink ? { tabindex: "-1" } : {}),
+          type: href === undefined && clickable ? "button" : undefined,
+        };
       },
-      press: ({ api }, event) => {
-        api.activate(event);
+      bind: attachCardPress,
+      focus: ({ clickable, disabled }) =>
+        clickable && !disabled
+          ? "native"
+          : { none: "Static and disabled Cards leave the tab order." },
+      role: ({ disabled, href }) =>
+        href !== undefined && disabled ? "link" : undefined,
+      roles: ["link"],
+      press: ({ api, el }, event) => {
+        if (!api.activate(event) && el?.localName === "a") {
+          event?.preventDefault();
+        }
       },
     }),
   }),
   agent: {
     actions: cardDescription.agent.map(({ name }) => name),
-    shown: ({ clickable }) => clickable,
+    shown: ({ clickable, disabled }) => clickable && !disabled,
   },
 });

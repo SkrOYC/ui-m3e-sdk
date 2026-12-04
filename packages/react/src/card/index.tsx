@@ -19,22 +19,28 @@
 import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 import type { CardBehaviorOptions } from "@ui-m3e-sdk/core/behaviors/card";
 import { createParts } from "@ui-sdk/react/primitive";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
 
 const { Root: StaticCard } = createParts(cardBehavior, { root: "div" });
 const { Root: ClickableCard } = createParts(cardBehavior, { root: "button" });
+const { Root: LinkCard } = createParts(cardBehavior, { root: "a" });
 
 export interface CardProps
-  extends CardBehaviorOptions, HTMLAttributes<HTMLElement> {
+  extends CardBehaviorOptions, Omit<AnchorHTMLAttributes<HTMLElement>, "href"> {
   readonly children: ReactNode;
 }
 
 export const Card = ({
   clickable,
+  href,
   ...attributes
-}: CardProps): React.JSX.Element =>
-  clickable === true ? (
+}: CardProps): React.JSX.Element => {
+  if (href !== undefined) {
+    return <LinkCard {...attributes} clickable={clickable} href={href} />;
+  }
+  return clickable === true ? (
     <ClickableCard {...attributes} clickable type="button" />
   ) : (
     <StaticCard {...attributes} />
   );
+};

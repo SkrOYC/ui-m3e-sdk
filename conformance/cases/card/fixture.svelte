@@ -17,7 +17,16 @@
 
 <script lang="ts">
   import { Card } from "../../../packages/svelte/src/card/index.js";
-  import { activate, approvalReason, label, variants } from "./shared.js";
+  import {
+    activate,
+    albumDestination,
+    albumLabel,
+    approvalReason,
+    label,
+    schemes,
+    unavailableAlbumLabel,
+    variants,
+  } from "./shared.js";
 </script>
 
 {#each variants as variant (variant)}
@@ -28,3 +37,47 @@
 </Card>
 <Card clickable disabled><span>Unavailable card</span></Card>
 <output id="card-result" data-count="0"></output>
+{#each schemes as scheme (scheme)}
+  <section data-ui-m3e-scheme={scheme} aria-label={scheme}>
+    {#each variants as variant (variant)}
+      <Card {variant} clickable onActivate={activate} data-sample="interactive">
+        <span>{variant} action</span>
+      </Card>
+    {/each}
+    {#each variants as variant (variant)}
+      <Card {variant} clickable disabled data-sample="disabled">
+        <span>{variant} unavailable</span>
+      </Card>
+    {/each}
+    {#each variants as variant (variant)}
+      <Card {variant} data-ui-m3e-card-dragged="">
+        <span>{variant} dragged</span>
+      </Card>
+    {/each}
+  </section>
+{/each}
+<section data-composition aria-label="Albums">
+  <Card href={albumDestination} onActivate={activate}>
+    <span>{albumLabel}</span>
+  </Card>
+  <Card href={albumDestination} disabled>
+    <span>{unavailableAlbumLabel}</span>
+  </Card>
+  <Card variant="outlined">
+    <details>
+      <summary>Show credits</summary>
+      <p>Written and recorded by the band.</p>
+    </details>
+    <a href={albumDestination}>Read liner notes</a>
+  </Card>
+  <ol data-card-collection aria-label="Album order">
+    <li data-collection-item="first" draggable="true">
+      <Card variant="elevated"><span>First album</span></Card>
+    </li>
+    <li data-collection-item="second" draggable="true">
+      <Card variant="filled"><span>Second album</span></Card>
+    </li>
+  </ol>
+  <button type="button" data-reorder>Swap album order</button>
+  <h2 id="album-notes" tabindex="-1">Album notes</h2>
+</section>

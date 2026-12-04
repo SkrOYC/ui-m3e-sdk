@@ -30,7 +30,10 @@ declare global {
     cardFixture: {
       readonly accessibility: typeof checkAccessibility;
       readonly reducedMotion: () => ReturnType<typeof checkReducedMotion>;
-      readonly agent: (approved: boolean) => Promise<{
+      readonly agent: (
+        approved: boolean,
+        name?: string
+      ) => Promise<{
         readonly actions: readonly string[];
         readonly confirmation: string | undefined;
         readonly ok: boolean;
@@ -73,6 +76,7 @@ if (framework === "react") {
         "source" in detail &&
         (detail.source === "agent" ||
           detail.source === "keyboard" ||
+          detail.source === "touch" ||
           detail.source === "virtual" ||
           detail.source === "mouse")
       ) {
@@ -84,6 +88,55 @@ if (framework === "react") {
   hydrate(Fixture, { target });
   await tick();
 }
+
+const collection = target.querySelector("[data-card-collection]");
+let moving: Element | undefined;
+const endDrag = (): void => {
+  delete moving?.querySelector<HTMLElement>('[data-ui-m3e="card"]')?.dataset
+    .uiM3eCardDragged;
+  moving = undefined;
+};
+collection?.addEventListener("dragstart", (event) => {
+  if (!(event instanceof DragEvent) || !(event.target instanceof Element)) {
+    return;
+  }
+  const item = event.target.closest("[data-collection-item]");
+  if (item === null || event.dataTransfer === null) {
+    return;
+  }
+  moving = item;
+  event.dataTransfer.setData("text/plain", item.textContent ?? "");
+  const card = item.querySelector<HTMLElement>('[data-ui-m3e="card"]');
+  if (card !== null) {
+    card.dataset.uiM3eCardDragged = "";
+  }
+});
+collection?.addEventListener("dragover", (event) => {
+  if (moving !== undefined) {
+    event.preventDefault();
+  }
+});
+collection?.addEventListener("drop", (event) => {
+  if (moving === undefined || !(event.target instanceof Element)) {
+    return;
+  }
+  const destination = event.target.closest("[data-collection-item]");
+  if (destination !== null && destination !== moving) {
+    event.preventDefault();
+    if (destination.previousElementSibling === moving) {
+      destination.after(moving);
+    } else {
+      destination.before(moving);
+    }
+  }
+  endDrag();
+});
+collection?.addEventListener("dragend", endDrag);
+target.querySelector("[data-reorder]")?.addEventListener("click", () => {
+  if (collection !== null && collection.lastElementChild !== null) {
+    collection.prepend(collection.lastElementChild);
+  }
+});
 
 let approved = false;
 let confirmation: string | undefined;
@@ -127,13 +180,13 @@ window.cardFixture = {
     });
     return { actions, ok: result.ok };
   },
-  agent: async (allow) => {
+  agent: async (allow, name = label) => {
     approved = allow;
     confirmation = undefined;
     const actions =
-      agent.snapshot().find((entry) => entry.label === label)?.actions ?? [];
+      agent.snapshot().find((entry) => entry.label === name)?.actions ?? [];
     const result = await agent.act({
-      steps: [{ action: "activate", ref: label }],
+      steps: [{ action: "activate", ref: name }],
     });
     return { actions, confirmation, ok: result.ok };
   },

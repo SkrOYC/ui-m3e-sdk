@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
+import { cardBehavior, cardTag } from "@ui-m3e-sdk/core/behaviors/card";
 import { createParts } from "@ui-sdk/web";
 
 import { cardMarkup } from "./server.js";
@@ -33,6 +33,7 @@ const fill = (host: HTMLElement): void => {
     "clickable",
     "disabled",
     "hidden",
+    "href",
     "variant",
     "data-ui-m3e",
     "data-ui-m3e-wrapper",
@@ -48,6 +49,7 @@ const fill = (host: HTMLElement): void => {
     children: [],
     clickable: isClickable(host),
     disabled: host.hasAttribute("disabled"),
+    href: host.getAttribute("href") ?? undefined,
     variant: variants.find((value) => value === host.getAttribute("variant")),
   });
   const root = markup.children?.[0];
@@ -69,15 +71,14 @@ const fill = (host: HTMLElement): void => {
 
 const updateControl = (host: HTMLElement): void => {
   const current = controlOf(host);
-  if (
-    current === null ||
-    (current.localName === "button") === isClickable(host)
-  ) {
+  const tag = cardTag({
+    clickable: isClickable(host),
+    href: host.getAttribute("href") ?? undefined,
+  });
+  if (current === null || current.localName === tag) {
     return;
   }
-  const next = host.ownerDocument.createElement(
-    isClickable(host) ? "button" : "div"
-  );
+  const next = host.ownerDocument.createElement(tag);
   for (const { name, value } of current.attributes) {
     next.setAttribute(name, value);
   }
@@ -106,7 +107,7 @@ createParts(cardBehavior, {
       });
       observer.observe(host, {
         attributes: true,
-        attributeFilter: ["clickable"],
+        attributeFilter: ["clickable", "href"],
       });
       const schedule = (): void => {
         timer = setTimeout(() => {

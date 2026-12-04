@@ -17,7 +17,16 @@
 import { useEffect } from "react";
 
 import { Card } from "../../../packages/react/src/card/index.js";
-import { activate, approvalReason, label, variants } from "./shared.js";
+import {
+  activate,
+  albumDestination,
+  albumLabel,
+  approvalReason,
+  label,
+  schemes,
+  unavailableAlbumLabel,
+  variants,
+} from "./shared.js";
 
 interface Props {
   readonly onReady?: () => void;
@@ -47,6 +56,70 @@ export const Fixture = ({ onReady }: Props): React.JSX.Element => {
         <span>Unavailable card</span>
       </Card>
       <output id="card-result" data-count="0" />
+      {schemes.map((scheme) => (
+        <section key={scheme} data-ui-m3e-scheme={scheme} aria-label={scheme}>
+          {variants.map((variant) => (
+            <Card
+              key={variant}
+              variant={variant}
+              clickable
+              onActivate={activate}
+              data-sample="interactive"
+            >
+              <span>{`${variant} action`}</span>
+            </Card>
+          ))}
+          {variants.map((variant) => (
+            <Card
+              key={variant}
+              variant={variant}
+              clickable
+              disabled
+              data-sample="disabled"
+            >
+              <span>{`${variant} unavailable`}</span>
+            </Card>
+          ))}
+          {variants.map((variant) => (
+            <Card key={variant} variant={variant} data-ui-m3e-card-dragged="">
+              <span>{`${variant} dragged`}</span>
+            </Card>
+          ))}
+        </section>
+      ))}
+      <section data-composition="" aria-label="Albums">
+        <Card href={albumDestination} onActivate={activate}>
+          <span>{albumLabel}</span>
+        </Card>
+        <Card href={albumDestination} disabled>
+          <span>{unavailableAlbumLabel}</span>
+        </Card>
+        <Card variant="outlined">
+          <details>
+            <summary>Show credits</summary>
+            <p>Written and recorded by the band.</p>
+          </details>
+          <a href={albumDestination}>Read liner notes</a>
+        </Card>
+        <ol data-card-collection="" aria-label="Album order">
+          <li data-collection-item="first" draggable>
+            <Card variant="elevated">
+              <span>First album</span>
+            </Card>
+          </li>
+          <li data-collection-item="second" draggable>
+            <Card variant="filled">
+              <span>Second album</span>
+            </Card>
+          </li>
+        </ol>
+        <button type="button" data-reorder="">
+          Swap album order
+        </button>
+        <h2 id="album-notes" tabIndex={-1}>
+          Album notes
+        </h2>
+      </section>
     </>
   );
 };

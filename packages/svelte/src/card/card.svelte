@@ -17,11 +17,12 @@
 
 <script lang="ts" module>
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { HTMLAnchorAttributes, HTMLAttributes } from "svelte/elements";
 
   import type { CardBehaviorOptions } from "@ui-m3e-sdk/core/behaviors/card";
 
-  export interface CardProps extends CardBehaviorOptions, HTMLAttributes<HTMLElement> {
+  export interface CardProps extends CardBehaviorOptions, HTMLAttributes<HTMLElement>,
+    Pick<HTMLAnchorAttributes, "download" | "hreflang" | "media" | "ping" | "referrerpolicy" | "rel" | "target"> {
     readonly children: Snippet;
   }
 </script>
@@ -32,12 +33,14 @@
   import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 
   const { Root: CardRoot } = createParts(cardBehavior, { root: "div" });
-  let { children, clickable, id, ...attributes }: CardProps = $props();
+  let { children, clickable, href, id, ...attributes }: CardProps = $props();
 </script>
 
-<CardRoot {...attributes} {clickable} id={id ?? undefined}>
+<CardRoot {...attributes} {clickable} {href} id={id ?? undefined}>
   {#snippet render({ props })}
-    {#if clickable}
+    {#if href !== undefined}
+      <a {...props}>{@render children()}</a>
+    {:else if clickable}
       <button {...props} type="button">{@render children()}</button>
     {:else}
       <div {...props}>{@render children()}</div>

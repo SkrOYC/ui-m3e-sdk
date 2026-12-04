@@ -2,14 +2,14 @@ owner: MEW-N001
 mode: visual_regression
 produced:
   date: "2026-12-04"
-  commit: 71eaa528ecedf994c23f1062a6835b0738bfbc6b
-  command: "Run the affected public Menu conformance cases in Chromium, Firefox, and WebKit. Capture the six grouped palette conditions in Chromium at 640 × 610 CSS px and compare decoded RGBA pixels across the Launch Frameworks."
+  commit: c9aa437bdd036ea5e5e3b4f27a9114822c397726
+  command: "Run pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/menu/ with the chromium, firefox, and webkit projects. Run the same directory with oldest-chromium and LD_LIBRARY_PATH unset. The six palette captures at 640 × 610 CSS px are the original Svelte Chromium comparisons at 71eaa52. Compare decoded RGBA pixels across the Launch Frameworks."
 result: pass
 pass_criteria: "The standard and vibrant vertical palettes match the dated reference roles. Grouped captures have zero changed pixels across frameworks in the measured browser and conditions. Touch targets stay at least 48 CSS px and the public action and state cases preserve focus and direction."
 files:
   - path: summary.md
-    sha256: 98fdbc3b68b17e1e716cc9ff16338c88b9021a674f466506b7eca52c451dfd8b
-    bytes: 1226
+    sha256: d527a5752814781f2013fbc5fe5b9c007212b52df971f2cdff6d0bd05e014598
+    bytes: 2008
     role: summary
   - path: vertical-standard-light.png
     sha256: d01a4fe0eb03ee18e48b5c35a10e76f5595a3b4768da5680d3ea68e9e426ebf6

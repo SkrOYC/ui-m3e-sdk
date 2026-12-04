@@ -22,8 +22,12 @@ const releaseAnimation = "ui-m3e-card-ripple-release";
 const disabledSelector = ":disabled, [aria-disabled='true']";
 
 export const attachCardPress = (
-  control: HTMLElement
+  control: HTMLElement,
+  isManagedDisabled: () => boolean,
+  destination: () => string | undefined
 ): (() => void) | undefined => {
+  const isDisabled = (): boolean =>
+    isManagedDisabled() || control.matches(disabledSelector);
   const clearRipple = (): void => {
     control.removeAttribute(rippleAttribute);
     control.style.removeProperty(originProperty);
@@ -47,6 +51,7 @@ export const attachCardPress = (
         tabIndex: string | null;
       }
     | undefined;
+  let initialSync = true;
   const restoreLink = (): void => {
     if (disabledLink === undefined) {
       return;
@@ -72,17 +77,43 @@ export const attachCardPress = (
     if (control.localName !== "a") {
       return;
     }
-    if (control.getAttribute("aria-disabled") !== "true") {
+    if (isManagedDisabled()) {
+      if (control.getAttribute("aria-disabled") !== "true") {
+        control.setAttribute("aria-disabled", "true");
+      }
+    } else if (control.getAttribute("aria-disabled") !== "true") {
       restoreLink();
       return;
     }
     const href = control.getAttribute("href");
+    if (href === null && disabledLink === undefined) {
+      const initialHref = destination();
+      if (initialHref !== undefined) {
+        disabledLink = {
+          href: initialHref,
+          role:
+            control.getAttribute("role") === "link"
+              ? null
+              : control.getAttribute("role"),
+          tabIndex:
+            control.getAttribute("tabindex") === "-1"
+              ? null
+              : control.getAttribute("tabindex"),
+        };
+      }
+    }
     if (href !== null) {
       if (disabledLink === undefined) {
         disabledLink = {
           href,
-          role: control.getAttribute("role"),
-          tabIndex: control.getAttribute("tabindex"),
+          role:
+            initialSync && control.getAttribute("role") === "link"
+              ? null
+              : control.getAttribute("role"),
+          tabIndex:
+            initialSync && control.getAttribute("tabindex") === "-1"
+              ? null
+              : control.getAttribute("tabindex"),
         };
       } else {
         disabledLink.href = href;
@@ -95,7 +126,8 @@ export const attachCardPress = (
   const preventDisabledNavigation = (event: MouseEvent): void => {
     if (
       control.localName === "a" &&
-      control.getAttribute("aria-disabled") === "true" &&
+      (isManagedDisabled() ||
+        control.getAttribute("aria-disabled") === "true") &&
       event.target instanceof Element &&
       event.target.closest("a, button, input, select, textarea, summary") ===
         control
@@ -105,6 +137,7 @@ export const attachCardPress = (
   };
   control.addEventListener("click", preventDisabledNavigation, true);
   syncLink();
+  initialSync = false;
 
   const bind = () =>
     bindPress(control, {
@@ -124,7 +157,7 @@ export const attachCardPress = (
             });
           }
         }
-        if (inputType !== "pointer" || control.matches(disabledSelector)) {
+        if (inputType !== "pointer" || isDisabled()) {
           return;
         }
         if (control.hasAttribute(rippleAttribute)) {
@@ -141,11 +174,11 @@ export const attachCardPress = (
         control.setAttribute(rippleAttribute, "held");
       },
       onPressChange: (pressed) => {
-        if (pressed && control.matches(disabledSelector)) {
+        if (pressed && isDisabled()) {
           control.removeAttribute(pressAttribute);
         }
         if (!pressed && control.hasAttribute(rippleAttribute)) {
-          if (control.matches(disabledSelector)) {
+          if (isDisabled()) {
             clearRipple();
           } else {
             control.setAttribute(rippleAttribute, "released");
@@ -155,7 +188,7 @@ export const attachCardPress = (
     });
 
   let binding = bind();
-  let observedDisabled = control.matches(disabledSelector);
+  let observedDisabled = isDisabled();
   const observer = new MutationObserver((records) => {
     const wasDisabled = records.some((record) => {
       if (record.target === control) {
@@ -182,7 +215,7 @@ export const attachCardPress = (
       }
       return false;
     });
-    const disabled = control.matches(disabledSelector);
+    const disabled = isDisabled();
     syncLink();
     if (
       (disabled || (!observedDisabled && wasDisabled)) &&
@@ -218,6 +251,11 @@ export const attachCardPress = (
     control.removeEventListener("animationcancel", finish);
     binding.unbind();
     clearRipple();
-    restoreLink();
+    if (
+      !isManagedDisabled() &&
+      control.getAttribute("aria-disabled") !== "true"
+    ) {
+      restoreLink();
+    }
   };
 };

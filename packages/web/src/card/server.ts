@@ -44,7 +44,9 @@ export const cardMarkup = ({
   );
   const instance = cardBehavior({
     clickable,
-    disabled,
+    disabled:
+      disabled === true ||
+      (href !== undefined && normalizedAttributes["aria-disabled"] === "true"),
     href,
     id: normalizedAttributes.id ?? "",
     variant,

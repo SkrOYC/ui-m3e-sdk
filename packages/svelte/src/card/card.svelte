@@ -33,10 +33,10 @@
   import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 
   const { Root: CardRoot } = createParts(cardBehavior, { root: "div" });
-  let { children, clickable, href, id, ...attributes }: CardProps = $props();
+  let { children, clickable, disabled, href, id, ...attributes }: CardProps = $props();
 </script>
 
-<CardRoot {...attributes} {clickable} {href} id={id ?? undefined}>
+<CardRoot {...attributes} {clickable} disabled={disabled === true || (href !== undefined && (attributes["aria-disabled"] === true || attributes["aria-disabled"] === "true"))} {href} id={id ?? undefined}>
   {#snippet render({ props })}
     {#if href !== undefined}
       <a {...props}>{@render children()}</a>

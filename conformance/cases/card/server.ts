@@ -59,6 +59,11 @@ const web = (): string =>
       clickable: true,
       disabled: true,
     }),
+    renderCard({
+      attributes: { "aria-disabled": "true", hidden: "" },
+      children: ["Authored unavailable"],
+      href: "#aria-details",
+    }),
     '<output id="card-result" data-count="0"></output>',
     ...schemes.map((scheme) =>
       [

@@ -56,7 +56,7 @@ export interface TextFieldProps
   readonly type?: TextFieldType;
 }
 
-interface TextAreaProps
+export interface TextAreaProps
   extends
     TextFieldContent,
     Omit<

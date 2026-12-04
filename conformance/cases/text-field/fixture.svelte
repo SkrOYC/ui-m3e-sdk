@@ -17,7 +17,7 @@ limitations under the License.
 <script lang="ts">
   import TextField from "../../../packages/svelte/src/text-field/text-field.svelte";
 
-  import { currencyField, fixedAreas, frameworkFixtureFields, longFields, stateMatrix } from "./fields.js";
+  import { currencyField, disabledAffixField, fixedAreas, frameworkFixtureFields, longFields, stateMatrix } from "./fields.js";
 
   let { expressive = false, locale, ssrStates = false }: { readonly expressive?: boolean; readonly locale?: string; readonly ssrStates?: boolean } = $props();
 </script>
@@ -36,6 +36,7 @@ limitations under the License.
   <TextField {...currencyField}>
     {#snippet trailingAdornment()}<button type="button" aria-label="Clear amount" data-clear-amount><span data-ui-m3e-symbol="cancel"></span></button>{/snippet}
   </TextField>
+  <TextField {...disabledAffixField} />
   {#each longFields as field, position (field.id)}
     <TextField {...field} leadingIcon={position === 0 ? leadingIcon : undefined} trailingIcon={position === 1 ? trailingIcon : undefined} />
   {/each}

@@ -15,6 +15,7 @@
  */
 
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
 import { families, openFamily } from "./family-pictures.js";
@@ -24,6 +25,56 @@ const surface = '[data-ui-m3e="text-field-surface"]';
 const label = '[data-ui-m3e="text-field-label"]';
 const editor = '[data-ui-m3e="text-field-editor"]';
 const outline = '[data-ui-m3e="text-field-outline"]';
+
+const checkSpacing = async (
+  control: Locator,
+  multiline: boolean
+): Promise<void> => {
+  const measure = async (): Promise<void> => {
+    const metrics = await control.evaluate((input) => {
+      const field = input.closest('[data-ui-m3e="text-field"]');
+      const fieldSurface = field?.querySelector(
+        '[data-ui-m3e="text-field-surface"]'
+      );
+      const labelPart = field?.querySelector(
+        '[data-ui-m3e="text-field-label"]'
+      );
+      const editorPart = field?.querySelector(
+        '[data-ui-m3e="text-field-editor"]'
+      );
+      if (!fieldSurface || !labelPart || !editorPart) {
+        throw new Error("Missing field parts.");
+      }
+      return {
+        padding: getComputedStyle(editorPart).paddingBlockStart,
+        inputTop: input.getBoundingClientRect().top,
+        labelBottom: labelPart.getBoundingClientRect().bottom,
+        surfaceCenter:
+          (fieldSurface.getBoundingClientRect().top +
+            fieldSurface.getBoundingClientRect().bottom) /
+          2,
+        inputCenter:
+          (input.getBoundingClientRect().top +
+            input.getBoundingClientRect().bottom) /
+          2,
+      };
+    });
+    if (multiline) {
+      expect(metrics.padding).toBe("24px");
+      expect(metrics.inputTop).toBeGreaterThanOrEqual(metrics.labelBottom);
+    } else {
+      expect(metrics.padding).toBe("0px");
+      expect(
+        Math.abs(metrics.inputCenter - metrics.surfaceCenter)
+      ).toBeLessThan(1);
+    }
+  };
+  await measure();
+  await control.focus();
+  await measure();
+  await control.fill("");
+  await measure();
+};
 
 for (const framework of frameworks) {
   test(`Text Field ${framework} settles label motion by region and Device Preference`, async ({
@@ -168,24 +219,28 @@ for (const framework of frameworks) {
     page,
   }) => {
     await openFamily(page, family, framework, "?probe=expressive");
-    const amount = page.getByRole("textbox", { name: "Amount" });
+    const amount = page.getByRole("textbox", { name: "Amount", exact: true });
     const clear = page.getByRole("button", { name: "Clear amount" });
     const support = page.getByText("Enter a whole amount.");
     await expect(support).toBeHidden();
     await expect(clear).toBeHidden();
     await amount.focus();
-    await expect(page.locator('[data-ui-m3e="text-field-prefix"]')).toHaveText(
-      "$"
-    );
-    await expect(page.locator('[data-ui-m3e="text-field-suffix"]')).toHaveText(
-      "USD"
-    );
+    await expect(
+      amount
+        .locator("xpath=ancestor::*[@data-ui-m3e='text-field']")
+        .locator('[data-ui-m3e="text-field-prefix"]')
+    ).toHaveText("$");
+    await expect(
+      amount
+        .locator("xpath=ancestor::*[@data-ui-m3e='text-field']")
+        .locator('[data-ui-m3e="text-field-suffix"]')
+    ).toHaveText("USD");
     await expect(support).toBeVisible();
     await amount.fill("123");
     await expect(clear).toBeVisible();
     await expect(amount).toHaveAccessibleDescription(/\$ USD/u);
     await expect(amount).toHaveAccessibleDescription(
-      /Amount character count 3 \/ 20/u
+      /Amount character count.*3 \/ 20/u
     );
     await amount.press("Tab");
     await expect(clear).toBeFocused();
@@ -194,7 +249,7 @@ for (const framework of frameworks) {
     await expect(amount).toHaveValue("");
     await expect(clear).toBeHidden();
     await expect(amount).toHaveAccessibleDescription(
-      /Amount character count 0 \/ 20/u
+      /Amount character count.*0 \/ 20/u
     );
 
     const adjacent = page.getByRole("textbox", {
@@ -218,6 +273,49 @@ for (const framework of frameworks) {
     await expect
       .poll(async () => await long.evaluate((input) => input.scrollLeft))
       .toBe(0);
+  });
+
+  test(`Text Field ${framework} preserves filled editor spacing and disabled affix emphasis`, async ({
+    page,
+  }) => {
+    await openFamily(page, family, framework, "?probe=expressive");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const area = page.getByRole("textbox", { name: "Notes filled" });
+    const adjacent = page.getByRole("textbox", {
+      name: "Title shown on your profile",
+    });
+    await checkSpacing(area, true);
+    await checkSpacing(adjacent, false);
+    const disabled = page.getByRole("textbox", { name: "Disabled amount" });
+    const colors = await disabled.evaluate((input) => {
+      const field = input.closest('[data-ui-m3e="text-field"]');
+      const prefix = field?.querySelector('[data-ui-m3e="text-field-prefix"]');
+      const suffix = field?.querySelector('[data-ui-m3e="text-field-suffix"]');
+      if (!prefix || !suffix) {
+        throw new Error("Missing affixes.");
+      }
+      return [
+        getComputedStyle(input).color,
+        getComputedStyle(prefix).color,
+        getComputedStyle(suffix).color,
+      ];
+    });
+    expect(colors[1]).toBe(colors[0]);
+    expect(colors[2]).toBe(colors[0]);
+  });
+
+  test(`Text Field ${framework} keeps a long count description accessible without page overflow`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 720, width: 290 });
+    await openFamily(page, family, framework, "?probe=expressive");
+    const amount = page.getByRole("textbox", { name: "Amount", exact: true });
+    await expect(amount).toHaveAccessibleDescription(
+      /Amount character count.*0 \/ 20/u
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(290);
   });
 
   test(`Text Field ${framework} keeps both text areas fixed and scrolls inside them`, async ({

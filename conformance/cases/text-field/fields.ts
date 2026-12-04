@@ -138,7 +138,7 @@ export const fixedAreas = variants.map(
 );
 
 export const currencyField = {
-  characterCountLabel: "Amount character count",
+  characterCountLabel: `Amount character count ${"long description ".repeat(50)}`,
   id: "amount",
   label: "Amount",
   maxLength: 20,
@@ -149,6 +149,16 @@ export const currencyField = {
   supportOnFocus: true,
   supportingText: "Enter a whole amount.",
   variant: "outlined",
+} as const;
+
+export const disabledAffixField = {
+  defaultValue: "123",
+  disabled: true,
+  id: "disabled-amount",
+  label: "Disabled amount",
+  prefix: "$",
+  suffix: "USD",
+  variant: "filled",
 } as const;
 
 export const longFields = [

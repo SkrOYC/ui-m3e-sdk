@@ -245,10 +245,12 @@ for (const framework of frameworks) {
         return cardInlineAlignment();
       });
     await openFamily(page, card, framework);
+    await expect(page.locator('[data-ui-m3e="card"]')).toHaveCount(28);
     const ltr = await alignments();
     await openFamily(page, card, framework, "?dir=rtl");
+    await expect(page.locator('[data-ui-m3e="card"]')).toHaveCount(28);
     const rtl = await alignments();
-    expect(ltr).toHaveLength(5);
+    expect(ltr).toHaveLength(29);
     expect(rtl).toEqual(
       ltr.map(({ left, right }) => ({
         direction: "rtl",

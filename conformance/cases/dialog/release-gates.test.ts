@@ -92,6 +92,7 @@ for (const framework of frameworks) {
       "transition-property",
       "opacity"
     );
+    await expect(page.locator(content)).toHaveCSS("opacity", "1");
     await expectForcedColors(page, [
       { selector: content, property: "outline-color", value: "CanvasText" },
       { selector: actions, property: "color", value: "ButtonText" },

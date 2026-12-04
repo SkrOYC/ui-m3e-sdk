@@ -43,7 +43,7 @@ tickets:
       evidence: "Exercise both public APIs on a shared target and nested named Theme regions. Record declarations and computed colors for explicit and automatic contrast before and after activation, then document the supported calls and observed cases."
     flows: [apply-a-brand, one-design-language]
     certainty: assumed
-    status: planned
+    status: done
     replaces: ["EPIC-B#follow-up:b068361f6da7", "EPIC-B#follow-up:4e352497d6ce"]
   - id: MEW-M002
     title: Resolve the contrast diagnostics obligation
@@ -66,7 +66,7 @@ tickets:
       evidence: "A known failing Theme produces the expected structured report and the approved development diagnostic behavior. Record the environment and consumer result, or an explicit owner ruling with evidence if the integration is retired."
     flows: [apply-a-brand, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces: ["EPIC-B#follow-up:03a387759af4"]
   - id: MEW-M003
     title: Measure package side-effects metadata
@@ -89,7 +89,7 @@ tickets:
       evidence: "Compare representative packed consumer builds and document diagnostics initialization and duplicate registration in development, production report stripping, and any bundle effect. Tie the obligation resolution to the evidence and any required ruling."
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces: ["EPIC-B#follow-up:496f8b417eb8"]
   - id: MEW-M004
     title: Resolve host-specific shape provenance

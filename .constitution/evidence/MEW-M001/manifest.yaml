@@ -1,0 +1,11 @@
+owner: MEW-M001
+mode: contract_test
+produced:
+  date: 2026-12-04
+  commit: b3c5fe587a4c9af7f31d0587b0fb2cc9eb147051
+  command: pnpm conformance && pnpm conformance:oldest && pnpm verify:packages
+covers: [MEW-M002, MEW-M003]
+result: pass
+files:
+  - path: observations.md
+    role: summary

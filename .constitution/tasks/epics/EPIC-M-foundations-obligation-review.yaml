@@ -109,5 +109,5 @@ tickets:
       evidence: Record the supported environments and the regeneration result. Delivery requires a matching shape and provenance comparison on the supported hosts. Retirement requires an explicit ruling and a reason.
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces: ["EPIC-B#follow-up:958f26eff580"]

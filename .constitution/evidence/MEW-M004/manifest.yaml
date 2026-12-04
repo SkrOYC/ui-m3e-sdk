@@ -1,0 +1,12 @@
+owner: MEW-M004
+mode: runbook_probe
+produced:
+  date: 2026-12-04
+  commit: eebc4d2208d1e30935f5384e23befe89e54132a8
+  command: pnpm intake:check
+  host: Linux with the pinned devenv toolchain
+result: pass
+pass_criteria: The pinned-source check regenerates all committed shape artifacts byte for byte, including provenance, on the required host.
+files:
+  - path: observations.md
+    role: summary

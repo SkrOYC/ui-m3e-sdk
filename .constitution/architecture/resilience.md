@@ -2,7 +2,7 @@
 
 ## Error surfaces
 
-BND-11 delivers every development report. BND-02 also returns a contrast report to its caller.
+BND-11 delivers catalog diagnostics during development. BND-02 returns structured contrast results to its caller in development and production.
 
 ## Partial failure
 
@@ -12,7 +12,7 @@ BND-11 delivers every development report. BND-02 also returns a contrast report 
 | Script not loaded, or never loads | BND-04 | CAP-071 |
 | Incorrect use, including a control with no accessible name | BND-07, BND-11 | CAP-068 |
 | Material Symbol missing or not loaded | BND-07, BND-09 | CAP-072 |
-| Theme value fails a contrast pair | BND-02, BND-11 | CAP-015 |
+| Theme value fails a contrast pair | BND-02 | CAP-015 |
 | Foundation Library version differs | BND-07, BND-11 | CAP-069 |
 | Server can't run the library's code | BND-07 | CAP-073 |
 | Browser lacks a feature outside the supported set: a simpler, correct result | BND-04, BND-05 | Ruling B6 |

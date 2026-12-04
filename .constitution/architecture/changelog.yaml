@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.7
+    date: 2026-12-04
+    fixed:
+      - Align the brand flow, boundary map, and failure handling with the structured Theme contrast report verified by EPIC-M.
+      - Record inherited settings in region precedence.
+    by: stage
+    upstream:
+      prd: v0.3.1
   - version: v0.0.6
     date: 2026-12-03
     changed:

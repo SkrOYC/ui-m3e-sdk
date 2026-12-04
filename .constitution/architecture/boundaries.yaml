@@ -14,18 +14,22 @@ boundaries:
     name: "Theme"
     kind: module
     type: "framework-neutral library surface"
-    responsibility: "Produce a complete, checked Theme from Source Colors or explicit values, with no knowledge of components or frameworks."
+    responsibility: "Produce a complete Theme from Source Colors or explicit values and return structured contrast results through a framework-neutral interface."
     inputs: ["Source Colors and scheme style", "Explicit Color Role values", "System and component overrides"]
     outputs: ["Prepared Theme", "Baseline Theme", "Contrast report"]
-    depends_on: ["BND-01", "BND-11"]
+    depends_on: ["BND-01"]
     trust_boundary: false
-    certainty: assumed
-    assumption: "A Theme can be expressed fully as named values that styles read."
+    certainty: settled
+    evidence:
+      kind: repository
+      ref: packages/core/src/theme
+      date: 2026-12-04
+      note: The public Theme surface generates values, applies them to regions, and returns structured contrast results.
   - id: BND-03
     name: "Settings Resolution"
     kind: module
     type: "framework-neutral library surface"
-    responsibility: "Apply one precedence rule (application override, then saved choice, then Device Preference) and region nesting to Theme, scheme, contrast, motion, Density Level, and direction, the same way in every Launch Framework and before first paint."
+    responsibility: "Resolve Theme, scheme, contrast, motion, and Density Level before first paint across Launch Frameworks. Use application overrides, inherited settings, saved choices, and defaults in that order. Read direction from the region and its ancestors."
     inputs: ["Application overrides", "Saved choice", "Prepared Themes"]
     outputs: ["Effective settings on a region"]
     depends_on: ["BND-02", "Foundation Library"]
@@ -134,7 +138,6 @@ boundaries:
 edges:
   - { from: "BND-01", to: "Material Reference sources", protocol: file-handoff, note: "Pinned sources read when the reference is updated" }
   - { from: "BND-02", to: "BND-01", protocol: file-handoff, note: "Saved design values" }
-  - { from: "BND-02", to: "BND-11", protocol: in-process, note: "Contrast failures" }
   - { from: "BND-03", to: "BND-02", protocol: in-process, note: "Prepared Themes to choose among" }
   - { from: "BND-03", to: "Foundation Library", protocol: in-process, note: "Preference storage and applying saved values before first paint" }
   - { from: "BND-04", to: "BND-01", protocol: file-handoff, note: "Saved design values" }
@@ -161,7 +164,7 @@ edges:
   - { from: "BND-10", to: "BND-07", protocol: in-process, note: "Live examples" }
   - { from: "Application", to: "BND-07", protocol: in-process, note: "Components placed and configured" }
   - { from: "Application", to: "BND-03", protocol: in-process, note: "Overrides and saved choice" }
-  - { from: "Application", to: "BND-02", protocol: in-process, note: "Themes generated ahead of time or while running" }
+  - { from: "Application", to: "BND-02", protocol: in-process, note: "Theme generation and structured contrast checks" }
   - { from: "Application", to: "BND-05", protocol: in-process, note: "Building Blocks in a team's own components" }
   - { from: "Team checks", to: "BND-08", protocol: in-process, note: "The same checks, run on a team's screens" }
   - { from: "Operating Agent", to: "Application", protocol: request-response, note: "Outside the library; the application owns the Agent Bridge and approves actions" }

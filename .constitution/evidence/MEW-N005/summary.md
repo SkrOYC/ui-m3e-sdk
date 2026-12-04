@@ -1,0 +1,11 @@
+# Dialog appearance and interaction
+
+The 2026-12-04 comparison used the public Svelte, React, and web component fixtures. Chromium 156, Firefox 157, WebKit 27.2, and Chromium 125 each had zero changed pixels between frameworks for the compact discard alert, expanded editor, and stacked right-to-left scroll dialog. In the revised WebKit scroll picture at 200% text, the full first 48 CSS px row is visible between the divider and the actions. The original Share pictures were preserved. [Dialog picture test](../../../conformance/cases/dialog/pictures.test.ts) · [Material Dialog specifications](https://m3.material.io/components/dialogs/specs)
+
+The Svelte Chromium contact sheets sample presented frames at 25 fps. The basic Expressive panel appears as a strip, reveals its body and actions, then fades in place on exit. The scrim first appears 50 ms after the panel. It remains visible after the panel clears. Region-reduced motion keeps the panel stationary through its 100 ms fade. Its scrim fades over 200 ms. The compact editor's normal transition grows outward from the supplied trigger bounds. [Material Dialog motion](https://m3.material.io/components/dialogs/guidelines#behavior) · [Dated comparison and sample ranges](../../../reference/reviews/dialog.md#motion)
+
+All three Chromium accessibility trees expose the urgent acknowledgment with role `alertdialog`, name “Connection lost”, description “Reconnect to continue editing this project.”, and focused acknowledgment action. The modal lifecycle checks exercise Escape, focus return, and a discard confirmation composed over an open editor. The ordinary Share task retains `dialog`, with the Material labeling conflict recorded under CAP-056. [Deviation](../../../reference/deviations.json) · [Alert Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/)
+
+The final focused run passed all 100 cases across the four browser projects, including the 36 new picture comparisons, touch checks, server adoption, and 200% text cases. The earlier four-browser run also passed all 48 motion-region checks and the 12 historical Share comparisons. [Public Dialog checks](../../../conformance/cases/dialog/expressive.test.ts)
+
+Announcements and virtual-cursor navigation with a screen reader remain unverified. MEW-P003 carries the remaining human review for readiness.

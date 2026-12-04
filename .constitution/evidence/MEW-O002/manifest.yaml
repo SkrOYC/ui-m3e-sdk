@@ -1,0 +1,98 @@
+owner: MEW-O002
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 571522a99272e75a4168ace229f6c283b852fba0
+  command: "In devenv with the CI Mesa EGL setting and two workers, run pnpm exec playwright test -c conformance/playwright.config.ts conformance/cases/text-field/family-pictures.test.ts --grep 'text-field .* expressive-density-' in all four projects. Run conformance/cases/text-field with --grep 'Text Field .* (keeps both text areas|preserves text areas)' in those projects. Verify the other layout, state, and interaction cases in the same fixture. Inspect SDK and Material recordings with pnpm review:motion at 24 fps."
+  host: "Linux devenv and Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "Filled and outlined appearances follow the reviewed spacing, logical corners, and color roles. The labels move through intermediate positions in normal motion and settle immediately under reduced motion. Adornments and both control types keep native keyboard, text, and form behavior. Validation publishes an alert and references the error and count appropriately. The default pictures match the reviewed references with zero differing decoded RGBA pixels in every adapter. The older-browser raster failure is reproduced and localized before accepting replacement pictures."
+files:
+  - path: observations.md
+    sha256: c41ce853a0206e5dd3adf86a060f24b2fe94755b8129e55fcc9789d90490106d
+    bytes: 2968
+    role: summary
+  - path: label-motion.png
+    sha256: 1b1fc1fb2ce15ace0bf8e1074068e506dfe42c2915b56e941a08bb07eab96203
+    bytes: 168402
+    role: screenshot
+  - path: reduced-label-motion.png
+    sha256: c377911ed47b917e635edaa97d2dad617de9052fe1242b6dc1e83f2e47953b05
+    bytes: 164346
+    role: screenshot
+  - path: historical-mask-edge.png
+    sha256: f01d1cbb3fc89691cb4ba4ffa20d0c8c20257234c9cf5dfc55ec913b40f62964
+    bytes: 2144
+    role: screenshot
+  - path: fixture-mask-measurements.ndjson
+    sha256: ccf3de50ad49a94df5601e1e6770b92eae456c4814e16424d49f7724e627de71
+    bytes: 6168
+    role: measurement
+  - path: ../../../conformance/cases/text-field/person-mask-24.png
+    sha256: 67fc38d79710d91e5b707dad25c61bc06b3ed935c1c43fb261c1c89babad87b9
+    bytes: 460
+    role: fixture
+  - path: ../../../conformance/cases/text-field/baselines/chromium/expressive-density-0.png
+    sha256: 0679c675fd14cd8d582cc72cf13e6ddeeeefbeecf580b62497e534c32ba9964b
+    bytes: 14894
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/expressive-density-minus-1.png
+    sha256: bb49f62b5d82203590b223d9e6695e00fe11bea1da7775bd4ee800642b4efd49
+    bytes: 14827
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/expressive-density-minus-2.png
+    sha256: 738639866c38949de3c056f0d00a056761afb07988b9729830815c452e0dc310
+    bytes: 14759
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/chromium/expressive-density-minus-3.png
+    sha256: a95d89203a775d7a5346407d753063f69574aee84124cf0f325dcb8cfe57c786
+    bytes: 14692
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/expressive-density-0.png
+    sha256: 2a750573760f674db8d0fd4cd5374af23fd6146be04497d5a55b8becd11d4a84
+    bytes: 20860
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/expressive-density-minus-1.png
+    sha256: b90d86cb9b1ead53384062ce60e1ae1e703aac65f8e39680c8cdc099c8480d20
+    bytes: 20755
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/expressive-density-minus-2.png
+    sha256: 1114fc8b913a31c543d71979c96c618e5f7e121790e02ce455cb58f183fc919c
+    bytes: 20649
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/firefox/expressive-density-minus-3.png
+    sha256: 911ef94a822c1572964195ac0e670a47177fec4aa80621603773a266c3674416
+    bytes: 20541
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/expressive-density-0.png
+    sha256: fdcfd34d32c3d7c6710a0a567fd52ed4d2f75a17a174e1b04b961540515cec80
+    bytes: 21587
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/expressive-density-minus-1.png
+    sha256: 045d1834a301e628992dd4d32a41b7a643c69f6fb699c50f821927cb57d15067
+    bytes: 21504
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/expressive-density-minus-2.png
+    sha256: d3ca0ed1b4d54da486525de3e4d379ff6c714d4cabee30754001d97f471b4960
+    bytes: 21419
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/webkit/expressive-density-minus-3.png
+    sha256: b09f61544230e4ba1af296e450a70ca8c714a6df059b6cd6273bba00d869ee41
+    bytes: 21324
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/expressive-density-0.png
+    sha256: f90ab48e34c0c7067ce14b8674886801e38d285b97b5f6ea7a1ba50dcc7c4378
+    bytes: 15707
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/expressive-density-minus-1.png
+    sha256: 44a6235e2abc8bc9f4f73f527055f0c3af267ceaf9e374756179be5a82096b75
+    bytes: 15639
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/expressive-density-minus-2.png
+    sha256: c94612a6aad6e069d3c61015cef59406590c42a64d6d1338b3e4e06cf5904940
+    bytes: 15568
+    role: baseline
+  - path: ../../../conformance/cases/text-field/baselines/oldest-chromium/expressive-density-minus-3.png
+    sha256: aa838e84c0fa31ab970eb5a2b84cab4eff7af481a01bebd1bfae01a1cf573872
+    bytes: 15500
+    role: baseline

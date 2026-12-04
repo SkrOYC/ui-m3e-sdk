@@ -1,0 +1,9 @@
+# Menu motion, placement, and scrolling
+
+The 2026-12-04 comparison sampled presented Svelte Chromium frames at 24 fps. The anchored popup reveals away from its invoker in normal motion. When the popup flips, it grows upward from the invoker. Reduced motion keeps the complete outline stationary while the opacity changes. The adjacent submenu first appears translucent and then reaches full opacity. In 26 sampled anchor-opening frames, the popup stayed 165.61 CSS px wide and the 48 CSS px action accepted a pointer hit in every frame. [Material Menu guidelines](https://m3.material.io/components/menus/guidelines) · [Dated motion comparison](../../../reference/reviews/menu.md#epic-n-rendered-observations)
+
+The 120-case focused browser run covered public motion settings, both directions, forced colors, contextual and nested actions, long-label scrolling, the compact sheet, and field filtering. The recovered Material filtering example shows a field controlling filtered choices. The runnable combobox narrows its options from three to one, commits the chosen value, and closes. [Public Menu cases](../../../conformance/cases/menu/expressive.test.ts)
+
+The six-case repeat in WebKit passed across the Launch Frameworks and both inline directions. It retained wheel reachability with page scripts blocked, kept preactivation and activated bounds within one CSS px, and matched the updated pictures. Historical Menu pictures remain byte-identical. Chromium 125 retains its established compact fallback. [Edge-placement checks](../../../conformance/cases/menu/edge-placement.test.ts)
+
+A touch-origin ripple and persistent scrollbar visibility on overlay-scrollbar platforms remain open. The existing native browser verification and cold fixture follow-ups remain with MEW-Q001 and MEW-P001. [Remaining Menu coverage](../../../reference/reviews/menu.md#remaining-coverage)

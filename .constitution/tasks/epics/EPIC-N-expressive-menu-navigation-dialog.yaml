@@ -63,7 +63,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-N002
     title: Verify Menu motion and applicable adaptive placements
     type: Feature
@@ -91,7 +91,8 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: deferred
+    deferred_to: tasks
   - id: MEW-N003
     title: Complete Expressive rail and bar forms
     type: Feature

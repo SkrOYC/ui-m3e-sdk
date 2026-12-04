@@ -1,0 +1,37 @@
+owner: MEW-N001
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 71eaa528ecedf994c23f1062a6835b0738bfbc6b
+  command: "Run the affected public Menu conformance cases in Chromium, Firefox, and WebKit. Capture the six grouped palette conditions in Chromium at 640 × 610 CSS px and compare decoded RGBA pixels across the Launch Frameworks."
+result: pass
+pass_criteria: "The standard and vibrant vertical palettes match the dated reference roles. Grouped captures have zero changed pixels across frameworks in the measured browser and conditions. Touch targets stay at least 48 CSS px and the public action and state cases preserve focus and direction."
+files:
+  - path: summary.md
+    sha256: 98fdbc3b68b17e1e716cc9ff16338c88b9021a674f466506b7eca52c451dfd8b
+    bytes: 1226
+    role: summary
+  - path: vertical-standard-light.png
+    sha256: d01a4fe0eb03ee18e48b5c35a10e76f5595a3b4768da5680d3ea68e9e426ebf6
+    bytes: 22721
+    role: screenshot
+  - path: vertical-standard-dark.png
+    sha256: 33d252cdb761d76257c71f41cb97f3986f9372da1006bda25969282c75c7b320
+    bytes: 23261
+    role: screenshot
+  - path: vertical-standard-light-forced.png
+    sha256: c8dfe38ad80809fdfdc5a84b58a578fe0bfea7c7a099b5ab23559632defa1052
+    bytes: 21989
+    role: screenshot
+  - path: vertical-vibrant-light.png
+    sha256: 0a52f4543752d1bfb0d8ef6d09dd8adf78c2efcf649d0a5463b2ad9ec7880820
+    bytes: 22839
+    role: screenshot
+  - path: vertical-vibrant-dark.png
+    sha256: db2a0aceecc56c0171161c79f75e6d2b44c7ede3e7ff93adf8b5179e20c83818
+    bytes: 23300
+    role: screenshot
+  - path: vertical-vibrant-light-forced.png
+    sha256: c8dfe38ad80809fdfdc5a84b58a578fe0bfea7c7a099b5ab23559632defa1052
+    bytes: 21989
+    role: screenshot

@@ -1,0 +1,29 @@
+owner: MEW-N002
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 71eaa528ecedf994c23f1062a6835b0738bfbc6b
+  command: "Run the affected public Menu checks in Chromium, Firefox, and WebKit and rerun the six WebKit compact edge checks with one Playwright worker. Capture the public Svelte anchor and submenu transitions and sample them with pnpm review:motion at 24 fps."
+result: not_met
+pass_criteria: "The anchored popup and submenu present the verified motion and reduce spatial change for reduced motion. Public cases preserve placement, scrolling, focus, and the previously verified edge fallback. Verify the applicable touch-origin ripple and persistent scrollbar visibility, and exercise the field-filtering and compact sheet compositions."
+files:
+  - path: summary.md
+    sha256: f48af8e03087f56cc2f65785f2feb43e98afa016bb9585eb5481d5f065fc0c49
+    bytes: 1874
+    role: summary
+  - path: anchor-entry.png
+    sha256: 26256a2a30073be6dfe9733b58271226f7e9e6685b277ee10339081a640e46bf
+    bytes: 91954
+    role: screenshot
+  - path: anchor-reduced.png
+    sha256: a36c6fd5821d15fe5faba358175ef1c2e5625d655016f9b95dd2182c0e6c2225
+    bytes: 87317
+    role: screenshot
+  - path: anchor-flipped.png
+    sha256: 1fdaf397dbb4d522e15d456039f45dd50cea31fee0cb21a5e5292294f42a8187
+    bytes: 97071
+    role: screenshot
+  - path: submenu-entry.png
+    sha256: 9b3018610f3eee64f174c36c9feac16436bcbaa287522fa45c5712168da9b08a
+    bytes: 61861
+    role: screenshot

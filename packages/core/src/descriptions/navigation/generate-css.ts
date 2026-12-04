@@ -139,7 +139,7 @@ const block = (selectors: string, body: string): string =>
   `${select(selectors)} {\n${body}\n}\n`;
 
 const primaryItem =
-  '[data-ui-m3e="navigation-item"]:not([data-ui-m3e-secondary]), [data-ui-m3e="navigation-item-wrapper"]:not([secondary])';
+  '[data-ui-m3e="navigation-item"]:not([data-ui-m3e-secondary]), [data-ui-m3e="navigation-item-wrapper"]:not([secondary]:not([secondary="false"]))';
 const horizontalPadding = [20, 15, 10, 5, 0].map((percentage, index) => {
   const count = index + 3;
   return rangeRule(

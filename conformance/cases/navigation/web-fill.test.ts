@@ -25,6 +25,68 @@ import { expect, test } from "@playwright/test";
 import { renderLoadingIndicator } from "../../../packages/web/src/loading-indicator/server.js";
 import { renderNavigation } from "../../../packages/web/src/navigation/server.js";
 
+test("an explicit false secondary attribute keeps primary spacing before and after activation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 560, width: 600 });
+  await page.route("**/cases/navigation/web?scenario=medium", async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace(
+      'label="Search" value="search"',
+      'label="Search" secondary="false" value="search"'
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.route("**/cases/navigation/client.ts", async (route) => {
+    await route.abort();
+  });
+  await page.goto("/cases/navigation/web?scenario=medium");
+
+  const nav = page.getByRole("navigation", { name: "Primary destinations" });
+  const first = nav.getByRole("button", { name: "Home" });
+  const last = nav.getByRole("button", { name: "Saved" });
+  const search = nav.getByRole("button", { name: "Search, 3 new results" });
+  await expect(
+    nav.locator('ui-m3e-navigation-item[value="search"]')
+  ).toHaveAttribute("secondary", "false");
+  const original = await search.elementHandle();
+  expect(original).not.toBeNull();
+  const verifySpacing = async () => {
+    await expect(search).toBeVisible();
+    await expect(nav.getByRole("button", { name: "Favorites" })).toHaveCount(0);
+    for (const width of [600, 839]) {
+      await page.setViewportSize({ height: 560, width });
+      const firstBounds = await first.boundingBox();
+      const lastBounds = await last.boundingBox();
+      expect(firstBounds).not.toBeNull();
+      expect(lastBounds).not.toBeNull();
+      if (firstBounds === null || lastBounds === null) {
+        throw new Error("Missing primary destination bounds.");
+      }
+      expect(firstBounds.x).toBeCloseTo(width * 0.2, 0);
+      expect(width - lastBounds.x - lastBounds.width).toBeCloseTo(
+        width * 0.2,
+        0
+      );
+    }
+  };
+  await verifySpacing();
+  await page.unroute("**/cases/navigation/client.ts");
+  await page.addScriptTag({
+    type: "module",
+    url: "/cases/navigation/client.ts?activate",
+  });
+  await expect(page.locator("[data-navigation-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  expect(await original?.evaluate((element) => element.isConnected)).toBe(true);
+  await verifySpacing();
+  await search.press("Enter");
+  await expect(search).toHaveAttribute("aria-current", "page");
+});
+
 test("bare navigation fills native destinations and keeps prepared nodes", async ({
   page,
 }) => {

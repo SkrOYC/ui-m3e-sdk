@@ -79,6 +79,20 @@ main > section details {
     no-repeat;
 }
 
+@media (forced-colors: active) {
+  [data-composition] summary {
+    display: list-item;
+  }
+
+  [data-composition] summary::-webkit-details-marker {
+    display: revert;
+  }
+
+  [data-composition] summary::before {
+    display: none;
+  }
+}
+
 [data-composition] [data-ui-m3e="card"] a:link,
 [data-composition] [data-ui-m3e="card"] a:visited {
   color: var(--md-sys-color-primary);

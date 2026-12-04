@@ -261,7 +261,12 @@ export const dialogMarkup = ({
       },
       children: [
         ...((open ?? defaultOpen) === true
-          ? [{ tag: "ui-m3e-dialog-adoption", attributes: { hidden: "" } }]
+          ? [
+              {
+                tag: "ui-m3e-dialog-adoption",
+                attributes: { hidden: "", inert: "" },
+              },
+            ]
           : []),
         {
           tag: `${tag}-trigger`,

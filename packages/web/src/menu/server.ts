@@ -330,6 +330,8 @@ export const menuMarkup = ({
       tag: "ui-menu",
       attributes: {
         ...menuRootAttributes({ variant, motion, invoker }),
+        "data-ui-m3e-menu-initial-open":
+          (open ?? defaultOpen) === true ? "" : undefined,
         id,
         role: "none",
         open: open === undefined ? undefined : String(open),
@@ -337,6 +339,9 @@ export const menuMarkup = ({
           defaultOpen === undefined ? undefined : String(defaultOpen),
       },
       children: [
+        ...((open ?? defaultOpen) === true
+          ? [{ tag: "ui-m3e-menu-adoption", attributes: { hidden: "" } }]
+          : []),
         invoker === "context"
           ? {
               tag: "ui-menu-context-trigger",

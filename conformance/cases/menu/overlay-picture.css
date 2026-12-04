@@ -25,9 +25,25 @@
 }
 
 [data-ui-m3e="menu-leading-icon"][data-ui-m3e-symbol],
-[data-ui-m3e="menu-trailing-icon"][data-ui-m3e-symbol] {
+[data-ui-m3e="menu-trailing-icon"][data-ui-m3e-symbol],
+[data-ui-m3e="menu-checkmark"] {
   position: relative;
   font-size: 0;
+}
+
+[data-ui-m3e="menu-checkmark"]::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-color: currentColor;
+  clip-path: polygon(
+    14.17% 55.83%,
+    20% 50%,
+    37.5% 67.5%,
+    81.67% 23.33%,
+    87.5% 29.17%,
+    37.5% 79.17%
+  );
 }
 
 [data-ui-m3e="menu-leading-icon"][data-ui-m3e-symbol]::before,

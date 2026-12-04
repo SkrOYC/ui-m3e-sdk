@@ -15,6 +15,8 @@
  */
 
 import "@ui-sdk/web/menu";
+import { observeMenuInitialClose } from "@ui-m3e-sdk/core/descriptions/menu";
+
 import { registerMenuFill } from "./fill.js";
 
 export { menuMarkup, renderMenu } from "./server.js";
@@ -29,4 +31,26 @@ export type { MenuEvents, UiMenuElement } from "@ui-sdk/web/menu";
 
 if (typeof customElements !== "undefined") {
   registerMenuFill();
+  class MenuAdoptionElement extends HTMLElement {
+    #stop: (() => void) | undefined;
+
+    connectedCallback(): void {
+      const root = this.parentElement;
+      if (root === null) {
+        return;
+      }
+      this.#stop = observeMenuInitialClose(root, () => {
+        delete root.dataset.uiM3eMenuInitialOpen;
+        this.remove();
+      });
+    }
+
+    disconnectedCallback(): void {
+      this.#stop?.();
+      this.#stop = undefined;
+    }
+  }
+  if (!customElements.get("ui-m3e-menu-adoption")) {
+    customElements.define("ui-m3e-menu-adoption", MenuAdoptionElement);
+  }
 }

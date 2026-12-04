@@ -175,6 +175,14 @@ export const registerMenuFill = (): void => {
         root.open = this.#pendingOpen;
         this.#pendingOpen = undefined;
       }
+      if (root.open) {
+        root.dataset.uiM3eMenuInitialOpen = "";
+        const adoption = this.ownerDocument.createElement(
+          "ui-m3e-menu-adoption"
+        );
+        adoption.hidden = true;
+        root.append(adoption);
+      }
       this.#transfer(root);
       this.#applyOptions(root);
       const nativeTrigger = root.querySelector(":scope > button");

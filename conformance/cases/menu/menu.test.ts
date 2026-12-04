@@ -14,15 +14,52 @@
  * limitations under the License.
  */
 
+import { writeFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
 import { menuLabel } from "./shared.js";
 
+declare global {
+  interface Window {
+    menuActivationFrames: { opacity: string; maskSize: string }[];
+    menuReopenFrames: string[];
+  }
+}
+
 const fixtureAt = (page: Page) => page.locator("[data-menu-fixture]");
 const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
 const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
+const presentationState = async (page: Page) =>
+  await page.evaluate(() => {
+    const popup = document.querySelector<HTMLElement>(
+      '[data-ui-m3e="menu-content"]'
+    );
+    if (popup === null) {
+      throw new Error("Missing Menu content.");
+    }
+    const style = getComputedStyle(popup);
+    const bounds = popup.getBoundingClientRect();
+    return {
+      bounds: {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+      },
+      opacity: style.opacity,
+      maskSize: style.maskSize,
+      maskImage: style.maskImage,
+      active: document.activeElement?.outerHTML,
+      hovered: [...document.querySelectorAll(":hover")].map(
+        (element) => element.tagName
+      ),
+      fonts: document.fonts.status,
+      viewport: [window.innerWidth, window.innerHeight],
+    };
+  });
 
 for (const framework of frameworks) {
   test(`${framework} Menu insets rounded item surfaces without shrinking their touch height`, async ({
@@ -315,7 +352,7 @@ for (const framework of frameworks) {
     baseURL,
     browser,
     page,
-  }) => {
+  }, testInfo) => {
     const context = await browser.newContext({
       baseURL,
       javaScriptEnabled: false,
@@ -326,13 +363,69 @@ for (const framework of frameworks) {
       const path = `/cases/menu/${framework}?open=true`;
       await served.goto(path);
       await expect(popupAt(served)).toBeVisible();
+      const beforeState = await presentationState(served);
       const before = await served.screenshot();
       const tree = await popupAt(served).ariaSnapshot();
 
+      await page.addInitScript(() => {
+        const frames: { opacity: string; maskSize: string }[] = [];
+        Object.assign(window, { menuActivationFrames: frames });
+        const sample = () => {
+          const popup = document.querySelector('[data-ui-m3e="menu-content"]');
+          if (popup instanceof HTMLElement) {
+            const style = getComputedStyle(popup);
+            if (style.maskSize !== "auto") {
+              frames.push({ opacity: style.opacity, maskSize: style.maskSize });
+            }
+          }
+          requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      });
       await page.goto(path);
       await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
       await expect(popupAt(page)).toHaveCSS("opacity", "1");
-      expect(await page.screenshot()).toEqual(before);
+      const afterState = await presentationState(page);
+      const after = await page.screenshot();
+      if (!after.equals(before)) {
+        const beforePath = testInfo.outputPath("before-activation.png");
+        const afterPath = testInfo.outputPath("after-activation.png");
+        const statePath = testInfo.outputPath("presentation-state.json");
+        await writeFile(beforePath, before);
+        await writeFile(afterPath, after);
+        await writeFile(
+          statePath,
+          JSON.stringify({ before: beforeState, after: afterState }, null, 2)
+        );
+        await testInfo.attach("Menu before activation", {
+          path: beforePath,
+          contentType: "image/png",
+        });
+        await testInfo.attach("Menu after activation", {
+          path: afterPath,
+          contentType: "image/png",
+        });
+        await testInfo.attach("Menu presentation state", {
+          path: statePath,
+          contentType: "application/json",
+        });
+      }
+      const frameCount = await page.evaluate(
+        () => window.menuActivationFrames.length
+      );
+      await expect
+        .poll(
+          async () =>
+            await page.evaluate(() => window.menuActivationFrames.length)
+        )
+        .toBeGreaterThan(frameCount + 1);
+      const frames = await page.evaluate(() => window.menuActivationFrames);
+      expect(frames.length).toBeGreaterThan(0);
+      expect(new Set(frames.map(({ opacity }) => opacity))).toEqual(
+        new Set(["1"])
+      );
+      expect(new Set(frames.map(({ maskSize }) => maskSize)).size).toBe(1);
+      expect(after).toEqual(before);
       expect(await popupAt(page).ariaSnapshot()).toBe(tree);
       const result = await page.evaluate(() => ({
         keepsNodes: window.menuFixture.keepsNodes(),
@@ -368,6 +461,103 @@ for (const framework of frameworks) {
     } finally {
       await context.close();
     }
+  });
+
+  test(`${framework} initially open Menu retains its later opening motion`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/menu/${framework}?open=true`);
+    const fixture = fixtureAt(page);
+    const popup = popupAt(page);
+    await expect(fixture).toHaveAttribute("data-ready", "");
+    await page.evaluate(() => {
+      window.menuFixture.refuseChange(true);
+    });
+    await page.keyboard.press("Escape");
+    await expect(fixture).toHaveAttribute("data-open", "false");
+    await expect(popup).toBeVisible();
+    await expect(page.locator('[data-ui-m3e="menu"]')).toHaveAttribute(
+      "data-ui-m3e-menu-initial-open",
+      ""
+    );
+
+    await page.evaluate(() => {
+      window.menuFixture.refuseChange(false);
+    });
+    await page.keyboard.press("Escape");
+    await expect(popup).toBeHidden();
+    await expect(page.locator('[data-ui-m3e="menu"]')).not.toHaveAttribute(
+      "data-ui-m3e-menu-initial-open"
+    );
+
+    await page.evaluate(() => {
+      const frames: string[] = [];
+      Object.assign(window, { menuReopenFrames: frames });
+      const sample = () => {
+        const content = document.querySelector('[data-ui-m3e="menu-content"]');
+        if (
+          content instanceof HTMLElement &&
+          Object.hasOwn(content.dataset, "open")
+        ) {
+          frames.push(getComputedStyle(content).opacity);
+        }
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await triggerAt(page).click();
+    await expect(popup).toHaveCSS("opacity", "1");
+    const frames = await page.evaluate(() => window.menuReopenFrames);
+    expect(frames.some((opacity) => Number(opacity) < 1)).toBe(true);
+  });
+
+  test(`${framework} controlled initially open Menu follows committed changes`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/menu/${framework}?open=true&controlled=true`);
+    await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+    const popup = popupAt(page);
+    const root = page.locator('[data-ui-m3e="menu"]');
+    if (framework === "react") {
+      await page.keyboard.press("Escape");
+      await expect(fixtureAt(page)).toHaveAttribute("data-open", "false");
+      await expect(popup).toBeVisible();
+    }
+    await expect(root).toHaveAttribute("data-ui-m3e-menu-initial-open", "");
+    const setOpen = async (value: boolean) => {
+      await page.evaluate((next) => {
+        window.dispatchEvent(
+          new CustomEvent("menu-fixture-controlled-open", { detail: next })
+        );
+      }, value);
+    };
+    await setOpen(false);
+    await expect(popup).toBeHidden();
+    await expect(root).not.toHaveAttribute("data-ui-m3e-menu-initial-open");
+    await setOpen(true);
+    await expect(popup).toBeVisible();
+  });
+
+  test(`${framework} interrupted initial close retires the initial presentation`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/menu/${framework}?open=true&controlled=true`);
+    await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new CustomEvent("menu-fixture-controlled-open", { detail: false })
+      );
+    });
+    await expect(popupAt(page)).toHaveAttribute("data-ending-style", "");
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new CustomEvent("menu-fixture-controlled-open", { detail: true })
+      );
+    });
+    await expect(popupAt(page)).toBeVisible();
+    await expect(page.locator('[data-ui-m3e="menu"]')).not.toHaveAttribute(
+      "data-ui-m3e-menu-initial-open"
+    );
   });
 
   test.describe(`${framework} Menu server HTML`, () => {

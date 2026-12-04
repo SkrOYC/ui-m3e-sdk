@@ -16,6 +16,49 @@
 
 import { expect, test } from "@playwright/test";
 
+test("server Menu clears its initial presentation guard in a shadow root", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get("/cases/menu/web?open=true");
+  expect(response.ok()).toBe(true);
+  const html = await response.text();
+  await page.goto("/cases/menu/web");
+  await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate((markup) => {
+    const documentFromServer = new DOMParser().parseFromString(
+      markup,
+      "text/html"
+    );
+    const menu = documentFromServer.querySelector('[data-ui-m3e="menu"]');
+    if (menu === null) {
+      throw new Error("Missing server Menu.");
+    }
+    const host = document.createElement("div");
+    host.id = "shadow-menu";
+    const shadow = host.attachShadow({ mode: "open" });
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = "/cases/menu/fixture.css";
+    shadow.append(stylesheet, menu);
+    document.body.append(host);
+  }, html);
+  const menu = page.locator('#shadow-menu [data-ui-m3e="menu"]');
+  await expect(menu).toHaveAttribute("data-ui-m3e-menu-initial-open", "");
+  await menu.evaluate((element) => {
+    Reflect.set(element, "open", false);
+  });
+  await expect(menu).not.toHaveAttribute("data-ui-m3e-menu-initial-open");
+  await expect(menu.locator("ui-m3e-menu-adoption")).toHaveCount(0);
+  await menu.evaluate((element) => {
+    Reflect.set(element, "open", true);
+  });
+  await expect(menu.getByRole("menu", { name: "File actions" })).toBeVisible();
+});
+
 test("declarative submenus fill their parts and retain authored content", async ({
   page,
 }) => {

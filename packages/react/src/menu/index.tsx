@@ -27,6 +27,7 @@ import {
   menuItemTextAttributes,
   menuParts,
   menuRootAttributes,
+  observeMenuInitialClose,
 } from "@ui-m3e-sdk/core/descriptions/menu";
 import {
   Menu as FoundationMenu,
@@ -44,6 +45,7 @@ import {
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import type { ReactElement, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type {
   MenuEntry,
@@ -221,27 +223,48 @@ export const Menu = ({
   motion,
   invoker,
   ...options
-}: MenuProps): ReactElement => (
-  <div {...menuRootAttributes({ variant, motion, invoker })}>
-    <FoundationMenu {...options}>
-      {invoker === "context" ? (
-        <MenuContextTrigger
-          {...menuParts.contextTrigger}
-          onKeyDown={(event) => {
-            menuContextKeyDown(event, event.currentTarget);
-          }}
-          tabIndex={0}
-        >
-          {label}
-        </MenuContextTrigger>
-      ) : (
-        <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
-      )}
-      <MenuContent {...menuParts.content} aria-label={label} keepMounted>
-        {items.map((entry) => (
-          <Entry key={entry.value} entry={entry} icon={icon} />
-        ))}
-      </MenuContent>
-    </FoundationMenu>
-  </div>
-);
+}: MenuProps): ReactElement => {
+  const [initiallyOpen, setInitiallyOpen] = useState(
+    () => options.open ?? options.defaultOpen ?? false
+  );
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    if (initiallyOpen && root.current !== null) {
+      stop = observeMenuInitialClose(root.current, () => {
+        setInitiallyOpen(false);
+      });
+    }
+    return () => {
+      stop?.();
+    };
+  }, [initiallyOpen]);
+  return (
+    <div
+      {...menuRootAttributes({ variant, motion, invoker })}
+      data-ui-m3e-menu-initial-open={initiallyOpen ? "" : undefined}
+      ref={root}
+    >
+      <FoundationMenu {...options}>
+        {invoker === "context" ? (
+          <MenuContextTrigger
+            {...menuParts.contextTrigger}
+            onKeyDown={(event) => {
+              menuContextKeyDown(event, event.currentTarget);
+            }}
+            tabIndex={0}
+          >
+            {label}
+          </MenuContextTrigger>
+        ) : (
+          <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
+        )}
+        <MenuContent {...menuParts.content} aria-label={label} keepMounted>
+          {items.map((entry) => (
+            <Entry key={entry.value} entry={entry} icon={icon} />
+          ))}
+        </MenuContent>
+      </FoundationMenu>
+    </div>
+  );
+};

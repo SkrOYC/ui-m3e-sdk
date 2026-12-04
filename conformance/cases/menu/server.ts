@@ -75,13 +75,16 @@ export const renderFixture = (
       : undefined;
   const variant = placements.has(requested) ? requested : "default";
   const open = params.get("open") === "true";
+  const controlled = params.get("controlled") === "true";
   const content =
     requested === "expressive" || requested === "long" ? requested : "default";
   const palette = params.get("variant") === "vibrant" ? "vibrant" : "standard";
   const invoker = params.get("invoker") === "context" ? "context" : "button";
   const motion = params.get("motion") === "instant" ? "instant" : "animated";
   const options: FixtureOptions = {
-    defaultOpen: open,
+    defaultOpen: controlled ? undefined : open,
+    open: controlled ? open : undefined,
+    controlled,
     invoker,
     variant: palette,
     motion,
@@ -97,7 +100,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/menu/fixture.css">
       </head>
       <body data-case="${variant}">
-        <main data-menu-fixture="${framework}" data-default-open="${open}" data-menu-case="${content}" data-palette="${palette}" data-invoker="${invoker}" data-motion="${motion}"${settingsAttributes(params)}>${composition?.markup ?? renderers[framework](options)}</main>
+        <main data-menu-fixture="${framework}" data-default-open="${open}" data-controlled="${controlled}" data-menu-case="${content}" data-palette="${palette}" data-invoker="${invoker}" data-motion="${motion}"${settingsAttributes(params)}>${composition?.markup ?? renderers[framework](options)}</main>
         <button type="button" id="outside">Outside control</button>
         ${
           composition === undefined

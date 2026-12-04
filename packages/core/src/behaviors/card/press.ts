@@ -40,32 +40,95 @@ export const attachCardPress = (
     return undefined;
   }
 
-  const binding = bindPress(control, {
-    onRippleOrigin: ({ inputType, xFraction, yFraction }) => {
-      if (inputType !== "pointer" || control.matches(disabledSelector)) {
-        return;
+  const bind = () =>
+    bindPress(control, {
+      onRippleOrigin: ({ inputType, xFraction, yFraction }) => {
+        for (
+          let ancestor = control.parentElement;
+          ancestor !== null;
+          ancestor = ancestor.parentElement
+        ) {
+          if (
+            control.localName === "button" &&
+            ancestor.localName === "fieldset"
+          ) {
+            observer.observe(ancestor, {
+              attributeFilter: ["disabled"],
+              attributeOldValue: true,
+            });
+          }
+        }
+        if (inputType !== "pointer" || control.matches(disabledSelector)) {
+          return;
+        }
+        if (control.hasAttribute(rippleAttribute)) {
+          clearRipple();
+          // Resolve the old animation before a second press can restart it.
+          control.ownerDocument.defaultView
+            ?.getComputedStyle(control, "::after")
+            .getPropertyValue("animation-name");
+        }
+        control.style.setProperty(
+          originProperty,
+          `${xFraction * 100}% ${yFraction * 100}%`
+        );
+        control.setAttribute(rippleAttribute, "held");
+      },
+      onPressChange: (pressed) => {
+        if (pressed && control.matches(disabledSelector)) {
+          control.removeAttribute(pressAttribute);
+        }
+        if (!pressed && control.hasAttribute(rippleAttribute)) {
+          if (control.matches(disabledSelector)) {
+            clearRipple();
+          } else {
+            control.setAttribute(rippleAttribute, "released");
+          }
+        }
+      },
+    });
+
+  let binding = bind();
+  let observedDisabled = control.matches(disabledSelector);
+  const observer = new MutationObserver((records) => {
+    const wasDisabled = records.some((record) => {
+      if (record.target === control) {
+        return record.attributeName === "disabled"
+          ? control.localName === "button" && record.oldValue !== null
+          : record.oldValue === "true";
       }
-      if (control.hasAttribute(rippleAttribute)) {
-        clearRipple();
-        // Resolve the old animation before a second press can restart it.
-        control.ownerDocument.defaultView
-          ?.getComputedStyle(control, "::after")
-          .getPropertyValue("animation-name");
+      for (
+        let ancestor = control.parentElement;
+        ancestor !== null;
+        ancestor = ancestor.parentElement
+      ) {
+        if (
+          ancestor === record.target &&
+          ancestor.localName === "fieldset" &&
+          record.oldValue !== null
+        ) {
+          const legend = [...ancestor.children].find(
+            (child) => child.localName === "legend"
+          );
+          return legend?.contains(control) !== true;
+        }
       }
-      control.style.setProperty(
-        originProperty,
-        `${xFraction * 100}% ${yFraction * 100}%`
-      );
-      control.setAttribute(rippleAttribute, "held");
-    },
-    onPressChange: (pressed) => {
-      if (pressed && control.matches(disabledSelector)) {
-        control.removeAttribute(pressAttribute);
-      }
-      if (!pressed && control.hasAttribute(rippleAttribute)) {
-        control.setAttribute(rippleAttribute, "released");
-      }
-    },
+      return false;
+    });
+    const disabled = control.matches(disabledSelector);
+    if (
+      (disabled || (!observedDisabled && wasDisabled)) &&
+      (binding.pressed() || control.hasAttribute(rippleAttribute))
+    ) {
+      binding.unbind();
+      clearRipple();
+      binding = bind();
+    }
+    observedDisabled = disabled;
+  });
+  observer.observe(control, {
+    attributeFilter: ["disabled", "aria-disabled"],
+    attributeOldValue: true,
   });
 
   const finish = (event: Event): void => {
@@ -81,6 +144,7 @@ export const attachCardPress = (
   control.addEventListener("animationend", finish);
   control.addEventListener("animationcancel", finish);
   return () => {
+    observer.disconnect();
     control.removeEventListener("animationend", finish);
     control.removeEventListener("animationcancel", finish);
     binding.unbind();

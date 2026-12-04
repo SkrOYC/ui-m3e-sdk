@@ -14,9 +14,7 @@
  * limitations under the License.
  */
 
-[data-ui-m3e="navigation"]:where([data-ui-m3e-compact-form="bar"]) {
-  --ui-m3e-navigation-item-areas: "icon" "label";
-  --ui-m3e-navigation-item-columns: minmax(0, 1fr);
+@navigation bar {
   --ui-m3e-navigation-item-flex: 1;
   --ui-m3e-navigation-item-block-inset: var(
     --md-navigation-bar-vertical-item-container-between-space,
@@ -42,9 +40,16 @@
     --md-navigation-bar-label-text-font,
     var(--md-sys-typescale-label-medium)
   );
+  --ui-m3e-navigation-tall-bar: var(
+    --md-navigation-bar-tall-container-height,
+    var(--ui-m3e-navigation-bar-tall-container-height)
+  );
   --ui-m3e-navigation-item-min-block: var(
-    --md-navigation-bar-container-height,
-    var(--ui-m3e-navigation-bar-container-height)
+    --ui-m3e-navigation-bar-height,
+    var(
+      --md-navigation-bar-container-height,
+      var(--ui-m3e-navigation-bar-container-height)
+    )
   );
   --ui-m3e-navigation-label-color: var(
     --md-navigation-bar-item-inactive-label-text-color,
@@ -71,8 +76,6 @@
     var(--md-sys-shape-corner-full)
   );
 
-  display: flex;
-  gap: var(--md-navigation-bar-item-between-space, 0);
   background-color: var(
     --md-navigation-bar-container-color,
     var(--md-sys-color-surface-container)
@@ -80,138 +83,216 @@
   min-block-size: var(--ui-m3e-navigation-item-min-block);
 }
 
-@media (width-range: medium) {
-  [data-ui-m3e="navigation"]:where(
-    [data-ui-m3e-medium-form="rail"],
-    [data-ui-m3e-expanded-form="expanded-rail"]
-  ) {
-    --ui-m3e-navigation-item-flex: none;
-    --ui-m3e-navigation-item-block-inset: var(
-      --md-navigation-rail-baseline-item-container-vertical-space,
-      var(--ui-m3e-navigation-rail-baseline-item-container-vertical-space)
-    );
-    --ui-m3e-navigation-indicator-inline: var(
-      --md-navigation-rail-vertical-item-active-indicator-width,
-      var(--ui-m3e-navigation-rail-vertical-item-active-indicator-width)
-    );
-    --ui-m3e-navigation-indicator-block: var(
-      --md-navigation-rail-vertical-item-active-indicator-height,
-      var(--ui-m3e-navigation-rail-vertical-item-active-indicator-height)
-    );
-    --ui-m3e-navigation-icon-size: var(
-      --md-navigation-rail-baseline-item-icon-size,
-      var(--ui-m3e-navigation-rail-baseline-item-icon-size)
-    );
-    --ui-m3e-navigation-icon-gap: var(
-      --md-navigation-rail-vertical-item-icon-label-space,
-      var(--ui-m3e-navigation-rail-vertical-item-icon-label-space)
-    );
-    --ui-m3e-navigation-label-font: var(
-      --md-navigation-rail-vertical-item-label-text-font,
-      var(--md-sys-typescale-label-medium)
-    );
-    --ui-m3e-navigation-item-min-block: var(
-      --md-navigation-rail-baseline-item-container-height,
-      var(--ui-m3e-navigation-rail-baseline-item-container-height)
-    );
-    --ui-m3e-navigation-label-color: var(
-      --md-navigation-rail-color-item-inactive-label-text,
-      var(--md-sys-color-on-surface-variant)
-    );
-    --ui-m3e-navigation-icon-color: var(
-      --md-navigation-rail-color-item-inactive-icon,
-      var(--md-sys-color-on-surface-variant)
-    );
-    --ui-m3e-navigation-selected-label-color: var(
-      --md-navigation-rail-color-item-active-label-text,
-      var(--md-sys-color-secondary)
-    );
-    --ui-m3e-navigation-selected-icon-color: var(
-      --md-navigation-rail-color-item-active-icon,
-      var(--md-sys-color-on-secondary-container)
-    );
-    --ui-m3e-navigation-selected-indicator: var(
-      --md-navigation-rail-color-item-active-indicator,
-      var(--md-sys-color-secondary-container)
-    );
-    --ui-m3e-navigation-indicator-shape: var(
-      --md-navigation-rail-baseline-item-active-indicator-shape,
-      var(--md-sys-shape-corner-full)
-    );
+@navigation horizontal-bar {
+  --ui-m3e-navigation-item-flex: 1 1 0;
+  --ui-m3e-navigation-item-justify: center;
+  --ui-m3e-navigation-item-padding: var(
+    --md-navigation-bar-horizontal-item-active-indicator-leading-space,
+    var(--ui-m3e-navigation-bar-horizontal-item-active-indicator-leading-space)
+  );
+  --ui-m3e-navigation-item-end-padding: var(
+    --md-navigation-bar-horizontal-item-active-indicator-trailing-space,
+    var(--ui-m3e-navigation-bar-horizontal-item-active-indicator-trailing-space)
+  );
+  --ui-m3e-navigation-indicator-block: var(
+    --md-navigation-bar-horizontal-item-active-indicator-height,
+    var(--ui-m3e-navigation-bar-horizontal-item-active-indicator-height)
+  );
+  --ui-m3e-navigation-icon-size: var(
+    --md-navigation-bar-horizontal-item-icon-size,
+    var(--ui-m3e-navigation-bar-horizontal-item-icon-size)
+  );
+  --ui-m3e-navigation-item-areas: "icon label";
+  --ui-m3e-navigation-item-columns: auto minmax(0, max-content);
+  --ui-m3e-navigation-indicator-column: 1 / 3;
+  --ui-m3e-navigation-indicator-row: 1;
+  --ui-m3e-navigation-indicator-inline: auto;
+  --ui-m3e-navigation-indicator-justify: stretch;
+  --ui-m3e-navigation-label-alignment: start;
+  --ui-m3e-navigation-badge-alignment: end;
+  --ui-m3e-navigation-badge-offset: 0;
+  --ui-m3e-navigation-selected-label-color: var(
+    --ui-m3e-navigation-selected-icon-color
+  );
 
-    flex-direction: column;
-    inline-size: var(
-      --md-navigation-rail-collapsed-container-width,
-      var(--ui-m3e-navigation-rail-collapsed-container-width)
-    );
-    padding-block-start: var(
-      --md-navigation-rail-collapsed-top-space,
-      var(--ui-m3e-navigation-rail-collapsed-top-space)
-    );
-    gap: var(
-      --md-navigation-rail-collapsed-item-vertical-space,
-      var(--ui-m3e-navigation-rail-collapsed-item-vertical-space)
-    );
-    background-color: var(
-      --md-navigation-rail-collapsed-container-color,
-      var(--md-sys-color-surface)
-    );
-  }
+  justify-content: center;
+  padding-inline: var(--ui-m3e-navigation-horizontal-bar-padding, 0);
+  gap: var(
+    --md-navigation-bar-item-between-space,
+    var(--ui-m3e-navigation-bar-item-between-space)
+  );
 }
 
-@media (width-range: expanded) {
-  [data-ui-m3e="navigation"]:where(
-    [data-ui-m3e-expanded-form="expanded-rail"]
-  ) {
-    --ui-m3e-navigation-item-areas: "icon label";
-    --ui-m3e-navigation-item-columns: auto minmax(0, 1fr);
-    --ui-m3e-navigation-label-alignment: start;
-    --ui-m3e-navigation-item-block-inset: 0;
-    --ui-m3e-navigation-indicator-position: absolute;
-    --ui-m3e-navigation-indicator-area: auto;
-    --ui-m3e-navigation-indicator-inline: auto;
-    --ui-m3e-navigation-indicator-block: auto;
-    --ui-m3e-navigation-indicator-radius-block: var(
-      --ui-m3e-navigation-item-min-block
-    );
-    --ui-m3e-navigation-item-min-block: var(
-      --md-navigation-rail-horizontal-item-active-indicator-height,
-      var(--ui-m3e-navigation-rail-horizontal-item-active-indicator-height)
-    );
-    --ui-m3e-navigation-item-inset-start: var(
-      --md-navigation-rail-horizontal-item-full-width-leading-space,
-      var(--ui-m3e-navigation-rail-horizontal-item-full-width-leading-space)
-    );
-    --ui-m3e-navigation-item-inset-end: var(
-      --md-navigation-rail-horizontal-item-full-width-trailing-space,
-      var(--ui-m3e-navigation-rail-horizontal-item-full-width-trailing-space)
-    );
-    --ui-m3e-navigation-icon-gap: var(
-      --md-navigation-rail-horizontal-item-icon-label-space,
-      var(--ui-m3e-navigation-rail-horizontal-item-icon-label-space)
-    );
-    --ui-m3e-navigation-label-font: var(
-      --md-navigation-rail-horizontal-item-label-text-font,
-      var(--md-sys-typescale-label-large)
-    );
-    --ui-m3e-navigation-label-color: var(--ui-m3e-navigation-icon-color);
-    --ui-m3e-navigation-selected-label-color: var(
-      --ui-m3e-navigation-selected-icon-color
-    );
+@navigation rail {
+  --ui-m3e-navigation-item-flex: none;
+  --ui-m3e-navigation-item-justify: stretch;
+  --ui-m3e-navigation-rail-collapsed-width: var(
+    --md-navigation-rail-collapsed-container-width,
+    var(--ui-m3e-navigation-rail-collapsed-container-width)
+  );
+  --ui-m3e-navigation-rail-narrow-width: var(
+    --md-navigation-rail-collapsed-narrow-container-width,
+    var(--ui-m3e-navigation-rail-collapsed-narrow-container-width)
+  );
+  --ui-m3e-navigation-rail-header-display: flex;
+  --ui-m3e-navigation-rail-header-gap: var(
+    --md-navigation-rail-baseline-item-header-space-minimum,
+    var(--ui-m3e-navigation-rail-baseline-item-header-space-minimum)
+  );
+  --ui-m3e-navigation-spacer: var(--ui-m3e-navigation-center-space, none);
+  --ui-m3e-navigation-item-order: var(--ui-m3e-navigation-center-items, 0);
+  --ui-m3e-navigation-item-areas: "icon" "label";
+  --ui-m3e-navigation-item-columns: minmax(0, 1fr);
+  --ui-m3e-navigation-indicator-column: icon;
+  --ui-m3e-navigation-indicator-row: icon;
+  --ui-m3e-navigation-indicator-justify: center;
+  --ui-m3e-navigation-label-alignment: center;
+  --ui-m3e-navigation-badge-alignment: center;
+  --ui-m3e-navigation-badge-offset: var(--ui-m3e-navigation-icon-size);
+  --ui-m3e-navigation-indicator-inline: var(
+    --md-navigation-rail-vertical-item-active-indicator-width,
+    var(--ui-m3e-navigation-rail-vertical-item-active-indicator-width)
+  );
+  --ui-m3e-navigation-indicator-block: var(
+    --md-navigation-rail-vertical-item-active-indicator-height,
+    var(--ui-m3e-navigation-rail-vertical-item-active-indicator-height)
+  );
+  --ui-m3e-navigation-icon-gap: var(
+    --md-navigation-rail-vertical-item-icon-label-space,
+    var(--ui-m3e-navigation-rail-vertical-item-icon-label-space)
+  );
+  --ui-m3e-navigation-item-padding: var(
+    --md-navigation-rail-vertical-item-leading-space,
+    var(--ui-m3e-navigation-rail-vertical-item-leading-space)
+  );
+  --ui-m3e-navigation-item-end-padding: var(
+    --md-navigation-rail-vertical-item-trailing-space,
+    var(--ui-m3e-navigation-rail-vertical-item-trailing-space)
+  );
+  --ui-m3e-navigation-label-font: var(
+    --md-navigation-rail-vertical-item-label-text-font,
+    var(--md-sys-typescale-label-medium)
+  );
+  --ui-m3e-navigation-item-min-block: var(--md-sys-touch-target-minimum);
+  --ui-m3e-navigation-label-color: var(
+    --md-navigation-rail-color-item-inactive-label-text,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --ui-m3e-navigation-icon-color: var(
+    --md-navigation-rail-color-item-inactive-icon,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --ui-m3e-navigation-selected-label-color: var(
+    --md-navigation-rail-color-item-active-label-text,
+    var(--md-sys-color-secondary)
+  );
+  --ui-m3e-navigation-selected-icon-color: var(
+    --md-navigation-rail-color-item-active-icon,
+    var(--md-sys-color-on-secondary-container)
+  );
+  --ui-m3e-navigation-selected-indicator: var(
+    --md-navigation-rail-color-item-active-indicator,
+    var(--md-sys-color-secondary-container)
+  );
+  --ui-m3e-navigation-indicator-shape: var(
+    --md-navigation-rail-vertical-item-active-indicator-shape,
+    var(
+      --md-navigation-rail-baseline-item-active-indicator-shape,
+      var(--md-sys-shape-corner-full)
+    )
+  );
+  --ui-m3e-navigation-rail-edge: var(
+    --md-navigation-rail-vertical-item-leading-space,
+    var(--ui-m3e-navigation-rail-vertical-item-leading-space)
+  );
 
-    gap: 0;
-    inline-size: max-content;
-    min-inline-size: var(
-      --md-navigation-rail-expanded-container-width-minimum,
-      var(--ui-m3e-navigation-rail-expanded-container-width-minimum)
-    );
-    max-inline-size: var(
-      --md-navigation-rail-expanded-container-width-maximum,
-      var(--ui-m3e-navigation-rail-expanded-container-width-maximum)
-    );
-    padding-block-start: var(
-      --md-navigation-rail-expanded-top-space,
-      var(--ui-m3e-navigation-rail-expanded-top-space)
-    );
-  }
+  flex-direction: column;
+  min-block-size: auto;
+  padding-inline: 0;
+  justify-content: start;
+  flex: none;
+  inline-size: var(
+    --ui-m3e-navigation-rail-width,
+    var(--ui-m3e-navigation-rail-collapsed-width)
+  );
+  max-inline-size: 100%;
+  padding-block-start: var(
+    --md-navigation-rail-collapsed-top-space,
+    var(--ui-m3e-navigation-rail-collapsed-top-space)
+  );
+  gap: var(
+    --md-navigation-rail-collapsed-item-vertical-space,
+    var(--ui-m3e-navigation-rail-collapsed-item-vertical-space)
+  );
+  background-color: var(
+    --md-navigation-rail-collapsed-container-color,
+    var(--md-sys-color-surface)
+  );
+}
+
+@navigation expanded-rail {
+  --ui-m3e-navigation-indicator-offset: var(
+    --ui-m3e-navigation-rail-item-inset
+  );
+  --ui-m3e-navigation-item-areas: "icon label .";
+  --ui-m3e-navigation-item-columns: auto minmax(0, max-content) minmax(0, 1fr);
+  --ui-m3e-navigation-item-padding: var(
+    --md-navigation-rail-horizontal-item-leading-space,
+    var(--ui-m3e-navigation-rail-horizontal-item-leading-space)
+  );
+  --ui-m3e-navigation-item-end-padding: var(
+    --md-navigation-rail-horizontal-item-full-width-trailing-space,
+    var(--ui-m3e-navigation-rail-horizontal-item-full-width-trailing-space)
+  );
+  --ui-m3e-navigation-indicator-column: 1 / 3;
+  --ui-m3e-navigation-full-indicator-column: 1 / -1;
+  --ui-m3e-navigation-indicator-row: 1;
+  --ui-m3e-navigation-indicator-inline: auto;
+  --ui-m3e-navigation-indicator-block: var(
+    --md-navigation-rail-horizontal-item-active-indicator-height,
+    var(--ui-m3e-navigation-rail-horizontal-item-active-indicator-height)
+  );
+  --ui-m3e-navigation-item-min-block: var(--ui-m3e-navigation-indicator-block);
+  --ui-m3e-navigation-indicator-justify: stretch;
+  --ui-m3e-navigation-icon-gap: var(
+    --md-navigation-rail-horizontal-item-icon-label-space,
+    var(--ui-m3e-navigation-rail-horizontal-item-icon-label-space)
+  );
+  --ui-m3e-navigation-label-alignment: start;
+  --ui-m3e-navigation-badge-alignment: end;
+  --ui-m3e-navigation-item-block-inset: 0;
+  --ui-m3e-navigation-label-font: var(
+    --md-navigation-rail-horizontal-item-label-text-font,
+    var(--md-sys-typescale-label-large)
+  );
+  --ui-m3e-navigation-label-color: var(--ui-m3e-navigation-icon-color);
+  --ui-m3e-navigation-selected-label-color: var(
+    --ui-m3e-navigation-selected-icon-color
+  );
+  --ui-m3e-navigation-secondary-label-display: block;
+  --ui-m3e-navigation-secondary-display: grid;
+  --ui-m3e-navigation-reveal-label: ui-m3e-navigation-reveal;
+  --ui-m3e-navigation-badge-offset: 0;
+  --ui-m3e-navigation-expanded-width: var(
+    --md-navigation-rail-expanded-container-width-minimum,
+    var(--ui-m3e-navigation-rail-expanded-container-width-minimum)
+  );
+  --ui-m3e-navigation-expanded-max-width: var(
+    --md-navigation-rail-expanded-container-width-maximum,
+    var(--ui-m3e-navigation-rail-expanded-container-width-maximum)
+  );
+
+  gap: 0;
+  inline-size: clamp(
+    var(--ui-m3e-navigation-expanded-width),
+    var(
+      --md-navigation-rail-expanded-container-width,
+      var(--ui-m3e-navigation-expanded-width)
+    ),
+    var(--ui-m3e-navigation-expanded-max-width)
+  );
+  padding-block-start: var(
+    --md-navigation-rail-expanded-top-space,
+    var(--ui-m3e-navigation-rail-expanded-top-space)
+  );
 }

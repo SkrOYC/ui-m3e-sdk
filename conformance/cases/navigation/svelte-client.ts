@@ -18,11 +18,13 @@ import { hydrate, tick } from "svelte";
 
 import type { NavigationOptions } from "../../../packages/core/src/behaviors/navigation/navigation.js";
 import SvelteFixture from "./fixture.svelte";
+import type { NavigationScenario } from "./shared.js";
 
 export const hydrateSvelteFixture = async (
   target: HTMLElement,
-  onValueChange: NavigationOptions["onValueChange"]
+  onValueChange: NavigationOptions["onValueChange"],
+  scenario: NavigationScenario
 ): Promise<void> => {
-  hydrate(SvelteFixture, { props: { onValueChange }, target });
+  hydrate(SvelteFixture, { props: { onValueChange, scenario }, target });
   await tick();
 };

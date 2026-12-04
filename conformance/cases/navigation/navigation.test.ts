@@ -47,7 +47,7 @@ const expectForm = async (nav: Locator, width: number): Promise<void> => {
   await expect(icon).toHaveCSS("width", "24px");
   await expect(home).toHaveCSS(
     "grid-template-areas",
-    form === "expanded-rail" ? '"icon label"' : '"icon" "label"'
+    form === "expanded-rail" ? '"icon label ."' : '"icon" "label"'
   );
 };
 
@@ -172,6 +172,7 @@ for (const framework of frameworks) {
   test(`${framework} renders stadium indicators and respects shape overrides`, async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/cases/navigation/${framework}`);
     const nav = navigationAt(page);
     await expect(page.locator("[data-navigation-fixture]")).toHaveAttribute(

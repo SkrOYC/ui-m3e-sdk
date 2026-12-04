@@ -24,3 +24,36 @@ export const destinations: readonly NavigationDestination[] = [
 
 export const navigationLabel = "Primary destinations";
 export const confirmation = "Change the current destination";
+
+export type NavigationScenario = "default" | "medium" | "modal" | "standard";
+
+export const scenarioFor = (value: string | null): NavigationScenario =>
+  value === "standard" || value === "medium" || value === "modal"
+    ? value
+    : "default";
+
+const detailedDestinations: readonly NavigationDestination[] = [
+  { activeIcon: "house", icon: "home", label: "Home", value: "home" },
+  {
+    badge: "3",
+    badgeLabel: "3 new results",
+    icon: "search",
+    label: "Search",
+    value: "search",
+  },
+  ...destinations.slice(2),
+  { icon: "star", label: "Favorites", secondary: true, value: "favorites" },
+  { icon: "settings", label: "Settings", secondary: true, value: "settings" },
+];
+
+export const closeLabel = "Close destinations";
+export const openLabel = "Open destinations";
+
+export const fixtureOptions = (scenario: NavigationScenario) => ({
+  destinations: scenario === "default" ? destinations : detailedDestinations,
+  indicatorWidth: scenario === "modal" ? ("full" as const) : undefined,
+  layout: scenario === "modal" ? ("expanded-rail" as const) : undefined,
+  mediumForm: scenario === "medium" ? ("horizontal-bar" as const) : undefined,
+  railWidth: scenario === "standard" ? ("narrow" as const) : undefined,
+  secondaryLabel: scenario === "default" ? undefined : "More destinations",
+});

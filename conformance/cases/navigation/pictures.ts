@@ -32,7 +32,7 @@ export const pictureCases = {
   navigation: [
     { name: "bar", width: medium - 1 },
     { name: "rail", width: medium },
-    { name: "expanded-rail", width: expanded },
+    { name: "expressive-expanded-rail", width: expanded },
   ],
   menu: [{ name: "file-actions-expressive", width: 640 }],
   dialog: [{ name: "share-project", width: 640 }],

@@ -20,6 +20,7 @@ import { createAgent } from "@ui-sdk/web/agent";
 import type { NavigationOptions } from "../../../packages/core/src/behaviors/navigation/navigation.js";
 import "../../../packages/web/src/navigation/index.js";
 import { hydrateReactFixture } from "./react-client.js";
+import { scenarioFor } from "./shared.js";
 import { hydrateSvelteFixture } from "./svelte-client.js";
 
 interface FixtureBridge {
@@ -46,6 +47,12 @@ const originalItems = [...target.querySelectorAll("nav button")];
 const serverMarkup = target.innerHTML;
 let approved = false;
 let refuseChange = false;
+const content = document.querySelector<HTMLElement>("[data-main-content]");
+const commitDestination = (value: string): void => {
+  if (content !== null) {
+    content.dataset.destination = value;
+  }
+};
 const agent = createAgent({
   allow: (step) => step.confirm === undefined || approved,
 });
@@ -58,17 +65,56 @@ const onValueChange: NonNullable<NavigationOptions["onValueChange"]> = (
   target.dataset.source = details.source;
   if (refuseChange) {
     details.cancel();
+  } else {
+    commitDestination(value);
   }
 };
 
+const scenario = scenarioFor(
+  new URLSearchParams(location.search).get("scenario")
+);
 const framework = target.dataset.navigationFixture;
+const dialog = document.querySelector<HTMLDialogElement>(
+  '[data-ui-m3e="navigation-modal"]'
+);
+const open = document.querySelector<HTMLButtonElement>("[data-open-nav]");
+if (dialog !== null && open !== null) {
+  open.addEventListener("click", () => {
+    open.focus();
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      open.focus({ preventScroll: true });
+    }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (
+      event.target === dialog ||
+      (event.target instanceof Element &&
+        event.target.closest("[data-close-nav]") !== null)
+    ) {
+      dialog.close();
+    }
+  });
+}
 if (framework === "react") {
-  await hydrateReactFixture(target, onValueChange);
+  await hydrateReactFixture(target, onValueChange, scenario);
 } else if (framework === "web") {
   const element = target.querySelector("ui-m3e-navigation");
   if (element === null) {
     throw new Error("Missing Web navigation element.");
   }
+  element
+    .querySelector("[data-toggle-nav]")
+    ?.addEventListener("click", (event) => {
+      if (!(event.currentTarget instanceof HTMLButtonElement)) {
+        return;
+      }
+      const expanded = element.getAttribute("layout") === "expanded-rail";
+      event.currentTarget.setAttribute("aria-expanded", String(!expanded));
+      element.setAttribute("layout", expanded ? "rail" : "expanded-rail");
+    });
   element.addEventListener("valuechange", (event) => {
     if (!(event instanceof CustomEvent)) {
       return;
@@ -86,11 +132,13 @@ if (framework === "react") {
       target.dataset.source = details.source;
       if (refuseChange) {
         event.preventDefault();
+      } else {
+        commitDestination(details.value);
       }
     }
   });
 } else {
-  await hydrateSvelteFixture(target, onValueChange);
+  await hydrateSvelteFixture(target, onValueChange, scenario);
 }
 
 window.navigationFixture = {

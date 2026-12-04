@@ -110,7 +110,24 @@ const registerNavigation = (): void => {
         } else {
           label.append(...content);
         }
-        button.append(indicator, icon, label);
+        button.append(indicator, icon);
+        const activeSymbol = host.getAttribute("active-icon");
+        if (activeSymbol !== null) {
+          const activeIcon = host.ownerDocument.createElement("span");
+          activeIcon.dataset.uiM3e = "navigation-active-icon";
+          activeIcon.dataset.uiM3eSymbol = activeSymbol;
+          activeIcon.setAttribute("aria-hidden", "true");
+          button.append(activeIcon);
+        }
+        const badgeText = host.getAttribute("badge");
+        if (badgeText !== null) {
+          const badge = host.ownerDocument.createElement("span");
+          badge.dataset.uiM3e = "navigation-badge";
+          badge.setAttribute("aria-hidden", "true");
+          badge.textContent = badgeText;
+          button.append(badge);
+        }
+        button.append(label);
         host.dataset.uiM3e = "navigation-item-wrapper";
         host.dataset.uiM3eWrapper = "";
         if (existing === null) {

@@ -46,13 +46,16 @@ if (!record(corpus) || !Array.isArray(corpus.tokens)) {
 
 const fallbackPattern =
   /--md-(?<token>navigation-(?:bar|rail)-[a-z0-9-]+),\s+var\(--ui-m3e-\k<token>\)/gu;
-const remaining = new Set(
-  Array.from(
+const remaining = new Set([
+  ...Array.from(
     responsive.matchAll(fallbackPattern),
     (match) => `--ui-m3e-${match.groups?.token ?? ""}`
-  )
-);
-const declarations: string[] = [];
+  ),
+  "--ui-m3e-badge-large-size",
+  "--ui-m3e-badge-size",
+  "--ui-m3e-scrim-container-opacity",
+]);
+const declarations: string[] = ["  --ui-m3e-navigation-rail-item-inset: 20px;"];
 const tokens: readonly unknown[] = corpus.tokens;
 for (const token of tokens) {
   if (!record(token) || typeof token.customProperty !== "string") {
@@ -65,14 +68,16 @@ for (const token of tokens) {
   const { value } = token;
   if (
     !record(value) ||
-    value.kind !== "dimension" ||
-    value.unit !== "dp" ||
+    (name === "--ui-m3e-scrim-container-opacity"
+      ? value.kind !== "number"
+      : value.kind !== "dimension" || value.unit !== "dp") ||
     typeof value.numericValue !== "number" ||
     !Number.isFinite(value.numericValue)
   ) {
     throw new TypeError(`Expected a finite dp dimension for ${name}.`);
   }
-  declarations.push(`  ${name}: ${value.numericValue}px;`);
+  const unit = value.kind === "dimension" ? "px" : "";
+  declarations.push(`  ${name}: ${value.numericValue}${unit};`);
   remaining.delete(name);
 }
 
@@ -93,20 +98,68 @@ if (
   );
 }
 const notice = stylesheet.slice(0, noticeEnd);
-const rules = responsive.slice(
-  responsive.indexOf('[data-ui-m3e="navigation"]')
-);
-const resolvedRules = rules.replaceAll(
-  /@media \(width-range: (?<name>medium|expanded)\)/gu,
-  (_match, name: string) => {
-    const range = widthRanges.find((entry) => entry.name === name);
-    if (range === undefined) {
-      throw new TypeError(`Missing width range: ${name}.`);
-    }
-    return `@media (min-width: ${range.minWidth}px)`;
+const select = (conditions = ""): string =>
+  `[data-ui-m3e="navigation"]${conditions && `:where(${conditions})`}`;
+
+const fixed =
+  '[data-ui-m3e-layout="rail"], [data-ui-m3e-layout="expanded-rail"]';
+const adaptive = `:not(${fixed})`;
+const adaptiveRail = `${adaptive}:not([data-ui-m3e-medium-form="horizontal-bar"])`;
+const adaptiveBar = `${adaptive}[data-ui-m3e-medium-form="horizontal-bar"]`;
+const expanded = '[data-ui-m3e-layout="expanded-rail"]';
+
+const rangeRule = (
+  rangeName: "medium" | "expanded",
+  selectors: string,
+  body: string
+): string => {
+  const range = widthRanges.find(({ name }) => name === rangeName);
+  if (range === undefined) {
+    throw new TypeError(`Missing width range: ${rangeName}.`);
   }
+  const rule = `${select(selectors)} {\n${body}\n}`;
+  return `@media (min-width: ${range.minWidth}px) {\n${rule.replaceAll(/^(?=.)/gmu, "  ")}\n}\n`;
+};
+
+const formRule = /@navigation (?<form>[a-z-]+) \{\n(?<body>[\s\S]*?)\n\}/gu;
+const bodies = new Map(
+  Array.from(responsive.matchAll(formRule), ({ groups }) => [
+    groups?.form,
+    groups?.body,
+  ])
 );
-const generated = `${notice}/* Generated from component tokens, Navigation rules, and widthRanges. */\n\n[data-ui-m3e="navigation"] {\n${declarations.join("\n")}\n}\n\n${resolvedRules}`;
+const form = (name: string): string => {
+  const body = bodies.get(name);
+  if (body === undefined) {
+    throw new TypeError(`Missing Navigation form: ${name}.`);
+  }
+  return body;
+};
+const block = (selectors: string, body: string): string =>
+  `${select(selectors)} {\n${body}\n}\n`;
+
+const primaryItem =
+  '[data-ui-m3e="navigation-item"]:not([data-ui-m3e-secondary]), [data-ui-m3e="navigation-item-wrapper"]:not([secondary])';
+const horizontalPadding = [20, 15, 10, 5, 0].map((percentage, index) => {
+  const count = index + 3;
+  return rangeRule(
+    "medium",
+    `${adaptiveBar}:has(> :nth-child(${count} of ${primaryItem}))`,
+    `  --ui-m3e-navigation-horizontal-bar-padding: ${percentage}%;`
+  );
+});
+const rules = [
+  block("", form("bar")),
+  rangeRule("medium", adaptiveBar, form("horizontal-bar")),
+  ...horizontalPadding,
+  block(fixed, form("rail")),
+  rangeRule("medium", adaptiveRail, form("rail")),
+  // A horizontal bar at medium widths needs the rail defaults first at expanded widths.
+  rangeRule("expanded", adaptiveBar, form("rail")),
+  block(expanded, form("expanded-rail")),
+  rangeRule("expanded", adaptive, form("expanded-rail")),
+].join("\n");
+const generated = `${notice}/* Generated from component tokens, Navigation rules, and widthRanges. */\n\n[data-ui-m3e="navigation"],\n[data-ui-m3e="navigation-modal"] {\n${declarations.join("\n")}\n}\n\n${rules}`;
 
 if (process.argv.includes("--check")) {
   if (readFileSync(output, "utf-8") !== generated) {

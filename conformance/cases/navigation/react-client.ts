@@ -19,17 +19,23 @@ import { hydrateRoot } from "react-dom/client";
 
 import type { NavigationOptions } from "../../../packages/core/src/behaviors/navigation/navigation.js";
 import { NavigationFixture } from "./fixture-react.js";
+import type { NavigationScenario } from "./shared.js";
 
 export const hydrateReactFixture = async (
   target: HTMLElement,
-  onValueChange: NavigationOptions["onValueChange"]
+  onValueChange: NavigationOptions["onValueChange"],
+  scenario: NavigationScenario
 ): Promise<void> => {
   // React signals completion through a commit callback.
   // oxlint-disable-next-line promise/avoid-new
   await new Promise<void>((resolve, reject) => {
     hydrateRoot(
       target,
-      createElement(NavigationFixture, { onReady: resolve, onValueChange }),
+      createElement(NavigationFixture, {
+        onReady: resolve,
+        onValueChange,
+        scenario,
+      }),
       { onRecoverableError: reject }
     );
   });

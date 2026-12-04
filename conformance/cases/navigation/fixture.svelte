@@ -20,9 +20,35 @@
   import type { NavigationOptions } from "../../../packages/core/src/behaviors/navigation/navigation.js";
   import { Navigation } from "../../../packages/svelte/src/navigation/index.js";
 
-  import { confirmation, destinations, navigationLabel } from "./shared.js";
+  import type { NavigationScenario } from "./shared.js";
+  import { closeLabel, confirmation, fixtureOptions, navigationLabel } from "./shared.js";
 
-  let { onValueChange }: NavigationOptions = $props();
+  interface Props extends NavigationOptions {
+    readonly scenario?: NavigationScenario;
+  }
+
+  let { scenario = "default", onValueChange }: Props = $props();
+  let expanded = $state(false);
+  const options = $derived(fixtureOptions(scenario));
 </script>
 
-<Navigation label={navigationLabel} {destinations} data-agent-confirm={confirmation} {onValueChange} />
+{#snippet header()}
+  {#if scenario === "standard"}
+    <button type="button" aria-label="Toggle rail" aria-expanded={expanded} onclick={() => { expanded = !expanded; }}>☰</button>
+  {:else}
+    <button type="button" data-close-nav="" aria-label={closeLabel}>×</button>
+  {/if}
+  <button type="button" data-compose="" aria-label="Compose">
+    <span aria-hidden="true">+</span>
+    <span data-compose-label="">Compose</span>
+  </button>
+{/snippet}
+
+<Navigation
+  {...options}
+  label={navigationLabel}
+  layout={scenario === "standard" ? (expanded ? "expanded-rail" : "rail") : options.layout}
+  header={scenario === "standard" || scenario === "modal" ? header : undefined}
+  data-agent-confirm={confirmation}
+  {onValueChange}
+/>

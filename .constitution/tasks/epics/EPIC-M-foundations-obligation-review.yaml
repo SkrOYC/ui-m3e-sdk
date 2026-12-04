@@ -118,8 +118,8 @@ closeout:
   spec_patches: []
   changelog_entries:
     - directory: tasks
-      type: fixed
-      text: Preserve inherited non-color Theme values when a nested region selects its own contrast, and document prepared and runtime composition.
+      type: changed
+      text: Document existing prepared and runtime Theme declaration ownership and verify nested contrast through rendered components.
     - directory: tasks
       type: changed
       text: Mark pure Core Theme and vendored color modules as eligible for tree shaking while preserving styles and development registration.
@@ -130,6 +130,8 @@ closeout:
   routed_upstream:
     - stage: architecture
       item: Align apply-a-brand with the approved contrast catalog retirement. Theme returns structured contrast failures directly to consumers in both builds. The flow currently shows failures sent to BND-11.
+    - stage: tech-spec
+      item: Align the Theme and settings guidance with measured declaration ownership. Prepared Theme CSS applies on managed descendants, and runtime application controls its target's inline declarations.
   follow_ups: []
   obligation_resolutions:
     - source: "EPIC-B#follow-up:b068361f6da7"
@@ -145,7 +147,7 @@ closeout:
         kind: measurement
         ref: evidence/MEW-M001
         date: 2026-12-04
-        note: Explicit and automatic descendant contrast select colors while non-color declarations inherit from the defining region.
+        note: Managed descendants select contrast with prepared declarations. Unmarked descendants inherit the activated parent's declarations. The browser matrix checks both outcomes and the painted Card.
     - source: "EPIC-B#follow-up:03a387759af4"
       outcome: retired
       evidence:
@@ -170,10 +172,6 @@ closeout:
         note: Linux intake reproduced the complete set of four shape artifacts, including provenance.
       reason: The project owner approved Linux as the required regeneration host and retirement after a passing Linux regeneration. Reopen the obligation if another regeneration host becomes required.
   code_decisions:
-    - summary: Prepared Theme styles place non-color declarations on defining Theme boundaries. Inherited Theme regions can select contrast colors while inheriting other values. Runtime Theme application owns its inline declarations and settings own its region attributes.
-      kind: pattern
-      paths: [packages/core/src/theme/css.ts, site/src/content/docs/how-to/theming.md]
-      commit: b3c5fe5
     - summary: Core declares CSS and non-Theme JavaScript entry directories as side-effectful. Pure Theme and vendored color modules are eligible for tree shaking. Packed browser checks preserve development duplicate registration and production stripping.
       kind: convention
       paths: [packages/core/package.json, tools/verify-packages/consumer.ts]

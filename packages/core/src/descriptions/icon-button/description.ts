@@ -13,8 +13,12 @@ const variants = ["standard", "filled", "tonal", "outlined"] as const;
 const widths = ["uniform", "narrow", "wide"] as const;
 
 const cases = [
-  { name: "Standard", options: {}, parts: { icon: "Settings" } },
-  { name: "Filled", options: { variant: "filled" }, parts: { icon: "Add" } },
+  {
+    name: "Standard",
+    options: { variant: "standard" },
+    parts: { icon: "Settings" },
+  },
+  { name: "Filled", options: {}, parts: { icon: "Add" } },
   { name: "Tonal", options: { variant: "tonal" }, parts: { icon: "Search" } },
   {
     name: "Outlined",
@@ -41,7 +45,7 @@ const options: readonly [
   ComponentOption<"width", (typeof widths)[number]>,
   ComponentOption<"toggle", (typeof toggleValues)[number]>,
 ] = [
-  { default: "standard", name: "variant", values: variants },
+  { default: "filled", name: "variant", values: variants },
   { default: "small", name: "size", values: buttonSizes },
   { default: "round", name: "shape", values: buttonShapes },
   { default: "uniform", name: "width", values: widths },

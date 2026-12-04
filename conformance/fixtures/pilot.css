@@ -20,3 +20,31 @@ section,
 .pilot-row {
   inline-size: 100%;
 }
+
+.pilot-stretched {
+  inline-size: 100%;
+  max-inline-size: 42rem;
+}
+
+.pilot-stretched [data-ui-m3e="button"],
+.pilot-stretched [data-ui-m3e="button-surface"] {
+  inline-size: 100%;
+}
+
+[data-pilot-glyph="on"],
+[aria-pressed="true"] [data-pilot-glyph="off"] {
+  display: none;
+}
+
+[aria-pressed="true"] [data-pilot-glyph="on"] {
+  display: inline;
+}
+
+.pilot-tooltip {
+  background-color: var(--md-sys-color-inverse-surface);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: var(--md-sys-typescale-body-small);
+  padding: 0.25rem 0.5rem;
+}

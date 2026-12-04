@@ -22,10 +22,12 @@ export interface PilotButton extends PilotControl, ButtonOptions {
   readonly family: "button";
   readonly label: string;
   readonly icons?: boolean;
+  readonly bookmark?: boolean;
 }
 
 export interface PilotIcon extends PilotControl, IconButtonOptions {
   readonly family: "icon";
+  readonly bookmark?: boolean;
 }
 
 export type PilotCase = PilotButton | PilotIcon;
@@ -164,3 +166,58 @@ export const pilotRows: readonly (readonly PilotCase[])[] =
   ]);
 
 export const pilotGlyph = "M11 3h2v8h8v2h-8v8h-2v-8H3v-2h8z";
+
+export const expressiveButtonRows: readonly (readonly PilotButton[])[] =
+  buttonDescription.options[1].values.map((size) => [
+    ...buttonDescription.options[0].values.map((variant) =>
+      button(`button-square-${variant}-${size}`, `${variant} ${size} action`, {
+        shape: "square",
+        size,
+        variant,
+      })
+    ),
+    ...toggleVariants.map((variant) =>
+      button(
+        `button-square-toggle-${variant}-${size}`,
+        `${variant} ${size} toggle`,
+        { shape: "square", size, toggle: true, variant }
+      )
+    ),
+  ]);
+
+export const stretchedButton = button(
+  "button-stretched",
+  "Save this draft for later",
+  { bookmark: true, shape: "square", toggle: true }
+);
+
+export const bookmarkOutline =
+  "M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.2L7 18V5h10v13z";
+export const bookmarkFilled =
+  "M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z";
+
+export const expressiveIconRows: readonly (readonly PilotIcon[])[] =
+  iconButtonDescription.options[1].values.map((size) =>
+    (["narrow", "wide"] as const).flatMap((width) =>
+      ([false, true] as const).map((toggle) => {
+        const behavior = toggle ? "toggle" : "action";
+        return icon(
+          `icon-square-${width}-${size}-${behavior}`,
+          `${size} ${width} square icon ${behavior}`,
+          { shape: "square", size, toggle, width }
+        );
+      })
+    )
+  );
+
+export const iconBookmark = icon("icon-bookmark", "Bookmark draft", {
+  bookmark: true,
+  shape: "square",
+  toggle: true,
+});
+
+export const namedTooltip = {
+  id: "icon-tooltip-hint",
+  label: "Publish draft",
+  text: "Publish for everyone",
+};

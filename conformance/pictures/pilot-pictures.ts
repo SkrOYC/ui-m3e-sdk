@@ -4,8 +4,11 @@ import type { Page } from "@playwright/test";
 import type { Framework } from "../fixtures/shared.js";
 
 export const pictureCases = [
-  { name: "controls", region: "Pilot controls" },
-  { name: "scales-and-variants", region: "Button scales and variants" },
+  { name: "expressive-controls", region: "Pilot controls" },
+  {
+    name: "expressive-scales-and-variants",
+    region: "Button scales and variants",
+  },
 ] as const;
 
 export const baselineDirectory = (browser: string): URL =>

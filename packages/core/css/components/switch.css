@@ -111,20 +111,21 @@
   --ui-m3e-switch-thumb-fill: var(--ui-m3e-switch-unselected-thumb);
   --ui-m3e-switch-thumb-color: var(--ui-m3e-switch-unselected-icon);
   --ui-m3e-switch-state-opacity: 0;
-  --ui-m3e-switch-motion-duration: var(
-    --ui-m3e-motion-duration-fast-spatial,
-    var(--md-sys-motion-spring-fast-spatial-duration, 0s)
+  --ui-m3e-switch-motion-scale: var(
+    --ui-m3e-motion-effects-scale,
+    var(--ui-m3e-switch-device-motion-scale, 1)
+  );
+  --ui-m3e-switch-motion-duration: calc(
+    var(--md-sys-motion-spring-fast-spatial-duration, 0s) *
+      var(--ui-m3e-switch-motion-scale)
   );
   --ui-m3e-switch-motion-easing: var(
-    --ui-m3e-motion-easing-fast-spatial,
-    var(--md-sys-motion-spring-fast-spatial, ease-out)
+    --md-sys-motion-spring-fast-spatial,
+    ease-out
   );
   --ui-m3e-switch-fade: calc(
       var(--md-sys-motion-spring-fast-effects-duration, 0s) *
-        var(
-          --ui-m3e-motion-effects-scale,
-          var(--ui-m3e-switch-device-effects-scale, 1)
-        )
+        var(--ui-m3e-switch-motion-scale)
     )
     var(--md-sys-motion-spring-fast-effects, ease-out);
 
@@ -142,6 +143,7 @@
     var(--ui-m3e-switch-track-width)
   );
   padding: 0;
+  touch-action: pan-y pinch-zoom;
   transition: --ui-m3e-switch-selection var(--ui-m3e-switch-motion-duration)
     var(--ui-m3e-switch-motion-easing);
   vertical-align: middle;
@@ -151,7 +153,9 @@
   display: inline-grid;
 }
 
-[data-ui-m3e="switch"]:where([data-icons="both"], [data-icons="unselected"]) {
+[data-ui-m3e="switch-thumb"]:where(
+  :has(> [data-ui-m3e="switch-unselected-icon"])
+) {
   --ui-m3e-switch-unselected-width: var(--ui-m3e-switch-icon-width);
   --ui-m3e-switch-unselected-height: var(--ui-m3e-switch-icon-height);
 }
@@ -203,6 +207,10 @@
 }
 
 [data-ui-m3e="switch"]:where(:focus-visible) {
+  outline: none;
+}
+
+[data-ui-m3e="switch"]:where(:focus-visible) > [data-ui-m3e="switch-track"] {
   outline: medium solid
     var(
       --md-switch-focus-indicator-color,
@@ -378,8 +386,8 @@
   cursor: default;
 }
 
-[data-ui-m3e="switch"]:where([data-ui-m3e-switch-press-motion]) {
-  --ui-m3e-switch-shape-duration: 0s;
+[data-ui-m3e="switch"]:where([data-ui-m3e-switch-dragging]) {
+  transition: none;
 }
 
 [data-ui-m3e="switch-track"] {
@@ -387,29 +395,15 @@
     var(--md-switch-track-shape, var(--md-sys-shape-corner-full)),
     var(--ui-m3e-switch-track-height) / 2
   );
-  --ui-m3e-switch-pressed-radius: min(
-    var(--ui-m3e-switch-track-radius),
-    var(--md-sys-shape-corner-medium)
-  );
-
   background-color: var(--ui-m3e-switch-track-fill);
   block-size: var(--ui-m3e-switch-track-height);
-  border-radius: calc(
-    var(--ui-m3e-switch-track-radius) +
-      (
-        var(--ui-m3e-switch-pressed-radius) - var(--ui-m3e-switch-track-radius)
-      ) *
-      var(--ui-m3e-switch-press)
-  );
+  border-radius: var(--ui-m3e-switch-track-radius);
   box-shadow: inset 0 0 0 var(--ui-m3e-switch-outline-width)
     var(--ui-m3e-switch-track-outline);
   inline-size: var(--ui-m3e-switch-track-width);
   pointer-events: none;
   position: relative;
   transition:
-    border-radius
-      var(--ui-m3e-switch-shape-duration, var(--ui-m3e-switch-motion-duration))
-      var(--ui-m3e-switch-motion-easing),
     background-color var(--ui-m3e-switch-fade),
     box-shadow var(--ui-m3e-switch-fade);
 }
@@ -493,6 +487,12 @@
   );
   opacity: var(--ui-m3e-switch-state-opacity);
   position: absolute;
+  transition: opacity
+    min(
+      var(--md-sys-motion-spring-fast-effects-duration, 0s),
+      var(--md-sys-motion-spring-fast-effects-expressive-duration, 0s)
+    )
+    var(--md-sys-motion-spring-fast-effects, ease-out);
   z-index: -1;
 }
 
@@ -545,11 +545,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-ui-m3e="switch"] {
-    --ui-m3e-switch-motion-duration: var(
-      --ui-m3e-motion-duration-fast-spatial,
-      0s
-    );
-    --ui-m3e-switch-device-effects-scale: 0;
+    --ui-m3e-switch-device-motion-scale: 0;
   }
 }
 
@@ -581,7 +577,7 @@
     forced-color-adjust: none;
   }
 
-  [data-ui-m3e="switch"]:where(:focus-visible) {
+  [data-ui-m3e="switch"]:where(:focus-visible) > [data-ui-m3e="switch-track"] {
     outline-color: Highlight;
   }
 }

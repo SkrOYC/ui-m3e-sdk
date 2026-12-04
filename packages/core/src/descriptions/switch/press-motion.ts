@@ -19,16 +19,16 @@ import {
   createPressSpring,
   pressAttribute,
 } from "../../blocks/press.js";
-import type { PressSpring } from "../../blocks/press.js";
+import type { PressBinding, PressSpring } from "../../blocks/press.js";
 import { motionSprings } from "../../blocks/spring.js";
 import { regionMotionAttribute } from "../../settings/attributes.js";
 
 const motionAttribute = "data-ui-m3e-switch-press-motion";
 const progressProperty = "--ui-m3e-switch-press-progress";
 
-export const attachSwitchPress = (
+export const bindSwitchPress = (
   control: HTMLButtonElement
-): (() => void) | undefined => {
+): PressBinding | undefined => {
   const view = control.ownerDocument.defaultView;
   if (view === null) {
     return undefined;
@@ -118,9 +118,16 @@ export const attachSwitchPress = (
     },
   });
 
-  return () => {
-    binding.unbind();
-    view.cancelAnimationFrame(frame);
-    clear();
+  return {
+    ...binding,
+    unbind() {
+      binding.unbind();
+      view.cancelAnimationFrame(frame);
+      clear();
+    },
   };
 };
+
+export const attachSwitchPress = (
+  control: HTMLButtonElement
+): (() => void) | undefined => bindSwitchPress(control)?.unbind;

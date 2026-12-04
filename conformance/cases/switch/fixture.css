@@ -42,3 +42,34 @@ section {
   inline-size: 1em;
   mask: url("./check.svg") center / contain no-repeat;
 }
+
+[data-switch-settings] {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+}
+
+[data-switch-settings] > div {
+  align-items: center;
+  column-gap: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  inline-size: min(100%, 32rem);
+}
+
+[data-switch-settings] label {
+  color: var(--md-sys-color-on-surface);
+  font: var(--md-sys-typescale-body-large);
+}
+
+[data-switch-settings] label + div {
+  color: var(--md-sys-color-on-surface-variant);
+  font: var(--md-sys-typescale-body-medium);
+  grid-column: 1;
+  grid-row: 2;
+}
+
+[data-switch-settings] [data-ui-m3e="switch"] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}

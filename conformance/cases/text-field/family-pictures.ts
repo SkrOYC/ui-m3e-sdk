@@ -43,7 +43,7 @@ export const familyPictures: readonly PictureCase[] = [
     family: textField,
     query: `?density=${density}`,
   })),
-  { name: "densities-and-icons", family: switchFamily },
+  { name: "densities-and-optional-icons", family: switchFamily },
   { name: "variants-and-states", family: card },
 ];
 

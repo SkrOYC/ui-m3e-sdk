@@ -17,13 +17,23 @@
 import { useEffect } from "react";
 
 import { Switch } from "../../../packages/react/src/switch/index.js";
-import { densities, formId, specimens } from "./shared.js";
+import {
+  alertsSetting,
+  backupSetting,
+  densities,
+  formId,
+  specimens,
+} from "./shared.js";
 
 interface Props {
   readonly onReady?: () => void;
+  readonly stacked?: boolean;
 }
 
-export const Fixture = ({ onReady }: Props): React.JSX.Element => {
+export const Fixture = ({
+  onReady,
+  stacked = false,
+}: Props): React.JSX.Element => {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
@@ -61,6 +71,34 @@ export const Fixture = ({ onReady }: Props): React.JSX.Element => {
         />
       </section>
       <output id="switch-result" />
+      {stacked && (
+        <section data-switch-settings="" aria-label="Data settings">
+          <div>
+            <label htmlFor={backupSetting.id}>{backupSetting.label}</label>
+            <div id={`${backupSetting.id}-support`}>
+              {backupSetting.support}
+            </div>
+            <Switch
+              id={backupSetting.id}
+              aria-describedby={`${backupSetting.id}-support`}
+            />
+          </div>
+          <div>
+            <label htmlFor={alertsSetting.id}>{alertsSetting.label}</label>
+            <div id={`${alertsSetting.id}-support`}>
+              {alertsSetting.support}
+            </div>
+            <Switch
+              disabled
+              id={alertsSetting.id}
+              aria-describedby={`${alertsSetting.id}-support`}
+              icons="both"
+              selectedIcon={<span data-switch-check="" />}
+              unselectedIcon="×"
+            />
+          </div>
+        </section>
+      )}
     </>
   );
 };

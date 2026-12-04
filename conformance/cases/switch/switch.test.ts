@@ -18,7 +18,7 @@ import { expect, test } from "@playwright/test";
 
 import { renderSwitch } from "../../../packages/web/src/switch/server.js";
 import { frameworks } from "../../fixtures/shared.js";
-import { densities } from "./shared.js";
+import { alertsSetting, backupSetting, densities } from "./shared.js";
 
 const marker = (name: string): string => `[data-ui-m3e="${name}"]`;
 
@@ -317,14 +317,19 @@ for (const framework of frameworks) {
     );
     expect(set.ok).toBe(true);
     await expect(notifications).toHaveAttribute("aria-checked", "false");
+    const output = page.locator("#switch-result");
+    await notifications.press("Enter");
+    await expect(notifications).toHaveAttribute("aria-checked", "true");
+    await notifications.press("Space");
+    await expect(notifications).toHaveAttribute("aria-checked", "false");
     await notifications.press("Space");
     await expect(notifications).toHaveAttribute("aria-checked", "true");
+    await expect(output).toBeEmpty();
     await expect(notifications).not.toHaveAttribute("data-unchecked");
     await wifi.click();
     await expect(wifi.locator(marker("switch-selected-icon"))).toBeHidden();
     await expect(wifi.locator(marker("switch-unselected-icon"))).toBeVisible();
     await page.getByRole("button", { name: "Save settings" }).click();
-    const output = page.locator("#switch-result");
     await expect(output).toHaveText(
       JSON.stringify([
         ["notifications", "enabled"],
@@ -372,9 +377,123 @@ for (const framework of frameworks) {
     await expect(selected.locator(marker("switch-selected-icon"))).toHaveCount(
       1
     );
+    await expect(unselected.locator(marker("switch-thumb"))).toHaveCSS(
+      "width",
+      "24px"
+    );
+    await expect(selected.locator(marker("switch-thumb"))).toHaveCSS(
+      "width",
+      "16px"
+    );
   });
 
-  test(`Switch ${framework} retains press velocity on release and moves both parts`, async ({
+  test(`Switch ${framework} shows focus and visible settings in each color scheme`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/switch/${framework}?layout=stacked`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const off = page.getByRole("switch", { name: "Notifications" }).first();
+    const on = page.getByRole("switch", { name: "Location" }).first();
+    const setting = page.getByRole("switch", { name: backupSetting.label });
+    const disabled = page.getByRole("switch", { name: alertsSetting.label });
+
+    const checkScheme = async (
+      scheme: "light" | "dark" | "forced"
+    ): Promise<void> => {
+      await page.emulateMedia({
+        forcedColors: scheme === "forced" ? "active" : "none",
+      });
+      await page.locator("html").evaluate(
+        (element, mode) => {
+          element.dataset.uiM3eScheme = mode;
+        },
+        scheme === "dark" ? "dark" : "light"
+      );
+      await expect(setting).toHaveAccessibleDescription(backupSetting.support);
+      await expect(disabled).toBeDisabled();
+      await expect(disabled).toHaveAccessibleDescription(alertsSetting.support);
+      await expect(
+        disabled.locator(marker("switch-unselected-icon"))
+      ).toBeVisible();
+
+      await off.focus();
+      await page.keyboard.press("Tab");
+      await expect(on).toBeFocused();
+      await expect(on.locator(marker("switch-track"))).toHaveCSS(
+        "outline-style",
+        "solid"
+      );
+      await expect(on.locator(marker("switch-track"))).toHaveCSS(
+        "border-start-start-radius",
+        /16px/u
+      );
+      await page.keyboard.press("Shift+Tab");
+      await expect(off).toBeFocused();
+      await expect(off.locator(marker("switch-track"))).toHaveCSS(
+        "outline-style",
+        "solid"
+      );
+    };
+    await checkScheme("light");
+    await checkScheme("dark");
+    await checkScheme("forced");
+
+    await page.getByText(backupSetting.label, { exact: true }).click();
+    await expect(setting).toHaveAttribute("aria-checked", "true");
+    await expect(setting).toHaveAccessibleName(backupSetting.label);
+  });
+
+  for (const direction of ["ltr", "rtl"] as const) {
+    test(`Switch ${framework} follows a horizontal drag in ${direction} and commits on release`, async ({
+      page,
+    }) => {
+      await page.goto(`/cases/switch/${framework}?dir=${direction}`);
+      await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+      const control = page
+        .getByRole("switch", { name: "Notifications" })
+        .first();
+      const thumb = control.locator(marker("switch-thumb"));
+      const bounds = await control.boundingBox();
+      if (bounds === null) {
+        throw new Error("Missing Switch geometry.");
+      }
+      const x = bounds.x + bounds.width / 2;
+      const y = bounds.y + bounds.height / 2;
+      const sign = direction === "ltr" ? 1 : -1;
+      const center = async (): Promise<number> =>
+        await thumb.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.x + rect.width / 2;
+        });
+
+      const initial = await center();
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + sign * 16, y, { steps: 4 });
+      await expect
+        .poll(async () => ((await center()) - initial) * sign)
+        .toBeGreaterThan(10);
+      await expect(thumb).toHaveCSS("width", "28px");
+      await expect(control).toHaveAttribute("aria-checked", "false");
+      await page.mouse.up();
+      await expect(control).toHaveAttribute("aria-checked", "true");
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - sign * 16, y, { steps: 4 });
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await expect(control).toHaveAttribute("aria-checked", "true");
+
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - sign * 16, y, { steps: 4 });
+      await page.mouse.up();
+      await expect(control).toHaveAttribute("aria-checked", "false");
+    });
+  }
+
+  test(`Switch ${framework} retains press velocity and a capsule track on release`, async ({
     page,
   }) => {
     await page.goto(`/cases/switch/${framework}`);
@@ -421,7 +540,8 @@ for (const framework of frameworks) {
     });
     expect(motion.turning.progress).toBeGreaterThan(0.05);
     expect(motion.turning.progress).toBeLessThan(0.95);
-    expect(motion.turning.radius).not.toBe(motion.before.radius);
+    expect(motion.before.radius).toMatch(/16px/u);
+    expect(motion.turning.radius).toBe(motion.before.radius);
     expect(motion.turning.width).toBeGreaterThan(motion.before.width);
     expect(motion.after.progress).toBeGreaterThan(motion.turning.progress);
     await expect(control).not.toHaveAttribute(
@@ -570,9 +690,7 @@ for (const framework of frameworks) {
               region.dataset.uiM3eMotion = motion;
             }
           }
-          return getComputedStyle(target)
-            .transitionDuration.split(", ")
-            .slice(1);
+          return getComputedStyle(target).transitionDuration.split(", ");
         };
         const spatial = (
           outerMotion: string | null,

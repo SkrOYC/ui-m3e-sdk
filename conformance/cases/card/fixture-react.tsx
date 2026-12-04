@@ -55,6 +55,9 @@ export const Fixture = ({ onReady }: Props): React.JSX.Element => {
       <Card clickable disabled>
         <span>Unavailable card</span>
       </Card>
+      <Card href="#aria-details" aria-disabled hidden>
+        Authored unavailable
+      </Card>
       <output id="card-result" data-count="0" />
       {schemes.map((scheme) => (
         <section key={scheme} data-ui-m3e-scheme={scheme} aria-label={scheme}>

@@ -140,6 +140,33 @@ test("Card Web changes a prepared server control without replacing its content",
   await expect(host.getByRole("button")).toHaveCount(0);
 });
 
+test("Card Web preserves authored disabled state on a bare link", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  await page.evaluate(() => {
+    const host = document.createElement("ui-m3e-card");
+    host.setAttribute("href", "#bare-details");
+    host.setAttribute("aria-disabled", "true");
+    host.textContent = "Bare unavailable";
+    document.body.append(host);
+  });
+  const link = page.getByRole("link", { name: "Bare unavailable" });
+  await expect(link).toHaveAttribute("aria-disabled", "true");
+  await expect(link).toHaveAttribute("tabindex", "-1");
+  await expect(link).not.toHaveAttribute("href");
+  await link.locator("..").evaluate((element) => {
+    element.removeAttribute("aria-disabled");
+  });
+  await link.evaluate((element) => {
+    element.setAttribute("aria-disabled", "false");
+  });
+  await expect(link).toHaveAttribute("href", "#bare-details");
+  await expect(link).not.toHaveAttribute("tabindex");
+  await expect(link).toBeEnabled();
+});
+
 test("Card Web keeps native link attributes current through element changes", async ({
   page,
 }) => {
@@ -236,6 +263,34 @@ test("Card Web adopts prepared markup while the document is still loading", asyn
 });
 
 for (const framework of frameworks) {
+  test(`Card ${framework} suppresses an authored disabled link in server markup`, async ({
+    page,
+  }) => {
+    await page.route("**/cases/card/client.ts", async (route) => {
+      await route.abort();
+    });
+    await page.goto(`/cases/card/${framework}`);
+    const link = page.locator("a").filter({ hasText: "Authored unavailable" });
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).toHaveAttribute("role", "link");
+    await expect(link).toHaveAttribute("tabindex", "-1");
+    await expect(link).not.toHaveAttribute("href");
+    await page.unroute("**/cases/card/client.ts");
+    await page.reload();
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    await expect(link).toHaveAttribute("aria-disabled", "true");
+    await expect(link).toHaveAttribute("role", "link");
+    await expect(link).toHaveAttribute("tabindex", "-1");
+    await expect(link).not.toHaveAttribute("href");
+    if (framework === "web") {
+      await link.evaluate((element) => {
+        element.setAttribute("aria-disabled", "false");
+      });
+      await expect(link).toHaveAttribute("href", "#aria-details");
+      await expect(link).not.toHaveAttribute("tabindex");
+    }
+  });
+
   test(`Card ${framework} renders the Material variants and settles to its server markup`, async ({
     page,
   }) => {

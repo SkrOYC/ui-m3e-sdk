@@ -161,26 +161,28 @@ export const cardInlineAlignment = (): readonly {
   left: number;
   right: number;
 }[] =>
-  [...document.querySelectorAll(marker("card"))].flatMap((card) => {
-    const targets = [...card.querySelectorAll("span, summary, details + a")];
-    if (targets.length === 0) {
-      throw new Error("Missing visible Card fixture content.");
-    }
-    const bounds = card.getBoundingClientRect();
-    return targets.map((target) => {
-      const range = document.createRange();
-      range.selectNodeContents(target);
-      const content = range.getBoundingClientRect();
-      if (content.width === 0 || content.height === 0) {
-        throw new Error("Card fixture content is not visible.");
+  [...document.querySelectorAll(`${marker("card")}:not([hidden])`)].flatMap(
+    (card) => {
+      const targets = [...card.querySelectorAll("span, summary, details + a")];
+      if (targets.length === 0) {
+        throw new Error("Missing visible Card fixture content.");
       }
-      return {
-        direction: getComputedStyle(card).direction,
-        left: Math.round(content.left - bounds.left),
-        right: Math.round(bounds.right - content.right),
-      };
-    });
-  });
+      const bounds = card.getBoundingClientRect();
+      return targets.map((target) => {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const content = range.getBoundingClientRect();
+        if (content.width === 0 || content.height === 0) {
+          throw new Error("Card fixture content is not visible.");
+        }
+        return {
+          direction: getComputedStyle(card).direction,
+          left: Math.round(content.left - bounds.left),
+          right: Math.round(bounds.right - content.right),
+        };
+      });
+    }
+  );
 
 export const forcedColors = (family: FamilyName): ReleaseGateResult => {
   switch (family) {

@@ -140,7 +140,12 @@ export const cardBehavior: ReturnType<
           type: href === undefined && clickable ? "button" : undefined,
         };
       },
-      bind: attachCardPress,
+      bind: (element, { store }) =>
+        attachCardPress(
+          element,
+          () => store.get().disabled,
+          () => store.get().href
+        ),
       focus: ({ clickable, disabled }) =>
         clickable && !disabled
           ? "native"

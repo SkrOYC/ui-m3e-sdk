@@ -36,6 +36,7 @@
   <span>{label}</span>
 </Card>
 <Card clickable disabled><span>Unavailable card</span></Card>
+<Card href="#aria-details" aria-disabled="true" hidden>Authored unavailable</Card>
 <output id="card-result" data-count="0"></output>
 {#each schemes as scheme (scheme)}
   <section data-ui-m3e-scheme={scheme} aria-label={scheme}>

@@ -114,6 +114,41 @@ test("Card Web clears an interrupted press when its host becomes disabled", asyn
   await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
 });
 
+test("Card Web keeps a managed disabled link disabled after a native ARIA write", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  const link = page.getByRole("link", { name: albumLabel, exact: true });
+  const host = link.locator("..");
+  await link.evaluate((element) => {
+    element.setAttribute("aria-disabled", "true");
+  });
+  await expect(link).not.toHaveAttribute("href");
+  await host.evaluate((element) => {
+    element.setAttribute("disabled", "");
+  });
+  await expect(link).toBeDisabled();
+  const canceled = await link.evaluate((element) => {
+    element.setAttribute("aria-disabled", "false");
+    element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    element.dispatchEvent(click);
+    return click.defaultPrevented;
+  });
+  expect(canceled).toBe(true);
+  await expect(link).not.toHaveAttribute("data-ui-m3e-card-ripple");
+  await expect(page.locator("#card-result")).toHaveAttribute("data-count", "0");
+  await expect(link).toHaveAttribute("aria-disabled", "true");
+  await expect(link).toHaveAttribute("role", "link");
+  await expect(link).toHaveAttribute("tabindex", "-1");
+  await expect(link).not.toHaveAttribute("href");
+  await host.evaluate((element) => {
+    element.removeAttribute("disabled");
+  });
+  await expect(link).toHaveAttribute("href", albumDestination);
+});
+
 for (const framework of frameworks) {
   test(`Card ${framework} suppresses activation while a native link is aria-disabled`, async ({
     page,

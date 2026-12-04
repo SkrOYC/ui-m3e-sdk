@@ -32,14 +32,31 @@ export interface CardProps
 
 export const Card = ({
   clickable,
+  disabled,
   href,
   ...attributes
 }: CardProps): React.JSX.Element => {
   if (href !== undefined) {
-    return <LinkCard {...attributes} clickable={clickable} href={href} />;
+    return (
+      <LinkCard
+        {...attributes}
+        clickable={clickable}
+        disabled={
+          disabled === true ||
+          attributes["aria-disabled"] === true ||
+          attributes["aria-disabled"] === "true"
+        }
+        href={href}
+      />
+    );
   }
   return clickable === true ? (
-    <ClickableCard {...attributes} clickable type="button" />
+    <ClickableCard
+      {...attributes}
+      clickable
+      disabled={disabled}
+      type="button"
+    />
   ) : (
     <StaticCard {...attributes} />
   );

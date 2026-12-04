@@ -2,9 +2,9 @@
 
 ## Theme regions
 
-The public browser tests cover prepared attributes and CSS before activation, followed by `applyRegionSettings` and `applyTheme`. In the shared target, activation changed the component shape declaration from `8px` to an inline `16px`. Prepared medium, standard, and automatic contrast descendants kept their independently selected colors. After the fix, they inherited the `16px` shape. Before the fix they took the original prepared Theme's `8px` declaration. A nested Theme kept its own `24px` declaration and a descendant with only a contrast marker inherited the parent's colors.
+The public browser tests cover prepared attributes and CSS before activation, followed by `applyRegionSettings` and `applyTheme`. The shared target initially read the prepared `8px` component shape and then used the runtime Theme's inline `16px` override. A descendant with only a contrast marker inherited the runtime shape and colors. Managed medium, standard, and automatic descendants with matching prepared CSS kept the prepared `8px` shape and selected their own contrast colors. A nested Theme kept its own `24px` shape.
 
-For the workspace Theme, `primary-container` light and dark declaration pairs were `#a9eefa` and `#265962` at standard contrast, `#387e89` and `#4b7c85` at medium, and `#025b66` and `#7aacb5` at high. With device contrast set to more, automatic descendants selected high contrast. The test compares the declared pair and the computed browser color. Both cases passed on Chromium, Firefox, and Playwright WebKit, and on Chromium 125.
+For the workspace Theme, `primary-container` light and dark declaration pairs were `#a9eefa` and `#265962` at standard contrast, `#387e89` and `#4b7c85` at medium, and `#025b66` and `#7aacb5` at high. With device contrast set to more, an automatic region nested inside a standard region selected the high-contrast pair. Filled Cards using `var(--md-sys-color-primary-container)` as a component override painted their own region's selected color before and after activation. Both device preference cases passed on Chromium, Firefox, and Playwright WebKit, and on Chromium 125.
 
 ## Contrast reports
 
@@ -16,7 +16,7 @@ Built and packed the same Core contents with five manifest variants. The variant
 
 | Theme/settings workload | No field, JS bytes | Selected, JS bytes | No field, gzip bytes | Selected, gzip bytes |
 | --- | ---: | ---: | ---: | ---: |
-| Vite | 97,868 | 95,910 | 23,873 | 23,432 |
-| Bun | 101,669 | 99,701 | 24,208 | 23,770 |
+| Vite | 97,814 | 95,856 | 23,845 | 23,405 |
+| Bun | 101,616 | 99,648 | 24,190 | 23,751 |
 
-With the selected allowlist, the emitted CSS and the computed Theme value matched the controls. The duplicate scenarios emitted one Core duplicate, one Foundation duplicate and one Foundation version warning each in development, and no reports in production. The `false` variant lost warnings in the bare-import workload. The CSS-and-direct-diagnostics variant lost transitive duplicate warnings. Preserving all JavaScript kept the effects but gave no raw JavaScript savings. These observations support the selected allowlist for the shipped layout and tested consumers.
+The Theme and settings workload was repeated on the final implementation with the no-field and selected variants. The emitted CSS and computed Theme value matched in both bundlers. The other workload and registration observations below are from the full comparison at `b3c5fe5`. The pack layout and registration implementation remained the same. The duplicate scenarios emitted one Core duplicate, one Foundation duplicate and one Foundation version warning each in development, and no reports in production. The `false` variant lost warnings in the bare-import workload. The CSS-and-direct-diagnostics variant lost transitive duplicate warnings. Preserving all JavaScript kept the effects but gave no raw JavaScript savings. These observations support the selected allowlist for the shipped layout and tested consumers.

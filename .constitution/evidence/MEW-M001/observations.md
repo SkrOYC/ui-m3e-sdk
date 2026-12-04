@@ -12,7 +12,7 @@ The packed Vite fixture tested a deliberately failing Theme in both development 
 
 ## Package metadata
 
-Built and packed the same Core contents with five manifest variants. The variants were no `sideEffects` field, `false`, CSS and direct diagnostics only, all CSS and JavaScript, and the selected allowlist. Used Vite 8.4.0 and Bun 1.4.4 to build minified browser consumers in development and production. The workloads exercised Theme and settings with the package CSS, a root Button description import, a used symbol diagnostic, and direct and transitive registration through separate copies of Core and the Foundation Library. Measured emitted JavaScript bytes and gzip bytes and checked runtime results in Chromium.
+Built and packed the same Core contents with five manifest variants. The variants were no `sideEffects` field, `false`, CSS and direct diagnostics only, all CSS and JavaScript, and the selected allowlist. Used Vite 8.4.0 and Bun 1.4.4 to build minified browser consumers in development and production. The workloads exercised Theme and settings with the package CSS, a root Button description import, a used symbol diagnostic, and direct and transitive registration through separate copies of Core and the Foundation Library. In the isolated fixtures, ran `vite build --outDir <output>` with `NODE_ENV` set to the build environment, and `bun build app.ts --target=browser --minify --outdir=<output>` with `--production` added for production. Summed the emitted JavaScript file sizes before and after gzip compression and checked the built pages in Chromium.
 
 | Theme/settings workload | No field, JS bytes | Selected, JS bytes | No field, gzip bytes | Selected, gzip bytes |
 | --- | ---: | ---: | ---: | ---: |

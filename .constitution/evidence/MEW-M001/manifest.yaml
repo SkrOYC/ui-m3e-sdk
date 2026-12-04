@@ -3,7 +3,11 @@ mode: contract_test
 produced:
   date: 2026-12-04
   commit: b3c5fe587a4c9af7f31d0587b0fb2cc9eb147051
-  command: pnpm conformance && pnpm conformance:oldest && pnpm verify:packages
+  command: >-
+    playwright test --project=chromium --project=firefox --project=webkit theme-regions.test.ts --workers=1
+    and playwright test --project=oldest-chromium theme-regions.test.ts --workers=1 from conformance/.
+    pnpm verify:packages for the packed browser smoke.
+    See observations.md for the separate metadata matrix commands.
 covers: [MEW-M002, MEW-M003]
 result: pass
 files:

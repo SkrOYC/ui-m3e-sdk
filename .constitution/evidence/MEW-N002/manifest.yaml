@@ -8,8 +8,8 @@ result: not_met
 pass_criteria: "The anchored popup and submenu present the verified motion and reduce spatial change for reduced motion. Public cases preserve placement, scrolling, focus, and the previously verified edge fallback. Verify the applicable touch-origin ripple and persistent scrollbar visibility, and exercise the field-filtering and compact sheet compositions."
 files:
   - path: summary.md
-    sha256: 445bcfee452d885fe68b0f43e31b0ce97b243e4c71aa0a36dd5eb8e5bb76416f
-    bytes: 2308
+    sha256: f59c77ff842667f312a0fd6469c5cedd2cf9a6bb3a9f675c8d6f39c67a946cb7
+    bytes: 2405
     role: summary
   - path: anchor-entry.png
     sha256: 26256a2a30073be6dfe9733b58271226f7e9e6685b277ee10339081a640e46bf

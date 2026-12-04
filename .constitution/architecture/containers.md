@@ -6,7 +6,6 @@ Boxes are boundaries in `boundaries.yaml`; rounded nodes are outside the library
 flowchart TD
     BND_01["BND-01 Reference Intake"] -- "file-handoff" --> Material_Reference_sources(["Material Reference sources"])
     BND_02["BND-02 Theme"] -- "file-handoff" --> BND_01
-    BND_02 -- "in-process" --> BND_11["BND-11 Diagnostics"]
     BND_03["BND-03 Settings Resolution"] -- "in-process" --> BND_02
     BND_03 -- "in-process" --> Foundation_Library(["Foundation Library"])
     BND_04["BND-04 Appearance"] -- "file-handoff" --> BND_01
@@ -21,7 +20,7 @@ flowchart TD
     BND_07 -- "in-process" --> BND_05
     BND_07 -- "other" --> BND_03
     BND_07 -- "file-handoff" --> BND_09["BND-09 Symbols"]
-    BND_07 -- "in-process" --> BND_11
+    BND_07 -- "in-process" --> BND_11["BND-11 Diagnostics"]
     BND_07 -- "in-process" --> Foundation_Library
     BND_12 -- "in-process" --> BND_06
     BND_12 -- "in-process" --> Foundation_Library

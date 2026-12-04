@@ -477,7 +477,9 @@
 
 /* WebKit resets the script-blocked anchored scrollport on native hover. */
 [data-ui-m3e="menu-item"]:where([data-highlighted]:not([aria-disabled="true"])),
-[data-ui-m3e="menu-submenu-trigger"]:where(:hover:not([aria-disabled="true"])) {
+[data-ui-m3e="menu-submenu-trigger"]:where(
+  [data-highlighted]:not([aria-disabled="true"])
+) {
   --ui-m3e-menu-state-opacity: var(--md-sys-state-hover-state-layer-opacity);
 }
 
@@ -551,7 +553,7 @@
 ),
 [data-ui-m3e="menu-submenu"]:where(
     :last-child,
-    :has(+ [data-ui-m3e="menu-divider"])
+    :has(+ :is([data-ui-m3e="menu-divider"], [data-ui-m3e="menu-group"]))
   )
   > :where([data-ui-m3e="menu-submenu-trigger"]) {
   --ui-m3e-menu-start-start: var(

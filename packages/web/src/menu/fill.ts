@@ -249,11 +249,27 @@ export const registerMenuFill = (): void => {
       ) {
         bubbleEvents(item, ["checkedchange"]);
       }
-      if (item.querySelector(':scope > [data-ui-m3e="menu-label"]') === null) {
+      if (
+        item.querySelector(
+          ':scope > [data-ui-m3e="menu-label"], :scope > [data-ui-m3e="menu-text"]'
+        ) === null
+      ) {
         const label = this.ownerDocument.createElement("span");
         mark(label, menuParts.label);
-        label.append(...item.childNodes);
-        item.append(label);
+        label.append(
+          ...[...item.childNodes].filter(
+            (node) =>
+              !(node instanceof Element && node.matches("[data-ui-m3e]"))
+          )
+        );
+        const trailing = item.querySelector(
+          ':scope > [data-ui-m3e="menu-trailing-icon"], :scope > [data-ui-m3e="menu-trailing-text"], :scope > [data-ui-m3e="menu-badge"]'
+        );
+        if (trailing === null) {
+          item.append(label);
+        } else {
+          trailing.before(label);
+        }
       }
       for (const position of ["leading", "trailing"] as const) {
         const symbol = item.getAttribute(`${position}-icon`);
@@ -317,6 +333,10 @@ export const registerMenuFill = (): void => {
             continue;
           }
           mark(group, menuParts.group);
+          const label = group.querySelector(":scope > ui-menu-group-label");
+          if (label !== null) {
+            mark(label, menuParts.groupLabel);
+          }
           if (
             group.localName === "ui-menu-radio-group" &&
             group instanceof HTMLElement
@@ -342,7 +362,19 @@ export const registerMenuFill = (): void => {
           mark(submenu, menuParts.submenu);
           const trigger = submenu.querySelector(":scope > ui-menu-sub-trigger");
           if (trigger !== null) {
+            this.#fillItem(trigger);
             mark(trigger, menuParts.submenuTrigger);
+            if (
+              trigger.querySelector(
+                ':scope > [data-ui-m3e="menu-trailing-icon"]'
+              ) === null
+            ) {
+              const arrow = this.ownerDocument.createElement("span");
+              mark(arrow, menuParts.trailingIcon);
+              arrow.setAttribute("aria-hidden", "true");
+              arrow.dataset.menuSubmenuArrow = "";
+              trigger.append(arrow);
+            }
           }
           this.#fillContent(submenu);
         }

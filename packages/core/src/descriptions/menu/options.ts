@@ -22,11 +22,17 @@ import type {
   MenuValueChangeDetails,
 } from "@ui-sdk/core/menu";
 
+import type { AdapterOptionsFor } from "../parity.js";
+import type { menuDescription } from "./description.js";
+
 export interface MenuItemContent {
   readonly value: string;
   readonly label: string;
   readonly leadingIcon?: string;
   readonly trailingIcon?: string;
+  readonly supportingText?: string;
+  readonly trailingText?: string;
+  readonly badge?: string;
   readonly disabled?: boolean;
   readonly "data-agent-confirm"?: string;
 }
@@ -44,8 +50,21 @@ export interface MenuRadioGroup {
   readonly kind: "radio-group";
   readonly value: string;
   readonly label: string;
+  readonly showLabel?: boolean;
   readonly items: readonly MenuItemContent[];
   readonly defaultValue?: string;
+}
+
+export interface MenuGroup {
+  readonly kind: "group";
+  readonly value: string;
+  readonly label: string;
+  readonly items: readonly MenuEntry[];
+}
+
+export interface MenuSubmenu extends MenuItemContent {
+  readonly kind: "submenu";
+  readonly items: readonly MenuEntry[];
 }
 
 export interface MenuDivider {
@@ -56,11 +75,13 @@ export interface MenuDivider {
 export type MenuEntry =
   | MenuAction
   | MenuCheckbox
+  | MenuGroup
   | MenuRadioGroup
+  | MenuSubmenu
   | MenuDivider;
 export type MenuIconPosition = "leading" | "trailing";
 
-export interface MenuOptions {
+export interface MenuOptions extends AdapterOptionsFor<typeof menuDescription> {
   readonly label: string;
   readonly items: readonly MenuEntry[];
   readonly open?: boolean;

@@ -4,5 +4,11 @@ export type {
   MenuIconPosition,
   MenuItemContent,
   MenuOptions,
+  MenuSubmenu,
 } from "./options.js";
-export { menuParts } from "./parts.js";
+export {
+  menuContextKeyDown,
+  menuItemTextAttributes,
+  menuParts,
+  menuRootAttributes,
+} from "./parts.js";

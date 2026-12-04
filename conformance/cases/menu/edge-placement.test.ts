@@ -81,15 +81,17 @@ const openPicture = async (page: Page, path: string) => {
     .poll(
       async () =>
         await page.evaluate(() =>
-          [...document.fonts].some(
-            ({ family, status, weight }) =>
-              family.replaceAll('"', "") === "Fixture Roboto" &&
-              status === "loaded" &&
-              weight === "500"
-          )
+          [...document.fonts]
+            .filter(
+              ({ family, status }) =>
+                family.replaceAll('"', "") === "Fixture Roboto" &&
+                status === "loaded"
+            )
+            .map(({ weight }) => weight)
+            .toSorted()
         )
     )
-    .toBe(true);
+    .toEqual(["400", "500"]);
   await page.mouse.move(compactViewport.width / 2, compactViewport.height - 1);
 };
 
@@ -211,13 +213,13 @@ for (const framework of frameworks) {
           if (blockedPicture !== undefined) {
             const directory = baselineDirectory("menu", testInfo.project.name);
             const baseline = new URL(
-              `edge-script-blocked-${dir}.png`,
+              `edge-vertical-script-blocked-${dir}.png`,
               directory
             );
             await assertMatchesPicture(blockedPicture, baseline);
             await assertMatchesPicture(
               await page.screenshot(screenshotOptions),
-              new URL(`edge-activated-${dir}.png`, directory)
+              new URL(`edge-vertical-activated-${dir}.png`, directory)
             );
           }
         });

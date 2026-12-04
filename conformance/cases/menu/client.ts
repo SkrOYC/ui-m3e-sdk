@@ -16,9 +16,11 @@
 
 import { checkServerEquivalence } from "@ui-m3e-sdk/testing";
 import { createAgent } from "@ui-sdk/web/agent";
+import "@ui-sdk/web/combobox";
 import type { UiMenuElement } from "@ui-sdk/web/menu";
 
 import { hydrateReactFixture } from "./react-client.js";
+import { fixtureEntries, items } from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
 import { hydrateSvelteFixture } from "./svelte-client.js";
 
@@ -61,6 +63,10 @@ const agent = createAgent({
 
 const options: FixtureOptions = {
   defaultOpen: target.dataset.defaultOpen === "true",
+  items: fixtureEntries[target.dataset.menuCase ?? "default"] ?? items,
+  invoker: target.dataset.invoker === "context" ? "context" : "button",
+  variant: target.dataset.palette === "vibrant" ? "vibrant" : "standard",
+  motion: target.dataset.motion === "instant" ? "instant" : "animated",
   onOpenChange: (open, details) => {
     target.dataset.open = String(open);
     target.dataset.source = details.source;

@@ -1,0 +1,348 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+import { frameworks } from "../../fixtures/shared.js";
+import { menuLabel } from "./shared.js";
+
+const marker = (name: string): string => `[data-ui-m3e="menu-${name}"]`;
+
+const ready = async (page: Page, framework: string, search: string) => {
+  await page.goto(`/cases/menu/${framework}?${search}`);
+  await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+};
+
+const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
+const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
+
+const resolvedColor = async (page: Page, token: string) =>
+  await page.evaluate((name) => {
+    const sample = document.createElement("span");
+    sample.style.color = `var(--md-sys-color-${name})`;
+    document.body.append(sample);
+    const { color } = getComputedStyle(sample);
+    sample.remove();
+    return color;
+  }, token);
+
+for (const framework of frameworks) {
+  for (const variant of ["standard", "vibrant"] as const) {
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`${framework} ${variant} vertical Menu in ${colorScheme}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+        await ready(page, framework, `case=expressive&variant=${variant}`);
+        await triggerAt(page).press("ArrowDown");
+        const popup = popupAt(page);
+        const rename = popup.getByRole("menuitem", { name: "Rename" });
+        const duplicate = popup.getByRole("menuitem", { name: "Duplicate" });
+        const selected = popup.getByRole("menuitemcheckbox", {
+          name: "Show preview",
+        });
+        const unchecked = popup.getByRole("menuitemcheckbox", {
+          name: "Show details",
+        });
+        await expect(popup).toHaveCSS(
+          "background-color",
+          await resolvedColor(
+            page,
+            variant === "standard"
+              ? "surface-container-low"
+              : "tertiary-container"
+          )
+        );
+        await expect(selected).toHaveCSS(
+          "background-color",
+          await resolvedColor(
+            page,
+            variant === "standard" ? "tertiary-container" : "tertiary"
+          )
+        );
+        await expect(selected).toHaveCSS(
+          "color",
+          await resolvedColor(
+            page,
+            variant === "standard" ? "on-tertiary-container" : "on-tertiary"
+          )
+        );
+        await expect(rename).toHaveCSS("font-size", "16px");
+        await expect(rename).toHaveCSS("line-height", "24px");
+        await expect(rename).toHaveCSS("font-weight", "400");
+        await expect(rename).toHaveCSS("min-block-size", "48px");
+        await expect(rename.locator(marker("leading-icon"))).toHaveCSS(
+          "inline-size",
+          "20px"
+        );
+        await expect(rename.locator(marker("trailing-text"))).toHaveText("F2");
+        await expect(rename).toBeFocused();
+        await expect(rename).toHaveCSS("outline-style", "solid");
+        await expect(rename).toHaveCSS("border-radius", "12px 12px 4px 4px");
+        await expect(popup.getByRole("separator")).toHaveCSS(
+          "margin-inline-start",
+          "4px"
+        );
+        await expect(
+          popup.getByRole("group", { name: "Manage file" })
+        ).toBeVisible();
+        await expect(popup.locator(marker("group-label"))).toHaveText([
+          "Manage file",
+          "Layout",
+        ]);
+        await expect(duplicate).toHaveAccessibleDescription(
+          "Keep the original file. New"
+        );
+        await expect(duplicate.locator(marker("supporting-text"))).toHaveText(
+          "Keep the original file"
+        );
+        await expect(duplicate.locator(marker("badge"))).toHaveText("New");
+        await expect(
+          popup.getByRole("menuitem", { name: "Restore" })
+        ).toBeDisabled();
+        await expect(selected.locator(marker("checkmark"))).toBeVisible();
+        await expect(unchecked.locator(marker("checkmark"))).toBeHidden();
+        await unchecked.press("Space");
+        await expect(unchecked).toHaveAttribute("aria-checked", "true");
+        await expect(unchecked.locator(marker("checkmark"))).toBeVisible();
+        await expect(selected).toHaveAttribute("aria-checked", "true");
+        await expect(
+          popup.getByRole("menuitemradio", { name: "List" })
+        ).toHaveAttribute("aria-checked", "true");
+        await popup.getByRole("menuitemradio", { name: "Grid" }).press("Space");
+        await expect(
+          popup.getByRole("menuitemradio", { name: "List" })
+        ).toHaveAttribute("aria-checked", "false");
+        await expect(
+          popup.getByRole("menuitemradio", { name: "Grid" })
+        ).toHaveAttribute("aria-checked", "true");
+      });
+    }
+
+    test(`${framework} ${variant} Menu distinguishes selection and focus in forced colors`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({
+        forcedColors: "active",
+        reducedMotion: "reduce",
+      });
+      await ready(page, framework, `case=expressive&variant=${variant}`);
+      await triggerAt(page).press("ArrowDown");
+      const popup = popupAt(page);
+      const selected = popup.getByRole("menuitemcheckbox", {
+        name: "Show preview",
+      });
+      await expect(popup).toHaveCSS("outline-style", "solid");
+      await expect(selected).toHaveCSS("outline-style", "solid");
+      await expect(selected.locator(marker("checkmark"))).toBeVisible();
+      await popup.getByRole("menuitem", { name: "Rename" }).press("s");
+      await expect(selected).toBeFocused();
+      await expect(selected).toHaveCSS("outline-style", "double");
+    });
+  }
+
+  test(`${framework} renders distinct hover and press state layers on a grouped end row`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await ready(page, framework, "case=expressive");
+    await triggerAt(page).click();
+    const last = popupAt(page).getByRole("menuitemradio", { name: "Grid" });
+    await last.hover();
+    await expect(last).toHaveCSS("border-radius", "4px 4px 12px 12px");
+    await expect(last).toHaveCSS("--ui-m3e-menu-state-opacity", "0.08");
+    await page.mouse.down();
+    await expect(last).toHaveCSS("--ui-m3e-menu-state-opacity", "0.1");
+    await page.mouse.up();
+    await expect(last).toHaveAttribute("aria-checked", "true");
+  });
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    test(`${framework} moves focus into the adjacent submenu in ${dir}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await ready(page, framework, `case=expressive&dir=${dir}`);
+      await triggerAt(page).press("ArrowDown");
+      const trigger = popupAt(page).getByRole("menuitem", { name: "Export" });
+      await popupAt(page)
+        .getByRole("menuitem", { name: "Rename" })
+        .press("ArrowDown");
+      await expect(trigger).toBeFocused();
+      await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
+      const submenu = page.getByRole("menu", { name: "Export" });
+      await expect(submenu).toHaveAttribute(
+        "data-side",
+        dir === "ltr" ? "right" : "left"
+      );
+      const pdf = submenu.getByRole("menuitem", { name: "PDF" });
+      await expect(pdf).toBeFocused();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(popupAt(page)).toHaveCSS("border-radius", "8px");
+      await expect(trigger).toHaveCSS(
+        `border-top-${dir === "ltr" ? "right" : "left"}-radius`,
+        "24px"
+      );
+      await expect(trigger).toHaveCSS(
+        `border-top-${dir === "ltr" ? "left" : "right"}-radius`,
+        "4px"
+      );
+      await pdf.press("Escape");
+      await expect(submenu).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
+      await pdf.press("Enter");
+      await expect(popupAt(page)).toBeHidden();
+      await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+        "data-action",
+        "pdf"
+      );
+    });
+  }
+
+  test(`${framework} uses a focusable context invoker`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await ready(page, framework, "case=expressive&invoker=context");
+    const trigger = page.locator(marker("context-trigger"));
+    await trigger.click({ button: "right", position: { x: 20, y: 20 } });
+    const popup = popupAt(page);
+    await expect(popup).toBeVisible();
+    const bounds = await popup.boundingBox();
+    expect(bounds?.x).toBeCloseTo(44, 0);
+    await popup.getByRole("menuitem", { name: "Rename" }).press("Escape");
+    await expect(popup).toBeHidden();
+    await trigger.focus();
+    await trigger.press("Shift+F10");
+    await expect(popup).toBeVisible();
+    await expect(popup.getByRole("menuitem", { name: "Rename" })).toBeFocused();
+  });
+
+  for (const density of [0, -1, -2, -3]) {
+    test(`${framework} keeps targets reachable at density ${density}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await ready(page, framework, `case=expressive&density=${density}`);
+      await triggerAt(page).press("ArrowDown");
+      const popup = popupAt(page);
+      await expect(popup).toHaveCSS(
+        "padding-block-start",
+        `${8 + density * 2}px`
+      );
+      const heights = await popup
+        .getByRole("menuitem")
+        .evaluateAll((rows) =>
+          rows.map((row) => row.getBoundingClientRect().height)
+        );
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(48);
+    });
+  }
+
+  test(`${framework} wraps long labels and scrolls to keyboard focus`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 360, height: 400 });
+    await ready(page, framework, "case=long");
+    await triggerAt(page).press("ArrowDown");
+    const popup = popupAt(page);
+    const first = popup.getByRole("menuitem").first();
+    await expect(first).toBeFocused();
+    const firstBounds = await first.boundingBox();
+    expect(firstBounds?.height).toBeGreaterThan(48);
+    await first.press("End");
+    const last = popup.getByRole("menuitem").last();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    expect(
+      await popup.evaluate((element) => ({
+        scrolled: element.scrollTop > 0,
+        fitsInline: element.scrollWidth === element.clientWidth,
+      }))
+    ).toEqual({ scrolled: true, fitsInline: true });
+    await last.press("Escape");
+    await expect(triggerAt(page)).toBeFocused();
+  });
+
+  for (const [search, durations] of [
+    ["region=full", [0.15, 0.408333, 0.408333]],
+    ["region=reduced", [0.15, 0, 0]],
+    ["motion=instant", [0, 0, 0]],
+  ] as const) {
+    test(`${framework} applies Menu motion setting ${search}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await ready(page, framework, search);
+      await triggerAt(page).press("ArrowDown");
+      const popup = popupAt(page);
+      await expect(popup).toBeVisible();
+      expect(
+        await popup.evaluate((element) =>
+          getComputedStyle(element)
+            .transitionDuration.split(", ")
+            .map(Number.parseFloat)
+        )
+      ).toEqual(durations);
+    });
+  }
+}
+
+test("Web composes a compact sheet for longer action labels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 540 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "web", "case=sheet");
+  const trigger = page.getByRole("button", { name: "Download options" });
+  await trigger.press("ArrowDown");
+  const sheet = page.getByRole("menu", { name: "Download options" });
+  await expect(sheet).toHaveAttribute("data-presentation", "sheet");
+  const first = sheet.getByRole("menuitem").first();
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  const bounds = await sheet.boundingBox();
+  expect(bounds?.width).toBe(360);
+  expect((bounds?.y ?? 0) + (bounds?.height ?? 0)).toBeCloseTo(540, 0);
+  await first.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("Web composes a searchable suggestion list with a combobox", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "web", "case=filter");
+  const input = page.getByRole("combobox", { name: "Departure city" });
+  await input.fill("San");
+  const list = page.getByRole("listbox");
+  await expect(list.getByRole("option")).toHaveText([
+    "Santiago",
+    "San Francisco",
+    "San Jose",
+  ]);
+  await input.pressSequentially(" J");
+  await expect(list.getByRole("option")).toHaveText(["San Jose"]);
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(input).toHaveValue("San Jose");
+  await expect(input).toBeFocused();
+  await expect(list).toBeHidden();
+});

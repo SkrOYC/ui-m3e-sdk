@@ -208,8 +208,8 @@ for (const framework of frameworks) {
       "data-ui-m3e-symbol",
       "arrow_forward"
     );
-    await expect(leading).toHaveCSS("width", "24px");
-    await expect(trailing).toHaveCSS("width", "24px");
+    await expect(leading).toHaveCSS("width", "20px");
+    await expect(trailing).toHaveCSS("width", "20px");
     await expect(menu.getByRole("separator")).toHaveCSS(
       "border-block-start-width",
       "1px"

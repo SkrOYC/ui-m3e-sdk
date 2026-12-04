@@ -79,6 +79,10 @@ const dimensions = [
     /private val DropdownMenuIconTextPadding\s+=[^\n]*\n\s+if \([^)]+\) \d+\.dp else (?<dimension>\d+)\.dp/u,
   ],
   [
+    "group-label-height",
+    /DropdownMenuGroupDefaultMinHeight\s+get\(\) = (?<dimension>\d+)\.dp/u,
+  ],
+  [
     "viewport-margin",
     /MenuHorizontalMargin\s+get\(\) = (?<dimension>\d+)\.dp/u,
   ],
@@ -99,7 +103,10 @@ if (!record(corpus) || !Array.isArray(corpus.tokens)) {
 const tokens: readonly unknown[] = corpus.tokens;
 const numericTokens = [
   ["group-padding", "--md-segmented-menu-group-padding", "px"],
-  ["icon-size", "--md-list-item-leading-icon-size", "px"],
+  ["icon-size", "--md-segmented-menu-item-leading-icon-size", "px"],
+  ["item-padding", "--md-segmented-menu-item-top-space", "px"],
+  ["active-corner", "--md-segmented-menu-active-container-shape", "px"],
+  ["badge-height", "--md-badge-large-size", "px"],
   ["divider-thickness", "--md-divider-thickness", "px"],
   ["disabled-opacity", "--md-list-item-disabled-label-text-opacity", ""],
 ] as const;
@@ -111,8 +118,17 @@ const declarations = dimensions.map(([name, pattern]) => {
   }
   return `  --ui-m3e-menu-${name}: ${dimension}px;`;
 });
+const closedScale = /const val ClosedScaleTarget = (?<scale>[\d.]+)f/u.exec(
+  kotlin
+)?.groups?.scale;
+if (closedScale === undefined) {
+  throw new TypeError("Missing pinned Menu.kt closed scale.");
+}
 // Foundation beta.17's default Menu gap is measured at 4 CSS px.
-declarations.push("  --ui-m3e-menu-foundation-gap: 4px;");
+declarations.push(
+  `  --ui-m3e-menu-closed-scale: ${closedScale};`,
+  "  --ui-m3e-menu-foundation-gap: 4px;"
+);
 for (const [name, key, unit] of numericTokens) {
   const token = tokens.find(
     (entry) => record(entry) && entry.customProperty === key
@@ -133,14 +149,14 @@ for (const [name, key, unit] of numericTokens) {
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
 const compactHeight = 320;
 const fallback = `@supports not ((inset-block-start: anchor(self-end)) and (anchor-scope: all)) {
-  [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
+  [data-ui-m3e="menu-content"]:where([data-open]:not([data-side], [data-presentation="sheet"])) {
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 0;
   }
 
   @media ${widthRangeMediaFeature("compact")} and (max-height: ${compactHeight}px) {
-    [data-ui-m3e="menu-content"]:where([data-open]:not([data-side])) {
+    [data-ui-m3e="menu-content"]:where([data-open]:not([data-side], [data-presentation="sheet"])) {
       --ui-m3e-menu-block-reserve: min(
         25dvb,
         var(--md-sys-touch-target-minimum) + 2 *

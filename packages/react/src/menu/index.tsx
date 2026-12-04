@@ -22,15 +22,25 @@ import type {
   MenuItemContent,
   MenuOptions,
 } from "@ui-m3e-sdk/core/descriptions/menu";
-import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
+import {
+  menuContextKeyDown,
+  menuItemTextAttributes,
+  menuParts,
+  menuRootAttributes,
+} from "@ui-m3e-sdk/core/descriptions/menu";
 import {
   Menu as FoundationMenu,
   MenuCheckboxItem,
   MenuContent,
+  MenuContextTrigger,
+  MenuGroup,
   MenuItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import type { ReactElement, ReactNode } from "react";
@@ -71,19 +81,47 @@ const ItemIcon = ({
 const ItemContent = ({
   item,
   icon,
+  checkable,
+  submenu,
 }: {
   readonly item: MenuItemContent;
   readonly icon?: MenuProps["icon"];
+  readonly checkable?: boolean;
+  readonly submenu?: boolean;
 }): ReactElement => (
   <>
+    {checkable === true && (
+      <span {...menuParts.checkmark} aria-hidden="true">
+        ✓
+      </span>
+    )}
     <ItemIcon item={item} position="leading" icon={icon} />
-    <span {...menuParts.label}>{item.label}</span>
+    <span {...menuParts.text}>
+      <span {...menuParts.label}>{item.label}</span>
+      {item.supportingText !== undefined && (
+        <span {...menuParts.supportingText}>{item.supportingText}</span>
+      )}
+    </span>
+    {item.badge !== undefined && <span {...menuParts.badge}>{item.badge}</span>}
+    {item.trailingText !== undefined && (
+      <span {...menuParts.trailingText} aria-hidden="true">
+        {item.trailingText}
+      </span>
+    )}
     <ItemIcon item={item} position="trailing" icon={icon} />
+    {submenu === true && item.trailingIcon === undefined && (
+      <span
+        {...menuParts.trailingIcon}
+        aria-hidden="true"
+        data-menu-submenu-arrow=""
+      />
+    )}
   </>
 );
 
 const itemProps = (item: MenuItemContent) => ({
   ...menuParts.item,
+  ...menuItemTextAttributes(item),
   value: item.value,
   label: item.label,
   disabled: item.disabled,
@@ -108,12 +146,54 @@ const Entry = ({
         aria-label={entry.label}
         defaultValue={entry.defaultValue}
       >
+        {entry.showLabel === true && (
+          <div {...menuParts.groupLabel} aria-hidden="true">
+            {entry.label}
+          </div>
+        )}
         {entry.items.map((choice) => (
           <MenuRadioItem {...itemProps(choice)} key={choice.value}>
-            <ItemContent item={choice} icon={icon} />
+            <ItemContent item={choice} icon={icon} checkable />
           </MenuRadioItem>
         ))}
       </MenuRadioGroup>
+    );
+  }
+  if (entry.kind === "group") {
+    return (
+      <MenuGroup {...menuParts.group} aria-label={entry.label}>
+        <div {...menuParts.groupLabel} aria-hidden="true">
+          {entry.label}
+        </div>
+        {entry.items.map((item) => (
+          <Entry key={item.value} entry={item} icon={icon} />
+        ))}
+      </MenuGroup>
+    );
+  }
+  if (entry.kind === "submenu") {
+    return (
+      <div {...menuParts.submenu} role="none">
+        <MenuSub>
+          <MenuSubTrigger
+            {...menuParts.submenuTrigger}
+            {...menuItemTextAttributes(entry)}
+            disabled={entry.disabled}
+            data-agent-confirm={entry["data-agent-confirm"]}
+          >
+            <ItemContent item={entry} icon={icon} submenu />
+          </MenuSubTrigger>
+          <MenuSubContent
+            {...menuParts.content}
+            aria-label={entry.label}
+            keepMounted
+          >
+            {entry.items.map((item) => (
+              <Entry key={item.value} entry={item} icon={icon} />
+            ))}
+          </MenuSubContent>
+        </MenuSub>
+      </div>
     );
   }
   if (entry.kind === "checkbox") {
@@ -122,7 +202,7 @@ const Entry = ({
         {...itemProps(entry)}
         defaultChecked={entry.defaultChecked}
       >
-        <ItemContent item={entry} icon={icon} />
+        <ItemContent item={entry} icon={icon} checkable />
       </MenuCheckboxItem>
     );
   }
@@ -137,11 +217,26 @@ export const Menu = ({
   label,
   items,
   icon,
+  variant,
+  motion,
+  invoker,
   ...options
 }: MenuProps): ReactElement => (
-  <div {...menuParts.root}>
+  <div {...menuRootAttributes({ variant, motion, invoker })}>
     <FoundationMenu {...options}>
-      <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
+      {invoker === "context" ? (
+        <MenuContextTrigger
+          {...menuParts.contextTrigger}
+          onKeyDown={(event) => {
+            menuContextKeyDown(event, event.currentTarget);
+          }}
+          tabIndex={0}
+        >
+          {label}
+        </MenuContextTrigger>
+      ) : (
+        <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
+      )}
       <MenuContent {...menuParts.content} aria-label={label} keepMounted>
         {items.map((entry) => (
           <Entry key={entry.value} entry={entry} icon={icon} />

@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 
-import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
+import {
+  menuContextKeyDown,
+  menuParts,
+  menuRootAttributes,
+} from "@ui-m3e-sdk/core/descriptions/menu";
 import type { UiMenuElement } from "@ui-sdk/web/menu";
 
 const mark = (
@@ -58,7 +62,7 @@ const bubbleEvents = (element: HTMLElement, types: readonly string[]): void => {
 
 export const registerMenuFill = (): void => {
   class MenuFillElement extends HTMLElement {
-    static readonly observedAttributes = ["open"];
+    static readonly observedAttributes = ["open", "variant", "motion"];
 
     #pendingOpen: boolean | undefined;
     #timer: ReturnType<typeof setTimeout> | undefined;
@@ -87,14 +91,16 @@ export const registerMenuFill = (): void => {
       value: string | null
     ): void {
       const root = this.querySelector<UiMenuElement>(":scope > ui-menu");
-      if (name === "open" && root === null) {
-        this.#pendingOpen = undefined;
-      } else if (name === "open" && root !== null) {
-        if (value === null) {
-          root.removeAttribute(name);
-        } else {
-          root.setAttribute(name, value);
+      if (name !== "open") {
+        if (root !== null) {
+          this.#applyOptions(root);
         }
+      } else if (root === null) {
+        this.#pendingOpen = undefined;
+      } else if (value === null) {
+        root.removeAttribute(name);
+      } else {
+        root.setAttribute(name, value);
       }
     }
 
@@ -158,7 +164,6 @@ export const registerMenuFill = (): void => {
           root.setAttribute(name, value);
         }
       }
-      mark(root, menuParts.root);
       bubbleEvents(root, ["openchange", "action"]);
       for (const name of ["open", "defaultOpen"]) {
         if (Object.hasOwn(this, name)) {
@@ -171,6 +176,7 @@ export const registerMenuFill = (): void => {
         this.#pendingOpen = undefined;
       }
       this.#transfer(root);
+      this.#applyOptions(root);
       const nativeTrigger = root.querySelector(":scope > button");
       if (
         nativeTrigger !== null &&
@@ -201,6 +207,28 @@ export const registerMenuFill = (): void => {
       this.append(root);
     }
 
+    #applyOptions(root: HTMLElement): void {
+      const contextTrigger = root.querySelector(
+        ":scope > ui-menu-context-trigger"
+      );
+      mark(
+        root,
+        menuRootAttributes({
+          variant:
+            this.getAttribute("variant") === "vibrant" ? "vibrant" : "standard",
+          motion:
+            this.getAttribute("motion") === "instant" ? "instant" : "animated",
+          invoker: contextTrigger === null ? "button" : "context",
+        })
+      );
+      if (contextTrigger !== null) {
+        mark(contextTrigger, menuParts.contextTrigger);
+        if (!contextTrigger.hasAttribute("tabindex")) {
+          contextTrigger.setAttribute("tabindex", "0");
+        }
+      }
+    }
+
     #transfer(root: HTMLElement): void {
       while (this.firstChild !== null) {
         const child = this.firstChild;
@@ -213,8 +241,62 @@ export const registerMenuFill = (): void => {
       }
     }
 
+    #fillItem(item: Element): void {
+      mark(item, menuParts.item);
+      if (
+        item.localName === "ui-menu-checkbox-item" &&
+        item instanceof HTMLElement
+      ) {
+        bubbleEvents(item, ["checkedchange"]);
+      }
+      if (item.querySelector(':scope > [data-ui-m3e="menu-label"]') === null) {
+        const label = this.ownerDocument.createElement("span");
+        mark(label, menuParts.label);
+        label.append(...item.childNodes);
+        item.append(label);
+      }
+      for (const position of ["leading", "trailing"] as const) {
+        const symbol = item.getAttribute(`${position}-icon`);
+        if (
+          symbol === null ||
+          item.querySelector(
+            `:scope > [data-ui-m3e="menu-${position}-icon"]`
+          ) !== null
+        ) {
+          continue;
+        }
+        const icon = this.ownerDocument.createElement("span");
+        mark(
+          icon,
+          position === "leading"
+            ? menuParts.leadingIcon
+            : menuParts.trailingIcon
+        );
+        icon.setAttribute("aria-hidden", "true");
+        icon.dataset.uiM3eSymbol = symbol;
+        if (position === "leading") {
+          item.prepend(icon);
+        } else {
+          item.append(icon);
+        }
+      }
+      if (
+        (item.localName === "ui-menu-checkbox-item" ||
+          item.localName === "ui-menu-radio-item") &&
+        item.querySelector(':scope > [data-ui-m3e="menu-checkmark"]') === null
+      ) {
+        const checkmark = this.ownerDocument.createElement("span");
+        mark(checkmark, menuParts.checkmark);
+        checkmark.setAttribute("aria-hidden", "true");
+        checkmark.textContent = "✓";
+        item.prepend(checkmark);
+      }
+    }
+
     #fillContent(root: HTMLElement): void {
-      const content = [...root.querySelectorAll("ui-menu-content")].find(
+      const content = [
+        ...root.querySelectorAll("ui-menu-content, ui-menu-sub-content"),
+      ].find(
         (element) =>
           element.closest("ui-menu, ui-menu-sub, ui-m3e-menu") === root
       );
@@ -226,46 +308,7 @@ export const registerMenuFill = (): void => {
           if (item.closest("ui-menu, ui-menu-sub, ui-m3e-menu") !== root) {
             continue;
           }
-          mark(item, menuParts.item);
-          if (
-            item.localName === "ui-menu-checkbox-item" &&
-            item instanceof HTMLElement
-          ) {
-            bubbleEvents(item, ["checkedchange"]);
-          }
-          if (
-            item.querySelector(':scope > [data-ui-m3e="menu-label"]') === null
-          ) {
-            const label = this.ownerDocument.createElement("span");
-            mark(label, menuParts.label);
-            label.append(...item.childNodes);
-            item.append(label);
-          }
-          for (const position of ["leading", "trailing"] as const) {
-            const symbol = item.getAttribute(`${position}-icon`);
-            if (
-              symbol === null ||
-              item.querySelector(
-                `:scope > [data-ui-m3e="menu-${position}-icon"]`
-              ) !== null
-            ) {
-              continue;
-            }
-            const icon = this.ownerDocument.createElement("span");
-            mark(
-              icon,
-              position === "leading"
-                ? menuParts.leadingIcon
-                : menuParts.trailingIcon
-            );
-            icon.setAttribute("aria-hidden", "true");
-            icon.dataset.uiM3eSymbol = symbol;
-            if (position === "leading") {
-              item.prepend(icon);
-            } else {
-              item.append(icon);
-            }
-          }
+          this.#fillItem(item);
         }
         for (const group of content.querySelectorAll(
           "ui-menu-group, ui-menu-radio-group"
@@ -286,10 +329,36 @@ export const registerMenuFill = (): void => {
             mark(divider, menuParts.divider);
           }
         }
+        for (const submenu of content.querySelectorAll<HTMLElement>(
+          "ui-menu-sub"
+        )) {
+          if (
+            submenu.parentElement?.closest(
+              "ui-menu, ui-menu-sub, ui-m3e-menu"
+            ) !== root
+          ) {
+            continue;
+          }
+          mark(submenu, menuParts.submenu);
+          const trigger = submenu.querySelector(":scope > ui-menu-sub-trigger");
+          if (trigger !== null) {
+            mark(trigger, menuParts.submenuTrigger);
+          }
+          this.#fillContent(submenu);
+        }
       }
     }
   }
   if (!customElements.get("ui-m3e-menu")) {
     customElements.define("ui-m3e-menu", MenuFillElement);
+    document.addEventListener("keydown", (event) => {
+      const [trigger] = event.composedPath();
+      if (
+        trigger instanceof Element &&
+        trigger.matches('[data-ui-m3e="menu-context-trigger"]:not([disabled])')
+      ) {
+        menuContextKeyDown(event, trigger);
+      }
+    });
   }
 };

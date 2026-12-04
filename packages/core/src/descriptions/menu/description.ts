@@ -20,13 +20,40 @@ import type { ComponentDescription } from "../schema.js";
 const parts = [
   { name: "root", marker: "menu", source: "library", root: true },
   { name: "trigger", marker: "menu-trigger", source: "foundation-library" },
+  {
+    name: "context-trigger",
+    marker: "menu-context-trigger",
+    source: "foundation-library",
+  },
   { name: "content", marker: "menu-content", source: "foundation-library" },
+  { name: "submenu", marker: "menu-submenu", source: "library" },
+  {
+    name: "submenu-trigger",
+    marker: "menu-submenu-trigger",
+    source: "foundation-library",
+  },
   { name: "item", marker: "menu-item", source: "foundation-library" },
   { name: "group", marker: "menu-group", source: "foundation-library" },
   { name: "divider", marker: "menu-divider", source: "foundation-library" },
   { name: "label", marker: "menu-label", source: "library" },
+  { name: "text", marker: "menu-text", source: "library" },
+  { name: "group-label", marker: "menu-group-label", source: "library" },
+  {
+    name: "supporting-text",
+    marker: "menu-supporting-text",
+    source: "library",
+  },
+  { name: "trailing-text", marker: "menu-trailing-text", source: "library" },
+  { name: "badge", marker: "menu-badge", source: "library" },
+  { name: "checkmark", marker: "menu-checkmark", source: "library" },
   { name: "leading-icon", marker: "menu-leading-icon", source: "library" },
   { name: "trailing-icon", marker: "menu-trailing-icon", source: "library" },
+] as const;
+
+const options = [
+  { name: "variant", default: "standard", values: ["standard", "vibrant"] },
+  { name: "motion", default: "animated", values: ["animated", "instant"] },
+  { name: "invoker", default: "button", values: ["button", "context"] },
 ] as const;
 
 const agent = [
@@ -44,19 +71,28 @@ const agent = [
 
 interface MenuDescription extends ComponentDescription {
   readonly parts: typeof parts;
-  readonly options: readonly [];
+  readonly options: typeof options;
   readonly agent: typeof agent;
 }
 
 export const menuDescription: MenuDescription = defineComponentDescription({
   agent,
-  attributes: [],
+  attributes: options.map(({ name, values }) => ({
+    attribute: `data-${name}`,
+    option: name,
+    values: values.map((value) => ({ attribute: value, value })),
+  })),
   cases: [
     { name: "File actions", options: {}, parts: { trigger: "File actions" } },
+    {
+      name: "Vibrant file actions",
+      options: { variant: "vibrant" },
+      parts: { trigger: "File actions" },
+    },
   ],
   forms: { compact: "anchored", medium: "anchored", expanded: "anchored" },
   name: "menu",
-  options: [],
+  options,
   parts,
   rules: [],
   status: "preview",

@@ -3,5 +3,5 @@ surface: library
 flows: [apply-a-brand, operate-by-any-means]
 boundaries: [BND-03]
 certainty: assumed
-assumption: "Not written; the mechanism follows ADR-0010."
+assumption: "EPIC-M verified prepared and runtime Theme composition. Settling this contract still requires the end-to-end saved-choice observation below."
 settles_when: "A fixture page restores a saved Theme before first paint on a server render and on a cached page."

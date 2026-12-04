@@ -124,6 +124,7 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 - ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
+- Core's `sideEffects` list in `packages/core/package.json` covers the shipped stylesheets and JavaScript outside the Theme and vendored color modules. This lets bundlers omit unused modules in those two areas while retaining development initialization through public imports. Keep the patterns aligned with the packed paths when adding modules with initialization. [Packed consumer measurements](../evidence/MEW-M001/observations.md#package-metadata)
 - No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
 - `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) plus a repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, and unlayered rules in ADR-0003, which also bans literal design values outside generated files; `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
@@ -139,7 +140,7 @@ Choose local checks in proportion to the change. Cover the behavior, packages, a
 ADR-0008 holds the browser strategy. What each command covers:
 
 - `pnpm conformance` drives real fixture pages for each Launch Framework, including a fixture application built with the symbols tool, so it covers the component surface, the server markup step, and the symbols tool without a separate recipe.
-- `pnpm verify:packages` packs with pnpm; fails if a packed manifest contains `workspace:` or `catalog:`; installs the tarballs with npm, pnpm, Yarn, and Bun; checks that each install has one copy of the library core and of the Foundation Library; checks that a production build holds no development report; and checks that each tarball carries its documentation.
+- `pnpm verify:packages` packs the SDK, rejects `workspace:` and `catalog:` in packed manifests, and checks that each tarball includes its documentation. It installs the tarballs with npm, pnpm, Yarn, and Bun and verifies one copy of Core and the Foundation Library per install. The packed Vite browser fixture checks stylesheet loading, duplicate Core registration in development, and structured Theme contrast results in both modes. The command also checks production diagnostic stripping in Vite and Bun.
 - Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.
 - `pnpm release:check` rejects a major version before the Foundation Library reaches 1.0, a minor version with no adaptation note, and a description marked released without passing gates and approved evidence of full applicable coverage.
 - The documentation site's live examples and the installable instructions are built but have no live checks.

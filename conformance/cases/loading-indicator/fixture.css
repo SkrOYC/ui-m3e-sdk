@@ -24,3 +24,104 @@
   padding: 24px;
   background-color: var(--md-sys-color-surface);
 }
+
+[data-loading-compositions] {
+  display: grid;
+  justify-items: center;
+  color: var(--md-sys-color-on-surface);
+}
+
+[data-loading-sizes],
+[data-loading-size] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+[data-loading-size],
+[data-loading-placement]:not([data-loading-placement="overlay"]) {
+  --md-loading-indicator-container-width: var(--fixture-loading-size);
+  --md-loading-indicator-container-height: var(--fixture-loading-size);
+  --md-loading-indicator-active-size: calc(
+    var(--fixture-loading-size) * 38 / 48
+  );
+}
+
+[data-loading-size="24"],
+[data-loading-placement="action"],
+[data-loading-placement="tab"] {
+  --fixture-loading-size: 24px;
+}
+
+[data-loading-size="48"] {
+  --fixture-loading-size: 48px;
+}
+
+[data-loading-size="120"] {
+  --fixture-loading-size: 120px;
+}
+
+[data-loading-size="240"] {
+  --fixture-loading-size: 240px;
+}
+
+[data-loading-placement] {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+[data-loading-placement] > * {
+  grid-area: 1 / 1;
+}
+
+[data-loading-placement] > [role="progressbar"] {
+  pointer-events: none;
+}
+
+[data-loading-placement="action"] button {
+  inline-size: 48px;
+  block-size: 48px;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-primary-container);
+}
+
+[data-loading-placement="tab"] a {
+  padding: 8px 16px;
+  padding-inline-start: 48px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+[data-loading-placement="tab"] [role="progressbar"] {
+  justify-self: start;
+  margin-inline-start: 12px;
+}
+
+[data-loading-placement="empty"],
+[data-loading-placement="overlay"] {
+  inline-size: min(100%, 720px);
+  min-block-size: 96px;
+}
+
+[data-loading-placement="empty"] {
+  --fixture-loading-size: clamp(48px, 12vw, 240px);
+  min-block-size: max(96px, var(--fixture-loading-size));
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+[data-loading-placement="overlay"] article {
+  box-sizing: border-box;
+  align-self: stretch;
+  justify-self: stretch;
+  padding: 12px;
+  background: linear-gradient(
+    115deg,
+    var(--md-sys-color-secondary-container),
+    var(--md-sys-color-tertiary-container)
+  );
+}

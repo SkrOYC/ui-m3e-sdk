@@ -18,18 +18,61 @@ import type { JSX } from "react";
 import { useEffect, useState } from "react";
 
 import { LoadingIndicator } from "../../../packages/react/src/loading-indicator/index.js";
-import { examples } from "./shared.js";
+import { examples, placements, sizeLabel, sizes } from "./shared.js";
 
 interface Props {
+  readonly compositions?: boolean;
   readonly connect?: (setValue: (value: number | null) => void) => void;
 }
 
-export const LoadingIndicatorFixture = ({ connect }: Props): JSX.Element => {
+export const LoadingIndicatorFixture = ({
+  compositions = false,
+  connect,
+}: Props): JSX.Element => {
   const [value, setValue] = useState<number | null>();
 
   useEffect(() => {
     connect?.(setValue);
   }, [connect]);
+
+  if (compositions) {
+    return (
+      <>
+        <div data-loading-sizes="">
+          {sizes.map((size) => (
+            <div data-loading-size={size} key={size}>
+              <LoadingIndicator label={sizeLabel(size, false)} />
+              <LoadingIndicator contained label={sizeLabel(size, true)} />
+            </div>
+          ))}
+        </div>
+        <div data-loading-placement="action">
+          <button
+            type="button"
+            aria-label="Scan device"
+            aria-busy="true"
+            disabled
+          />
+          <LoadingIndicator {...placements.action} />
+        </div>
+        <div data-loading-placement="tab">
+          <a href="#library" aria-current="page">
+            Library
+          </a>
+          <LoadingIndicator {...placements.tab} />
+        </div>
+        <div data-loading-placement="empty">
+          <LoadingIndicator {...placements.empty} />
+        </div>
+        <div data-loading-placement="overlay">
+          <article id="library" aria-busy="true">
+            Recent articles
+          </article>
+          <LoadingIndicator {...placements.overlay} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

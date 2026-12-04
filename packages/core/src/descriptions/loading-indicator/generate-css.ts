@@ -227,21 +227,32 @@ const rays = Array.from({ length: pointCount }, (_, index) => {
 
 const cross = (a: ShapePoint, b: ShapePoint): number => a.x * b.y - a.y * b.x;
 
-// Common angles give adjacent morphs the same vertex correspondence, even when Kotlin splits their curves differently.
-const contour = (
+const centeredContour = (
   cubics: readonly ShapeCubic[],
-  scale: number
+  segmentsPerCubic = 12
 ): readonly ShapePoint[] => {
   const points = sampleCubicsAsPolygon(cubics, {
     precision: 8,
-    segmentsPerCubic: 12,
+    segmentsPerCubic,
   });
   const xs = points.map(({ x }) => x);
   const ys = points.map(({ y }) => y);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-  const centered = points.map(({ x, y }) => ({ x: x - cx, y: y - cy }));
+  return points.map(({ x, y }) => ({ x: x - cx, y: y - cy }));
+};
 
+const placePoint = ({ x, y }: ShapePoint, scale: number): ShapePoint => ({
+  x: 0.5 + x * scale,
+  y: 0.5 + y * scale,
+});
+
+// Common angles give adjacent morphs the same vertex correspondence, even when Kotlin splits their curves differently.
+const contour = (
+  cubics: readonly ShapeCubic[],
+  scale: number
+): readonly ShapePoint[] => {
+  const centered = centeredContour(cubics);
   return rays.map((ray) => {
     const intersections: number[] = [];
     let from = centered.at(-1);
@@ -261,10 +272,7 @@ const contour = (
         "The pinned loading contour must intersect every ray once."
       );
     }
-    return {
-      x: 0.5 + ray.x * distance * scale,
-      y: 0.5 + ray.y * distance * scale,
-    };
+    return placePoint({ x: ray.x * distance, y: ray.y * distance }, scale);
   });
 };
 
@@ -341,12 +349,16 @@ const morphFrames = normalized.flatMap((start, index) => {
   );
 });
 
+const [firstShape] = normalized;
 const [firstEndpoint] = endpoints;
-if (firstEndpoint === undefined) {
+if (firstShape === undefined || firstEndpoint === undefined) {
   throw new Error("Missing initial loading contour.");
 }
-const restingShape = polygonCss(firstEndpoint);
-morphFrames.push(keyframe("100%", `clip-path: ${restingShape};`));
+// The still contour keeps the source curve junctions without adding vertices to every morph frame.
+const restingShape = polygonCss(
+  centeredContour(firstShape.cubics, 6).map((point) => placePoint(point, scale))
+);
+morphFrames.push(keyframe("100%", `clip-path: ${polygonCss(firstEndpoint)};`));
 
 const turnsPerRevolution = fullRotation / animation.turnDegrees;
 const rotation = (degrees: number): string =>

@@ -37,8 +37,10 @@ export const pictureCases = {
   menu: [{ name: "file-actions-expressive", width: 640 }],
   dialog: [{ name: "share-project", width: 640 }],
   "loading-indicator": [
-    { name: "uncontained", width: 640 },
-    { name: "contained", width: 640 },
+    { name: "uncontained-resting-soft-burst", width: 640 },
+    { name: "contained-resting-soft-burst", width: 640 },
+    { colorScheme: "light", name: "large-light", width: 960 },
+    { colorScheme: "dark", name: "large-dark", width: 960 },
   ],
 } as const;
 
@@ -93,21 +95,26 @@ export const capturePicture = async (
   page: Page,
   framework: Framework,
   family: Family,
-  { name, width }: PictureCase
+  pictureCase: PictureCase
 ): Promise<Buffer> => {
-  await page.setViewportSize({ width, height: 420 });
+  const { name, width } = pictureCase;
+  const largeLoadingIndicator =
+    family === "loading-indicator" && "colorScheme" in pictureCase;
+  const height = largeLoadingIndicator ? 900 : 420;
+  await page.setViewportSize({ width, height });
   await page.emulateMedia({
-    colorScheme: "light",
+    colorScheme: largeLoadingIndicator ? pictureCase.colorScheme : "light",
     forcedColors: "none",
     reducedMotion: "reduce",
   });
-  await page.goto(`/cases/${family}/${framework}`);
+  const composition = largeLoadingIndicator ? "?compositions" : "";
+  await page.goto(`/cases/${family}/${framework}${composition}`);
   await expect(page.locator(`[${fixtureAttribute(family)}]`)).toHaveAttribute(
     "data-ready",
     ""
   );
   await waitForFonts(page);
-  await page.mouse.move(width - 1, 419);
+  await page.mouse.move(width - 1, height - 1);
 
   if (family === "navigation") {
     const navigation = page.getByRole("navigation", { name: navigationLabel });
@@ -130,15 +137,21 @@ export const capturePicture = async (
   }
 
   if (family === "loading-indicator") {
+    if (largeLoadingIndicator) {
+      const pair = page.locator('[data-loading-size="240"]');
+      await assertBounds(pair);
+      return await pair.screenshot({ animations: "disabled", scale: "css" });
+    }
+    const contained = name === "contained-resting-soft-burst";
     const indicator = page.getByRole("progressbar", {
-      name: name === "contained" ? labels.contained : labels.uncontained,
+      name: contained ? labels.contained : labels.uncontained,
     });
     const contour = indicator.locator(
       '[data-ui-m3e="loading-indicator-shape"]'
     );
     await expect(indicator).toHaveAttribute(
       "data-ui-m3e-contained",
-      String(name === "contained")
+      String(contained)
     );
     await expect(contour).not.toHaveCSS("clip-path", "none");
     await assertBounds(indicator);

@@ -42,6 +42,7 @@ if (target === null) {
 }
 
 const serverMarkup = target.innerHTML;
+const compositions = target.dataset.loadingCompositions !== undefined;
 const parts = () => [...target.querySelectorAll("[data-ui-m3e]")];
 const originals = parts();
 let setValue: ((value: number | null) => void) | undefined;
@@ -68,6 +69,7 @@ if (target.dataset.loadingFixture === "web") {
     hydrateRoot(
       target,
       createElement(LoadingIndicatorFixture, {
+        compositions,
         connect: (setter) => {
           connect(setter);
           resolve();
@@ -77,7 +79,7 @@ if (target.dataset.loadingFixture === "web") {
     );
   });
 } else {
-  hydrate(SvelteFixture, { props: { connect }, target });
+  hydrate(SvelteFixture, { props: { compositions, connect }, target });
   await tick();
 }
 

@@ -22,9 +22,35 @@ import { bindSwitchPress } from "./press-motion.js";
 const dragAttribute = "data-ui-m3e-switch-dragging";
 const selectionProperty = "--ui-m3e-switch-selection";
 
+export const handleSwitchEnter = (
+  control: HTMLButtonElement,
+  event: Pick<
+    KeyboardEvent,
+    "key" | "defaultPrevented" | "repeat" | "preventDefault"
+  >,
+  controller: Pick<SwitchController, "toggle">,
+  nativeEvent: KeyboardEvent
+): void => {
+  if (
+    event.key !== "Enter" ||
+    event.defaultPrevented ||
+    nativeEvent.isComposing
+  ) {
+    return;
+  }
+  event.preventDefault();
+  if (
+    !event.repeat &&
+    !control.matches(":disabled, [aria-disabled='true'], [data-readonly]")
+  ) {
+    controller.toggle({ event: nativeEvent, reason: "press" });
+  }
+};
+
 export const attachSwitchInteractions = (
   control: HTMLButtonElement,
-  controller: Pick<SwitchController, "getChecked" | "setChecked" | "toggle">
+  controller: Pick<SwitchController, "getChecked" | "setChecked" | "toggle">,
+  options?: { readonly enter?: boolean }
 ): (() => void) => {
   const press = bindSwitchPress(control);
   const unavailable = (): boolean =>
@@ -101,17 +127,13 @@ export const attachSwitchInteractions = (
   };
 
   const keyDown = (event: KeyboardEvent): void => {
-    if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) {
-      return;
-    }
-    event.preventDefault();
-    if (!event.repeat && !unavailable()) {
-      controller.toggle({ event, reason: "press" });
-    }
+    handleSwitchEnter(control, event, controller, event);
   };
 
   control.addEventListener("pointerdown", pointerDown);
-  control.addEventListener("keydown", keyDown, true);
+  if (options?.enter !== false) {
+    control.addEventListener("keydown", keyDown, true);
+  }
   return () => {
     control.removeEventListener("pointerdown", pointerDown);
     control.removeEventListener("keydown", keyDown, true);

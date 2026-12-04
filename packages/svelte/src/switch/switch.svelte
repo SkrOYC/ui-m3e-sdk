@@ -22,8 +22,9 @@
   import type { SwitchOptions } from "@ui-m3e-sdk/core/descriptions/switch";
 
   export interface SwitchProps
-    extends SwitchOptions, Omit<ComponentProps<typeof SwitchComponent>, "children" | "controller" | "render"> {
+    extends SwitchOptions, Omit<ComponentProps<typeof SwitchComponent>, "children" | "controller" | "onkeydown" | "render"> {
     readonly controller?: SwitchController;
+    readonly onkeydown?: (event: KeyboardEvent & { currentTarget: HTMLButtonElement }) => void;
     readonly selectedIcon?: Snippet;
     readonly unselectedIcon?: Snippet;
   }
@@ -32,9 +33,9 @@
 <script lang="ts">
   import { createSwitchController, Switch as FoundationSwitch, SwitchThumb } from "@ui-sdk/svelte/switch";
 
-  import { attachSwitchInteractions, switchParts } from "@ui-m3e-sdk/core/descriptions/switch";
+  import { attachSwitchInteractions, handleSwitchEnter, switchParts } from "@ui-m3e-sdk/core/descriptions/switch";
 
-  let { checked = $bindable(), checked: ownerChecked, controller, icons, selectedIcon, unselectedIcon, ...attributes }: SwitchProps = $props();
+  let { checked = $bindable(), checked: ownerChecked, controller, icons, onkeydown, selectedIcon, unselectedIcon, ...attributes }: SwitchProps = $props();
 
   const defaultController = createSwitchController();
   const activeController = $derived(controller ?? defaultController);
@@ -52,11 +53,11 @@
       getChecked: () => activeController.getChecked(),
       setChecked: (value, details) => activeController.setChecked(value, details),
       toggle: (details) => activeController.toggle(details),
-    });
+    }, { enter: false });
   };
 </script>
 
-<FoundationSwitch {...attributes} {...switchParts.root({ icons })} controller={activeController} bind:checked={() => typeof ownerChecked === "boolean" ? ownerChecked : undefined, (value) => { checked = value; }}>
+<FoundationSwitch {...attributes} {...switchParts.root({ icons })} controller={activeController} onkeydown={(event) => { onkeydown?.(event); handleSwitchEnter(event.currentTarget, event, activeController, event); }} bind:checked={() => typeof ownerChecked === "boolean" ? ownerChecked : undefined, (value) => { checked = value; }}>
   {#snippet render({ props })}
     <button {...props} {@attach attach}>
       <span {...switchParts.track} aria-hidden="true">

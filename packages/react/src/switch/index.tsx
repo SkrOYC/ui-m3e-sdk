@@ -18,6 +18,7 @@
 
 import {
   attachSwitchInteractions,
+  handleSwitchEnter,
   switchParts,
 } from "@ui-m3e-sdk/core/descriptions/switch";
 import type { SwitchOptions } from "@ui-m3e-sdk/core/descriptions/switch";
@@ -40,6 +41,7 @@ export interface SwitchProps
 export const Switch = ({
   controller,
   icons,
+  onKeyDown,
   ref,
   selectedIcon,
   unselectedIcon,
@@ -54,7 +56,9 @@ export const Switch = ({
       if (control === null) {
         return undefined;
       }
-      const unbind = attachSwitchInteractions(control, activeController);
+      const unbind = attachSwitchInteractions(control, activeController, {
+        enter: false,
+      });
       const cleanup = typeof ref === "function" ? ref(control) : undefined;
       if (ref !== undefined && ref !== null && typeof ref === "object") {
         ref.current = control;
@@ -78,6 +82,15 @@ export const Switch = ({
       {...attributes}
       {...switchParts.root({ icons })}
       controller={activeController}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        handleSwitchEnter(
+          event.currentTarget,
+          event,
+          activeController,
+          event.nativeEvent
+        );
+      }}
       ref={attach}
     >
       <span {...switchParts.track} aria-hidden="true">

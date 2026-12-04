@@ -45,6 +45,17 @@
   </Switch>
 </section>
 <output id="switch-result"></output>
+<form id="switch-enter-form">
+  <Switch aria-label="Enter cancellation" name="enter-choice" onkeydown={(event) => {
+    if (event.key === "Enter") {
+      event.currentTarget.dataset.entryChecked = event.currentTarget.getAttribute("aria-checked") ?? "";
+      event.currentTarget.dataset.entryPrevented = String(event.defaultPrevented);
+      if (Object.hasOwn(event.currentTarget.dataset, "cancelEnter")) event.preventDefault();
+    }
+  }} />
+  <button type="submit">Submit Enter form</button>
+  <button type="reset">Reset Enter form</button>
+</form>
 {#if stacked}
   <section data-switch-settings aria-label="Data settings">
     <div>

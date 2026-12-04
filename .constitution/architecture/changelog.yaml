@@ -3,7 +3,7 @@ entries:
     date: 2026-12-04
     fixed:
       - Align the brand flow, boundary map, and failure handling with the structured Theme contrast report verified by EPIC-M.
-      - Record inherited settings in region precedence.
+      - Record inherited settings in region precedence and identify page markup as the source of direction.
     by: stage
     upstream:
       prd: v0.3.1

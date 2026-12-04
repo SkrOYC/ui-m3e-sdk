@@ -20,8 +20,9 @@ stateDiagram-v2
     directly in styles, with or without script.
   end note
   note right of Overridden
-    BND-03 places the override, the saved choice,
-    the Density Level, and direction on the region.
+    BND-03 applies the effective settings to the region.
+    The page supplies direction in its markup,
+    and BND-03 reads it from the region or its ancestors.
     BND-07 formats dates, times, and numbers
     for the page's locale.
   end note

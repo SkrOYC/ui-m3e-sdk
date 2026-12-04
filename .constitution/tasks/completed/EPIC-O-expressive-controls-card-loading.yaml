@@ -135,7 +135,7 @@ tickets:
     status: done
     deviations:
       - files: [packages/react/src/index.ts, packages/svelte/src/index.ts]
-        justification: "Expose the additive TextAreaProps type from the same package roots as Text Field. Keep the existing extendable TextFieldProps interfaces and runtime exports."
+        justification: Expose the additive TextAreaProps type from the same package roots as Text Field. Keep the existing extendable TextFieldProps interfaces and runtime exports.
   - id: MEW-O003
     title: "Complete Expressive Switch input, appearance, and motion"
     type: Feature
@@ -166,7 +166,7 @@ tickets:
     status: done
     deviations:
       - files: [conformance/cases/text-field/family-pictures.ts]
-        justification: "Register the Switch picture under a distinct name so the matcher can compare the intended optional-icon geometry while preserving the four digest-pinned MEW-E004 pictures."
+        justification: Register the Switch picture under a distinct name so the matcher can compare the intended optional-icon geometry while preserving the four digest-pinned MEW-E004 pictures.
   - id: MEW-O004
     title: Complete Expressive Card feedback and applicable interactive states
     type: Feature
@@ -199,9 +199,11 @@ tickets:
     status: done
     deviations:
       - files: [conformance/cases/text-field/family-pictures.ts]
-        justification: "Register the expressive Card matrix under its own picture name while keeping the four digest-pinned earlier pictures for MEW-E004."
-      - files: [conformance/cases/text-field/family-release-client.ts, conformance/cases/text-field/family-release.test.ts]
-        justification: "Extend the existing shared Card direction gate to measure all applicable labels and the native disclosure and link in the expressive matrix. Preserve the exact mirror comparison."
+        justification: Register the expressive Card matrix under its own picture name while keeping the four digest-pinned earlier pictures for MEW-E004.
+      - files:
+          - conformance/cases/text-field/family-release-client.ts
+          - conformance/cases/text-field/family-release.test.ts
+        justification: Extend the existing shared Card direction gate to measure all applicable labels and the native disclosure and link in the expressive matrix. Preserve the exact mirror comparison.
   - id: MEW-O005
     title: "Complete Loading Indicator sizing, composition, and visual evidence"
     type: Feature
@@ -233,8 +235,7 @@ tickets:
     status: done
     deviations:
       - files: [conformance/cases/navigation/pictures.ts]
-        justification: "Reuse the shared capture and comparison for Loading Indicator cases. The change updates its case rows and capture branch and preserves the eight digest-pinned MEW-F005 pictures."
-
+        justification: Reuse the shared capture and comparison for Loading Indicator cases. The change updates its case rows and capture branch and preserves the eight digest-pinned MEW-F005 pictures.
 closeout:
   tickets_completed: [MEW-O001, MEW-O002, MEW-O003, MEW-O004, MEW-O005]
   tickets_deferred: []
@@ -247,38 +248,79 @@ closeout:
   candidate_terms: []
   routed_upstream: []
   follow_ups:
-    - "EPIC-P retains the cold fixture startup investigation for BUTTON-05 and SWITCH-06."
-    - "The Button readiness review still needs native browser text-only zoom and exact agreement with the optional rapid-input curve if Material publishes its parameters."
-    - "The Text Field family accessibility review still needs to observe screen reader speech when replacing supporting text with an error. Live browser alert and accessible description checks passed."
-    - "MEW-S005 owns the web Progress Indicator transition from indeterminate to determinate. The existing numeric Loading Indicator option stays available to preview consumers."
+    - EPIC-P retains the cold fixture startup investigation for BUTTON-05 and SWITCH-06.
+    - The Button readiness review still needs native browser text-only zoom and exact agreement with the optional rapid-input curve if Material publishes its parameters.
+    - The Text Field family accessibility review still needs to observe screen reader speech when replacing supporting text with an error. Live browser alert and accessible description checks passed.
+    - MEW-S005 owns the web Progress Indicator transition from indeterminate to determinate. The existing numeric Loading Indicator option stays available to preview consumers.
     - "EPIC-Q and OD-06 retain supported native browser verification, including the Loading Indicator no-scope behavior at the actual Firefox floor. Owner approval of appearance and motion remains a Release Gate."
   code_decisions:
-    - summary: "Size the Button and Icon Button native controls for the web target and center the pinned face and shape-following focus ring within that layout."
+    - summary: Size the Button and Icon Button native controls for the web target and center the pinned face and shape-following focus ring within that layout.
       kind: pattern
-      paths: [packages/core/css/components/button-surface.css, tools/intake/generate-buttons-css.ts]
+      paths:
+        - packages/core/css/components/button-surface.css
+        - tools/intake/generate-buttons-css.ts
       commit: 99c456e27a8faa3d53cddae800646d764901ac63
-    - summary: "Make filled the default Icon Button variant. Preview consumers can specify standard to retain their previous appearance."
+    - summary: Make filled the default Icon Button variant. Preview consumers can specify standard to retain their previous appearance.
       kind: contract_shape
       paths: [packages/core/src/descriptions/icon-button/description.ts]
       commit: 99c456e27a8faa3d53cddae800646d764901ac63
     - summary: "Share Switch pointer drag and Enter handling across the adapters using the Foundation Switch controller, while the native control owns form values and reset."
       kind: pattern
-      paths: [packages/core/src/descriptions/switch/interaction.ts, packages/web/src/switch/index.ts, packages/svelte/src/switch/switch.svelte, packages/react/src/switch/index.tsx]
+      paths:
+        - packages/core/src/descriptions/switch/interaction.ts
+        - packages/web/src/switch/index.ts
+        - packages/svelte/src/switch/switch.svelte
+        - packages/react/src/switch/index.tsx
       commit: 4c5bc707971314268d7beccac20a800fac164675
     - summary: "Use a native Card anchor for href and let applications set dragged appearance while they own collection gestures, navigation and expansion."
       kind: contract_shape
-      paths: [packages/core/src/behaviors/card/behavior.ts, packages/web/src/card/server.ts, packages/react/src/card/index.tsx, packages/svelte/src/card/card.svelte]
+      paths:
+        - packages/core/src/behaviors/card/behavior.ts
+        - packages/web/src/card/server.ts
+        - packages/react/src/card/index.tsx
+        - packages/svelte/src/card/card.svelte
       commit: b736d5b82fe4238b76be9c29402b400a4ce1e6d8
-    - summary: "Sample the stationary Loading Indicator contour directly from the pinned curves and keep equal-point correspondence in the running morph."
+    - summary: Sample the stationary Loading Indicator contour directly from the pinned curves and keep equal-point correspondence in the running morph.
       kind: pattern
       paths: [packages/core/src/descriptions/loading-indicator/generate-css.ts]
       commit: ac34499176df4cd5219ac1b69ebe7677fbffa9ae
     - summary: "Offer affixes, a labeled character count, validation announcements and native fixed-height text areas through Text Field. Preserve extendable single-line types and expose the additive TextAreaProps type."
       kind: contract_shape
-      paths: [packages/core/src/descriptions/text-field, packages/web/src/text-field, packages/react/src/text-field, packages/svelte/src/text-field, packages/react/src/index.ts, packages/svelte/src/index.ts]
+      paths:
+        - packages/core/src/descriptions/text-field
+        - packages/web/src/text-field
+        - packages/react/src/text-field
+        - packages/svelte/src/text-field
+        - packages/react/src/index.ts
+        - packages/svelte/src/index.ts
       commit: a86f95c28e8753cc50535c450d3b004cf9541760
-    - summary: "Use a native-size alpha mask derived from the pinned Text Field fixture SVG to stabilize exact raster comparison in Chromium 125."
+    - summary: Use a native-size alpha mask derived from the pinned Text Field fixture SVG to stabilize exact raster comparison in Chromium 125.
       kind: pattern
-      paths: [conformance/cases/text-field/fixture.css, conformance/cases/text-field/person-mask-24.png]
+      paths:
+        - conformance/cases/text-field/fixture.css
+        - conformance/cases/text-field/person-mask-24.png
       commit: 571522a99272e75a4168ace229f6c283b852fba0
   settled: []
+  actuals:
+    diff_lines: 6967
+    files_touched: 117
+    milestones: 13
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-O001
+        diff_lines: 1101
+        review_rounds: 0
+      - id: MEW-O002
+        diff_lines: 2621
+        review_rounds: 0
+      - id: MEW-O003
+        diff_lines: 970
+        review_rounds: 0
+      - id: MEW-O004
+        diff_lines: 1580
+        review_rounds: 0
+      - id: MEW-O005
+        diff_lines: 695
+        review_rounds: 0
+    merged_commit: bdfa987
+    measured_at: 2026-12-04

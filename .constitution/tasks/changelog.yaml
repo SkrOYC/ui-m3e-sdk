@@ -1,4 +1,29 @@
 entries:
+  - version: v0.3.4
+    date: 2026-12-04
+    changed:
+      - "MEW-N002 deferred to tasks: Anchor, submenu, reduced-motion, scrolling, and composed cases have local evidence. The touch-origin ripple needs implementation and verification. Persistent scrollbar visibility on overlay-scrollbar platforms remains unverified."
+      - "MEW-N005 deferred to MEW-P003: Visual, keyboard, and browser accessibility-tree checks pass. A screen-reader session must still verify spoken announcements and virtual-cursor navigation."
+      - "EPIC-N Expressive Menu, Adaptive Navigation, and Dialog archived: 3 tickets, 21 points, 6902 diff lines, 1 review rounds"
+      - "Complete the Expressive Button, Icon Button, Text Field, Switch, Card, and Loading Indicator verification scoped by EPIC-O."
+      - "EPIC-O Expressive controls, Card, and Loading Indicator archived: 5 tickets, 31 points, 6967 diff lines, 0 review rounds"
+    added:
+      - "Added the standard and vibrant Expressive Menu appearance, grouped and nested actions, contextual invocation, and anchor motion. Preserved compact fallback behavior and documented remaining touch ripple and scrollbar coverage."
+      - "Added fixed-width standard and modal Adaptive Navigation rails, secondary destinations, a medium horizontal bar, and verified normal and reduced motion with independently scrolling page content."
+      - "Added Expressive Dialog motion, scrollable and adaptive forms, and urgent Alert Dialog semantics. Recorded the CAP-056 Deviation and deferred actual screen-reader verification to First Tier readiness."
+      - "Follow-up from EPIC-N: MEW-P001 retains MENU-10 cold fixture investigation. MEW-Q001 retains native browser coverage and the Menu generated fallback."
+      - "Follow-up from EPIC-N: Carry the optional Navigation coverage and motion gaps from reference/reviews/adaptive-navigation.md into MEW-P003. All three Component Families remain in preview."
+      - "Follow-up from EPIC-O: EPIC-P retains the cold fixture startup investigation for BUTTON-05 and SWITCH-06."
+      - "Follow-up from EPIC-O: The Button readiness review still needs native browser text-only zoom and exact agreement with the optional rapid-input curve if Material publishes its parameters."
+      - "Follow-up from EPIC-O: The Text Field family accessibility review still needs to observe screen reader speech when replacing supporting text with an error. Live browser alert and accessible description checks passed."
+      - "Follow-up from EPIC-O: MEW-S005 owns the web Progress Indicator transition from indeterminate to determinate. The existing numeric Loading Indicator option stays available to preview consumers."
+      - "Follow-up from EPIC-O: EPIC-Q and OD-06 retain supported native browser verification, including the Loading Indicator no-scope behavior at the actual Firefox floor. Owner approval of appearance and motion remains a Release Gate."
+    by: reconcile
+    fast_lane_through: bdfa987e0348615ead98292687e1f077bf378ee7
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.21
   - version: v0.3.3
     date: 2026-12-04
     changed:

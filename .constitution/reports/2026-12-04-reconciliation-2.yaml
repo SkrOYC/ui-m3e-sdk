@@ -1,0 +1,64 @@
+date: 2026-12-04
+commit: bdfa987
+epics: ["N", O]
+routed:
+  - stage: tasks
+    item: MEW-N002 needs a scoped follow-up for the Material touch-origin ripple and persistent scrollbar observation on overlay-scrollbar platforms.
+    from: "N"
+  - stage: tasks
+    item: "MEW-P003 carries MEW-N005 human screen-reader verification for urgent acknowledgment and discard, including announcements, virtual-cursor navigation, and focus return."
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (contract_shape): The Menu surface adds standard and vibrant palettes, instant and animated opening, button and context invocation, and typed nested and grouped items across the Launch Frameworks. [packages/core/src/descriptions/menu/description.ts, packages/core/src/descriptions/menu/options.ts] at 71eaa52"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (pattern): The Menu reveals anchored content with a CSS mask so the action geometry and hit area stay stable. The reduced setting retains the opacity transition. [packages/core/css/components/menu.css] at 71eaa52"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (contract_shape): Navigation exposes fixed and adaptive layout options and a modal Part for composition inside a named native dialog. The application owns the modal lifecycle, destination content, and scroll decoration. [packages/core/src/descriptions/navigation/description.ts, packages/core/css/components/navigation.css] at b607fb1"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (contract_shape): Dialog exposes basic, alert, and adaptive forms. Foundation Alert Dialog supplies matching keyboard focus and dismissal. The alert references a scroll-body message when no separate body is supplied. The CAP-056 Deviation preserves ordinary Dialog semantics for user-initiated tasks. [packages/core/src/descriptions/dialog/description.ts, packages/web/src/dialog/server.ts, reference/deviations.json] at 744c214"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (pattern): Dialog uses independent panel and scrim timing and a stationary reduced-motion path. Its adaptive editor accepts trigger geometry from the host for compact spatial entry. [packages/core/css/components/dialog.css] at e923233"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (pattern): Initially open Menu and Dialog adapters reflect their server presentation until Foundation first commits a closed state. In Web markup the inert helper binds to its owning Foundation root, including inside a shadow root. CSS owns the transitions when these overlays reopen. [packages/core/css/components/menu.css, packages/core/css/components/dialog.css, packages/web/src/menu/index.ts, packages/web/src/dialog/index.ts] at e41679c"
+    from: "N"
+  - stage: tech-spec
+    item: "code decision (pattern): Size the Button and Icon Button native controls for the web target and center the pinned face and shape-following focus ring within that layout. [packages/core/css/components/button-surface.css, tools/intake/generate-buttons-css.ts] at 99c456e27a8faa3d53cddae800646d764901ac63"
+    from: O
+  - stage: tech-spec
+    item: "code decision (contract_shape): Make filled the default Icon Button variant. Preview consumers can specify standard to retain their previous appearance. [packages/core/src/descriptions/icon-button/description.ts] at 99c456e27a8faa3d53cddae800646d764901ac63"
+    from: O
+  - stage: tech-spec
+    item: "code decision (pattern): Share Switch pointer drag and Enter handling across the adapters using the Foundation Switch controller, while the native control owns form values and reset. [packages/core/src/descriptions/switch/interaction.ts, packages/web/src/switch/index.ts, packages/svelte/src/switch/switch.svelte, packages/react/src/switch/index.tsx] at 4c5bc707971314268d7beccac20a800fac164675"
+    from: O
+  - stage: tech-spec
+    item: "code decision (contract_shape): Use a native Card anchor for href and let applications set dragged appearance while they own collection gestures, navigation and expansion. [packages/core/src/behaviors/card/behavior.ts, packages/web/src/card/server.ts, packages/react/src/card/index.tsx, packages/svelte/src/card/card.svelte] at b736d5b82fe4238b76be9c29402b400a4ce1e6d8"
+    from: O
+  - stage: tech-spec
+    item: "code decision (pattern): Sample the stationary Loading Indicator contour directly from the pinned curves and keep equal-point correspondence in the running morph. [packages/core/src/descriptions/loading-indicator/generate-css.ts] at ac34499176df4cd5219ac1b69ebe7677fbffa9ae"
+    from: O
+  - stage: tech-spec
+    item: "code decision (contract_shape): Offer affixes, a labeled character count, validation announcements and native fixed-height text areas through Text Field. Preserve extendable single-line types and expose the additive TextAreaProps type. [packages/core/src/descriptions/text-field, packages/web/src/text-field, packages/react/src/text-field, packages/svelte/src/text-field, packages/react/src/index.ts, packages/svelte/src/index.ts] at a86f95c28e8753cc50535c450d3b004cf9541760"
+    from: O
+  - stage: tech-spec
+    item: "code decision (pattern): Use a native-size alpha mask derived from the pinned Text Field fixture SVG to stabilize exact raster comparison in Chromium 125. [conformance/cases/text-field/fixture.css, conformance/cases/text-field/person-mask-24.png] at 571522a99272e75a4168ace229f6c283b852fba0"
+    from: O
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-N005/manifest.yaml: MEW-N005"
+  - ".constitution/evidence/MEW-O004-composition/manifest.yaml: MEW-O004"
+  - ".constitution/evidence/MEW-O002/manifest.yaml: MEW-O002"
+  - ".constitution/evidence/MEW-O003/manifest.yaml: MEW-O003"
+  - ".constitution/evidence/MEW-O004-disclosure/manifest.yaml: MEW-O004"
+  - ".constitution/evidence/MEW-O004/manifest.yaml: MEW-O004"
+  - ".constitution/evidence/MEW-O005/manifest.yaml: MEW-O005"
+  - ".constitution/evidence/MEW-N003/manifest.yaml: MEW-N003"
+  - ".constitution/evidence/MEW-N001/manifest.yaml: MEW-N001"
+  - ".constitution/evidence/MEW-N004/manifest.yaml: MEW-N004"
+  - ".constitution/evidence/MEW-O001/manifest.yaml: MEW-O001"
+  - ".constitution/evidence/MEW-N002/manifest.yaml: MEW-N002"

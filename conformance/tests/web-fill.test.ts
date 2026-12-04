@@ -618,9 +618,7 @@ test("enabling a bare toggle cannot steal the form's implicit submit", async ({
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 });
 
-test("disabled transitions preserve action types and controlled toggle state across prepared and bare controls", async ({
-  page,
-}) => {
+{
   const cases = ["text", "icon"].flatMap((family) =>
     ["action", "toggle"].flatMap((kind) =>
       ["prepared", "bare"].map((source) => ({
@@ -654,82 +652,86 @@ test("disabled transitions preserve action types and controlled toggle state acr
       return `<${tag} aria-label="${name}" disabled ${family === "icon" ? "focusable-when-disabled" : ""} ${kind === "toggle" ? 'toggle pressed="true"' : ""} type="submit">${name}</${tag}>`;
     })
     .join("");
-  await page.goto("/fixtures/buttons-web");
-  await expect(page.locator("[data-button-pilot]")).toHaveAttribute(
-    "data-ready",
-    ""
-  );
-  await page.evaluate((markup) => {
-    document.body.insertAdjacentHTML("beforeend", markup);
-  }, prepared + bare);
-  for (const { family, kind, name } of cases) {
-    const control = page.getByRole("button", { name, exact: true });
-    const host = control.locator("xpath=../..");
-    await expect(control).toBeDisabled();
-    await expect(control).toHaveAttribute(
-      "type",
-      family === "icon" || kind === "toggle" ? "button" : "submit"
-    );
-    if (kind === "toggle") {
-      await expect(control).toHaveAttribute("aria-pressed", "true");
-    }
-    await control.evaluate((element) =>
-      Reflect.set(element, "originalControl", element)
-    );
-    await host.evaluate((element) => {
-      element.setAttribute("focusable-when-disabled", "");
-    });
-    await expect(control).toHaveAttribute("aria-disabled", "true");
-    await expect(control).toHaveAttribute("type", "button");
-    await host.evaluate((element) => {
-      element.removeAttribute("focusable-when-disabled");
-    });
-    await expect(control).toBeDisabled();
-    await expect(control).toHaveAttribute(
-      "type",
-      kind === "toggle" ? "button" : "submit"
-    );
-    await host.evaluate((element) => {
-      element.removeAttribute("disabled");
-    });
-    await expect(control).toBeEnabled();
-    await expect(control).toHaveAttribute(
-      "type",
-      kind === "toggle" ? "button" : "submit"
-    );
-    if (kind === "toggle") {
-      await control.click();
-      await expect(control).toHaveAttribute("aria-pressed", "true");
+  for (const { family, kind, source, name } of cases) {
+    test(`disabled transitions preserve action types and controlled toggle state for ${source} ${family} ${kind}`, async ({
+      page,
+    }) => {
+      await page.goto("/fixtures/buttons-web");
+      await expect(page.locator("[data-button-pilot]")).toHaveAttribute(
+        "data-ready",
+        ""
+      );
+      await page.evaluate((markup) => {
+        document.body.insertAdjacentHTML("beforeend", markup);
+      }, prepared + bare);
+      const control = page.getByRole("button", { name, exact: true });
+      const host = control.locator("xpath=../..");
+      await expect(control).toBeDisabled();
+      await expect(control).toHaveAttribute(
+        "type",
+        family === "icon" || kind === "toggle" ? "button" : "submit"
+      );
+      if (kind === "toggle") {
+        await expect(control).toHaveAttribute("aria-pressed", "true");
+      }
+      await control.evaluate((element) =>
+        Reflect.set(element, "originalControl", element)
+      );
       await host.evaluate((element) => {
-        element.setAttribute("pressed", "false");
+        element.setAttribute("focusable-when-disabled", "");
       });
-      await expect(control).toHaveAttribute("aria-pressed", "false");
-    }
-    await host.evaluate((element) => {
-      element.setAttribute("focusable-when-disabled", "");
-      element.setAttribute("disabled", "");
+      await expect(control).toHaveAttribute("aria-disabled", "true");
+      await expect(control).toHaveAttribute("type", "button");
+      await host.evaluate((element) => {
+        element.removeAttribute("focusable-when-disabled");
+      });
+      await expect(control).toBeDisabled();
+      await expect(control).toHaveAttribute(
+        "type",
+        kind === "toggle" ? "button" : "submit"
+      );
+      await host.evaluate((element) => {
+        element.removeAttribute("disabled");
+      });
+      await expect(control).toBeEnabled();
+      await expect(control).toHaveAttribute(
+        "type",
+        kind === "toggle" ? "button" : "submit"
+      );
+      if (kind === "toggle") {
+        await control.click();
+        await expect(control).toHaveAttribute("aria-pressed", "true");
+        await host.evaluate((element) => {
+          element.setAttribute("pressed", "false");
+        });
+        await expect(control).toHaveAttribute("aria-pressed", "false");
+      }
+      await host.evaluate((element) => {
+        element.setAttribute("focusable-when-disabled", "");
+        element.setAttribute("disabled", "");
+      });
+      await expect(control).toHaveAttribute("aria-disabled", "true");
+      await expect(control).toHaveAttribute("type", "button");
+      await control.click({ force: true });
+      if (kind === "toggle") {
+        await expect(control).toHaveAttribute("aria-pressed", "false");
+      }
+      await host.evaluate((element) => {
+        element.removeAttribute("disabled");
+      });
+      await expect(control).toBeEnabled();
+      await expect(control).toHaveAttribute(
+        "type",
+        kind === "toggle" ? "button" : "submit"
+      );
+      expect(
+        await control.evaluate(
+          (element) => Reflect.get(element, "originalControl") === element
+        )
+      ).toBe(true);
     });
-    await expect(control).toHaveAttribute("aria-disabled", "true");
-    await expect(control).toHaveAttribute("type", "button");
-    await control.click({ force: true });
-    if (kind === "toggle") {
-      await expect(control).toHaveAttribute("aria-pressed", "false");
-    }
-    await host.evaluate((element) => {
-      element.removeAttribute("disabled");
-    });
-    await expect(control).toBeEnabled();
-    await expect(control).toHaveAttribute(
-      "type",
-      kind === "toggle" ? "button" : "submit"
-    );
-    expect(
-      await control.evaluate(
-        (element) => Reflect.get(element, "originalControl") === element
-      )
-    ).toBe(true);
   }
-});
+}
 
 test("prepared hosts retain option removals made before registration", async ({
   page,

@@ -1,0 +1,66 @@
+owner: MEW-O001
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 99c456e27a8faa3d53cddae800646d764901ac63
+  command: "In devenv, run pnpm --filter @ui-m3e-sdk/conformance exec playwright test -c playwright.capture.config.ts --grep 'capture Svelte expressive'. Use the four configured projects for tests/expressive-buttons.test.ts, tests/pilot-parity.test.ts, and tests/pilot-pictures.test.ts. Rerun forced colors and rapid press in the affected expressive cases, plus the disabled-selected forced-colors cases from tests/pilot-buttons.test.ts. Review the Material and SDK clips with pnpm review:motion at 16 to 24 fps as recorded in the family reviews."
+  host: "Linux devenv and Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "The rendered Button and Icon Button faces, variants, widths, and sizes follow their separately reviewed Material references. Focus follows the face shape and meets 3:1 contrast. The native target admits pointer activation across at least 48 CSS px in both dimensions. The controls support applicable repeated presses, selection art, and tooltip use across the three adapters. Each picture matches the reviewed Svelte reference with zero differing decoded RGBA pixels."
+files:
+  - path: observations.md
+    sha256: 7d6168455d0766cd1959df0a9d3f4832f69a8aee124d2b1a4075cf2c33db7a88
+    bytes: 4326
+    role: summary
+  - path: button-repeat-motion.png
+    sha256: e598d15a913de9ff8fdd46bc299c8150ae2ec5c5288aaee159b9f1365d06ec4a
+    bytes: 467936
+    role: screenshot
+  - path: icon-button-reduced-motion.png
+    sha256: 36ab4e7668d8ad101cf14bd70455db19d2dc7c0e07dbf0ea5bf24a89227be463
+    bytes: 395306
+    role: screenshot
+  - path: icon-button-focus.png
+    sha256: d992ea28131b9266c13e84c927be30ef8c30351e829a0a4c73dbec87925fefb9
+    bytes: 8773
+    role: screenshot
+  - path: motion-measurements.jsonl
+    sha256: e8672589f66c4b8bf7820bcf3ed4d10dc5c2292539206ab79cbcab60f8459351
+    bytes: 2194
+    role: measurement
+  - path: picture-measurements.jsonl
+    sha256: 6f209345f852fa29a23470df3749c54273c4788e2ac2acd0666f00c931dd566c
+    bytes: 3538
+    role: measurement
+  - path: ../../../conformance/baselines/chromium/expressive-controls.png
+    sha256: 61854298fa955c044baee2c459cf6cf4fac4875c64eddf3cff7aa9f54430538c
+    bytes: 18496
+    role: baseline
+  - path: ../../../conformance/baselines/chromium/expressive-scales-and-variants.png
+    sha256: cb77c1e94fbbb33869545c412480bfd71cffd0e4558aab2d9ce05576415ce916
+    bytes: 259794
+    role: baseline
+  - path: ../../../conformance/baselines/firefox/expressive-controls.png
+    sha256: 36570809f8f19f6eaf4015664047d38b6f20a1cfc7ef1df27185dd4ecb746ae2
+    bytes: 27126
+    role: baseline
+  - path: ../../../conformance/baselines/firefox/expressive-scales-and-variants.png
+    sha256: fd2a85e1cc6e6731829c5b55a684a5d31bbabc1ea135f76297d0894f47cbaefb
+    bytes: 390829
+    role: baseline
+  - path: ../../../conformance/baselines/webkit/expressive-controls.png
+    sha256: 0193d875473ae32b606ddfe465d29c8f703bbfa6a02fc74c42b695a49ac32fcb
+    bytes: 25787
+    role: baseline
+  - path: ../../../conformance/baselines/webkit/expressive-scales-and-variants.png
+    sha256: de585dcd5dfb9987e60be450fcd5f0df6ba503f4084177406e3ee6e62e721020
+    bytes: 360245
+    role: baseline
+  - path: ../../../conformance/baselines/oldest-chromium/expressive-controls.png
+    sha256: f049d53ce7e94d69b1767f95ed7e566812632aa08692c78fb9e5e94f8b00541e
+    bytes: 19414
+    role: baseline
+  - path: ../../../conformance/baselines/oldest-chromium/expressive-scales-and-variants.png
+    sha256: 257ac051230b67d59d273e76a44ba8a578313f885405ebf49fba0881e86673d5
+    bytes: 271736
+    role: baseline

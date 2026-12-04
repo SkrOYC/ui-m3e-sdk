@@ -104,7 +104,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-O002
     title: "Complete Expressive Text Field layout, content, and feedback"
     type: Feature

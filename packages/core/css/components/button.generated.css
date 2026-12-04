@@ -2,7 +2,14 @@
    Material Reference androidx 919e948eaa351c590e7e6fc89d4014fad7a6e78c, token aggregate bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381.
    Typography mapping: Button.kt (sha256 9095ad12e5b26a20bf0cdc53ba01f54b7c8ca41ba4ece933d578ef28a2d97240).
    Selection mapping: ToggleButton.kt (sha256 5e3d8be31f29ce552f5aec7d03fe0917815c43a6adeea95016873287bf074c08).
+   Web focus geometry: https://m3.material.io/components/buttons/specs (2026-12-04).
    Sources live under compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3. */
+
+[data-ui-m3e="button"] {
+  --ui-m3e-button-focus-color: var(--md-button-focus-indicator-color, var(--md-sys-color-secondary, Highlight));
+  --ui-m3e-button-focus-gap: var(--md-button-focus-indicator-outline-offset, 2px);
+  --ui-m3e-button-focus-thickness: var(--md-button-focus-indicator-thickness, 3px);
+}
 
 [data-ui-m3e="button"]:where([data-size="x-small"]) {
   --ui-m3e-button-face-height: var(--md-button-x-small-container-height, 32px);

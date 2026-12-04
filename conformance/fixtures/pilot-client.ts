@@ -37,14 +37,18 @@ if (target === null) {
 const originalParts = [...target.querySelectorAll("[data-ui-m3e]")];
 const broken = Object.hasOwn(target.dataset, "broken");
 const framework = target.dataset.buttonPilot;
+const tooltip = new URLSearchParams(location.search).has("tooltip");
 if (framework === "react") {
   const { hydrateReactPilot } = await import("./pilot-react-client.js");
-  await hydrateReactPilot(target, broken);
+  await hydrateReactPilot(target, broken, undefined, tooltip);
 } else if (framework === "web") {
   const { setupWebPilot } = await import("./pilot-web-client.js");
   await setupWebPilot(target);
+  if (tooltip) {
+    await import("@ui-sdk/web/tooltip");
+  }
 } else {
-  hydrate(Pilot, { props: { broken }, target });
+  hydrate(Pilot, { props: { broken, tooltip }, target });
   await tick();
 }
 

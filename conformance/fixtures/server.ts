@@ -92,10 +92,12 @@ export const renderFixture = (
   const pilot = frameworks.find((framework) => `buttons-${framework}` === name);
   if (pilot !== undefined) {
     const broken = params.has("broken");
+    const tooltip = params.has("tooltip");
     const renderPilot: Record<Framework, () => string> = {
-      react: () => renderToString(createElement(ReactPilot, { broken })),
-      svelte: () => render(Pilot, { props: { broken } }).body,
-      web: () => renderWebPilot(broken),
+      react: () =>
+        renderToString(createElement(ReactPilot, { broken, tooltip })),
+      svelte: () => render(Pilot, { props: { broken, tooltip } }).body,
+      web: () => renderWebPilot(broken, tooltip),
     };
     return renderPilotDocument(
       pilot,

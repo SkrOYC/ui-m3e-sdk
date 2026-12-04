@@ -6,10 +6,17 @@ import {
 import type { MarkupNode } from "@ui-m3e-sdk/web/server";
 
 import {
+  bookmarkFilled,
+  bookmarkOutline,
+  expressiveButtonRows,
+  expressiveIconRows,
+  iconBookmark,
   invalidCases,
+  namedTooltip,
   pilotGlyph,
   pilotRows,
   primaryCases,
+  stretchedButton,
 } from "./pilot-cases.js";
 import type { PilotCase } from "./pilot-cases.js";
 
@@ -26,18 +33,38 @@ const glyph: readonly MarkupNode[] = [
   },
 ];
 
+const bookmark: readonly MarkupNode[] = [
+  { state: "off", path: bookmarkOutline },
+  { state: "on", path: bookmarkFilled },
+].map(({ state, path }) => ({
+  tag: "svg",
+  attributes: {
+    "data-pilot-glyph": state,
+    fill: "currentColor",
+    height: "1em",
+    viewBox: "0 0 24 24",
+    width: "1em",
+  },
+  children: [{ tag: "path", attributes: { d: path } }],
+}));
+
 const control = (specimen: PilotCase): MarkupNode => {
   const attributes = { ...specimen.attributes, id: specimen.id };
   if (specimen.family === "button") {
+    const leadingIcon = specimen.icons === true ? glyph : undefined;
     return buttonMarkup({
       ...specimen,
       attributes,
       label: [specimen.label],
-      leadingIcon: specimen.icons === true ? glyph : undefined,
+      leadingIcon: specimen.bookmark === true ? bookmark : leadingIcon,
       trailingIcon: specimen.icons === true ? glyph : undefined,
     });
   }
-  return iconButtonMarkup({ ...specimen, attributes, icon: glyph });
+  return iconButtonMarkup({
+    ...specimen,
+    attributes,
+    icon: specimen.bookmark === true ? bookmark : glyph,
+  });
 };
 
 const primary = (specimen: PilotCase): readonly MarkupNode[] => {
@@ -64,7 +91,43 @@ const primary = (specimen: PilotCase): readonly MarkupNode[] => {
   return [element];
 };
 
-export const renderWebPilot = (broken: boolean): string =>
+const tooltipCase: MarkupNode = {
+  tag: "section",
+  attributes: { "aria-label": "Icon Button tooltip" },
+  children: [
+    {
+      tag: "ui-tooltip",
+      attributes: { type: "description" },
+      children: [
+        {
+          tag: "ui-tooltip-trigger",
+          children: [
+            iconButtonMarkup({
+              attributes: {
+                "aria-describedby": namedTooltip.id,
+                "aria-label": namedTooltip.label,
+              },
+              icon: glyph,
+            }),
+          ],
+        },
+        {
+          tag: "ui-tooltip-content",
+          attributes: {
+            class: "pilot-tooltip",
+            hidden: "",
+            id: namedTooltip.id,
+            role: "tooltip",
+            side: "bottom",
+          },
+          children: [namedTooltip.text],
+        },
+      ],
+    },
+  ],
+};
+
+export const renderWebPilot = (broken: boolean, tooltip = false): string =>
   renderAheadOfTime([
     {
       tag: "section",
@@ -83,6 +146,35 @@ export const renderWebPilot = (broken: boolean): string =>
         children: specimens.map(control),
       })),
     },
+    {
+      tag: "section",
+      attributes: { "aria-label": "Square Button and button content" },
+      children: [
+        ...expressiveButtonRows.map((specimens) => ({
+          tag: "div",
+          attributes: { class: "pilot-row" },
+          children: specimens.map(control),
+        })),
+        {
+          tag: "div",
+          attributes: { class: "pilot-stretched" },
+          children: [control(stretchedButton)],
+        },
+      ],
+    },
+    {
+      tag: "section",
+      attributes: { "aria-label": "Square Icon Button widths and content" },
+      children: [
+        ...expressiveIconRows.map((specimens) => ({
+          tag: "div",
+          attributes: { class: "pilot-row" },
+          children: specimens.map(control),
+        })),
+        control(iconBookmark),
+      ],
+    },
+    ...(tooltip ? [tooltipCase] : []),
   ]);
 
 export const renderWebPilotControls = (cases: readonly PilotCase[]): string =>

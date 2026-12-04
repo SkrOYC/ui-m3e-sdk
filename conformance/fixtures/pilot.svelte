@@ -3,7 +3,11 @@
   import { Button } from "@ui-m3e-sdk/svelte/button";
   import { IconButton } from "@ui-m3e-sdk/svelte/icon-button";
 
-  let { broken = false }: { broken?: boolean } = $props();
+  import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/svelte/tooltip";
+
+  import { bookmarkFilled, bookmarkOutline, expressiveButtonRows, expressiveIconRows, iconBookmark, namedTooltip, stretchedButton } from "./pilot-cases.js";
+
+  let { broken = false, tooltip = false }: { broken?: boolean; tooltip?: boolean } = $props();
 
   const sizes = buttonDescription.options[1].values;
   const buttonVariants = buttonDescription.options[0].values;
@@ -87,3 +91,51 @@
     </div>
   {/each}
 </section>
+
+{#snippet bookmark()}
+  <svg data-pilot-glyph="off" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
+    <path d={bookmarkOutline} />
+  </svg>
+  <svg data-pilot-glyph="on" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
+    <path d={bookmarkFilled} />
+  </svg>
+{/snippet}
+
+<section aria-label="Square Button and button content">
+  {#each expressiveButtonRows as specimens (specimens[0]?.id)}
+    <div class="pilot-row">
+      {#each specimens as { id, label, shape, size, toggle, variant } (id)}
+        <Button {id} {shape} {size} {toggle} {variant}>{label}</Button>
+      {/each}
+    </div>
+  {/each}
+  <div class="pilot-stretched">
+    <Button id={stretchedButton.id} shape={stretchedButton.shape} toggle leadingIcon={bookmark}>
+      {stretchedButton.label}
+    </Button>
+  </div>
+</section>
+
+<section aria-label="Square Icon Button widths and content">
+  {#each expressiveIconRows as specimens (specimens[0]?.id)}
+    <div class="pilot-row">
+      {#each specimens as specimen (specimen.id)}
+        <IconButton id={specimen.id} {...specimen.attributes} shape={specimen.shape} size={specimen.size} toggle={specimen.toggle} width={specimen.width} icon={glyph} />
+      {/each}
+    </div>
+  {/each}
+  <IconButton id={iconBookmark.id} {...iconBookmark.attributes} shape={iconBookmark.shape} toggle icon={bookmark} />
+</section>
+
+{#if tooltip}
+  <section aria-label="Icon Button tooltip">
+    <Tooltip type="description">
+      <TooltipTrigger>
+        {#snippet render({ props })}
+          <IconButton {...props} aria-label={namedTooltip.label} icon={glyph} />
+        {/snippet}
+      </TooltipTrigger>
+      <TooltipContent class="pilot-tooltip" side="bottom">{namedTooltip.text}</TooltipContent>
+    </Tooltip>
+  </section>
+{/if}

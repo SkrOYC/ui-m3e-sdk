@@ -1,13 +1,21 @@
 import { Button } from "@ui-m3e-sdk/react/button";
 import { IconButton } from "@ui-m3e-sdk/react/icon-button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
 import {
+  bookmarkFilled,
+  bookmarkOutline,
+  expressiveButtonRows,
+  expressiveIconRows,
+  iconBookmark,
   invalidCases,
+  namedTooltip,
   pilotGlyph,
   pilotRows,
   primaryCases,
+  stretchedButton,
 } from "./pilot-cases.js";
 import type { PilotCase } from "./pilot-cases.js";
 
@@ -15,6 +23,29 @@ const glyph = (
   <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
     <path d={pilotGlyph} />
   </svg>
+);
+
+const bookmark = (
+  <>
+    <svg
+      data-pilot-glyph="off"
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill="currentColor"
+    >
+      <path d={bookmarkOutline} />
+    </svg>
+    <svg
+      data-pilot-glyph="on"
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill="currentColor"
+    >
+      <path d={bookmarkFilled} />
+    </svg>
+  </>
 );
 
 const Specimen = ({ specimen }: { readonly specimen: PilotCase }) => {
@@ -62,11 +93,12 @@ const Specimen = ({ specimen }: { readonly specimen: PilotCase }) => {
   };
 
   if (specimen.family === "button") {
+    const leadingIcon = specimen.icons === true ? glyph : undefined;
     return (
       <Button
         {...props}
         variant={specimen.variant}
-        leadingIcon={specimen.icons === true ? glyph : undefined}
+        leadingIcon={specimen.bookmark === true ? bookmark : leadingIcon}
         trailingIcon={specimen.icons === true ? glyph : undefined}
         onPressedChange={(next, details) => {
           if (bound) {
@@ -87,7 +119,7 @@ const Specimen = ({ specimen }: { readonly specimen: PilotCase }) => {
   return (
     <IconButton
       {...props}
-      icon={glyph}
+      icon={specimen.bookmark === true ? bookmark : glyph}
       variant={specimen.variant}
       width={specimen.width}
       onPressedChange={(next) => {
@@ -104,6 +136,7 @@ const Specimen = ({ specimen }: { readonly specimen: PilotCase }) => {
 
 interface Props {
   readonly broken: boolean;
+  readonly tooltip?: boolean;
   readonly mixedCases?: readonly PilotCase[];
   readonly onReady?: () => void;
 }
@@ -131,6 +164,7 @@ const primary = (specimen: PilotCase): ReactNode => {
 export const ReactPilot = ({
   broken,
   mixedCases,
+  tooltip,
   onReady,
 }: Props): React.JSX.Element => {
   useEffect(() => {
@@ -160,6 +194,42 @@ export const ReactPilot = ({
           </div>
         ))}
       </section>
+      <section aria-label="Square Button and button content">
+        {expressiveButtonRows.map((specimens) => (
+          <div className="pilot-row" key={specimens[0]?.id}>
+            {specimens.map((specimen) => (
+              <Specimen key={specimen.id} specimen={specimen} />
+            ))}
+          </div>
+        ))}
+        <div className="pilot-stretched">
+          <Specimen specimen={stretchedButton} />
+        </div>
+      </section>
+      <section aria-label="Square Icon Button widths and content">
+        {expressiveIconRows.map((specimens) => (
+          <div className="pilot-row" key={specimens[0]?.id}>
+            {specimens.map((specimen) => (
+              <Specimen key={specimen.id} specimen={specimen} />
+            ))}
+          </div>
+        ))}
+        <Specimen specimen={iconBookmark} />
+      </section>
+      {tooltip === true ? (
+        <section aria-label="Icon Button tooltip">
+          <Tooltip type="description">
+            <TooltipTrigger
+              render={
+                <IconButton aria-label={namedTooltip.label} icon={glyph} />
+              }
+            />
+            <TooltipContent className="pilot-tooltip" side="bottom">
+              {namedTooltip.text}
+            </TooltipContent>
+          </Tooltip>
+        </section>
+      ) : null}
     </>
   );
 };

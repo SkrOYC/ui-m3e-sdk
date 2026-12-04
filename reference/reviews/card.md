@@ -17,14 +17,14 @@ Official headings use Google Sans, and the page also loads Google Sans Text. The
 The Accessibility cursor clip shows the ripple originate near the pointer and cross the card in the frames at 1.833–2.000 s. The touch clip marks the tap point, and the Specs diagrams corroborate the clipped overlay. The keyboard clip moves the focus ring from the collection to individual cards. The Guidelines hero clip grows the card into a screen with album-specific controls and content at 1.183–1.367 s. The swipe clip exposes an application favorite action. The pickup clip lifts an item in front of its peers at 2.650–3.250 s, and the Accessibility reorder clip shows a separate single-pointer action panel that moves the item.
 
 | Official clip | Reviewed range | Frames per second |
-| --- | --- | ---: |
+| --- | --- | --: |
 | [Touch tap](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwuonrmp-GM3-Components-Cards-Accessibility-1-v01%203.21.14%E2%80%AFPM.mp4?alt=media) | 0.750–1.350 s | 24 |
 | [Cursor hover and click](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwuoolew-GM3-Components-Cards-Accessibility-2-v01%203.24.03%E2%80%AFPM.mp4?alt=media) | 1.800–2.850 s | 24 |
 | [Keyboard navigation](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwuop9fg-GM3-Components-Cards-Accessibility-3-v01.mp4?alt=media) | 1.250–7.000 s | 8 |
 | [Album hero expansion](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwunn86t-GM3-Components-Cards-Guidelines-6-v01.mp4?alt=media) | 0–3.000 s | 16 |
 | [Swipe action](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwumypwh-GM3-Components-Cards-Guidelines-9-1-v01.mp4?alt=media) | 0–3.000 s | 12 |
 | [Collection pickup](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flwun0601-GM3-Components-Cards-Guidelines-10-1-v01.mp4?alt=media) | 0–5.000 s | 12 |
-| [Single-pointer reorder](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fm3%2Fimages%2Fm6gok77f-Components-Cards-Accessibility-1-v01%20(1).mp4?alt=media) | 0–7.450 s | 8 |
+| [Single-pointer reorder](<https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fm3%2Fimages%2Fm6gok77f-Components-Cards-Accessibility-1-v01%20(1).mp4?alt=media>) | 0–7.450 s | 8 |
 
 The [December 3, 2026 SDK motion samples](evidence/card-motion.png) and [historical Chromium fixture](../../conformance/cases/card/baselines/chromium/variants-and-states.png) record the previous full-surface press tint and disabled label emphasis.
 
@@ -34,13 +34,13 @@ Chromium stills from the Svelte fixture show rest, hover, keyboard focus, pointe
 
 The recordings show the light Svelte ripple growing across the elevated Card between 1.360 and 1.480 s, then fading from 1.720 to 1.800 s. The dark React ripple follows the same path across the outlined Card between 1.640 and 1.760 s. Touch taps on the dark web component begin from different points at 1.080 and 1.440 s. In the device-reduced run, the filled tint applies across the surface by the first pressed frame at 1.360 s. It fades after release from 1.760 to 1.880 s. The browser confirmed a 250 ms expansion in normal motion, zero expansion duration in reduced motion, and a 150 ms release fade. The recordings precede the static disabled elevated fill adjustment. [Card styles](../../packages/core/css/components/card.css) · [Motion decision](../../.constitution/tech-spec/adrs/ADR-0005-motion-and-shape.md)
 
-| SDK Chromium recording | Sampled range | Frames per second |
-| --- | --- | ---: |
-| Svelte light pointer and keyboard | 0–3.200 s | 24 |
-| React dark pointer and keyboard | 0–3.480 s | 24 |
-| Web component dark touch | 0–2.640 s | 24 |
-| Web component dark device-reduced | 0–3.240 s | 24 |
-| Web component collection and disclosure | 0–3.280 s | 12 |
+| SDK Chromium recording                  | Sampled range | Frames per second |
+| --------------------------------------- | ------------- | ----------------: |
+| Svelte light pointer and keyboard       | 0–3.200 s     |                24 |
+| React dark pointer and keyboard         | 0–3.480 s     |                24 |
+| Web component dark touch                | 0–2.640 s     |                24 |
+| Web component dark device-reduced       | 0–3.240 s     |                24 |
+| Web component collection and disclosure | 0–3.280 s     |                12 |
 
 The collection recording shows the second album lift from 1.000 s, move to the first place at 1.560 s, and settle before the credits disclosure opens at 2.000 s. Chromium's accessibility tree identifies the whole-card and nested anchors as separate links. It exposes the unavailable link as disabled without a URL. The credits disclosure reports collapsed before activation and expanded after activation. [Collection fixture](../../conformance/cases/card/client.ts) · [Expressive Card conformance](../../conformance/cases/card/expressive.test.ts)
 

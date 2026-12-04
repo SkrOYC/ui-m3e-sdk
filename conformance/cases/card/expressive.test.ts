@@ -15,6 +15,7 @@
  */
 
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
 import {
@@ -25,6 +26,93 @@ import {
   unavailableAlbumLabel,
   variants,
 } from "./shared.js";
+
+const checkInterruptedPress = async (
+  card: Locator,
+  attribute: string,
+  value: string,
+  mode: "no-release" | "release" | "rapid-toggle"
+): Promise<void> => {
+  await card.evaluate((element) => {
+    element.setAttribute("style", "color: red");
+    element.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        clientX: 10,
+        clientY: 10,
+        pointerId: 1,
+      })
+    );
+  });
+  await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
+  await card.evaluate(
+    (element, options) => {
+      element.setAttribute(options.attribute, options.value);
+      if (options.mode === "release") {
+        element.dispatchEvent(
+          new PointerEvent("pointerup", { bubbles: true, pointerId: 1 })
+        );
+      }
+      if (options.mode === "rapid-toggle") {
+        element.removeAttribute(options.attribute);
+      }
+    },
+    { attribute, mode, value }
+  );
+  await expect(card).not.toHaveAttribute("data-ui-m3e-card-ripple");
+  await expect(card).not.toHaveAttribute("data-ui-m3e-pressed");
+  expect(
+    await card.evaluate((element: HTMLElement) => ({
+      color: element.style.color,
+      origin: element.style.getPropertyValue("--ui-m3e-card-ripple-origin"),
+    }))
+  ).toEqual({ color: "red", origin: "" });
+  await card.evaluate((element, attributeName) => {
+    element.removeAttribute(attributeName);
+  }, attribute);
+  await card.evaluate((element) => {
+    element.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerId: 2 })
+    );
+  });
+  await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
+  await card.evaluate((element) => {
+    element.dispatchEvent(
+      new PointerEvent("pointerup", { bubbles: true, pointerId: 2 })
+    );
+  });
+  await expect(card).not.toHaveAttribute("data-ui-m3e-card-ripple");
+};
+
+test("Card Web clears an interrupted press when its host becomes disabled", async ({
+  page,
+}) => {
+  await page.goto("/cases/card/web");
+  await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+  const card = page.getByRole("button", { name: label, exact: true });
+  const host = card.locator("..");
+  await card.evaluate((element) => {
+    element.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 })
+    );
+  });
+  await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
+  await host.evaluate((element) => {
+    element.setAttribute("disabled", "");
+  });
+  await expect(card).toBeDisabled();
+  await expect(card).not.toHaveAttribute("data-ui-m3e-card-ripple");
+  await expect(card).not.toHaveAttribute("data-ui-m3e-pressed");
+  await host.evaluate((element) => {
+    element.removeAttribute("disabled");
+  });
+  await card.evaluate((element) => {
+    element.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerId: 2 })
+    );
+  });
+  await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
+});
 
 for (const framework of frameworks) {
   test(`Card ${framework} exposes native link and independent nested actions before and after activation`, async ({
@@ -263,6 +351,58 @@ for (const framework of frameworks) {
     await page.mouse.move(2, 2);
     await page.mouse.up();
     await waitForRippleEnd();
+  });
+
+  test(`Card ${framework} clears an interrupted press when disabled`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/card/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    for (const [role, name, attribute, value] of [
+      ["button", label, "disabled", ""],
+      ["link", albumLabel, "aria-disabled", "true"],
+    ] as const) {
+      const card = page.getByRole(role, { name, exact: true });
+      for (const mode of ["no-release", "release", "rapid-toggle"] as const) {
+        // Each case reuses the same mounted control.
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await checkInterruptedPress(card, attribute, value, mode);
+      }
+    }
+  });
+
+  test(`Card ${framework} clears an interrupted press when a fieldset is disabled`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/card/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const card = page.getByRole("button", { name: label, exact: true });
+    await card.evaluate((element) => {
+      const fieldset = document.createElement("fieldset");
+      const target = element.closest("ui-m3e-card") ?? element;
+      target.before(fieldset);
+      fieldset.append(target);
+    });
+    await card.evaluate((element) => {
+      element.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 })
+      );
+    });
+    await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
+    await card.evaluate((element) => {
+      element.closest("fieldset")?.setAttribute("disabled", "");
+    });
+    await expect(card).not.toHaveAttribute("data-ui-m3e-card-ripple");
+    await expect(card).not.toHaveAttribute("data-ui-m3e-pressed");
+    await card.evaluate((element) => {
+      element.closest("fieldset")?.removeAttribute("disabled");
+    });
+    await card.evaluate((element) => {
+      element.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, pointerId: 2 })
+      );
+    });
+    await expect(card).toHaveAttribute("data-ui-m3e-card-ripple", "held");
   });
 
   test(`Card ${framework} localizes a touch tap and activates only the Card`, async ({

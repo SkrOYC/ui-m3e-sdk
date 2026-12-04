@@ -395,13 +395,10 @@
     var(--md-sys-motion-spring-default-effects);
 }
 
-[data-ui-m3e="navigation-modal"]
-  > :where([data-ui-m3e="navigation-wrapper"])
-  > [data-ui-m3e="navigation"],
-[data-ui-m3e="navigation-modal"] > [data-ui-m3e="navigation"] {
+[data-ui-m3e="navigation-modal"] [data-ui-m3e="navigation"] {
   inline-size: var(--ui-m3e-navigation-modal-width);
   min-inline-size: var(--ui-m3e-navigation-modal-width);
-  min-block-size: 100%;
+  min-block-size: 100dvb;
   max-inline-size: none;
   background: transparent;
   transition: none;

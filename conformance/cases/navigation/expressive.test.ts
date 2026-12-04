@@ -171,9 +171,11 @@ for (const framework of frameworks) {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
 
-    for (const [width, direction] of [
-      [1024, "ltr"],
-      [320, "rtl"],
+    for (const [width, direction, panelWidth] of [
+      [1024, "ltr", 220],
+      [320, "rtl", 220],
+      [240, "ltr", 192],
+      [240, "rtl", 192],
     ] as const) {
       const nav = await visit(page, framework, "modal", width, direction);
       const opener = page.getByRole("button", { name: openLabel });
@@ -182,6 +184,18 @@ for (const framework of frameworks) {
       await expect(nav).toHaveCount(0);
       await opener.press("Enter");
       await expect(dialog).toBeVisible();
+      await dialog.evaluate((element) => {
+        element.style.setProperty(
+          "--md-navigation-rail-expanded-modal-container-color",
+          "rgb(12, 34, 56)"
+        );
+      });
+      await dialog.locator("[data-navigation-fixture]").evaluate((element) => {
+        element.style.display = "block";
+      });
+      await expect(dialog).toHaveCSS("background-color", "rgb(12, 34, 56)");
+      await expect(nav).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(nav).toHaveCSS("transition-property", "none");
       await expect
         .poll(
           async () =>
@@ -210,11 +224,23 @@ for (const framework of frameworks) {
       );
       await expect(
         nav.getByRole("button", { name: "Home" }).locator(part("indicator"))
-      ).toHaveCSS("width", "220px");
+      ).toHaveCSS("width", `${panelWidth}px`);
       const bounds = await dimensions(dialog);
-      expect(bounds.width).toBe(220);
+      expect(bounds.width).toBe(panelWidth);
+      const navBounds = await dimensions(nav);
+      expect(navBounds.width).toBe(panelWidth);
+      expect(navBounds.height).toBe(560);
       expect(direction === "rtl" ? bounds.x + bounds.width : bounds.x).toBe(
         direction === "rtl" ? width : 0
+      );
+      const search = nav.getByRole("button", { name: "Search, 3 new results" });
+      await search.click({
+        position: { x: direction === "rtl" ? 10 : panelWidth - 10, y: 28 },
+      });
+      await expect(search).toHaveAttribute("aria-current", "page");
+      await expect(page.locator("[data-main-content]")).toHaveAttribute(
+        "data-destination",
+        "search"
       );
       const favorites = nav.getByRole("button", { name: "Favorites" });
       await favorites.press("Enter");

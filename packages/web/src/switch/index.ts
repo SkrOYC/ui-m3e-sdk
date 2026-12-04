@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { attachSwitchPress } from "@ui-m3e-sdk/core/descriptions/switch";
+import { attachSwitchInteractions } from "@ui-m3e-sdk/core/descriptions/switch";
 import { switchPrimitive } from "@ui-sdk/core/switch";
 import { createParts } from "@ui-sdk/web";
 
@@ -153,7 +153,7 @@ createParts(switchPrimitive, {
       input: (host) => host.querySelector(":scope > input"),
       thumb: (host) => host.querySelector("[data-ui-m3e='switch-thumb']"),
     },
-    render: (host): (() => void) => {
+    render: (host, instance): (() => void) => {
       let control: HTMLElement | null = null;
       let unbind: (() => void) | undefined;
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -166,7 +166,7 @@ createParts(switchPrimitive, {
         control = next;
         unbind =
           next instanceof HTMLButtonElement
-            ? attachSwitchPress(next)
+            ? attachSwitchInteractions(next, instance.api)
             : undefined;
       };
       const observer = new MutationObserver(bind);

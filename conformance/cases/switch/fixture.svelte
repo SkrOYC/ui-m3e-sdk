@@ -17,7 +17,9 @@
 
 <script lang="ts">
   import { Switch } from "../../../packages/svelte/src/switch/index.js";
-  import { densities, formId, specimens } from "./shared.js";
+  import { alertsSetting, backupSetting, densities, formId, specimens } from "./shared.js";
+
+  let { stacked = false }: { stacked?: boolean } = $props();
 </script>
 
 <form id={formId}>
@@ -43,3 +45,20 @@
   </Switch>
 </section>
 <output id="switch-result"></output>
+{#if stacked}
+  <section data-switch-settings aria-label="Data settings">
+    <div>
+      <label for={backupSetting.id}>{backupSetting.label}</label>
+      <div id={`${backupSetting.id}-support`}>{backupSetting.support}</div>
+      <Switch id={backupSetting.id} aria-describedby={`${backupSetting.id}-support`} />
+    </div>
+    <div>
+      <label for={alertsSetting.id}>{alertsSetting.label}</label>
+      <div id={`${alertsSetting.id}-support`}>{alertsSetting.support}</div>
+      <Switch disabled id={alertsSetting.id} aria-describedby={`${alertsSetting.id}-support`} icons="both">
+        {#snippet selectedIcon()}<span data-switch-check></span>{/snippet}
+        {#snippet unselectedIcon()}×{/snippet}
+      </Switch>
+    </div>
+  </section>
+{/if}

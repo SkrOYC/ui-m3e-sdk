@@ -22,11 +22,34 @@ import { renderSwitch } from "../../../packages/web/src/switch/server.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { Fixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
-import { densities, formId, specimens } from "./shared.js";
+import {
+  alertsSetting,
+  backupSetting,
+  densities,
+  formId,
+  specimens,
+} from "./shared.js";
 
 const check = { attributes: { "data-switch-check": "" }, tag: "span" };
 
-const web = (): string => {
+const stackedSettings = (): string => {
+  const settings = [backupSetting, alertsSetting]
+    .map(({ id, label, support }) => {
+      const disabled = id === alertsSetting.id;
+      const control = renderSwitch({
+        attributes: { "aria-describedby": `${id}-support`, id },
+        disabled,
+        icons: disabled ? "both" : undefined,
+        selectedIcon: [check],
+        unselectedIcon: ["×"],
+      });
+      return `<div><label for="${id}">${label}</label><div id="${id}-support">${support}</div>${control}</div>`;
+    })
+    .join("");
+  return `<section data-switch-settings aria-label="Data settings">${settings}</section>`;
+};
+
+const web = (stacked: boolean): string => {
   const switches = specimens
     .map(({ id, label, ...specimen }) =>
       renderSwitch({
@@ -56,7 +79,12 @@ const web = (): string => {
       selectedIcon: [check],
     }),
   ].join("");
-  return `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form><section aria-label="Optional icons">${optionalIcons}</section><output id="switch-result"></output>`;
+  return [
+    `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form>`,
+    `<section aria-label="Optional icons">${optionalIcons}</section>`,
+    `<output id="switch-result"></output>`,
+    stacked ? stackedSettings() : "",
+  ].join("");
 };
 
 export const renderFixture = (
@@ -67,10 +95,11 @@ export const renderFixture = (
   if (framework === undefined) {
     return undefined;
   }
+  const stacked = params.get("layout") === "stacked";
   const content = {
-    react: () => renderToString(createElement(Fixture)),
-    svelte: () => render(SvelteFixture).body,
-    web,
+    react: () => renderToString(createElement(Fixture, { stacked })),
+    svelte: () => render(SvelteFixture, { props: { stacked } }).body,
+    web: () => web(stacked),
   };
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
   return `<!doctype html>
@@ -82,7 +111,7 @@ export const renderFixture = (
     <link rel="stylesheet" href="/cases/switch/fixture.css">
   </head>
   <body>
-    <main data-switch-fixture="${framework}">${content[framework]()}</main>
+    <main data-switch-fixture="${framework}"${stacked ? " data-switch-stacked" : ""}>${content[framework]()}</main>
     <script type="module" src="/cases/switch/client.ts"></script>
   </body>
 </html>`;

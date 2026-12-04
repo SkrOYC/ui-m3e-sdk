@@ -47,13 +47,14 @@ if (target === null) {
 }
 const serverMarkup = target.innerHTML;
 const framework = target.dataset.switchFixture;
+const stacked = Object.hasOwn(target.dataset, "switchStacked");
 if (framework === "react") {
   const { hydrateFixture } = await import("./react-client.js");
-  await hydrateFixture(target);
+  await hydrateFixture(target, stacked);
 } else if (framework === "web") {
   await import("../../../packages/web/src/switch/index.js");
 } else {
-  hydrate(Fixture, { target });
+  hydrate(Fixture, { props: { stacked }, target });
   await tick();
 }
 

@@ -17,13 +17,17 @@
 "use client";
 
 import {
-  attachSwitchPress,
+  attachSwitchInteractions,
   switchParts,
 } from "@ui-m3e-sdk/core/descriptions/switch";
 import type { SwitchOptions } from "@ui-m3e-sdk/core/descriptions/switch";
-import { Switch as FoundationSwitch, SwitchThumb } from "@ui-sdk/react/switch";
+import {
+  createSwitchController,
+  Switch as FoundationSwitch,
+  SwitchThumb,
+} from "@ui-sdk/react/switch";
 import type { ComponentProps, ReactNode } from "react";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 
 export interface SwitchProps
   extends
@@ -34,24 +38,29 @@ export interface SwitchProps
 }
 
 export const Switch = ({
+  controller,
   icons,
   ref,
   selectedIcon,
   unselectedIcon,
   ...attributes
 }: SwitchProps): React.JSX.Element => {
+  // Keep one fallback controller for the lifetime of the Switch.
+  // oxlint-disable-next-line react/hook-use-state
+  const [defaultController] = useState(createSwitchController);
+  const activeController = controller ?? defaultController;
   const attach = useCallback(
     (control: HTMLButtonElement | null): (() => void) | undefined => {
       if (control === null) {
         return undefined;
       }
-      const unbind = attachSwitchPress(control);
+      const unbind = attachSwitchInteractions(control, activeController);
       const cleanup = typeof ref === "function" ? ref(control) : undefined;
       if (ref !== undefined && ref !== null && typeof ref === "object") {
         ref.current = control;
       }
       return () => {
-        unbind?.();
+        unbind();
         if (typeof cleanup === "function") {
           cleanup();
         } else if (typeof ref === "function") {
@@ -61,13 +70,14 @@ export const Switch = ({
         }
       };
     },
-    [ref]
+    [activeController, ref]
   );
 
   return (
     <FoundationSwitch
       {...attributes}
       {...switchParts.root({ icons })}
+      controller={activeController}
       ref={attach}
     >
       <span {...switchParts.track} aria-hidden="true">

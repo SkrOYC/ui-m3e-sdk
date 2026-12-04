@@ -43,5 +43,16 @@ export const specimens: readonly Specimen[] = [
   },
 ];
 
+export const backupSetting = {
+  id: "mobile-backup",
+  label: "Back up on mobile data",
+  support: "May use your data plan.",
+} as const;
+export const alertsSetting = {
+  id: "security-alerts",
+  label: "Security alerts",
+  support: "Managed by your organization.",
+} as const;
+
 export const densities = ["0", "-1", "-2", "-3"] as const;
 export const formId = "switch-form";

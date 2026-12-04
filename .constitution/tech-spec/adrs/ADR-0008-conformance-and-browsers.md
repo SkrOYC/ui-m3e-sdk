@@ -35,6 +35,8 @@ Release Gates are framework-neutral checks run against every adapter and given t
 
 The family reviews record existing picture and Parity coverage. A service inventory or runner image description supports the probe setup. Passing browser results require observed sessions.
 
+The Text Field fixture uses a native-size alpha mask derived from its checked-in SVG. The original vector mask intermittently changed four antialiased pixels in Chromium 125. All 18 reproducer repeats passed with the derived mask. The observed Card WebKit difference came from the native disclosure marker. The fixture reserves a fixed marker width and retains native disclosure behavior. Both checks compare the exact decoded pixels, with earlier evidence images retained. [Text Field measurements](../../evidence/MEW-O002/observations.md) · [Card disclosure measurements](../../evidence/MEW-O004-disclosure/observations.md)
+
 The probe measured two desktop targets on GitHub-hosted runners against runner-local fixtures. [SPK-MEW-L002](../../spikes/SPK-MEW-L002.md)
 
 | Run | Head | Safari 27.2, `macos-26`, bundled `safaridriver` | Firefox 127.0, `ubuntu-24.04`, geckodriver 0.37.1, CSS `@scope` unavailable |

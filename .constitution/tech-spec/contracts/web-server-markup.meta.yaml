@@ -2,6 +2,10 @@ artifact_path: packages/web/src/server
 surface: library
 flows: [one-design-language, adopt-gradually]
 boundaries: [BND-07]
-certainty: assumed
-assumption: "SPK-MEW-OD002 and SPK-MEW-OD003 exercised this for two components; no artifact exists."
-settles_when: "The equivalence check passes for every First Tier component of the web adapter."
+certainty: settled
+evidence:
+  kind: repository
+  ref: conformance
+  date: 2026-12-04
+  version: bdfa987e0348615ead98292687e1f077bf378ee7
+  note: "First Tier fixtures exercise server markup equivalence for Button and Icon Button in the pilot and for the other seven families in their own conformance cases. The combined tree passed hosted runs 47349554704 and 47349557805."

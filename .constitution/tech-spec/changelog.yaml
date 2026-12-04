@@ -1,4 +1,15 @@
 entries:
+  - version: v0.0.22
+    date: 2026-12-04
+    changed:
+      - Record the verified First Tier preview interfaces, composition boundaries, and accessibility deviation.
+      - Document overlay adoption, CSS motion, and the Loading Indicator contour behavior.
+      - Record the deterministic Text Field and Card fixture inputs that preserve exact browser comparisons.
+      - Settle the Web server markup contract using the combined First Tier conformance results.
+    by: stage
+    upstream:
+      prd: v0.3.1
+      architecture: v0.0.7
   - version: v0.0.21
     date: 2026-12-04
     changed:

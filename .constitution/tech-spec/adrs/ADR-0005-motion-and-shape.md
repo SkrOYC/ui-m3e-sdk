@@ -34,3 +34,10 @@ Assumed until observed:
 
 - Every button carries the press script.
 - Sampled polygons look smooth, and the two press paths look alike at rest.
+
+### First Tier preview motion
+
+- Anchored Menu reveals its content with a CSS mask that keeps action geometry and hit areas stable. Reduced motion keeps the fade. [Menu review](../../../reference/reviews/menu.md)
+- Dialog uses separate panel and scrim timing. The reduced-motion panel stays in place, and the compact editor can use trigger geometry supplied by the application. [Dialog review](../../../reference/reviews/dialog.md)
+- The Menu and Dialog adapters preserve a server-open overlay's appearance through activation. They reflect the initial state until the Foundation Library commits a close. CSS defines subsequent transitions. [Menu stylesheet](../../../packages/core/css/components/menu.css) · [Dialog stylesheet](../../../packages/core/css/components/dialog.css)
+- The Loading Indicator generator samples the resting contour from the pinned curves. The running morph retains equal-point correspondence. [Loading Indicator review](../../../reference/reviews/loading-indicator.md)

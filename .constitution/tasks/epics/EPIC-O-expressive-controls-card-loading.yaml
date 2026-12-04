@@ -234,3 +234,51 @@ tickets:
     deviations:
       - files: [conformance/cases/navigation/pictures.ts]
         justification: "Reuse the shared capture and comparison for Loading Indicator cases. The change updates its case rows and capture branch and preserves the eight digest-pinned MEW-F005 pictures."
+
+closeout:
+  tickets_completed: [MEW-O001, MEW-O002, MEW-O003, MEW-O004, MEW-O005]
+  tickets_deferred: []
+  points_completed: 31
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: changed
+      text: "Complete the Expressive Button, Icon Button, Text Field, Switch, Card, and Loading Indicator verification scoped by EPIC-O."
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups:
+    - "EPIC-P retains the cold fixture startup investigation for BUTTON-05 and SWITCH-06."
+    - "The Button readiness review still needs native browser text-only zoom and exact agreement with the optional rapid-input curve if Material publishes its parameters."
+    - "The Text Field family accessibility review still needs to observe screen reader speech when replacing supporting text with an error. Live browser alert and accessible description checks passed."
+    - "MEW-S005 owns the web Progress Indicator transition from indeterminate to determinate. The existing numeric Loading Indicator option stays available to preview consumers."
+    - "EPIC-Q and OD-06 retain supported native browser verification, including the Loading Indicator no-scope behavior at the actual Firefox floor. Owner approval of appearance and motion remains a Release Gate."
+  code_decisions:
+    - summary: "Size the Button and Icon Button native controls for the web target and center the pinned face and shape-following focus ring within that layout."
+      kind: pattern
+      paths: [packages/core/css/components/button-surface.css, tools/intake/generate-buttons-css.ts]
+      commit: 99c456e27a8faa3d53cddae800646d764901ac63
+    - summary: "Make filled the default Icon Button variant. Preview consumers can specify standard to retain their previous appearance."
+      kind: contract_shape
+      paths: [packages/core/src/descriptions/icon-button/description.ts]
+      commit: 99c456e27a8faa3d53cddae800646d764901ac63
+    - summary: "Share Switch pointer drag and Enter handling across the adapters using the Foundation Switch controller, while the native control owns form values and reset."
+      kind: pattern
+      paths: [packages/core/src/descriptions/switch/interaction.ts, packages/web/src/switch/index.ts, packages/svelte/src/switch/switch.svelte, packages/react/src/switch/index.tsx]
+      commit: 4c5bc707971314268d7beccac20a800fac164675
+    - summary: "Use a native Card anchor for href and let applications set dragged appearance while they own collection gestures, navigation and expansion."
+      kind: contract_shape
+      paths: [packages/core/src/behaviors/card/behavior.ts, packages/web/src/card/server.ts, packages/react/src/card/index.tsx, packages/svelte/src/card/card.svelte]
+      commit: b736d5b82fe4238b76be9c29402b400a4ce1e6d8
+    - summary: "Sample the stationary Loading Indicator contour directly from the pinned curves and keep equal-point correspondence in the running morph."
+      kind: pattern
+      paths: [packages/core/src/descriptions/loading-indicator/generate-css.ts]
+      commit: ac34499176df4cd5219ac1b69ebe7677fbffa9ae
+    - summary: "Offer affixes, a labeled character count, validation announcements and native fixed-height text areas through Text Field. Preserve extendable single-line types and expose the additive TextAreaProps type."
+      kind: contract_shape
+      paths: [packages/core/src/descriptions/text-field, packages/web/src/text-field, packages/react/src/text-field, packages/svelte/src/text-field, packages/react/src/index.ts, packages/svelte/src/index.ts]
+      commit: a86f95c28e8753cc50535c450d3b004cf9541760
+    - summary: "Use a native-size alpha mask derived from the pinned Text Field fixture SVG to stabilize exact raster comparison in Chromium 125."
+      kind: pattern
+      paths: [conformance/cases/text-field/fixture.css, conformance/cases/text-field/person-mask-24.png]
+      commit: 571522a99272e75a4168ace229f6c283b852fba0
+  settled: []

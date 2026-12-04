@@ -1,0 +1,38 @@
+owner: MEW-O004
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: b736d5b82fe4238b76be9c29402b400a4ce1e6d8
+  command: "In devenv, use pnpm exec playwright test -c conformance/cases/text-field/playwright.family-capture.config.ts --grep 'capture card Svelte'. Run the Card cases and conformance/cases/text-field/family-pictures.test.ts in all four projects. After the static fill adjustment, repeat the picture, variant-state, ripple, link and collection checks. Sample the dated Material clips and SDK recordings with pnpm review:motion at the rates in the family review."
+  host: "Linux devenv with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "Standalone, interactive and disabled Card treatments agree with the reviewed light and dark Material cases. A pointer or tap starts a local clipped ripple, and reduced motion preserves the release fade. Links and nested controls keep their native semantics and focus. Application composition demonstrates dragged appearance, reorder and expansion. Every adapter picture matches the reviewed browser reference with zero differing decoded RGBA pixels."
+files:
+  - path: observations.md
+    sha256: 1a0b28af96e4bb9b4022e4844079638ad13b22d5226a12245f4b8c08fc3b4da3
+    bytes: 2520
+    role: summary
+  - path: dark-ripple.png
+    sha256: d572ce4b34965438b2d9d6e42119aa047b36e835d09cfba43a34bf5c71812f2d
+    bytes: 657146
+    role: screenshot
+  - path: picture-measurements.jsonl
+    sha256: 9ed77894f56ad7d1e55fd1616c95cc6202ba2a24c1e1c744ad3e5073cee573b4
+    bytes: 508
+    role: measurement
+  - path: ../../../conformance/cases/card/baselines/chromium/expressive-variants-and-states.png
+    sha256: 00b9880db7f4b7b7a3515415bd16bc6c6034a0ba6b4b4adaf12679a4743835b7
+    bytes: 70347
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/firefox/expressive-variants-and-states.png
+    sha256: 87bb550593d95f20237e1152838efa8c0eeed83e9b670c391613271879aeb43a
+    bytes: 105020
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/webkit/expressive-variants-and-states.png
+    sha256: 92c4ba9ddeb5d39c669fa8497fdf94dbe7cc75d9dfa5839501bd92056538ea56
+    bytes: 96479
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/oldest-chromium/expressive-variants-and-states.png
+    sha256: 3bd5b3fd2bb6ab77a4b1df9e13aa3b2e968c05da523c72a5076d15ac3f7666bc
+    bytes: 73217
+    role: baseline

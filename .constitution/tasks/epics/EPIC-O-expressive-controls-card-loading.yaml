@@ -193,7 +193,10 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [conformance/cases/text-field/family-pictures.ts]
+        justification: "Register the expressive Card matrix under its own picture name while keeping the four digest-pinned earlier pictures for MEW-E004."
   - id: MEW-O005
     title: "Complete Loading Indicator sizing, composition, and visual evidence"
     type: Feature

@@ -376,6 +376,94 @@ test("web preserves disabled, readonly and invalid server fields", async ({
 });
 
 for (const probe of ["bare", "prepared"]) {
+  test(`web changes native control types on a ${probe} field`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/cases/text-field/web${probe === "bare" ? "?probe=bare" : ""}`
+    );
+    await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+    const host = page.locator("ui-m3e-text-field").first();
+    const count = host.locator('[data-ui-m3e="text-field-count"]');
+    const label = probe === "bare" ? "Bare field" : "Display name";
+    const input = host.locator("input");
+    const originalLabel = await host
+      .locator('[data-ui-m3e="text-field-label"]')
+      .elementHandle();
+    const adornments = await host
+      .locator(
+        '[data-ui-m3e="text-field-leading-icon"], [data-ui-m3e="text-field-trailing-icon"]'
+      )
+      .count();
+    await host.evaluate((element) => {
+      element.setAttribute("name", "transition");
+      element.setAttribute("required", "");
+      element.setAttribute("maxlength", "30");
+      element.setAttribute("rows", "4");
+    });
+    await input.fill("edited");
+    await host.evaluate((element) => {
+      element.setAttribute("value", "reset value");
+      element.setAttribute("type", "textarea");
+    });
+    const textarea = host.locator("textarea");
+    await expect(textarea).toHaveValue("edited");
+    await expect(textarea).toHaveAttribute("rows", "4");
+    await expect(textarea).toHaveAccessibleName(label);
+    await expect(count).toHaveText("6 / 30");
+    await textarea.fill("password");
+    await expect(count).toHaveText("8 / 30");
+    await host.evaluate((element) => {
+      element.setAttribute("type", "password");
+    });
+    await expect(input).toHaveAttribute("type", "password");
+    await expect(input).toHaveValue("password");
+    await expect(input).toHaveAccessibleName(label);
+    await expect(count).toHaveText("8 / 30");
+    expect(
+      await host
+        .locator('[data-ui-m3e="text-field-label"]')
+        .evaluate((element, original) => element === original, originalLabel)
+    ).toBe(true);
+    await expect(
+      host.locator(
+        '[data-ui-m3e="text-field-leading-icon"], [data-ui-m3e="text-field-trailing-icon"]'
+      )
+    ).toHaveCount(adornments);
+    expect(
+      await input.evaluate((element: HTMLInputElement) => ({
+        type: element.type,
+        submitted: element.form && new FormData(element.form).get("transition"),
+        valid: element.checkValidity(),
+      }))
+    ).toEqual({ type: "password", submitted: "password", valid: true });
+    await input.fill("");
+    expect(
+      await input.evaluate(
+        (element: HTMLInputElement) => element.validity.valueMissing
+      )
+    ).toBe(true);
+    await page.getByRole("button", { name: "Reset profile" }).click();
+    await expect(input).toHaveValue("reset value");
+    await expect(count).toHaveText("11 / 30");
+    await host.evaluate((element) => {
+      element.setAttribute("type", "textarea");
+      element.setAttribute("type", "email");
+      element.removeAttribute("type");
+    });
+    await expect(input).toHaveAttribute("type", "text");
+    await expect(input).toHaveValue("reset value");
+    await host.evaluate((element) => {
+      element.setAttribute("value", "new default");
+    });
+    await expect(input).toHaveValue("new default");
+    await input.fill("after transition");
+    await expect(count).toHaveText("16 / 30");
+    await page.getByRole("button", { name: "Reset profile" }).click();
+    await expect(input).toHaveValue("new default");
+    await expect(count).toHaveText("11 / 30");
+  });
+
   test(`web reflects native form attributes on a ${probe} field`, async ({
     page,
   }) => {
@@ -553,3 +641,87 @@ for (const probe of ["bare", "prepared"]) {
     await expect(input).toHaveValue("new default");
   });
 }
+
+test("web transitions an adopted textarea to a password and back", async ({
+  page,
+}) => {
+  await page.goto("/cases/text-field/web?probe=expressive");
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  const host = page
+    .locator("ui-m3e-text-field")
+    .filter({ has: page.locator("#filled-notes") });
+  const textarea = host.locator("textarea");
+  await expect(textarea).toHaveAccessibleName("Notes filled");
+  await host.evaluate((element) => {
+    element.setAttribute("type", "password");
+  });
+  const input = host.locator("input");
+  await expect(input).toHaveValue(
+    "First lineSecond lineThird lineFourth lineFifth line"
+  );
+  await host.evaluate((element) => {
+    element.setAttribute("type", "textarea");
+  });
+  await expect(textarea).toHaveValue(
+    "First lineSecond lineThird lineFourth lineFifth line"
+  );
+  await page.getByRole("button", { name: "Reset profile" }).click();
+  await expect(textarea).toHaveValue(
+    "First line\nSecond line\nThird line\nFourth line\nFifth line"
+  );
+  await textarea.fill("private");
+  await host.evaluate((element) => {
+    element.setAttribute("type", "password");
+  });
+  await expect(input).toHaveAttribute("type", "password");
+  await expect(input).toHaveValue("private");
+  await expect(input).toHaveAccessibleName("Notes filled");
+  await expect(host.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+    "7 / 300"
+  );
+  await host.evaluate((element) => {
+    element.setAttribute("type", "textarea");
+  });
+  await expect(textarea).toHaveValue("private");
+  await page.getByRole("button", { name: "Reset profile" }).click();
+  await expect(textarea).toHaveValue(
+    "First line\nSecond line\nThird line\nFourth line\nFifth line"
+  );
+});
+
+test("web keeps pending values across mounting and disconnected type changes", async ({
+  page,
+}) => {
+  await page.goto("/cases/text-field/web?probe=bare");
+  await expect(page.locator("#fields")).toHaveAttribute("data-ready", "");
+  await page.evaluate(() => {
+    const host = document.createElement("ui-m3e-text-field");
+    host.id = "dynamic-field";
+    host.setAttribute("label", "Dynamic");
+    host.setAttribute("name", "dynamic");
+    host.setAttribute("show-character-count", "");
+    host.value = "pending";
+    host.setAttribute("type", "textarea");
+    document.querySelector("form")?.append(host);
+    host.setAttribute("type", "password");
+    host.setAttribute("type", "textarea");
+  });
+  const host = page.locator("#dynamic-field");
+  const textarea = host.locator("textarea");
+  await expect(textarea).toHaveValue("pending");
+  await expect(host.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+    "7"
+  );
+  await host.evaluate((element) => {
+    element.remove();
+    element.setAttribute("type", "password");
+    document.querySelector("form")?.append(element);
+  });
+  const input = host.locator("input");
+  await expect(input).toHaveAttribute("type", "password");
+  await expect(input).toHaveValue("pending");
+  await input.fill("after reconnect");
+  await expect(host.locator('[data-ui-m3e="text-field-count"]')).toHaveText(
+    "15"
+  );
+});

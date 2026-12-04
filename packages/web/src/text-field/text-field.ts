@@ -182,6 +182,13 @@ export class TextFieldElement extends HTMLElement {
       this.#updateCount();
       return;
     }
+    if (
+      name === "type" &&
+      (value === "textarea") !== control instanceof HTMLTextAreaElement
+    ) {
+      this.#replaceControl(control, value);
+      return;
+    }
     mirrorControlAttribute(this, control, name, value);
     if (name === "value" || name === "maxlength") {
       this.#updateCount();
@@ -231,8 +238,12 @@ export class TextFieldElement extends HTMLElement {
         if (!this.isConnected || pending === undefined) {
           return;
         }
+        const current = this.querySelector<FoundationControl>(foundationMarker);
+        if (current === null) {
+          return;
+        }
         this.#value = undefined;
-        foundation.value = pending;
+        current.value = pending;
         this.#updateCount();
       });
     }
@@ -259,6 +270,75 @@ export class TextFieldElement extends HTMLElement {
       stopWatching();
     };
   };
+
+  #replaceControl(
+    control: HTMLInputElement | HTMLTextAreaElement,
+    type: string | null
+  ): void {
+    const foundation = control.closest(foundationMarker);
+    if (foundation === null) {
+      return;
+    }
+    const multiline = type === "textarea";
+    const next = this.ownerDocument.createElement(
+      multiline ? "textarea" : "input"
+    );
+    for (const attribute of control.attributes) {
+      if (
+        !["data-slot", "pattern", "rows", "type", "value"].includes(
+          attribute.name
+        )
+      ) {
+        next.setAttribute(attribute.name, attribute.value);
+      }
+    }
+    next.dataset.slot = multiline ? "textarea" : "input";
+    mirrorControlAttribute(
+      this,
+      next,
+      multiline ? "rows" : "pattern",
+      this.getAttribute(multiline ? "rows" : "pattern")
+    );
+    if (!multiline) {
+      mirrorControlAttribute(this, next, "type", type);
+    }
+    const copy = control.cloneNode(true);
+    if (!(
+      copy instanceof HTMLInputElement || copy instanceof HTMLTextAreaElement
+    )) {
+      return;
+    }
+    const { value: liveValue, defaultValue } = control;
+    // Cloning preserves the native dirty-value flag without mutating the live control.
+    copy.defaultValue = `${liveValue}x`;
+    const dirty = copy.value === liveValue;
+    next.defaultValue = defaultValue;
+    const normalized = next.cloneNode(true);
+    if (!(
+      normalized instanceof HTMLInputElement ||
+      normalized instanceof HTMLTextAreaElement
+    )) {
+      return;
+    }
+    normalized.value = liveValue;
+    if (dirty || next.value !== normalized.value) {
+      next.value = liveValue;
+    }
+    const wrapper = this.ownerDocument.createElement(
+      multiline ? "ui-textarea" : "ui-input"
+    );
+    for (const attribute of foundation.attributes) {
+      wrapper.setAttribute(attribute.name, attribute.value);
+    }
+    wrapper.append(next);
+    this.#cleanup?.();
+    this.#cleanup = undefined;
+    foundation.replaceWith(wrapper);
+    this.#updateCount();
+    if (this.isConnected) {
+      queueMicrotask(this.#connect);
+    }
+  }
 
   readonly #updateCount = (): void => {
     const count = this.querySelector(countMarker);

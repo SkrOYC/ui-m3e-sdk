@@ -1,0 +1,34 @@
+owner: MEW-O004
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: d5742097e03cfb80a336041ef5cf208fff569609
+  command: "In devenv with CI EGL, use the family capture configuration and select capture card Svelte in the four browser projects. Compare the new expressive-fixed-disclosure pictures in cases/text-field/family-pictures.test.ts, and drive the shared Card parity and direction checks and the native disclosure and link interactions. The hosted diagnostic run supplied the distinct preceding failing image pair."
+  host: "Linux devenv with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "All three adapters match the reviewed browser references with zero differing decoded RGBA pixels. Fixed marker geometry preserves the disclosure accessible name, Enter open and close, and the original linked content. Only the intended summary line changes against the previous references."
+files:
+  - path: observations.md
+    sha256: 8e06cd6f1678a0307bc87ed420f3d04f936072d69b992c1fdb154d5eedc04914
+    bytes: 1280
+    role: summary
+  - path: hosted-measurements.json
+    sha256: a45eb98eeb11018f8a35a05e3e98becf4f366d720cdb0d3e3a64e3965fa5e529
+    bytes: 1751
+    role: measurement
+  - path: ../../../conformance/cases/card/baselines/chromium/expressive-fixed-disclosure.png
+    sha256: ba55759a4bfe3c17bebb0a38b8e5cd4037eb5da51e8dde6418d42c9c55529c73
+    bytes: 70247
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/firefox/expressive-fixed-disclosure.png
+    sha256: 58641a89894d8892c211836e4642acf4fa1720ddaa602be8e7ec30af7c36fb10
+    bytes: 105012
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/webkit/expressive-fixed-disclosure.png
+    sha256: 7e22309a5c17ed65ad7b3ac2eea86ebde02b170f0ad6f7a95f3dcf66c03377b5
+    bytes: 96351
+    role: baseline
+  - path: ../../../conformance/cases/card/baselines/oldest-chromium/expressive-fixed-disclosure.png
+    sha256: afce940c8b34bd70ea04e1718b292e9323ea7b0137c8d26b094d6f1acd0f5cd5
+    bytes: 73147
+    role: baseline

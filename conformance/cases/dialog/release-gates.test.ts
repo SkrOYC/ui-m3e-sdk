@@ -61,10 +61,11 @@ for (const framework of frameworks) {
         `${actions}[data-agent-confirm]`,
       ],
     ]);
+    await share.click({ trial: true });
     await expectTouch(page, actions, 2);
   });
 
-  test(`${framework} Dialog keeps its panel and actions perceivable in forced colors with immediate opening`, async ({
+  test(`${framework} Dialog keeps its panel and actions perceivable in forced colors with fade-only opening`, async ({
     page,
   }) => {
     await page.emulateMedia({
@@ -85,11 +86,11 @@ for (const framework of frameworks) {
     await expect(page.getByRole("dialog", { name: headline })).toBeVisible();
     await expect(page.locator(content)).toHaveCSS(
       "transition-property",
-      "none"
+      "opacity"
     );
     await expect(page.locator(backdrop)).toHaveCSS(
       "transition-property",
-      "none"
+      "opacity"
     );
     await expectForcedColors(page, [
       { selector: content, property: "outline-color", value: "CanvasText" },

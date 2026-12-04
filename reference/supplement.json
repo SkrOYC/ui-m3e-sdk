@@ -1,6 +1,60 @@
 {
   "values": [
     {
+      "name": "md.comp.dialog.full-screen-header-height",
+      "provenance": {
+        "evidence": "Full-screen dialog measurements list a header height of 56dp.",
+        "kind": "behavior-reference",
+        "retrievedAt": "2026-12-04",
+        "url": "https://m3.material.io/components/dialogs/specs"
+      },
+      "reason": "Compose AlertDialog.kt specifies basic dialog geometry. The compact full-screen web form uses the Material header measurement.",
+      "type": "dimension",
+      "unit": "dp",
+      "value": {
+        "kind": "dimension",
+        "numericValue": 56,
+        "text": "56",
+        "unit": "dp"
+      }
+    },
+    {
+      "name": "md.comp.dialog.full-screen-action-bar-height",
+      "provenance": {
+        "evidence": "Full-screen dialog measurements list a bottom action bar height of 56dp.",
+        "kind": "behavior-reference",
+        "retrievedAt": "2026-12-04",
+        "url": "https://m3.material.io/components/dialogs/specs"
+      },
+      "reason": "Compose AlertDialog.kt specifies basic dialog geometry. The compact full-screen web form can include a bottom action bar with the Material measurement.",
+      "type": "dimension",
+      "unit": "dp",
+      "value": {
+        "kind": "dimension",
+        "numericValue": 56,
+        "text": "56",
+        "unit": "dp"
+      }
+    },
+    {
+      "name": "md.comp.dialog.expanded-custom-placement-margin",
+      "provenance": {
+        "evidence": "The expanded breakpoint diagram shows a custom placement area for basic dialogs with a 56dp edge margin.",
+        "kind": "behavior-reference",
+        "retrievedAt": "2026-12-04",
+        "url": "https://m3.material.io/components/dialogs/guidelines#adaptive-design"
+      },
+      "reason": "Compose AlertDialog.kt does not specify custom desktop placement. The web placement contract uses the margin shown in the Material diagram.",
+      "type": "dimension",
+      "unit": "dp",
+      "value": {
+        "kind": "dimension",
+        "numericValue": 56,
+        "text": "56",
+        "unit": "dp"
+      }
+    },
+    {
       "name": "md.sys.density-interval",
       "provenance": {
         "evidence": "Density is defined by a scale starting at 0 for default density. The scale moves to negative numbers (-1, -2, -3) as the space between components decreases, resulting in a higher density layout. Each increment also decreases the height of a component by 4px.",

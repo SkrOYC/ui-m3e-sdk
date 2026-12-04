@@ -15,39 +15,77 @@
  */
 
 import type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
-import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
-import { dialog } from "@ui-sdk/core/dialog";
+import {
+  dialogParts,
+  dialogRole,
+  dialogRootAttributes,
+} from "@ui-m3e-sdk/core/descriptions/dialog";
+import { alertDialog, dialog } from "@ui-sdk/core/dialog";
 
 import { foundationPartAttributes } from "../server/foundation.js";
 import { renderMarkup } from "../server/markup.js";
-import type { MarkupElement } from "../server/markup.js";
+import type { MarkupElement, MarkupNode } from "../server/markup.js";
 
 export interface DialogAction {
   readonly label: string;
   readonly value?: string;
+  readonly "aria-label"?: string;
   readonly "data-agent-confirm"?: string;
 }
 
 export type DialogAnatomyPart =
-  | { readonly part: "headline" | "body"; readonly text: string }
-  | { readonly part: "actions"; readonly actions: readonly DialogAction[] };
+  | { readonly part: "headline" | "body" | "hero-icon"; readonly text: string }
+  | { readonly part: "divider" }
+  | { readonly part: "scroll-body"; readonly children: readonly MarkupNode[] }
+  | {
+      readonly part: "actions" | "stacked-actions";
+      readonly actions: readonly DialogAction[];
+    }
+  | {
+      readonly part: "header";
+      readonly text: string;
+      readonly start: DialogAction | MarkupElement;
+      readonly end: DialogAction | MarkupElement;
+    };
 
 export interface DialogProps extends Pick<
   DialogOptions,
-  "open" | "defaultOpen" | "dismissible"
+  "open" | "defaultOpen" | "dismissible" | "form" | "triggerLabel"
 > {
   readonly id: string;
   readonly trigger: string;
   readonly parts: readonly DialogAnatomyPart[];
 }
 
-type Instance = ReturnType<typeof dialog>;
+interface Instance {
+  readonly part: (
+    slot:
+      | "trigger"
+      | "backdrop"
+      | "content"
+      | "title"
+      | "description"
+      | "close",
+    props?: { readonly value?: string; readonly keepMounted?: boolean }
+  ) => Parameters<typeof foundationPartAttributes>[0];
+  readonly destroy: () => void;
+}
+type DialogTag = "ui-dialog" | "ui-alert-dialog";
+
+interface AnatomyContext {
+  readonly instance: Instance;
+  readonly tag: DialogTag;
+  readonly lastHeadline: number;
+  readonly lastBody: number;
+  readonly dialogId: string;
+  readonly labelId: string | undefined;
+}
 
 const actionMarkup = (
-  instance: Instance,
+  { instance, tag }: Pick<AnatomyContext, "instance" | "tag">,
   action: DialogAction
 ): MarkupElement => ({
-  tag: "ui-dialog-close",
+  tag: `${tag}-close`,
   attributes: {
     "data-ui-m3e": "dialog-action-wrapper",
     "data-ui-m3e-wrapper": "",
@@ -61,6 +99,7 @@ const actionMarkup = (
           instance.part("close", { value: action.value })
         ),
         ...dialogParts.action,
+        "aria-label": action["aria-label"],
         "data-agent-confirm": action["data-agent-confirm"],
       },
       children: [action.label],
@@ -68,45 +107,82 @@ const actionMarkup = (
   ],
 });
 
-const anatomyMarkup = (
-  instance: Instance,
-  part: DialogAnatomyPart,
-  index: number,
-  lastHeadline: number,
-  lastBody: number,
-  dialogId: string
+const textMarkup = (
+  { instance, tag, lastHeadline, lastBody, dialogId }: AnatomyContext,
+  part: "headline" | "body",
+  text: string,
+  index: number
 ): MarkupElement => {
-  if (part.part === "actions") {
+  const headline = part === "headline";
+  const slot = headline ? "title" : "description";
+  const isLast = index === (headline ? lastHeadline : lastBody);
+  const attributes = foundationPartAttributes(instance.part(slot));
+  const nativeTag = headline ? "h2" : "p";
+
+  return {
+    tag: isLast ? `${tag}-${slot}` : nativeTag,
+    attributes: {
+      ...attributes,
+      ...dialogParts[part],
+      id: isLast
+        ? attributes.id
+        : `${dialogId}-${headline ? "headline" : "description"}-${index}`,
+      role: headline ? "heading" : "paragraph",
+      "aria-level": headline ? "2" : undefined,
+    },
+    children: [text],
+  };
+};
+
+const anatomyMarkup = (
+  context: AnatomyContext,
+  part: DialogAnatomyPart,
+  index: number
+): MarkupElement => {
+  if ("actions" in part) {
     return {
       tag: "div",
-      attributes: dialogParts.actions,
-      children: part.actions.map((action) => actionMarkup(instance, action)),
+      attributes: {
+        ...dialogParts.actions,
+        "data-stacked": part.part === "stacked-actions" ? "true" : undefined,
+      },
+      children: part.actions.map((action) => actionMarkup(context, action)),
+    };
+  }
+  if (part.part === "header") {
+    return {
+      tag: "header",
+      attributes: dialogParts.header,
+      children: [
+        "label" in part.start ? actionMarkup(context, part.start) : part.start,
+        textMarkup(context, "headline", part.text, index),
+        "label" in part.end ? actionMarkup(context, part.end) : part.end,
+      ],
+    };
+  }
+  if (part.part === "hero-icon") {
+    return {
+      tag: "span",
+      attributes: { ...dialogParts.heroIcon, "aria-hidden": "true" },
+      children: [part.text],
+    };
+  }
+  if (part.part === "divider") {
+    return { tag: "hr", attributes: dialogParts.divider };
+  }
+  if (part.part === "scroll-body") {
+    return {
+      tag: "section",
+      attributes: {
+        ...dialogParts.scrollBody,
+        "aria-labelledby": context.labelId,
+        tabindex: "0",
+      },
+      children: part.children,
     };
   }
 
-  const slot = part.part === "headline" ? "title" : "description";
-  let tag = `ui-dialog-${slot}`;
-  if (part.part === "headline" && index !== lastHeadline) {
-    tag = "h2";
-  } else if (part.part === "body" && index !== lastBody) {
-    tag = "p";
-  }
-  return {
-    tag,
-    attributes: {
-      ...foundationPartAttributes(instance.part(slot)),
-      ...dialogParts[part.part],
-      ...(part.part === "body" && index !== lastBody
-        ? { id: `${dialogId}-description-${index}` }
-        : {}),
-      ...(part.part === "headline" && index !== lastHeadline
-        ? { id: `${dialogId}-headline-${index}` }
-        : {}),
-      role: part.part === "headline" ? "heading" : "paragraph",
-      "aria-level": part.part === "headline" ? "2" : undefined,
-    },
-    children: [part.text],
-  };
+  return textMarkup(context, part.part, part.text, index);
 };
 
 export const dialogMarkup = ({
@@ -116,20 +192,20 @@ export const dialogMarkup = ({
   open,
   defaultOpen,
   dismissible,
+  form,
+  triggerLabel,
 }: DialogProps): MarkupElement => {
-  const instance = dialog({
-    id,
-    open,
-    defaultOpen,
-    dismissible,
-    modal: true,
-    closeOnOutsidePress: true,
-  });
+  const state = { id, open, defaultOpen, dismissible };
+  const alert = form === "alert";
+  const tag = alert ? "ui-alert-dialog" : "ui-dialog";
+  const instance: Instance = alert
+    ? alertDialog(state)
+    : dialog({ ...state, modal: true, closeOnOutsidePress: true });
 
   try {
     const lastBody = parts.findLastIndex((part) => part.part === "body");
     const lastHeadline = parts.findLastIndex(
-      (part) => part.part === "headline"
+      (part) => part.part === "headline" || part.part === "header"
     );
     const labelAttributes = foundationPartAttributes(
       instance.part(lastHeadline === -1 ? "trigger" : "title")
@@ -138,14 +214,22 @@ export const dialogMarkup = ({
       lastBody === -1
         ? undefined
         : foundationPartAttributes(instance.part("description"));
+    const anatomy = {
+      instance,
+      tag,
+      lastHeadline,
+      lastBody,
+      dialogId: id,
+      labelId: labelAttributes.id,
+    } satisfies AnatomyContext;
 
     return {
-      tag: "ui-dialog",
+      tag,
       attributes: {
-        ...dialogParts.root,
+        ...dialogRootAttributes(form),
         id,
-        modal: "true",
-        "close-on-outside-press": "true",
+        modal: alert ? undefined : "true",
+        "close-on-outside-press": alert ? undefined : "true",
         open: open === undefined ? undefined : String(open),
         "default-open":
           defaultOpen === undefined ? undefined : String(defaultOpen),
@@ -154,7 +238,7 @@ export const dialogMarkup = ({
       },
       children: [
         {
-          tag: "ui-dialog-trigger",
+          tag: `${tag}-trigger`,
           attributes: {
             "data-ui-m3e": "dialog-trigger-wrapper",
             "data-ui-m3e-wrapper": "",
@@ -165,31 +249,33 @@ export const dialogMarkup = ({
               attributes: {
                 ...foundationPartAttributes(instance.part("trigger")),
                 ...dialogParts.trigger,
+                "aria-label": triggerLabel,
               },
               children: [trigger],
             },
           ],
         },
         {
-          tag: "ui-dialog-backdrop",
+          tag: `${tag}-backdrop`,
           attributes: {
             ...foundationPartAttributes(instance.part("backdrop")),
             ...dialogParts.backdrop,
           },
         },
         {
-          tag: "ui-dialog-content",
+          tag: `${tag}-content`,
           attributes: {
             ...foundationPartAttributes(
               instance.part("content", { keepMounted: true })
             ),
             ...dialogParts.content,
+            role: dialogRole(form),
             "aria-labelledby": labelAttributes.id,
             "aria-describedby": bodyAttributes?.id,
             "keep-mounted": "",
           },
           children: parts.map((part, index) =>
-            anatomyMarkup(instance, part, index, lastHeadline, lastBody, id)
+            anatomyMarkup(anatomy, part, index)
           ),
         },
       ],

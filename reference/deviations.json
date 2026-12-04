@@ -1,4 +1,16 @@
 {
-  "deviations": [],
+  "deviations": [
+    {
+      "id": "DIALOG-04",
+      "name": "Dialog roles for ordinary modal tasks and urgent alerts",
+      "reason": "Material's web labeling guidance assigns the alert dialog role to its basic visual form, which includes quick selection. WAI-ARIA Authoring Practices uses that role for an interruption that delivers an important message and asks for a response. Applying it by visual form would misclassify ordinary user-initiated tasks. CAP-056 gives accessibility precedence.",
+      "status": "active",
+      "value": {
+        "ordinaryModal": "dialog",
+        "urgentAlert": "alertdialog",
+        "evidence": "reference/reviews/dialog.md#alert-semantics"
+      }
+    }
+  ],
   "version": 1
 }

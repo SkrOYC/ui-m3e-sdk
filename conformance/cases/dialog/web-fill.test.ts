@@ -211,6 +211,32 @@ test("bare dialog keeps host identity and forwards live open state", async ({
   await expect(host.locator("..")).not.toHaveAttribute("data-changes");
 });
 
+test("filled alerts preserve the template's named and described modal parts", async ({
+  page,
+}) => {
+  await page.goto("/cases/dialog/web");
+  await expect(page.locator("[data-dialog-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.innerHTML =
+      '<ui-m3e-dialog form="alert" id="filled-alert"><button>Hear status</button><template><ui-alert-dialog-backdrop></ui-alert-dialog-backdrop><ui-alert-dialog-content keep-mounted><ui-alert-dialog-title>Session expired</ui-alert-dialog-title><ui-alert-dialog-description>Sign in again to continue.</ui-alert-dialog-description><ui-alert-dialog-close>OK</ui-alert-dialog-close></ui-alert-dialog-content></template></ui-m3e-dialog>';
+    document.body.append(area);
+  });
+  const host = page.locator("#filled-alert");
+  const trigger = host.getByRole("button", { name: "Hear status" });
+  await trigger.press("Enter");
+  const alert = host.getByRole("alertdialog", { name: "Session expired" });
+  await expect(alert).toHaveAccessibleDescription("Sign in again to continue.");
+  const acknowledge = alert.getByRole("button", { name: "OK" });
+  await expect(acknowledge).toBeFocused();
+  await acknowledge.press("Enter");
+  await expect(alert).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("filled dialog assigns distinct IDs when authored IDs are unsafe", async ({
   page,
 }) => {

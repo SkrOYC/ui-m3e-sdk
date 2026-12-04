@@ -15,6 +15,7 @@
  */
 
 import "@ui-sdk/web/dialog";
+import "@ui-sdk/web/alert-dialog";
 import { registerDialogFill } from "./fill.js";
 
 export { dialogMarkup, renderDialog } from "./server.js";

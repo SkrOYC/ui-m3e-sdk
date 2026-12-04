@@ -23,9 +23,10 @@
 
   interface Props {
     readonly children: Snippet;
+    readonly stacked?: boolean;
   }
 
-  let { children }: Props = $props();
+  let { children, stacked }: Props = $props();
 </script>
 
-<div {...dialogParts.actions}>{@render children()}</div>
+<div {...dialogParts.actions} data-stacked={stacked || undefined}>{@render children()}</div>

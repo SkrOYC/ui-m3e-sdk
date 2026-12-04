@@ -14,8 +14,17 @@
  * limitations under the License.
  */
 
-import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
+import {
+  dialogParts,
+  dialogRootAttributes,
+} from "@ui-m3e-sdk/core/descriptions/dialog";
+import type { UiAlertDialogElement } from "@ui-sdk/web/alert-dialog";
 import type { UiDialogElement } from "@ui-sdk/web/dialog";
+
+const rootTags = "ui-dialog, ui-alert-dialog";
+const rootSelector = `:scope > :is(${rootTags})`;
+const owners = `${rootTags}, ui-m3e-dialog`;
+type FoundationDialogElement = UiDialogElement | UiAlertDialogElement;
 
 const mark = (
   element: Element,
@@ -68,14 +77,14 @@ export const registerDialogFill = (): void => {
 
     get open(): boolean {
       return (
-        this.querySelector<UiDialogElement>(":scope > ui-dialog")?.open ??
+        this.querySelector<FoundationDialogElement>(rootSelector)?.open ??
         this.#pendingOpen ??
         (this.hasAttribute("open") && this.getAttribute("open") !== "false")
       );
     }
 
     set open(value: boolean) {
-      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      const root = this.querySelector<FoundationDialogElement>(rootSelector);
       if (root === null) {
         this.#pendingOpen = value;
       } else {
@@ -84,12 +93,12 @@ export const registerDialogFill = (): void => {
     }
 
     get dismissible(): boolean {
-      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      const root = this.querySelector<FoundationDialogElement>(rootSelector);
       return root?.dismissible ?? this.getAttribute("dismissible") !== "false";
     }
 
     set dismissible(value: boolean) {
-      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      const root = this.querySelector<FoundationDialogElement>(rootSelector);
       if (root === null) {
         this.setAttribute("dismissible", String(value));
       } else {
@@ -102,7 +111,7 @@ export const registerDialogFill = (): void => {
       _oldValue: string | null,
       value: string | null
     ): void {
-      const root = this.querySelector<UiDialogElement>(":scope > ui-dialog");
+      const root = this.querySelector<FoundationDialogElement>(rootSelector);
       if (name === "open" && root === null) {
         this.#pendingOpen = undefined;
       } else if (root !== null) {
@@ -146,12 +155,12 @@ export const registerDialogFill = (): void => {
 
     #watch(): void {
       this.#fill();
-      if (this.querySelector(":scope > ui-dialog") !== null) {
+      if (this.querySelector(rootSelector) !== null) {
         return;
       }
       this.#observer = new MutationObserver(() => {
         this.#fill();
-        if (this.querySelector(":scope > ui-dialog") !== null) {
+        if (this.querySelector(rootSelector) !== null) {
           this.#observer?.disconnect();
           this.#observer = undefined;
         }
@@ -162,12 +171,16 @@ export const registerDialogFill = (): void => {
     #fill(): void {
       if (
         !this.isConnected ||
-        this.querySelector(":scope > ui-dialog") !== null ||
+        this.querySelector(rootSelector) !== null ||
         this.querySelector(":scope > template") === null
       ) {
         return;
       }
-      const root = this.ownerDocument.createElement("ui-dialog");
+      const form = this.getAttribute("form");
+      const alert = form === "alert";
+      const root = alert
+        ? this.ownerDocument.createElement("ui-alert-dialog")
+        : this.ownerDocument.createElement("ui-dialog");
       for (const name of [
         "open",
         "default-open",
@@ -181,13 +194,18 @@ export const registerDialogFill = (): void => {
         }
       }
       bubbleOpenChange(root);
-      if (!root.hasAttribute("modal")) {
+      if (!alert && !root.hasAttribute("modal")) {
         root.setAttribute("modal", "true");
       }
-      if (!root.hasAttribute("close-on-outside-press")) {
+      if (!alert && !root.hasAttribute("close-on-outside-press")) {
         root.setAttribute("close-on-outside-press", "true");
       }
-      mark(root, dialogParts.root);
+      mark(
+        root,
+        dialogRootAttributes(
+          form === "adaptive" || form === "alert" ? form : "basic"
+        )
+      );
       for (const name of ["open", "defaultOpen", "dismissible"]) {
         if (Object.hasOwn(this, name)) {
           Reflect.set(root, name, Reflect.get(this, name));
@@ -200,11 +218,12 @@ export const registerDialogFill = (): void => {
       }
       this.#transfer(root);
       const nativeTrigger = root.querySelector(":scope > button");
+      const triggerTag = `${root.localName}-trigger`;
       if (
         nativeTrigger !== null &&
-        root.querySelector(":scope > ui-dialog-trigger") === null
+        root.querySelector(`:scope > ${triggerTag}`) === null
       ) {
-        const wrapper = this.ownerDocument.createElement("ui-dialog-trigger");
+        const wrapper = this.ownerDocument.createElement(triggerTag);
         nativeTrigger.before(wrapper);
         wrapper.append(nativeTrigger);
       }
@@ -225,12 +244,13 @@ export const registerDialogFill = (): void => {
     }
 
     #fillParts(root: HTMLElement): void {
+      const tag = root.localName;
       for (const [selector, wrapper, part] of [
-        ["ui-dialog-trigger", "dialog-trigger-wrapper", dialogParts.trigger],
-        ["ui-dialog-close", "dialog-action-wrapper", dialogParts.action],
+        [`${tag}-trigger`, "dialog-trigger-wrapper", dialogParts.trigger],
+        [`${tag}-close`, "dialog-action-wrapper", dialogParts.action],
       ] as const) {
         for (const element of root.querySelectorAll<HTMLElement>(selector)) {
-          if (element.closest("ui-dialog, ui-m3e-dialog") !== root) {
+          if (element.closest(owners) !== root) {
             continue;
           }
           element.dataset.uiM3e = wrapper;
@@ -250,9 +270,9 @@ export const registerDialogFill = (): void => {
           ? tree
           : this.ownerDocument;
       for (const element of root.querySelectorAll<HTMLElement>(
-        "ui-dialog-title, ui-dialog-description"
+        `${tag}-title, ${tag}-description`
       )) {
-        if (element.closest("ui-dialog, ui-m3e-dialog") !== root) {
+        if (element.closest(owners) !== root) {
           continue;
         }
         const idInUse = (id: string): boolean =>
@@ -268,25 +288,25 @@ export const registerDialogFill = (): void => {
         }
       }
       for (const [selector, part] of [
-        ["ui-dialog-backdrop", dialogParts.backdrop],
-        ["ui-dialog-content", dialogParts.content],
-        ["ui-dialog-title", dialogParts.headline],
-        ["ui-dialog-description", dialogParts.body],
+        [`${tag}-backdrop`, dialogParts.backdrop],
+        [`${tag}-content`, dialogParts.content],
+        [`${tag}-title`, dialogParts.headline],
+        [`${tag}-description`, dialogParts.body],
       ] as const) {
         for (const element of root.querySelectorAll(selector)) {
-          if (element.closest("ui-dialog, ui-m3e-dialog") === root) {
+          if (element.closest(owners) === root) {
             mark(element, part);
           }
         }
       }
-      const content = [...root.querySelectorAll("ui-dialog-content")].find(
-        (element) => element.closest("ui-dialog, ui-m3e-dialog") === root
+      const content = [...root.querySelectorAll(`${tag}-content`)].find(
+        (element) => element.closest(owners) === root
       );
       if (content !== undefined) {
         let wrapper: HTMLElement | undefined;
         const children = [...content.children];
         for (const child of children) {
-          if (child.localName !== "ui-dialog-close") {
+          if (child.localName !== `${tag}-close`) {
             wrapper = undefined;
             continue;
           }

@@ -18,6 +18,8 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
+import { widthRanges } from "../../../dist/settings/index.js";
+
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const source = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AlertDialog.kt`;
 const checksum =
@@ -51,6 +53,10 @@ const dimensions = [
     /private val textPaddingValue\s+get\(\) = if \([^)]+\) \d+\.dp else (?<dimension>\d+)\.dp/u,
   ],
   ["action-gap", /ButtonsMainAxisSpacing\s+get\(\) = (?<dimension>\d+)\.dp/u],
+  [
+    "icon-gap",
+    /IconPadding = PaddingValues\(bottom = (?<dimension>\d+)\.dp\)/u,
+  ],
 ] as const;
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -68,6 +74,11 @@ if (!record(corpus) || !Array.isArray(corpus.tokens)) {
 const tokens: readonly unknown[] = corpus.tokens;
 const numericTokens = [
   ["scrim-opacity", "--md-scrim-container-opacity", ""],
+  ["icon-size", "--md-dialog-icon-size", "px"],
+  ["divider-size", "--md-divider-thickness", "px"],
+  ["header-size", "--md-dialog-full-screen-header-height", "px"],
+  ["footer-size", "--md-dialog-full-screen-action-bar-height", "px"],
+  ["wide-edge", "--md-dialog-expanded-custom-placement-margin", "px"],
 ] as const;
 
 const declarations = dimensions.map(([name, pattern]) => {
@@ -95,7 +106,48 @@ for (const [name, key, unit] of numericTokens) {
 }
 
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
-const generated = `${notice}/* Generated from pinned Compose AlertDialog.kt and comp-tokens.json. */\n\n[data-ui-m3e="dialog-content"],\n[data-ui-m3e="dialog-backdrop"] {\n${declarations.join("\n")}\n}\n`;
+const compact = {
+  "inset-inline": "0",
+  "inset-block": "var(--visual-viewport-top, 0) auto",
+  margin: "0",
+  "padding-start": "0",
+  "block-size": "var(--visual-viewport-height, 100dvb)",
+  "inline-size": "100dvi",
+  radius: "0",
+  shadow: "none",
+  scrim: "0",
+  "header-margin": "calc(-1 * var(--ui-m3e-dialog-edge))",
+  "header-padding": "var(--ui-m3e-dialog-action-gap)",
+  "footer-size": "var(--ui-m3e-dialog-footer-size)",
+  "start-color": "var(--md-sys-color-primary)",
+  "start-clip":
+    "inset(var(--ui-m3e-dialog-full-screen-origin, 100% 0 0 0) round var(--ui-m3e-dialog-radius))",
+};
+const compactDeclarations = (reset: boolean): string =>
+  Object.entries(compact)
+    .map(
+      ([name, value]) =>
+        `  --ui-m3e-dialog-compact-${name}: ${reset ? "initial" : value};`
+    )
+    .join("\n");
+const generated = `${notice}/* Generated from pinned Compose AlertDialog.kt, comp-tokens.json, and widthRanges. */
+
+[data-ui-m3e="dialog"] {
+${compactDeclarations(true)}
+}
+
+[data-ui-m3e="dialog-content"],
+[data-ui-m3e="dialog-backdrop"] {
+${declarations.join("\n")}
+}
+
+@media (width < ${widthRanges[1].minWidth}px) {
+  [data-ui-m3e="dialog"]:where([data-form="adaptive"]) > [data-ui-m3e="dialog-content"],
+  [data-ui-m3e="dialog"]:where([data-form="adaptive"]) > [data-ui-m3e="dialog-backdrop"] {
+${compactDeclarations(false).replaceAll(/^/gmu, "  ")}
+  }
+}
+`;
 
 if (process.argv.includes("--check")) {
   if ((await readFile(output, "utf-8")) !== generated) {

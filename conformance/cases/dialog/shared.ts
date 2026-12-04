@@ -21,6 +21,44 @@ export const triggerLabel = "Share project";
 export const headline = "Share Project Alpha";
 export const body = "Anyone with a link can view Project Alpha.";
 export const confirmation = "Make Project Alpha public";
+export const scrollTrigger = "Choose a network";
+export const scrollHeadline = "Available networks";
+export const scrollChoices = [
+  "Studio",
+  "Front desk",
+  "Meeting room",
+  "Reading room",
+  "Courtyard",
+  "Reception",
+  "Guest network",
+  "Workshop",
+];
+export const joinLabel = "Join the selected network";
+export const leaveLabel = "Keep my current connection";
+export const alertTrigger = "View status";
+export const alertHeadline = "Connection lost";
+export const alertBody = "Reconnect to continue editing this project.";
+export const editorTrigger = "Edit event";
+export const editorHeadline = "Edit event";
+export const editorFields = ["Title", "Location", "Notes"];
+export const resetEditorDraft = (root: ParentNode): void => {
+  root.querySelector<HTMLFormElement>("form[data-dialog-draft]")?.reset();
+};
+export const discardTrigger = "Close editor";
+export const discardHeadline = "Discard changes?";
+export const discardBody = "Your unsaved event changes will be lost.";
+export const discardActions = [
+  { label: "Keep editing", value: "keep" },
+  { label: "Discard", value: "discard" },
+];
+
+export type DialogExample = "share" | "scroll" | "acknowledge" | "editor";
+
+export const dialogExample = (value: string | undefined): DialogExample =>
+  value === "scroll" || value === "acknowledge" || value === "editor"
+    ? value
+    : "share";
+
 export const parts: readonly DialogAnatomyPart[] = [
   { part: "headline", text: headline },
   { part: "body", text: body },
@@ -42,4 +80,5 @@ export type FixtureOptions = Pick<
   readonly omitHeadline?: boolean;
   readonly multipleHeadlines?: boolean;
   readonly directBody?: boolean;
+  readonly example?: DialogExample;
 };

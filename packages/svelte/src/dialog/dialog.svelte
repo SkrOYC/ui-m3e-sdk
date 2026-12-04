@@ -22,13 +22,26 @@
 
   export interface DialogPart {
     readonly key: string;
-    readonly part: "headline" | "body" | "actions";
+    readonly part: "headline" | "body" | "hero-icon" | "scroll-body" | "actions" | "stacked-actions";
     readonly content: Snippet;
+  }
+
+  export interface DialogHeaderPart {
+    readonly key: string;
+    readonly part: "header";
+    readonly content: Snippet;
+    readonly start: Snippet;
+    readonly end: Snippet;
+  }
+
+  export interface DialogDividerPart {
+    readonly key: string;
+    readonly part: "divider";
   }
 
   export interface DialogProps extends DialogOptions {
     readonly trigger: Snippet;
-    readonly parts: readonly DialogPart[];
+    readonly parts: readonly (DialogPart | DialogHeaderPart | DialogDividerPart)[];
   }
 </script>
 
@@ -39,7 +52,7 @@
     DialogContent,
     DialogTrigger,
   } from "@ui-sdk/svelte/dialog";
-  import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
+  import { dialogParts, dialogRole, dialogRootAttributes } from "@ui-m3e-sdk/core/descriptions/dialog";
   import DialogHeadline from "./headline.svelte";
   import DialogBody from "./body.svelte";
   import DialogActions from "./actions.svelte";
@@ -49,35 +62,50 @@
   let {
     trigger,
     parts,
+    form,
+    triggerLabel,
     open = $bindable(),
     defaultOpen,
     dismissible,
     onOpenChange,
   }: DialogProps = $props();
   const lastBody = $derived(parts.findLastIndex((part) => part.part === "body"));
-  const lastHeadline = $derived(parts.findLastIndex((part) => part.part === "headline"));
+  const lastHeadline = $derived(parts.findLastIndex((part) => part.part === "headline" || part.part === "header"));
   const labelId = $derived(lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`);
   const descriptionId = $derived(lastBody === -1 ? undefined : `${id}-description-${lastBody}`);
 </script>
 
-<div {...dialogParts.root}>
-  <FoundationDialog bind:open {defaultOpen} {dismissible} {onOpenChange} modal closeOnOutsidePress>
+<div {...dialogRootAttributes(form)}>
+  <FoundationDialog bind:open {defaultOpen} {dismissible} {onOpenChange} modal closeOnOutsidePress={form !== "alert"}>
     <DialogTrigger {...dialogParts.trigger}>
       {#snippet render({ props })}
-        <button {...props} id={`${id}-trigger`}>{@render trigger()}</button>
+        <button {...props} id={`${id}-trigger`} aria-label={triggerLabel}>{@render trigger()}</button>
       {/snippet}
     </DialogTrigger>
     <DialogBackdrop {...dialogParts.backdrop} />
     <DialogContent {...dialogParts.content} keepMounted>
       {#snippet render({ props })}
-        <div {...props} aria-labelledby={labelId} aria-describedby={descriptionId}>
+        <div {...props} role={dialogRole(form)} aria-labelledby={labelId} aria-describedby={descriptionId}>
           {#each parts as part, index (part.key)}
-            {#if part.part === "headline"}
+            {#if part.part === "header"}
+              <header {...dialogParts.header}>
+                {@render part.start()}
+                <DialogHeadline id={`${id}-headline-${index}`}>{@render part.content()}</DialogHeadline>
+                {@render part.end()}
+              </header>
+            {:else if part.part === "headline"}
               <DialogHeadline id={`${id}-headline-${index}`}>{@render part.content()}</DialogHeadline>
             {:else if part.part === "body"}
               <DialogBody id={`${id}-description-${index}`}>{@render part.content()}</DialogBody>
+            {:else if part.part === "hero-icon"}
+              <span {...dialogParts.heroIcon} aria-hidden="true">{@render part.content()}</span>
+            {:else if part.part === "divider"}
+              <hr {...dialogParts.divider} />
+            {:else if part.part === "scroll-body"}
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keep overflow content reachable with the keyboard.) -->
+              <section {...dialogParts.scrollBody} aria-labelledby={labelId} tabindex="0">{@render part.content()}</section>
             {:else}
-              <DialogActions>{@render part.content()}</DialogActions>
+              <DialogActions stacked={part.part === "stacked-actions"}>{@render part.content()}</DialogActions>
             {/if}
           {/each}
         </div>

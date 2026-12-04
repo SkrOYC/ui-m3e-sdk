@@ -14,7 +14,24 @@
  * limitations under the License.
  */
 
-/* Generated from pinned Compose AlertDialog.kt and comp-tokens.json. */
+/* Generated from pinned Compose AlertDialog.kt, comp-tokens.json, and widthRanges. */
+
+[data-ui-m3e="dialog"] {
+  --ui-m3e-dialog-compact-inset-inline: initial;
+  --ui-m3e-dialog-compact-inset-block: initial;
+  --ui-m3e-dialog-compact-margin: initial;
+  --ui-m3e-dialog-compact-padding-start: initial;
+  --ui-m3e-dialog-compact-block-size: initial;
+  --ui-m3e-dialog-compact-inline-size: initial;
+  --ui-m3e-dialog-compact-radius: initial;
+  --ui-m3e-dialog-compact-shadow: initial;
+  --ui-m3e-dialog-compact-scrim: initial;
+  --ui-m3e-dialog-compact-header-margin: initial;
+  --ui-m3e-dialog-compact-header-padding: initial;
+  --ui-m3e-dialog-compact-footer-size: initial;
+  --ui-m3e-dialog-compact-start-color: initial;
+  --ui-m3e-dialog-compact-start-clip: initial;
+}
 
 [data-ui-m3e="dialog-content"],
 [data-ui-m3e="dialog-backdrop"] {
@@ -24,5 +41,31 @@
   --ui-m3e-dialog-headline-gap: 16px;
   --ui-m3e-dialog-body-gap: 24px;
   --ui-m3e-dialog-action-gap: 8px;
+  --ui-m3e-dialog-icon-gap: 16px;
   --ui-m3e-dialog-scrim-opacity: 0.32;
+  --ui-m3e-dialog-icon-size: 24px;
+  --ui-m3e-dialog-divider-size: 1px;
+  --ui-m3e-dialog-header-size: 56px;
+  --ui-m3e-dialog-footer-size: 56px;
+  --ui-m3e-dialog-wide-edge: 56px;
+}
+
+@media (width < 600px) {
+  [data-ui-m3e="dialog"]:where([data-form="adaptive"]) > [data-ui-m3e="dialog-content"],
+  [data-ui-m3e="dialog"]:where([data-form="adaptive"]) > [data-ui-m3e="dialog-backdrop"] {
+    --ui-m3e-dialog-compact-inset-inline: 0;
+    --ui-m3e-dialog-compact-inset-block: var(--visual-viewport-top, 0) auto;
+    --ui-m3e-dialog-compact-margin: 0;
+    --ui-m3e-dialog-compact-padding-start: 0;
+    --ui-m3e-dialog-compact-block-size: var(--visual-viewport-height, 100dvb);
+    --ui-m3e-dialog-compact-inline-size: 100dvi;
+    --ui-m3e-dialog-compact-radius: 0;
+    --ui-m3e-dialog-compact-shadow: none;
+    --ui-m3e-dialog-compact-scrim: 0;
+    --ui-m3e-dialog-compact-header-margin: calc(-1 * var(--ui-m3e-dialog-edge));
+    --ui-m3e-dialog-compact-header-padding: var(--ui-m3e-dialog-action-gap);
+    --ui-m3e-dialog-compact-footer-size: var(--ui-m3e-dialog-footer-size);
+    --ui-m3e-dialog-compact-start-color: var(--md-sys-color-primary);
+    --ui-m3e-dialog-compact-start-clip: inset(var(--ui-m3e-dialog-full-screen-origin, 100% 0 0 0) round var(--ui-m3e-dialog-radius));
+  }
 }

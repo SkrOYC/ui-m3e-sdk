@@ -18,6 +18,9 @@ import type {
 const baseCss = fileURLToPath(
   import.meta.resolve("@ui-m3e-sdk/core/css/base.css")
 );
+const cardCss = fileURLToPath(
+  import.meta.resolve("@ui-m3e-sdk/core/css/components/card.css")
+);
 const role = "primary-container";
 const colorProperty = `--md-sys-color-${role}`;
 const brandInput = {
@@ -26,14 +29,20 @@ const brandInput = {
 } as const;
 const brand = createTheme({
   ...brandInput,
-  components: { "--md-button-container-shape": "8px" },
+  components: {
+    "--md-button-container-shape": "8px",
+    "--md-filled-card-container-color": "var(--md-sys-color-primary-container)",
+  },
 });
 const activatedBrand = createTheme({
   ...brandInput,
   components: { "--md-button-container-shape": "16px" },
 });
 const nested = createTheme({
-  components: { "--md-button-container-shape": "24px" },
+  components: {
+    "--md-button-container-shape": "24px",
+    "--md-filled-card-container-color": "var(--md-sys-color-primary-container)",
+  },
   name: "editor",
   sourceColors: { primary: "#8a3355" },
 });
@@ -112,6 +121,22 @@ const expectRegion = async (
   });
 };
 
+const expectCard = async (
+  page: Page,
+  id: string,
+  color: string
+): Promise<void> => {
+  const actual = await page.locator(`#${id}`).evaluate((element, swatch) => {
+    const sample = document.createElement("span");
+    sample.style.color = swatch;
+    element.append(sample);
+    const expected = getComputedStyle(sample).color;
+    sample.remove();
+    return { background: getComputedStyle(element).backgroundColor, expected };
+  }, color);
+  expect(actual.background).toBe(actual.expected);
+};
+
 for (const deviceContrast of ["no-preference", "more"] as const) {
   test(`prepared and activated Theme regions compose with device contrast ${deviceContrast}`, async ({
     page,
@@ -124,6 +149,7 @@ for (const deviceContrast of ["no-preference", "more"] as const) {
 <html lang="en">
 <head>
   <link rel="stylesheet" href="/@fs${baseCss}" />
+  <link rel="stylesheet" href="/@fs${cardCss}" />
   <style>
     ${prepareThemeCss(brand)}
     ${prepareThemeCss(nested)}
@@ -132,10 +158,13 @@ for (const deviceContrast of ["no-preference", "more"] as const) {
 </head>
 <body>
   <section id="root" ${attrs({ override: settings.root })}>
+    <div id="root-card" data-ui-m3e="card"></div>
     <section id="medium" ${attrs({ inherited: rootSettings, override: settings.medium })}>
-      <section id="standard" ${attrs({ inherited: { ...rootSettings, contrast: "medium" }, override: settings.standard })}></section>
-      <section id="automatic" ${attrs({ inherited: { ...rootSettings, contrast: "medium" }, override: settings.automatic })}></section>
-      <section id="nested" ${attrs({ inherited: rootSettings, override: settings.nested })}></section>
+      <section id="standard" ${attrs({ inherited: { ...rootSettings, contrast: "medium" }, override: settings.standard })}>
+        <div id="standard-card" data-ui-m3e="card"></div>
+        <section id="automatic" ${attrs({ inherited: { ...rootSettings, contrast: "standard" }, override: settings.automatic })}><div id="automatic-card" data-ui-m3e="card"></div></section>
+      </section>
+      <section id="nested" ${attrs({ inherited: rootSettings, override: settings.nested })}><div id="nested-card" data-ui-m3e="card"></div></section>
     </section>
     <section id="bare" data-ui-m3e-contrast="high"></section>
   </section>
@@ -155,22 +184,22 @@ for (const deviceContrast of ["no-preference", "more"] as const) {
       shape: "8px",
     } as const;
 
-    const preparedDescendants = async (shape: string): Promise<void> => {
+    const preparedDescendants = async (): Promise<void> => {
       await expectRegion(page, "medium", {
         colors: brand.colors.medium,
         scheme: "dark",
-        shape,
+        shape: "8px",
         inherited: "true",
       });
       await expectRegion(page, "standard", {
         colors: brand.colors.standard,
         scheme: "dark",
-        shape,
+        shape: "8px",
         inherited: "true",
       });
       await expectRegion(page, "automatic", {
         ...beforeRoot,
-        shape,
+        shape: "8px",
         inherited: "true",
       });
       await expectRegion(page, "nested", {
@@ -182,7 +211,19 @@ for (const deviceContrast of ["no-preference", "more"] as const) {
 
     await expectRegion(page, "root", beforeRoot);
     await expectRegion(page, "bare", beforeRoot);
-    await preparedDescendants("8px");
+    await preparedDescendants();
+    await expectCard(page, "root-card", brand.colors[deviceLevel].dark[role]);
+    await expectCard(page, "standard-card", brand.colors.standard.dark[role]);
+    await expectCard(
+      page,
+      "automatic-card",
+      brand.colors[deviceLevel].dark[role]
+    );
+    await expectCard(
+      page,
+      "nested-card",
+      nested.colors[deviceLevel].light[role]
+    );
     const beforeRuntime = {
       colors: baselineTheme.colors.high,
       scheme: "light",
@@ -214,7 +255,19 @@ for (const deviceContrast of ["no-preference", "more"] as const) {
     } as const;
     await expectRegion(page, "root", { ...standard, inline: true });
     await expectRegion(page, "bare", standard);
-    await preparedDescendants("16px");
+    await preparedDescendants();
+    await expectCard(page, "root-card", brand.colors.standard.dark[role]);
+    await expectCard(page, "standard-card", brand.colors.standard.dark[role]);
+    await expectCard(
+      page,
+      "automatic-card",
+      brand.colors[deviceLevel].dark[role]
+    );
+    await expectCard(
+      page,
+      "nested-card",
+      nested.colors[deviceLevel].light[role]
+    );
 
     const high = {
       colors: runtimeOnly.colors.high,

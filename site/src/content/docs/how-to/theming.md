@@ -30,7 +30,7 @@ For initial HTML, emit the result of `prepareThemeCss(theme)` from `@ui-m3e-sdk/
 
 To change the prepared theme or contrast in the browser, call `applyRegionSettings(region, { override: { theme: theme.name, contrast: "medium" } })`. The settings call writes region attributes. The stylesheet supplies the declarations. With `contrast: "auto"`, the stylesheet selects high contrast for a device preference of more contrast and standard otherwise.
 
-For a descendant that changes only contrast, pass the parent region's settings in `inherited` when preparing attributes. In the browser, call `applyRegionSettings` on the descendant with only its contrast override. Both calls keep the inherited theme name, so the prepared stylesheet selects the child's colors and the child inherits the theme's non-color values. A descendant with only a hand-written `data-ui-m3e-contrast` attribute inherits the ancestor's color declarations.
+For a descendant that changes only contrast, pass the parent region's settings in `inherited` when preparing attributes. In the browser, call `applyRegionSettings` on the descendant with only its contrast override. Both calls keep the inherited theme name, so the prepared stylesheet applies the theme's declarations on the descendant and selects its colors for that contrast. A descendant with only a hand-written `data-ui-m3e-contrast` attribute inherits the ancestor's declarations.
 
 ## Apply a theme in the browser
 
@@ -50,7 +50,7 @@ if (region) {
 }
 ```
 
-`applyTheme` writes inline declarations for the requested contrast level, with standard as the default. Those declarations take precedence over prepared theme declarations on the same element. Settings still control the scheme through the stylesheet. If you reapply settings on this element, include the theme name to keep its marker. Use prepared CSS when contrast needs to follow the device or change through region attributes. A descendant with an inherited theme name needs matching prepared CSS to change its contrast through settings. For a runtime-only theme, call `applyTheme` on that descendant with its own level to change its color declarations.
+`applyTheme` writes inline declarations for the requested contrast level, with standard as the default. Those declarations take precedence over prepared theme declarations on the same element unless the prepared declarations use `!important`. Settings still control the scheme through the stylesheet. If you reapply settings on this element, include the theme name to keep its marker. Use prepared CSS when contrast needs to follow the device or change through region attributes. A descendant with an inherited theme name needs matching prepared CSS to change its contrast through settings. The matching stylesheet also applies its non-color declarations on that descendant. When prepared and runtime themes with the same name declare the same non-color property, a managed descendant uses the prepared value. An unmarked descendant inherits the runtime value. For a runtime-only theme, call `applyTheme` on that descendant with its own level to change its color declarations.
 
 ## Set the typeface
 

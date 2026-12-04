@@ -20,28 +20,46 @@ import type {
 } from "@ui-m3e-sdk/core/behaviors/navigation";
 import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
 import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+import type { NavigationAppearance } from "@ui-m3e-sdk/core/descriptions/navigation";
 import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
 
 import { foundationPartAttributes } from "../server/foundation.js";
 import type { MarkupElement } from "../server/markup.js";
 import { renderMarkup } from "../server/markup.js";
 
-export interface NavigationProps extends NavigationSelection {
+export interface NavigationProps
+  extends NavigationAppearance, NavigationSelection {
   readonly destinations: readonly NavigationDestination[];
   readonly label: string;
+  readonly header?: MarkupElement | readonly MarkupElement[];
+  readonly secondaryLabel?: string;
   readonly "data-agent-confirm"?: string;
 }
 
 const indicator = componentPartAttributes(navigationDescription, "indicator");
 const icon = componentPartAttributes(navigationDescription, "icon");
+const header = componentPartAttributes(navigationDescription, "header");
+const heading = componentPartAttributes(
+  navigationDescription,
+  "secondary-label"
+);
+const activeIcon = componentPartAttributes(
+  navigationDescription,
+  "active-icon"
+);
+const badge = componentPartAttributes(navigationDescription, "badge");
 const label = componentPartAttributes(navigationDescription, "label");
 
 export const navigationMarkup = (props: NavigationProps): MarkupElement => {
+  const content = props.header;
+  const headerContent =
+    content !== undefined && "tag" in content ? [content] : content;
   const defaultValue =
     props.value === undefined
       ? (props.defaultValue ?? props.destinations[0]?.value)
       : undefined;
   const instance = navigationPrimitive({
+    ...props,
     defaultValue,
     id: "ui-m3e-navigation",
     value: props.value,
@@ -52,7 +70,13 @@ export const navigationMarkup = (props: NavigationProps): MarkupElement => {
       attributes: {
         "data-ui-m3e": "navigation-wrapper",
         "data-ui-m3e-wrapper": "",
+        "bar-height": props.barHeight,
         "default-value": defaultValue,
+        "indicator-width": props.indicatorWidth,
+        layout: props.layout,
+        "medium-form": props.mediumForm,
+        "rail-alignment": props.railAlignment,
+        "rail-width": props.railWidth,
         value: props.value,
       },
       children: [
@@ -63,42 +87,85 @@ export const navigationMarkup = (props: NavigationProps): MarkupElement => {
             "aria-label": props.label,
             "data-agent-confirm": props["data-agent-confirm"],
           },
-          children: props.destinations.map((destination) => ({
-            tag: "ui-m3e-navigation-item",
-            attributes: {
-              "data-ui-m3e": "navigation-item-wrapper",
-              "data-ui-m3e-wrapper": "",
-              label: destination.label,
-              value: destination.value,
-            },
-            children: [
-              {
-                tag: "button",
-                attributes: foundationPartAttributes(
-                  instance.part("item", destination)
-                ),
-                children: [
-                  {
-                    tag: "span",
-                    attributes: { ...indicator, "aria-hidden": "true" },
+          children: [
+            ...(headerContent === undefined
+              ? []
+              : [{ tag: "div", attributes: header, children: headerContent }]),
+            ...props.destinations.flatMap(
+              (destination, index): MarkupElement[] => [
+                ...(destination.secondary === true &&
+                props.destinations[index - 1]?.secondary !== true &&
+                props.secondaryLabel !== undefined
+                  ? [
+                      {
+                        tag: "div",
+                        attributes: heading,
+                        children: [props.secondaryLabel],
+                      },
+                    ]
+                  : []),
+                {
+                  tag: "ui-m3e-navigation-item",
+                  attributes: {
+                    "data-ui-m3e": "navigation-item-wrapper",
+                    "data-ui-m3e-wrapper": "",
+                    "badge-label": destination.badgeLabel,
+                    label: destination.label,
+                    secondary: destination.secondary === true ? "" : undefined,
+                    value: destination.value,
                   },
-                  {
-                    tag: "span",
-                    attributes: {
-                      ...icon,
-                      "aria-hidden": "true",
-                      "data-ui-m3e-symbol": destination.icon,
+                  children: [
+                    {
+                      tag: "button",
+                      attributes: foundationPartAttributes(
+                        instance.part("item", destination)
+                      ),
+                      children: [
+                        {
+                          tag: "span",
+                          attributes: { ...indicator, "aria-hidden": "true" },
+                        },
+                        {
+                          tag: "span",
+                          attributes: {
+                            ...icon,
+                            "aria-hidden": "true",
+                            "data-ui-m3e-symbol": destination.icon,
+                          },
+                        },
+                        ...(destination.activeIcon === undefined
+                          ? []
+                          : [
+                              {
+                                tag: "span",
+                                attributes: {
+                                  ...activeIcon,
+                                  "aria-hidden": "true",
+                                  "data-ui-m3e-symbol": destination.activeIcon,
+                                },
+                              },
+                            ]),
+                        ...(destination.badge === undefined
+                          ? []
+                          : [
+                              {
+                                tag: "span",
+                                attributes: { ...badge, "aria-hidden": "true" },
+                                children: [destination.badge],
+                              },
+                            ]),
+                        {
+                          tag: "span",
+                          attributes: label,
+                          children: [destination.label],
+                        },
+                      ],
                     },
-                  },
-                  {
-                    tag: "span",
-                    attributes: label,
-                    children: [destination.label],
-                  },
-                ],
-              },
-            ],
-          })),
+                  ],
+                },
+              ]
+            ),
+          ],
         },
       ],
     };

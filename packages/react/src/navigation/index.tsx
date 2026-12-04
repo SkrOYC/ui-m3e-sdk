@@ -24,11 +24,14 @@ import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
 import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
 import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
 import { createParts } from "@ui-sdk/react/primitive";
-import type { JSX } from "react";
+import { Fragment } from "react";
+import type { JSX, ReactNode } from "react";
 
 export interface NavigationProps extends NavigationOptions {
   readonly destinations: readonly NavigationDestination[];
   readonly label: string;
+  readonly header?: ReactNode;
+  readonly secondaryLabel?: string;
   readonly "data-agent-confirm"?: string;
 }
 
@@ -38,6 +41,16 @@ const { Root, Item } = createParts(navigationPrimitive, {
 });
 const indicator = componentPartAttributes(navigationDescription, "indicator");
 const icon = componentPartAttributes(navigationDescription, "icon");
+const headerPart = componentPartAttributes(navigationDescription, "header");
+const heading = componentPartAttributes(
+  navigationDescription,
+  "secondary-label"
+);
+const activeIcon = componentPartAttributes(
+  navigationDescription,
+  "active-icon"
+);
+const badge = componentPartAttributes(navigationDescription, "badge");
 const text = componentPartAttributes(navigationDescription, "label");
 
 export const Navigation = ({
@@ -46,9 +59,13 @@ export const Navigation = ({
   defaultValue,
   value,
   onValueChange,
+  header,
+  secondaryLabel,
   "data-agent-confirm": confirmation,
+  ...appearance
 }: NavigationProps): JSX.Element => (
   <Root
+    {...appearance}
     aria-label={label}
     data-agent-confirm={confirmation}
     defaultValue={
@@ -57,20 +74,41 @@ export const Navigation = ({
     onValueChange={onValueChange}
     value={value}
   >
-    {destinations.map((destination) => (
-      <Item
-        key={destination.value}
-        label={destination.label}
-        value={destination.value}
-      >
-        <span {...indicator} aria-hidden="true" />
-        <span
-          {...icon}
-          aria-hidden="true"
-          data-ui-m3e-symbol={destination.icon}
-        />
-        <span {...text}>{destination.label}</span>
-      </Item>
+    {header === undefined ? null : <div {...headerPart}>{header}</div>}
+    {destinations.map((destination, index) => (
+      <Fragment key={destination.value}>
+        {destination.secondary === true &&
+        destinations[index - 1]?.secondary !== true &&
+        secondaryLabel !== undefined ? (
+          <div {...heading}>{secondaryLabel}</div>
+        ) : null}
+        <Item
+          badgeLabel={destination.badgeLabel}
+          secondary={destination.secondary}
+          label={destination.label}
+          value={destination.value}
+        >
+          <span {...indicator} aria-hidden="true" />
+          <span
+            {...icon}
+            aria-hidden="true"
+            data-ui-m3e-symbol={destination.icon}
+          />
+          {destination.activeIcon === undefined ? null : (
+            <span
+              {...activeIcon}
+              aria-hidden="true"
+              data-ui-m3e-symbol={destination.activeIcon}
+            />
+          )}
+          {destination.badge === undefined ? null : (
+            <span {...badge} aria-hidden="true">
+              {destination.badge}
+            </span>
+          )}
+          <span {...text}>{destination.label}</span>
+        </Item>
+      </Fragment>
     ))}
   </Root>
 );

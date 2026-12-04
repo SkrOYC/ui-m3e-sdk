@@ -19,21 +19,82 @@ import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
 import { renderNavigation } from "../../../packages/web/src/navigation/server.js";
+import type { MarkupElement } from "../../../packages/web/src/server/markup.js";
 import { frameworks } from "../../fixtures/shared.js";
 import type { Framework } from "../../fixtures/shared.js";
 import { NavigationFixture } from "./fixture-react.js";
 import SvelteFixture from "./fixture.svelte";
-import { confirmation, destinations, navigationLabel } from "./shared.js";
+import type { NavigationScenario } from "./shared.js";
+import {
+  closeLabel,
+  confirmation,
+  fixtureOptions,
+  navigationLabel,
+  openLabel,
+  scenarioFor,
+} from "./shared.js";
 
-const renderers: Record<Framework, () => string> = {
-  react: () => renderToString(createElement(NavigationFixture)),
-  svelte: () => render(SvelteFixture).body,
-  web: () =>
-    renderNavigation({
+const webHeader = (
+  scenario: NavigationScenario
+): readonly MarkupElement[] | undefined => {
+  if (scenario !== "standard" && scenario !== "modal") {
+    return undefined;
+  }
+  return [
+    {
+      tag: "button",
+      attributes:
+        scenario === "standard"
+          ? {
+              type: "button",
+              "aria-expanded": "false",
+              "aria-label": "Toggle rail",
+              "data-toggle-nav": "",
+            }
+          : {
+              type: "button",
+              "aria-label": closeLabel,
+              "data-close-nav": "",
+            },
+      children: [scenario === "standard" ? "☰" : "×"],
+    },
+    {
+      tag: "button",
+      attributes: {
+        type: "button",
+        "aria-label": "Compose",
+        "data-compose": "",
+      },
+      children: [
+        {
+          tag: "span",
+          attributes: { "aria-hidden": "true" },
+          children: ["+"],
+        },
+        {
+          tag: "span",
+          attributes: { "data-compose-label": "" },
+          children: ["Compose"],
+        },
+      ],
+    },
+  ];
+};
+
+const renderers: Record<Framework, (scenario: NavigationScenario) => string> = {
+  react: (scenario) =>
+    renderToString(createElement(NavigationFixture, { scenario })),
+  svelte: (scenario) => render(SvelteFixture, { props: { scenario } }).body,
+  web: (scenario) => {
+    const options = fixtureOptions(scenario);
+    return renderNavigation({
+      ...options,
       "data-agent-confirm": confirmation,
-      destinations,
+      header: webHeader(scenario),
       label: navigationLabel,
-    }),
+      layout: scenario === "standard" ? "rail" : options.layout,
+    });
+  },
 };
 
 export const renderFixture = (
@@ -46,9 +107,18 @@ export const renderFixture = (
   if (framework === undefined) {
     return undefined;
   }
+  const scenario = scenarioFor(params.get("scenario"));
   const direction = params.get("dir") === "rtl" ? "rtl" : "ltr";
+  const target = scenario === "default" ? "main" : "div";
+  const navigation = `<${target} data-navigation-fixture="${framework}">${renderers[framework](scenario)}</${target}>`;
+  const opener =
+    scenario === "modal"
+      ? `<button type="button" data-open-nav aria-haspopup="dialog" aria-controls="destination-drawer">${openLabel}</button>`
+      : "";
+  const content = `<main data-main-content tabindex="0">${opener}<h1>Workspace</h1><button type="button">Refresh content</button><div data-content-body></div><p>End of content</p></main>`;
+  const modal = `<dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">${navigation}</dialog>`;
   return `<!doctype html>
-    <html lang="en" dir="${direction}" data-ui-m3e-scheme="auto">
+    <html lang="en" dir="${direction}" data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,7 +126,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/navigation/fixture.css">
       </head>
       <body>
-        <main data-navigation-fixture="${framework}">${renderers[framework]()}</main>
+        ${scenario === "default" ? navigation : `<div data-navigation-shell="${scenario}">${scenario === "modal" ? modal : navigation}${content}</div>`}
         <script type="module" src="/cases/navigation/client.ts"></script>
       </body>
     </html>`;

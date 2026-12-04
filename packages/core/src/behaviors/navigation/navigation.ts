@@ -23,12 +23,17 @@ import type {
 import { createChange, definePrimitive, elements } from "@ui-sdk/core";
 
 import { componentPartAttributes } from "../../descriptions/adapter.js";
+import type { NavigationAppearance } from "../../descriptions/navigation/description.js";
 import { navigationDescription } from "../../descriptions/navigation/description.js";
 
 export interface NavigationDestination {
   readonly value: string;
   readonly label: string;
   readonly icon: string;
+  readonly activeIcon?: string;
+  readonly badge?: string;
+  readonly badgeLabel?: string;
+  readonly secondary?: boolean;
 }
 
 export interface NavigationSelection {
@@ -36,20 +41,23 @@ export interface NavigationSelection {
   readonly defaultValue?: string;
 }
 
-export interface NavigationOptions extends NavigationSelection {
+export interface NavigationOptions
+  extends NavigationAppearance, NavigationSelection {
   readonly onValueChange?: (
     value: string,
     details: ChangeDetails<"item-press">
   ) => void;
 }
 
-interface NavigationState {
+interface NavigationState extends NavigationAppearance {
   readonly value: string | undefined;
 }
 
 interface NavigationItemProps {
   readonly value: string;
   readonly label: string;
+  readonly badgeLabel?: string;
+  readonly secondary?: boolean;
 }
 
 interface NavigationApi {
@@ -59,7 +67,7 @@ interface NavigationApi {
 }
 
 const { forms } = navigationDescription;
-const root = componentPartAttributes(navigationDescription, "root");
+
 const item = componentPartAttributes(navigationDescription, "item");
 
 // The Foundation Library requires a Record of named slots.
@@ -73,23 +81,48 @@ type NavigationSlots = {
   >;
 };
 
+const appearance = ({
+  barHeight,
+  indicatorWidth,
+  layout,
+  mediumForm,
+  railAlignment,
+  railWidth,
+}: NavigationAppearance): NavigationAppearance => ({
+  barHeight,
+  indicatorWidth,
+  layout,
+  mediumForm,
+  railAlignment,
+  railWidth,
+});
+
 const navigationSlots = (
   slot: SlotFactory<NavigationState, NavigationApi>
 ): NavigationSlots => ({
   root: slot({
-    attrs: () => ({
-      ...root,
+    attrs: (state) => ({
+      ...componentPartAttributes(navigationDescription, "root", state),
       "data-ui-m3e-compact-form": forms.compact,
-      "data-ui-m3e-medium-form": forms.medium,
       "data-ui-m3e-expanded-form": forms.expanded,
     }),
   }),
   item: slot<NavigationItemProps>({
-    props: { label: "string", value: "string" },
+    props: {
+      badgeLabel: "string",
+      label: "string",
+      secondary: "boolean",
+      value: "string",
+    },
     attrs: (state, { props }) => ({
       ...item,
       type: "button",
       "aria-current": state.value === props.value ? "page" : undefined,
+      "aria-label":
+        props.badgeLabel === undefined
+          ? undefined
+          : `${props.label}, ${props.badgeLabel}`,
+      "data-ui-m3e-secondary": props.secondary === true ? "" : undefined,
     }),
     press: ({ api, props }, event) => {
       api.activate(props.value, event);
@@ -107,22 +140,37 @@ export const navigationPrimitive: ReturnType<
 > = definePrimitive({
   name: navigationDescription.name,
   options: {
+    barHeight: "string",
     defaultValue: "string",
+    indicatorWidth: "string",
+    layout: "string",
+    mediumForm: "string",
+    railAlignment: "string",
+    railWidth: "string",
     onValueChange: "callback",
     value: "string",
   },
   state: (options: NavigationOptions): NavigationState => ({
+    ...appearance(options),
     value: options.value ?? options.defaultValue,
   }),
-  sync: ({ value }) => (value === undefined ? {} : { value }),
+  sync: (options) => ({
+    ...appearance(options),
+    ...(options.value === undefined ? {} : { value: options.value }),
+  }),
   controlled: ["value"],
   api: (context): NavigationApi => {
     const change = createChange(context);
     const items = (): readonly NavigationItemProps[] =>
-      elements<NavigationItemProps>(context, "item").map(({ props }) => ({
-        label: props.label,
-        value: props.value,
-      }));
+      elements<NavigationItemProps>(context, "item")
+        .filter(
+          ({ el, props }) =>
+            props.secondary !== true || el.getClientRects().length > 0
+        )
+        .map(({ props }) => ({
+          label: props.label,
+          value: props.value,
+        }));
     const activate = (value: string, event?: Event): boolean =>
       items().some((destination) => destination.value === value) &&
       change("value", value, { event, reason: "item-press" });

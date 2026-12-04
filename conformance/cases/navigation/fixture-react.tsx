@@ -15,27 +15,76 @@
  */
 
 import type { JSX } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import type { NavigationOptions } from "../../../packages/core/src/behaviors/navigation/navigation.js";
 import { Navigation } from "../../../packages/react/src/navigation/index.js";
-import { confirmation, destinations, navigationLabel } from "./shared.js";
+import type { NavigationScenario } from "./shared.js";
+import {
+  closeLabel,
+  confirmation,
+  fixtureOptions,
+  navigationLabel,
+} from "./shared.js";
 
 interface Props extends NavigationOptions {
+  readonly scenario?: NavigationScenario;
   readonly onReady?: () => void;
 }
 
+interface HeaderProps {
+  readonly scenario: NavigationScenario;
+  readonly expanded: boolean;
+  readonly toggle: () => void;
+}
+
+const Header = ({ scenario, expanded, toggle }: HeaderProps): JSX.Element => (
+  <>
+    {scenario === "standard" ? (
+      <button
+        type="button"
+        aria-label="Toggle rail"
+        aria-expanded={expanded}
+        onClick={toggle}
+      >
+        ☰
+      </button>
+    ) : (
+      <button type="button" data-close-nav="" aria-label={closeLabel}>
+        ×
+      </button>
+    )}
+    <button type="button" data-compose="" aria-label="Compose">
+      <span aria-hidden="true">+</span>
+      <span data-compose-label="">Compose</span>
+    </button>
+  </>
+);
+
 export const NavigationFixture = ({
+  scenario = "default",
   onReady,
   onValueChange,
 }: Props): JSX.Element => {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+  const [expanded, setExpanded] = useState(false);
+  const options = fixtureOptions(scenario);
+  const standardLayout = expanded ? "expanded-rail" : "rail";
+  const toggle = (): void => {
+    setExpanded(!expanded);
+  };
   return (
     <Navigation
       data-agent-confirm={confirmation}
-      destinations={destinations}
+      {...options}
+      layout={scenario === "standard" ? standardLayout : options.layout}
+      header={
+        scenario === "standard" || scenario === "modal" ? (
+          <Header scenario={scenario} expanded={expanded} toggle={toggle} />
+        ) : undefined
+      }
       label={navigationLabel}
       onValueChange={onValueChange}
     />

@@ -17,11 +17,14 @@
 -->
 
 <script lang="ts" module>
+  import type { Snippet } from "svelte";
   import type { NavigationDestination, NavigationOptions } from "@ui-m3e-sdk/core/behaviors/navigation";
 
   export interface NavigationProps extends NavigationOptions {
     readonly destinations: readonly NavigationDestination[];
     readonly label: string;
+    readonly header?: Snippet;
+    readonly secondaryLabel?: string;
     readonly "data-agent-confirm"?: string;
   }
 </script>
@@ -36,16 +39,24 @@
   const { Root, Item } = createParts(navigationPrimitive, { root: "nav", item: "button" });
   const indicator = componentPartAttributes(navigationDescription, "indicator");
   const icon = componentPartAttributes(navigationDescription, "icon");
+  const headerPart = componentPartAttributes(navigationDescription, "header");
+  const heading = componentPartAttributes(navigationDescription, "secondary-label");
+  const activeIcon = componentPartAttributes(navigationDescription, "active-icon");
+  const badge = componentPartAttributes(navigationDescription, "badge");
   const text = componentPartAttributes(navigationDescription, "label");
 
-  let { destinations, label, defaultValue, value = $bindable(), value: ownerValue, onValueChange, "data-agent-confirm": confirmation }: NavigationProps = $props();
+  let { destinations, label, header, secondaryLabel, defaultValue, value = $bindable(), value: ownerValue, onValueChange, "data-agent-confirm": confirmation, ...appearance }: NavigationProps = $props();
 </script>
 
-<Root aria-label={label} data-agent-confirm={confirmation} defaultValue={ownerValue === undefined ? defaultValue ?? destinations[0]?.value : undefined} bind:value={() => ownerValue, (next) => { value = next; }} {onValueChange}>
-  {#each destinations as destination (destination.value)}
-    <Item label={destination.label} value={destination.value}>
+<Root {...appearance} aria-label={label} data-agent-confirm={confirmation} defaultValue={ownerValue === undefined ? defaultValue ?? destinations[0]?.value : undefined} bind:value={() => ownerValue, (next) => { value = next; }} {onValueChange}>
+  {#if header}<div {...headerPart}>{@render header()}</div>{/if}
+  {#each destinations as destination, index (destination.value)}
+    {#if destination.secondary && !destinations[index - 1]?.secondary && secondaryLabel !== undefined}<div {...heading}>{secondaryLabel}</div>{/if}
+    <Item badgeLabel={destination.badgeLabel} secondary={destination.secondary} label={destination.label} value={destination.value}>
       <span {...indicator} aria-hidden="true"></span>
       <span {...icon} aria-hidden="true" data-ui-m3e-symbol={destination.icon}></span>
+      {#if destination.activeIcon !== undefined}<span {...activeIcon} aria-hidden="true" data-ui-m3e-symbol={destination.activeIcon}></span>{/if}
+      {#if destination.badge !== undefined}<span {...badge} aria-hidden="true">{destination.badge}</span>{/if}
       <span {...text}>{destination.label}</span>
     </Item>
   {/each}

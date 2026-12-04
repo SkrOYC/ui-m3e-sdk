@@ -18,13 +18,23 @@ export const observeMenuInitialClose = (
   root: HTMLElement,
   onClose: () => void
 ): (() => void) => {
-  const check = () => {
-    const content = root.querySelector(
-      '[data-ui-m3e="menu-content"]:not([data-nested])'
-    );
+  const check = (records?: MutationRecord[]) => {
+    const content = [
+      ...root.querySelectorAll<HTMLElement>(
+        '[data-ui-m3e="menu-content"]:not([data-nested])'
+      ),
+    ].find((element) => element.closest('[data-ui-m3e="menu"]') === root);
     if (
-      content instanceof HTMLElement &&
-      Object.hasOwn(content.dataset, "closed")
+      content !== undefined &&
+      (records === undefined
+        ? Object.hasOwn(content.dataset, "closed")
+        : records.some(
+            (record) =>
+              record.type === "attributes" &&
+              record.target === content &&
+              (record.oldValue !== null ||
+                Object.hasOwn(content.dataset, "closed"))
+          ))
     ) {
       observer.disconnect();
       onClose();
@@ -33,6 +43,7 @@ export const observeMenuInitialClose = (
   const observer = new MutationObserver(check);
   observer.observe(root, {
     attributes: true,
+    attributeOldValue: true,
     attributeFilter: ["data-closed"],
     childList: true,
     subtree: true,

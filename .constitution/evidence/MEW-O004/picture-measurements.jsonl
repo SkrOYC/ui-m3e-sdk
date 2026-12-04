@@ -1,0 +1,4 @@
+{"project":"chromium","changedLight":16704,"changedDark":16706,"outside":0,"fills":{"light":[247,242,250],"dark":[29,27,32]}}
+{"project":"firefox","changedLight":16708,"changedDark":16708,"outside":0,"fills":{"light":[247,242,250],"dark":[29,27,32]}}
+{"project":"webkit","changedLight":16704,"changedDark":16706,"outside":0,"fills":{"light":[247,242,250],"dark":[29,27,32]}}
+{"project":"oldest-chromium","changedLight":16704,"changedDark":16706,"outside":0,"fills":{"light":[247,242,250],"dark":[29,27,32]}}

@@ -54,12 +54,29 @@ main > section details {
   padding: 16px;
 }
 
-[data-composition] summary::marker {
-  content: "+ ";
+[data-composition] summary {
+  display: block;
 }
 
-[data-composition] details[open] summary::marker {
-  content: "− ";
+[data-composition] summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-composition] summary::before {
+  background:
+    linear-gradient(currentColor, currentColor) center / 10px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 10px no-repeat;
+  block-size: 10px;
+  content: "";
+  display: inline-block;
+  inline-size: 10px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+
+[data-composition] details[open] summary::before {
+  background: linear-gradient(currentColor, currentColor) center / 10px 2px
+    no-repeat;
 }
 
 [data-composition] [data-ui-m3e="card"] a:link,

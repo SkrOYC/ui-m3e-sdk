@@ -44,7 +44,7 @@ export const familyPictures: readonly PictureCase[] = [
     query: `?density=${density}`,
   })),
   { name: "densities-and-optional-icons", family: switchFamily },
-  { name: "expressive-deterministic-composition", family: card },
+  { name: "expressive-fixed-disclosure", family: card },
 ];
 
 export const pictureBaseline = (

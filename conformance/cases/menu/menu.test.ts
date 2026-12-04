@@ -581,3 +581,72 @@ for (const framework of frameworks) {
     });
   });
 }
+
+test("Web Menu retires its initial guard after a same-task committed close and reopen", async ({
+  page,
+}) => {
+  await page.goto("/cases/menu/web?open=true&controlled=true");
+  await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+  const root = page.locator('[data-ui-m3e="menu"]');
+  const popup = popupAt(page);
+  await expect(root).toHaveAttribute("data-ui-m3e-menu-initial-open", "");
+
+  const mutations = await page.evaluate(() => {
+    const content = document.querySelector('[data-ui-m3e="menu-content"]');
+    if (!(content instanceof HTMLElement)) {
+      throw new TypeError("Missing Menu content.");
+    }
+    const observer = new MutationObserver(() => {});
+    observer.observe(content, {
+      attributes: true,
+      attributeFilter: ["data-closed"],
+      attributeOldValue: true,
+    });
+    for (const open of [false, true]) {
+      window.dispatchEvent(
+        new CustomEvent("menu-fixture-controlled-open", { detail: open })
+      );
+    }
+    const oldValues = observer.takeRecords().map((record) => record.oldValue);
+    observer.disconnect();
+    return { oldValues, closed: Object.hasOwn(content.dataset, "closed") };
+  });
+  expect(mutations.oldValues).toContain("");
+  expect(mutations.closed).toBe(false);
+  await expect(root).not.toHaveAttribute("data-ui-m3e-menu-initial-open");
+  await expect(popup).toBeVisible();
+
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new CustomEvent("menu-fixture-controlled-open", { detail: false })
+    );
+  });
+  await expect(popup).toBeHidden();
+  await page.evaluate(() => {
+    const frames: string[] = [];
+    Object.assign(window, { menuReopenFrames: frames });
+    const sample = () => {
+      const content = document.querySelector('[data-ui-m3e="menu-content"]');
+      if (
+        content instanceof HTMLElement &&
+        Object.hasOwn(content.dataset, "open")
+      ) {
+        frames.push(getComputedStyle(content).opacity);
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+    window.dispatchEvent(
+      new CustomEvent("menu-fixture-controlled-open", { detail: true })
+    );
+  });
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() =>
+          window.menuReopenFrames.some((opacity) => Number(opacity) < 1)
+        )
+    )
+    .toBe(true);
+  await expect(popup).toHaveCSS("opacity", "1");
+});

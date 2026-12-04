@@ -24,13 +24,15 @@
 
   let { controlled, ...options }: FixtureOptions = $props();
   let open = $state(untrack(() => options.open ?? false));
+  const update = (event: Event) => {
+    if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+      open = event.detail;
+    }
+  };
   onMount(() => {
-    if (!controlled) return;
-    const update = (event: Event) => {
-      if (event instanceof CustomEvent && typeof event.detail === "boolean") {
-        open = event.detail;
-      }
-    };
+    if (!controlled) {
+      return;
+    }
     window.addEventListener("menu-fixture-controlled-open", update);
     return () =>
       window.removeEventListener("menu-fixture-controlled-open", update);

@@ -35,11 +35,15 @@
   let { omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody, example, controlled, ...options }: FixtureOptions = $props();
   let editorOpen = $state(untrack(() => options.defaultOpen ?? false));
   let controlledOpen = $state(untrack(() => options.open ?? false));
+  const update = (event: Event): void => {
+    if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+      controlledOpen = event.detail;
+    }
+  };
   onMount(() => {
-    if (!controlled) return;
-    const update = (event: Event): void => {
-      if (event instanceof CustomEvent && typeof event.detail === "boolean") controlledOpen = event.detail;
-    };
+    if (!controlled) {
+      return;
+    }
     window.addEventListener("dialog-fixture-controlled-open", update);
     return () => window.removeEventListener("dialog-fixture-controlled-open", update);
   });

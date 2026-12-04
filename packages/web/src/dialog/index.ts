@@ -24,4 +24,42 @@ export type { DialogEvents, UiDialogElement } from "@ui-sdk/web/dialog";
 
 if (typeof customElements !== "undefined") {
   registerDialogFill();
+  class DialogAdoptionElement extends HTMLElement {
+    #observer: MutationObserver | undefined;
+
+    connectedCallback(): void {
+      const root = this.parentElement;
+      if (root === null) {
+        return;
+      }
+      this.#observer = new MutationObserver((records) => {
+        if (
+          records.some(
+            ({ target, oldValue }) =>
+              target instanceof HTMLElement &&
+              target.parentElement === root &&
+              target.dataset.uiM3e === "dialog-content" &&
+              (oldValue !== null || Object.hasOwn(target.dataset, "closed"))
+          )
+        ) {
+          delete root.dataset.uiM3eDialogInitialOpen;
+          this.remove();
+        }
+      });
+      this.#observer.observe(root, {
+        subtree: true,
+        attributes: true,
+        attributeOldValue: true,
+        attributeFilter: ["data-closed"],
+      });
+    }
+
+    disconnectedCallback(): void {
+      this.#observer?.disconnect();
+      this.#observer = undefined;
+    }
+  }
+  if (!customElements.get("ui-m3e-dialog-adoption")) {
+    customElements.define("ui-m3e-dialog-adoption", DialogAdoptionElement);
+  }
 }

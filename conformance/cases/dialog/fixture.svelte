@@ -30,10 +30,19 @@
     scrollTrigger, triggerLabel,
   } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
 
-  let { omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody, example, ...options }: FixtureOptions = $props();
+  let { omitBody, multipleBodies, omitHeadline, multipleHeadlines, directBody, example, controlled, ...options }: FixtureOptions = $props();
   let editorOpen = $state(untrack(() => options.defaultOpen ?? false));
+  let controlledOpen = $state(untrack(() => options.open ?? false));
+  onMount(() => {
+    if (!controlled) return;
+    const update = (event: Event): void => {
+      if (event instanceof CustomEvent && typeof event.detail === "boolean") controlledOpen = event.detail;
+    };
+    window.addEventListener("dialog-fixture-controlled-open", update);
+    return () => window.removeEventListener("dialog-fixture-controlled-open", update);
+  });
 </script>
 
 {#snippet trigger()}{triggerLabel}{/snippet}
@@ -49,6 +58,7 @@
 {#snippet statusHeadline()}{alertHeadline}{/snippet}
 {#snippet statusBody()}{alertBody}{/snippet}
 {#snippet acknowledge()}<DialogAction value="acknowledged">OK</DialogAction>{/snippet}
+{#snippet cancel()}<DialogAction value="cancel">Cancel</DialogAction>{/snippet}
 {#snippet networkTrigger()}{scrollTrigger}{/snippet}
 {#snippet networkHeadline()}{scrollHeadline}{/snippet}
 {#snippet networkIcon()}✦{/snippet}
@@ -100,6 +110,12 @@
     { key: "headline", part: "headline", content: statusHeadline },
     { key: "body", part: "body", content: statusBody },
     { key: "actions", part: "actions", content: acknowledge },
+  ]} />
+{:else if example === "scroll-alert"}
+  <Dialog {...options} open={controlled ? controlledOpen : undefined} form="alert" trigger={statusTrigger} parts={[
+    { key: "headline", part: "headline", content: statusHeadline },
+    { key: "message", part: "scroll-body", content: statusBody },
+    { key: "actions", part: "actions", content: cancel },
   ]} />
 {:else if example === "scroll"}
   <Dialog {...options} trigger={networkTrigger} parts={[

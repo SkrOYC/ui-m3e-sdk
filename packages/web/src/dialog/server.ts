@@ -77,6 +77,7 @@ interface AnatomyContext {
   readonly tag: DialogTag;
   readonly lastHeadline: number;
   readonly lastBody: number;
+  readonly descriptionIndex: number;
   readonly dialogId: string;
   readonly labelId: string | undefined;
 }
@@ -178,7 +179,21 @@ const anatomyMarkup = (
         "aria-labelledby": context.labelId,
         tabindex: "0",
       },
-      children: part.children,
+      children:
+        index === context.descriptionIndex
+          ? [
+              {
+                tag: `${context.tag}-description`,
+                attributes: {
+                  ...foundationPartAttributes(
+                    context.instance.part("description")
+                  ),
+                  role: "paragraph",
+                },
+                children: part.children,
+              },
+            ]
+          : part.children,
     };
   }
 
@@ -204,6 +219,11 @@ export const dialogMarkup = ({
 
   try {
     const lastBody = parts.findLastIndex((part) => part.part === "body");
+    const lastScrollBody = parts.findLastIndex(
+      (part) => part.part === "scroll-body"
+    );
+    const descriptionIndex =
+      lastBody === -1 && alert ? lastScrollBody : lastBody;
     const lastHeadline = parts.findLastIndex(
       (part) => part.part === "headline" || part.part === "header"
     );
@@ -211,7 +231,7 @@ export const dialogMarkup = ({
       instance.part(lastHeadline === -1 ? "trigger" : "title")
     );
     const bodyAttributes =
-      lastBody === -1
+      descriptionIndex === -1
         ? undefined
         : foundationPartAttributes(instance.part("description"));
     const anatomy = {
@@ -219,6 +239,7 @@ export const dialogMarkup = ({
       tag,
       lastHeadline,
       lastBody,
+      descriptionIndex,
       dialogId: id,
       labelId: labelAttributes.id,
     } satisfies AnatomyContext;
@@ -227,6 +248,8 @@ export const dialogMarkup = ({
       tag,
       attributes: {
         ...dialogRootAttributes(form),
+        "data-ui-m3e-dialog-initial-open":
+          (open ?? defaultOpen) === true ? "" : undefined,
         id,
         modal: alert ? undefined : "true",
         "close-on-outside-press": alert ? undefined : "true",
@@ -237,6 +260,9 @@ export const dialogMarkup = ({
           dismissible === undefined ? undefined : String(dismissible),
       },
       children: [
+        ...((open ?? defaultOpen) === true
+          ? [{ tag: "ui-m3e-dialog-adoption", attributes: { hidden: "" } }]
+          : []),
         {
           tag: `${tag}-trigger`,
           attributes: {

@@ -46,6 +46,8 @@
 </script>
 
 <script lang="ts">
+  import { AlertDialog as FoundationAlertDialog } from "@ui-sdk/svelte/alert-dialog";
+  import { onMount, untrack } from "svelte";
   import {
     Dialog as FoundationDialog,
     DialogBackdrop,
@@ -69,14 +71,32 @@
     dismissible,
     onOpenChange,
   }: DialogProps = $props();
+  let initiallyOpen = $state(untrack(() => open ?? defaultOpen ?? false));
+  let root: HTMLDivElement;
+  onMount(() => {
+    if (!initiallyOpen) return;
+    if (root.querySelector(':scope > [data-ui-m3e="dialog-content"][data-closed]') !== null) {
+      initiallyOpen = false;
+      return;
+    }
+    const observer = new MutationObserver((records) => {
+      if (records.some(({ target, oldValue }) => target instanceof HTMLElement && target.parentElement === root && target.dataset.uiM3e === "dialog-content" && (oldValue !== null || Object.hasOwn(target.dataset, "closed")))) {
+        initiallyOpen = false;
+        observer.disconnect();
+      }
+    });
+    observer.observe(root, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-closed"] });
+    return () => observer.disconnect();
+  });
   const lastBody = $derived(parts.findLastIndex((part) => part.part === "body"));
+  const lastScrollBody = $derived(parts.findLastIndex((part) => part.part === "scroll-body"));
+  const descriptionIndex = $derived(lastBody === -1 && form === "alert" ? lastScrollBody : lastBody);
   const lastHeadline = $derived(parts.findLastIndex((part) => part.part === "headline" || part.part === "header"));
   const labelId = $derived(lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`);
-  const descriptionId = $derived(lastBody === -1 ? undefined : `${id}-description-${lastBody}`);
+  const descriptionId = $derived(descriptionIndex === -1 ? undefined : `${id}-description-${descriptionIndex}`);
 </script>
 
-<div {...dialogRootAttributes(form)}>
-  <FoundationDialog bind:open {defaultOpen} {dismissible} {onOpenChange} modal closeOnOutsidePress={form !== "alert"}>
+{#snippet content()}
     <DialogTrigger {...dialogParts.trigger}>
       {#snippet render({ props })}
         <button {...props} id={`${id}-trigger`} aria-label={triggerLabel}>{@render trigger()}</button>
@@ -103,7 +123,7 @@
               <hr {...dialogParts.divider} />
             {:else if part.part === "scroll-body"}
               <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keep overflow content reachable with the keyboard.) -->
-              <section {...dialogParts.scrollBody} aria-labelledby={labelId} tabindex="0">{@render part.content()}</section>
+              <section {...dialogParts.scrollBody} aria-labelledby={labelId} tabindex="0">{#if index === descriptionIndex}<div id={descriptionId}>{@render part.content()}</div>{:else}{@render part.content()}{/if}</section>
             {:else}
               <DialogActions stacked={part.part === "stacked-actions"}>{@render part.content()}</DialogActions>
             {/if}
@@ -111,5 +131,12 @@
         </div>
       {/snippet}
     </DialogContent>
-  </FoundationDialog>
+{/snippet}
+
+<div {...dialogRootAttributes(form)} bind:this={root} data-ui-m3e-dialog-initial-open={initiallyOpen ? "" : undefined}>
+  {#if form === "alert"}
+    <FoundationAlertDialog bind:open {defaultOpen} {dismissible} {onOpenChange}>{@render content()}</FoundationAlertDialog>
+  {:else}
+    <FoundationDialog bind:open {defaultOpen} {dismissible} {onOpenChange} modal closeOnOutsidePress>{@render content()}</FoundationDialog>
+  {/if}
 </div>

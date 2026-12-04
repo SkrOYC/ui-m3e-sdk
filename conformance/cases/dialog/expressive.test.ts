@@ -42,12 +42,15 @@ const ready = async (page: Page): Promise<void> => {
 };
 
 const expectServerAdoption = async (page: Page): Promise<void> => {
-  const { keepsNodes, failures } = await page.evaluate(() => ({
-    keepsNodes: window.dialogFixture.keepsNodes(),
-    failures: window.dialogFixture.equivalence().failures,
-  }));
-  expect(keepsNodes).toBe(true);
-  expect(failures).toEqual([]);
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() => window.dialogFixture.equivalence().failures)
+    )
+    .toEqual([]);
+  expect(await page.evaluate(() => window.dialogFixture.keepsNodes())).toBe(
+    true
+  );
 };
 
 const box = async (locator: ReturnType<Page["locator"]>) => {
@@ -62,6 +65,249 @@ const panel = '[data-ui-m3e="dialog-content"]';
 const scrim = '[data-ui-m3e="dialog-backdrop"]';
 
 for (const framework of frameworks) {
+  for (const example of ["share", "scroll-alert"]) {
+    test(`${framework} closed server ${example} stays hidden before activation`, async ({
+      baseURL,
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        baseURL,
+        javaScriptEnabled: false,
+      });
+      try {
+        const server = await context.newPage();
+        await server.goto(`/cases/dialog/${framework}?case=${example}`);
+        await expect(
+          server.locator('[data-ui-m3e="dialog-content"]')
+        ).toHaveAttribute("hidden", "");
+        await expect(
+          server.locator('[data-ui-m3e="dialog-content"]')
+        ).toBeHidden();
+        const backdrop = server.locator('[data-ui-m3e="dialog-backdrop"]');
+        if ((await backdrop.count()) > 0) {
+          await expect(backdrop).toBeHidden();
+        }
+      } finally {
+        await context.close();
+      }
+    });
+  }
+
+  test(`${framework} interrupted controlled close retires the initial presentation`, async ({
+    page,
+  }) => {
+    await page.goto(
+      `/cases/dialog/${framework}?case=scroll-alert&open=true&controlled=true`
+    );
+    await ready(page);
+    const root = page.locator('[data-ui-m3e="dialog"]');
+    const content = page.locator('[data-ui-m3e="dialog-content"]');
+    await page.waitForFunction(() => {
+      const previous: unknown = Reflect.get(window, "dialogOpeningFrameCount");
+      const count = typeof previous === "number" ? previous + 1 : 1;
+      Reflect.set(window, "dialogOpeningFrameCount", count);
+      return count >= 30;
+    });
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new CustomEvent("dialog-fixture-controlled-open", { detail: false })
+      );
+    });
+    await expect(content).toHaveAttribute("data-ending-style", "");
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new CustomEvent("dialog-fixture-controlled-open", { detail: true })
+      );
+    });
+    await expect(content).toBeVisible();
+    await expect(root).not.toHaveAttribute("data-ui-m3e-dialog-initial-open");
+  });
+
+  for (const example of ["acknowledge", "scroll"]) {
+    test(`${framework} initially open ${example} stays visible during adoption`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        const samples: {
+          opacity: number;
+          backdropOpacity: number;
+          clip: string;
+          starting: boolean;
+        }[] = [];
+        Reflect.set(window, "dialogAdoptionFrames", samples);
+        const sample = (): void => {
+          const content = document.querySelector(
+            '[data-ui-m3e="dialog-content"]'
+          );
+          const backdrop = document.querySelector(
+            '[data-ui-m3e="dialog-backdrop"]'
+          );
+          if (
+            content instanceof HTMLElement &&
+            backdrop instanceof HTMLElement
+          ) {
+            samples.push({
+              opacity: Number(getComputedStyle(content).opacity),
+              backdropOpacity: Number(getComputedStyle(backdrop).opacity),
+              clip: getComputedStyle(content).clipPath,
+              starting: Object.hasOwn(content.dataset, "startingStyle"),
+            });
+          }
+          if (samples.length < 40) {
+            requestAnimationFrame(sample);
+          }
+        };
+        requestAnimationFrame(sample);
+      });
+      await page.goto(`/cases/dialog/${framework}?case=${example}&open=true`);
+      await ready(page);
+      await page.waitForFunction(() => {
+        const samples: unknown = Reflect.get(window, "dialogAdoptionFrames");
+        return Array.isArray(samples) && samples.length >= 40;
+      });
+      const adoption = await page.evaluate(() => {
+        const samples: unknown = Reflect.get(window, "dialogAdoptionFrames");
+        const first: unknown = Array.isArray(samples) ? samples[0] : undefined;
+        const initialBackdrop: unknown =
+          typeof first === "object" && first !== null
+            ? Reflect.get(first, "backdropOpacity")
+            : undefined;
+        const initialClip: unknown =
+          typeof first === "object" && first !== null
+            ? Reflect.get(first, "clip")
+            : undefined;
+        return {
+          intact:
+            Array.isArray(samples) &&
+            samples.every(
+              (sample: unknown) =>
+                typeof sample === "object" &&
+                sample !== null &&
+                Reflect.get(sample, "opacity") === 1 &&
+                Reflect.get(sample, "backdropOpacity") === initialBackdrop &&
+                Reflect.get(sample, "clip") === initialClip
+            ),
+          details: JSON.stringify(samples),
+        };
+      });
+      expect(adoption.intact, adoption.details).toBe(true);
+      const root = page.locator('[data-ui-m3e="dialog"]');
+      await page.evaluate(() => {
+        window.dialogFixture.refuseChange(true);
+      });
+      await page.keyboard.press("Escape");
+      await expect(root).toHaveAttribute("data-ui-m3e-dialog-initial-open", "");
+      await page.evaluate(() => {
+        window.dialogFixture.refuseChange(false);
+      });
+      await page.keyboard.press("Escape");
+      await expect(root).not.toHaveAttribute("data-ui-m3e-dialog-initial-open");
+      await page.evaluate(() => {
+        const frames: number[] = [];
+        Reflect.set(window, "dialogReopenFrames", frames);
+        const sample = (): void => {
+          const content = document.querySelector(
+            '[data-ui-m3e="dialog-content"]'
+          );
+          if (
+            content instanceof HTMLElement &&
+            Object.hasOwn(content.dataset, "open")
+          ) {
+            frames.push(Number(getComputedStyle(content).opacity));
+          }
+          if (frames.length < 20) {
+            requestAnimationFrame(sample);
+          }
+        };
+        requestAnimationFrame(sample);
+      });
+      await page
+        .getByRole("button", {
+          name: example === "scroll" ? "Choose a network" : alertTrigger,
+        })
+        .press("Enter");
+      await page.waitForFunction(() => {
+        const frames: unknown = Reflect.get(window, "dialogReopenFrames");
+        return Array.isArray(frames) && frames.length >= 20;
+      });
+      expect(
+        await page.evaluate(() => {
+          const frames: unknown = Reflect.get(window, "dialogReopenFrames");
+          return (
+            Array.isArray(frames) &&
+            frames.some(
+              (value: unknown) => typeof value === "number" && value < 1
+            )
+          );
+        })
+      ).toBe(true);
+    });
+  }
+
+  test(`${framework} alert describes its scroll message and focuses the first action`, async ({
+    baseURL,
+    browser,
+    page,
+  }) => {
+    const path = `/cases/dialog/${framework}?case=scroll-alert`;
+    const serverContext = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+    });
+    try {
+      const server = await serverContext.newPage();
+      await server.goto(`${path}&open=true`);
+      await expect(
+        server.getByRole("alertdialog", { name: alertHeadline })
+      ).toHaveAccessibleDescription(alertBody);
+      await page.goto(`${path}&open=true`);
+      await ready(page);
+      await expectServerAdoption(page);
+    } finally {
+      await serverContext.close();
+    }
+    await page.goto(path);
+    await ready(page);
+    const trigger = page.getByRole("button", { name: alertTrigger });
+    const alert = page.getByRole("alertdialog", { name: alertHeadline });
+    const message = page.locator('[data-ui-m3e="dialog-scroll-body"]');
+    const cancel = alert.getByRole("button", { name: "Cancel" });
+    await trigger.press("Enter");
+    await expect(alert).toHaveAccessibleDescription(alertBody);
+    await expect(cancel).toBeFocused();
+    await cancel.press("Enter");
+    await expect(trigger).toBeFocused();
+    await message.evaluate((element) => {
+      element.setAttribute("autofocus", "");
+    });
+    await trigger.press("Enter");
+    await expect(message).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await message.evaluate((element) => {
+      element.removeAttribute("autofocus");
+    });
+    await page.locator('[data-ui-m3e="dialog-action"]').evaluate((element) => {
+      element.remove();
+    });
+    await trigger.press("Enter");
+    await expect(message).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    const touchContext = await browser.newContext({ baseURL, hasTouch: true });
+    try {
+      const touchPage = await touchContext.newPage();
+      await touchPage.goto(path);
+      await ready(touchPage);
+      await touchPage.getByRole("button", { name: alertTrigger }).tap();
+      await expect(
+        touchPage.getByRole("alertdialog", { name: alertHeadline })
+      ).toBeFocused();
+    } finally {
+      await touchContext.close();
+    }
+  });
+
   test(`${framework} acknowledgment has named, described and dismissible alert semantics`, async ({
     baseURL,
     browser,

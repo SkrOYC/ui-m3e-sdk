@@ -57,12 +57,27 @@ export const DialogFixture = ({
   multipleHeadlines,
   directBody: _directBody,
   example,
+  controlled,
   ...options
 }: Props): ReactElement => {
   const [editorOpen, setEditorOpen] = useState(options.defaultOpen ?? false);
+  const [controlledOpen, setControlledOpen] = useState(options.open ?? false);
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+  useEffect(() => {
+    const update = (event: Event): void => {
+      if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+        setControlledOpen(event.detail);
+      }
+    };
+    if (controlled === true) {
+      window.addEventListener("dialog-fixture-controlled-open", update);
+    }
+    return () => {
+      window.removeEventListener("dialog-fixture-controlled-open", update);
+    };
+  }, [controlled]);
 
   if (example === "acknowledge") {
     return (
@@ -77,6 +92,25 @@ export const DialogFixture = ({
             key: "actions",
             part: "actions",
             content: <DialogAction value="acknowledged">OK</DialogAction>,
+          },
+        ]}
+      />
+    );
+  }
+  if (example === "scroll-alert") {
+    return (
+      <Dialog
+        {...options}
+        open={controlled === true ? controlledOpen : undefined}
+        form="alert"
+        trigger={alertTrigger}
+        parts={[
+          { key: "headline", part: "headline", content: alertHeadline },
+          { key: "message", part: "scroll-body", content: alertBody },
+          {
+            key: "actions",
+            part: "actions",
+            content: <DialogAction value="cancel">Cancel</DialogAction>,
           },
         ]}
       />

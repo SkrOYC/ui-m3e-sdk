@@ -23,6 +23,15 @@ import {
   dialogRootAttributes,
 } from "@ui-m3e-sdk/core/descriptions/dialog";
 import {
+  AlertDialog as FoundationAlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@ui-sdk/react/alert-dialog";
+import {
   Dialog as FoundationDialog,
   DialogBackdrop,
   DialogClose,
@@ -31,7 +40,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
-import { useId } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import type { ReactElement, ReactNode } from "react";
 
 export type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
@@ -74,6 +90,8 @@ export interface DialogProps extends DialogOptions {
   )[];
 }
 
+const AlertContext = createContext(false);
+
 export const Dialog = ({
   parts,
   trigger,
@@ -82,114 +100,179 @@ export const Dialog = ({
   ...options
 }: DialogProps): ReactElement => {
   const id = useId();
+  const [initiallyOpen, setInitiallyOpen] = useState(
+    () => options.open ?? options.defaultOpen ?? false
+  );
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    let observer: MutationObserver | undefined;
+    if (initiallyOpen && root !== null) {
+      if (
+        root.querySelector(
+          ':scope > [data-ui-m3e="dialog-content"][data-closed]'
+        ) === null
+      ) {
+        observer = new MutationObserver((records) => {
+          if (
+            records.some(
+              ({ target, oldValue }) =>
+                target instanceof HTMLElement &&
+                target.parentElement === root &&
+                target.dataset.uiM3e === "dialog-content" &&
+                (oldValue !== null || Object.hasOwn(target.dataset, "closed"))
+            )
+          ) {
+            setInitiallyOpen(false);
+          }
+        });
+        observer.observe(root, {
+          subtree: true,
+          attributes: true,
+          attributeOldValue: true,
+          attributeFilter: ["data-closed"],
+        });
+      } else {
+        setInitiallyOpen(false);
+      }
+    }
+    return () => {
+      observer?.disconnect();
+    };
+  }, [initiallyOpen]);
   const lastHeadline = parts.findLastIndex(
     (part) => part.part === "headline" || part.part === "header"
   );
   const lastBody = parts.findLastIndex((part) => part.part === "body");
+  const lastScrollBody = parts.findLastIndex(
+    (part) => part.part === "scroll-body"
+  );
+  const descriptionIndex =
+    lastBody === -1 && form === "alert" ? lastScrollBody : lastBody;
+  const alert = form === "alert";
+  const Root = alert ? FoundationAlertDialog : FoundationDialog;
+  const Trigger = alert ? AlertDialogTrigger : DialogTrigger;
+  const Backdrop = alert ? AlertDialogBackdrop : DialogBackdrop;
+  const Content = alert ? AlertDialogContent : DialogContent;
   const labelId =
     lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`;
   const descriptionId =
-    lastBody === -1 ? undefined : `${id}-description-${lastBody}`;
+    descriptionIndex === -1
+      ? undefined
+      : `${id}-description-${descriptionIndex}`;
 
   return (
-    <div {...dialogRootAttributes(form)}>
-      <FoundationDialog
-        {...options}
-        modal
-        closeOnOutsidePress={form !== "alert"}
-      >
-        <DialogTrigger
-          {...dialogParts.trigger}
-          render={(attributes) => (
-            <button
-              {...attributes}
-              id={`${id}-trigger`}
-              type="button"
-              aria-label={triggerLabel}
-            >
-              {trigger}
-            </button>
-          )}
-        />
-        <DialogBackdrop {...dialogParts.backdrop} />
-        <DialogContent
-          {...dialogParts.content}
-          keepMounted
-          render={(attributes) => (
-            <div
-              {...attributes}
-              role={dialogRole(form)}
-              aria-labelledby={labelId}
-              aria-describedby={descriptionId}
-            >
-              {parts.map((part, index) => {
-                if (part.part === "header") {
-                  return (
-                    <header key={part.key} {...dialogParts.header}>
-                      {part.start}
-                      <DialogHeadline id={`${id}-headline-${index}`}>
+    <div
+      {...dialogRootAttributes(form)}
+      ref={rootRef}
+      data-ui-m3e-dialog-initial-open={initiallyOpen ? "" : undefined}
+    >
+      <AlertContext.Provider value={alert}>
+        <Root
+          {...options}
+          {...(alert ? {} : { modal: true, closeOnOutsidePress: true })}
+        >
+          <Trigger
+            {...dialogParts.trigger}
+            render={(attributes) => (
+              <button
+                {...attributes}
+                id={`${id}-trigger`}
+                type="button"
+                aria-label={triggerLabel}
+              >
+                {trigger}
+              </button>
+            )}
+          />
+          <Backdrop {...dialogParts.backdrop} />
+          <Content
+            {...dialogParts.content}
+            keepMounted
+            render={(attributes) => (
+              <div
+                {...attributes}
+                role={dialogRole(form)}
+                aria-labelledby={labelId}
+                aria-describedby={descriptionId}
+              >
+                {parts.map((part, index) => {
+                  if (part.part === "header") {
+                    return (
+                      <header key={part.key} {...dialogParts.header}>
+                        {part.start}
+                        <DialogHeadline id={`${id}-headline-${index}`}>
+                          {part.content}
+                        </DialogHeadline>
+                        {part.end}
+                      </header>
+                    );
+                  }
+                  if (part.part === "headline") {
+                    return (
+                      <DialogHeadline
+                        key={part.key}
+                        id={`${id}-headline-${index}`}
+                      >
                         {part.content}
                       </DialogHeadline>
-                      {part.end}
-                    </header>
-                  );
-                }
-                if (part.part === "headline") {
+                    );
+                  }
+                  if (part.part === "body") {
+                    return (
+                      <DialogBody
+                        key={part.key}
+                        id={`${id}-description-${index}`}
+                      >
+                        {part.content}
+                      </DialogBody>
+                    );
+                  }
+                  if (part.part === "hero-icon") {
+                    return (
+                      <span
+                        key={part.key}
+                        {...dialogParts.heroIcon}
+                        aria-hidden
+                      >
+                        {part.content}
+                      </span>
+                    );
+                  }
+                  if (part.part === "divider") {
+                    return <hr key={part.key} {...dialogParts.divider} />;
+                  }
+                  if (part.part === "scroll-body") {
+                    return (
+                      <section
+                        key={part.key}
+                        {...dialogParts.scrollBody}
+                        aria-labelledby={labelId}
+                        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                        tabIndex={0}
+                      >
+                        {index === descriptionIndex ? (
+                          <div id={descriptionId}>{part.content}</div>
+                        ) : (
+                          part.content
+                        )}
+                      </section>
+                    );
+                  }
                   return (
-                    <DialogHeadline
+                    <DialogActions
                       key={part.key}
-                      id={`${id}-headline-${index}`}
+                      stacked={part.part === "stacked-actions"}
                     >
                       {part.content}
-                    </DialogHeadline>
+                    </DialogActions>
                   );
-                }
-                if (part.part === "body") {
-                  return (
-                    <DialogBody
-                      key={part.key}
-                      id={`${id}-description-${index}`}
-                    >
-                      {part.content}
-                    </DialogBody>
-                  );
-                }
-                if (part.part === "hero-icon") {
-                  return (
-                    <span key={part.key} {...dialogParts.heroIcon} aria-hidden>
-                      {part.content}
-                    </span>
-                  );
-                }
-                if (part.part === "divider") {
-                  return <hr key={part.key} {...dialogParts.divider} />;
-                }
-                if (part.part === "scroll-body") {
-                  return (
-                    <section
-                      key={part.key}
-                      {...dialogParts.scrollBody}
-                      aria-labelledby={labelId}
-                      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-                      tabIndex={0}
-                    >
-                      {part.content}
-                    </section>
-                  );
-                }
-                return (
-                  <DialogActions
-                    key={part.key}
-                    stacked={part.part === "stacked-actions"}
-                  >
-                    {part.content}
-                  </DialogActions>
-                );
-              })}
-            </div>
-          )}
-        />
-      </FoundationDialog>
+                })}
+              </div>
+            )}
+          />
+        </Root>
+      </AlertContext.Provider>
     </div>
   );
 };
@@ -197,30 +280,38 @@ export const Dialog = ({
 export const DialogHeadline = ({
   children,
   id,
-}: ChildrenProps & { readonly id?: string }): ReactElement => (
-  <DialogTitle
-    {...dialogParts.headline}
-    render={(attributes) => (
-      <h2 {...attributes} {...(id === undefined ? {} : { id })}>
-        {children}
-      </h2>
-    )}
-  />
-);
+}: ChildrenProps & { readonly id?: string }): ReactElement => {
+  const Title = useContext(AlertContext) ? AlertDialogTitle : DialogTitle;
+  return (
+    <Title
+      {...dialogParts.headline}
+      render={(attributes) => (
+        <h2 {...attributes} {...(id === undefined ? {} : { id })}>
+          {children}
+        </h2>
+      )}
+    />
+  );
+};
 
 export const DialogBody = ({
   children,
   id,
-}: ChildrenProps & { readonly id?: string }): ReactElement => (
-  <DialogDescription
-    {...dialogParts.body}
-    render={(attributes) => (
-      <p {...attributes} {...(id === undefined ? {} : { id })}>
-        {children}
-      </p>
-    )}
-  />
-);
+}: ChildrenProps & { readonly id?: string }): ReactElement => {
+  const Description = useContext(AlertContext)
+    ? AlertDialogDescription
+    : DialogDescription;
+  return (
+    <Description
+      {...dialogParts.body}
+      render={(attributes) => (
+        <p {...attributes} {...(id === undefined ? {} : { id })}>
+          {children}
+        </p>
+      )}
+    />
+  );
+};
 
 export const DialogActions = ({
   children,
@@ -245,13 +336,16 @@ export const DialogAction = ({
   value,
   "aria-label": label,
   "data-agent-confirm": confirmation,
-}: DialogActionProps): ReactElement => (
-  <DialogClose
-    {...dialogParts.action}
-    value={value}
-    aria-label={label}
-    data-agent-confirm={confirmation}
-  >
-    {children}
-  </DialogClose>
-);
+}: DialogActionProps): ReactElement => {
+  const Close = useContext(AlertContext) ? AlertDialogClose : DialogClose;
+  return (
+    <Close
+      {...dialogParts.action}
+      value={value}
+      aria-label={label}
+      data-agent-confirm={confirmation}
+    >
+      {children}
+    </Close>
+  );
+};

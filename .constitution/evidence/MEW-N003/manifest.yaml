@@ -2,14 +2,14 @@ owner: MEW-N003
 mode: visual_regression
 produced:
   date: "2026-12-04"
-  commit: b607fb113ae01054d9c72498b31c1535163e9970
-  command: "pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/navigation/expressive.test.ts cases/navigation/pictures.test.ts --project=chromium --project=firefox --project=webkit --project=oldest-chromium, with LD_LIBRARY_PATH unset for Chromium 125."
+  commit: 32e2dfaab192013c4dc1826cd38eb099765f96a5
+  command: "pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/navigation/expressive.test.ts cases/navigation/pictures.test.ts --project=chromium --project=firefox --project=webkit --project=oldest-chromium, with LD_LIBRARY_PATH unset for Chromium 125. Re-run the wrapped modal case in expressive.test.ts under all four Playwright projects after the modal surface repair."
 result: pass
 pass_criteria: "The documented standard, narrow, expanded, medium-bar, and hidden-modal fixture cases pass in all Launch Frameworks. The modal mirrors its free logical corners and restores focus. Each framework matches the Svelte baseline in its browser with zero differing decoded pixels."
 files:
   - path: summary.md
-    sha256: 66a33a00b781370fa3a22b2bf63a5926ef733114b1390807ee203c62785bb6b6
-    bytes: 1426
+    sha256: 7001fbf420dfe91b2eb87aedaff1b016abdf8e40eeee6296ba5d16defd3b0913
+    bytes: 1614
     role: summary
   - path: expanded-rail.png
     sha256: 8d3677576af79783161874d9c77b7f231cafaeaed2806cf6124cc939878d6057

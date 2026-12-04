@@ -13,7 +13,7 @@ import nodePath from "node:path";
 import { chromium } from "@playwright/test";
 
 import type { PackedSet } from "./archive.ts";
-import { object, readText, run } from "./shared.ts";
+import { object, parseObject, readText, run } from "./shared.ts";
 
 const managers = ["npm", "pnpm", "yarn", "bun"] as const;
 type Manager = (typeof managers)[number];
@@ -113,6 +113,15 @@ const marker = "seenBy";
 const verifyBundles = (npmConsumer: string, bunConsumer: string): void => {
   const fixture = new URL("fixtures/", import.meta.url);
   cpSync(fixture, npmConsumer, { recursive: true });
+  const scope = nodePath.join(npmConsumer, "node_modules", "@ui-m3e-sdk");
+  cpSync(nodePath.join(scope, "core"), nodePath.join(scope, "core-duplicate"), {
+    recursive: true,
+  });
+  const smoke = nodePath.join(npmConsumer, "smoke.ts");
+  writeFileSync(
+    smoke,
+    `import "@ui-m3e-sdk/core-duplicate/diagnostics";\n${readText(smoke)}`
+  );
   const vite = nodePath.join(npmConsumer, "node_modules/vite/bin/vite.js");
   for (const mode of ["development", "production"]) {
     const outDir = `vite-${mode}`;
@@ -165,8 +174,11 @@ const contentTypes = new Map([
   [".js", "text/javascript"],
 ]);
 
-const smokeTest = async (consumer: string): Promise<void> => {
-  const output = nodePath.join(consumer, "vite-production");
+const smokeTest = async (
+  consumer: string,
+  mode: "development" | "production"
+): Promise<void> => {
+  const output = nodePath.join(consumer, `vite-${mode}`);
   const server = createServer((request, response) => {
     const name = request.url === "/" ? "/index.html" : (request.url ?? "");
     const file = nodePath.resolve(output, `.${name}`);
@@ -191,7 +203,14 @@ const smokeTest = async (consumer: string): Promise<void> => {
     try {
       const page = await browser.newPage();
       const errors: string[] = [];
+      const diagnostics: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => {
+        const id = /^\[(?<id>[\w.-]+)\]/u.exec(message.text())?.groups?.id;
+        if (id !== undefined) {
+          diagnostics.push(id);
+        }
+      });
       const response = await page.goto(`http://127.0.0.1:${address.port}/`);
       assert.ok(
         response?.ok() === true,
@@ -218,11 +237,45 @@ const smokeTest = async (consumer: string): Promise<void> => {
         assert.equal(object(result).pass, true, JSON.stringify(result));
       }
       assert.deepEqual(errors, []);
-      assert.equal(
-        await html.getAttribute("data-report"),
-        "",
-        "The production page emitted a development report"
+      assert.deepEqual(
+        diagnostics.toSorted(),
+        mode === "development"
+          ? ["library-core.duplicate-copy", "symbol.load-failure"]
+          : []
       );
+      const scheme = await page
+        .locator("main")
+        .evaluate((region) => getComputedStyle(region).colorScheme);
+      assert.equal(scheme, "light", "The packed stylesheet was omitted");
+      const contrast = await html.getAttribute("data-failing-theme");
+      assert.ok(contrast !== null, "Missing the failing Theme report");
+      assert.deepEqual(parseObject(contrast), {
+        failure: {
+          background: "#345678",
+          contrastLevel: "standard",
+          foreground: "#345678",
+          minimumRatio: 4.5,
+          pair: {
+            background: "primary",
+            basis: "primary content",
+            foreground: "on-primary",
+            kind: "text",
+            minimumRatio: 4.5,
+          },
+          ratio: 1,
+          scheme: "light",
+        },
+        pairsChecked: 91,
+        passes: false,
+        values: ["#345678", "#345678"],
+      });
+      const symbolReport = await html.getAttribute("data-report");
+      assert.ok(symbolReport !== null);
+      if (mode === "development") {
+        assert.match(symbolReport, /^\[symbol\.load-failure\]/u);
+      } else {
+        assert.equal(symbolReport, "", "The production page emitted a report");
+      }
       assert.equal(
         await page
           .getByRole("switch", { name: "Notifications" })
@@ -238,7 +291,7 @@ const smokeTest = async (consumer: string): Promise<void> => {
     await closed;
   }
   process.stdout.write(
-    "Packed testing consumer passed accessibility, Theme contrast and agent operability in Chromium.\n"
+    `Packed Vite ${mode} consumer passed accessibility, structured Theme contrast, diagnostic and agent checks in Chromium.\n`
   );
 };
 
@@ -253,5 +306,6 @@ export const verifyConsumers = async (
   const bunConsumer = consumers.get("bun");
   assert.ok(npmConsumer !== undefined && bunConsumer !== undefined);
   verifyBundles(npmConsumer, bunConsumer);
-  await smokeTest(npmConsumer);
+  await smokeTest(npmConsumer, "development");
+  await smokeTest(npmConsumer, "production");
 };

@@ -1,7 +1,11 @@
 import "@ui-m3e-sdk/core/css/index.css";
 import "@ui-m3e-sdk/web/css/buttons.css";
 import "@ui-m3e-sdk/web/switch";
-import { baselineTheme } from "@ui-m3e-sdk/core/theme";
+import {
+  baselineTheme,
+  createTheme,
+  reportThemeContrast,
+} from "@ui-m3e-sdk/core/theme";
 import {
   checkAccessibility,
   checkAgentOperability,
@@ -41,3 +45,28 @@ const results = [
   }),
 ];
 document.documentElement.dataset.results = JSON.stringify(results);
+
+const failingTheme = createTheme({
+  colorRoles: {
+    "on-primary": { light: { standard: "#345678" } },
+    primary: { light: { standard: "#345678" } },
+  },
+  name: "failing-theme",
+  sourceColors: { primary: "#006874" },
+});
+const report = reportThemeContrast(failingTheme, {
+  contrastLevel: "standard",
+  scheme: "light",
+});
+document.documentElement.dataset.failingTheme = JSON.stringify({
+  failure: report.failures.find(
+    ({ pair }) =>
+      pair.foreground === "on-primary" && pair.background === "primary"
+  ),
+  pairsChecked: report.pairsChecked,
+  passes: report.passes,
+  values: [
+    failingTheme.colors.standard.light["on-primary"],
+    failingTheme.colors.standard.light.primary,
+  ],
+});

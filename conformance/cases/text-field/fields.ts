@@ -63,11 +63,6 @@ const ssrStateFields = [
   },
 ] as const;
 
-export const fixtureFields = (
-  ssrStates: boolean
-): typeof fields | typeof ssrStateFields =>
-  ssrStates ? ssrStateFields : fields;
-
 export const authoredDescription = {
   id: "authored-state-note",
   text: "Use the name shown on your record.",
@@ -77,6 +72,7 @@ const authoredReferenceFields = [
   {
     "aria-describedby": authoredDescription.id,
     defaultValue: "Taylor",
+    id: "authored-note",
     label: "Authored note only",
     name: "authored-note",
     variant: "filled",
@@ -102,3 +98,72 @@ const authoredReferenceFields = [
 
 export const frameworkFixtureFields = (ssrStates: boolean) =>
   ssrStates ? [...ssrStateFields, ...authoredReferenceFields] : fields;
+
+const variants = ["filled", "outlined"] as const;
+const states = [
+  { name: "Empty" },
+  { name: "Populated", defaultValue: "Ada Lovelace" },
+  { name: "Invalid empty", invalid: true },
+  { name: "Invalid populated", invalid: true, defaultValue: "Ada" },
+  { name: "Disabled empty", disabled: true },
+  { name: "Disabled populated", disabled: true, defaultValue: "Ada" },
+  { name: "Read-only", readOnly: true, defaultValue: "Ada Lovelace" },
+] as const;
+
+export const stateMatrix = variants.flatMap((variant) =>
+  states.map(({ name, ...state }) => ({
+    ...state,
+    errorText: "Enter your full name.",
+    id: `${variant}-${name.toLowerCase().replaceAll(" ", "-")}`,
+    label: `${name} ${variant}`,
+    supportingText: "Use the name shown on your record.",
+    variant,
+  }))
+);
+
+export const fixedAreas = variants.map(
+  (variant) =>
+    ({
+      defaultValue:
+        "First line\nSecond line\nThird line\nFourth line\nFifth line",
+      id: `${variant}-notes`,
+      label: `Notes ${variant}`,
+      maxLength: 300,
+      name: `${variant}-notes`,
+      rows: 3,
+      showCharacterCount: true,
+      type: "textarea",
+      variant,
+    }) as const
+);
+
+export const currencyField = {
+  characterCountLabel: "Amount character count",
+  id: "amount",
+  label: "Amount",
+  maxLength: 20,
+  name: "amount",
+  prefix: "$",
+  showCharacterCount: true,
+  suffix: "USD",
+  supportOnFocus: true,
+  supportingText: "Enter a whole amount.",
+  variant: "outlined",
+} as const;
+
+export const longFields = [
+  {
+    adjacentLabel: true,
+    defaultValue: "A title",
+    id: "adjacent-label",
+    label: "Title shown on your profile",
+    variant: "filled",
+  },
+  {
+    defaultValue: "One long line ".repeat(25).trim(),
+    id: "long-label",
+    label:
+      "A long outlined label for a field with a value that scrolls on a single line",
+    variant: "outlined",
+  },
+] as const;

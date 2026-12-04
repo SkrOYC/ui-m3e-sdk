@@ -19,12 +19,20 @@ import { renderToString } from "react-dom/server";
 import { render } from "svelte/server";
 
 import { renderTextField } from "../../../packages/web/src/text-field/server.js";
-import { authoredDescription, fixtureFields } from "./fields.js";
+import {
+  authoredDescription,
+  currencyField,
+  fixedAreas,
+  frameworkFixtureFields,
+  longFields,
+  stateMatrix,
+} from "./fields.js";
 import { TextFields } from "./fixture.js";
 import SvelteTextFields from "./fixture.svelte";
 
 const webTextFields = (ssrStates: boolean, locale?: string): string =>
-  fixtureFields(ssrStates)
+  frameworkFixtureFields(ssrStates)
+    .filter((field) => field.id !== "native-validation")
     .map((field) =>
       renderTextField({
         ...field,
@@ -38,6 +46,58 @@ const webTextFields = (ssrStates: boolean, locale?: string): string =>
       })
     )
     .join("");
+
+const webExpressiveFields = (): string =>
+  [
+    ...stateMatrix.map((field) =>
+      renderTextField({
+        ...field,
+        trailingAdornment:
+          "invalid" in field
+            ? [
+                {
+                  attributes: {
+                    "aria-label": "Error",
+                    "data-ui-m3e-symbol": "error",
+                    role: "img",
+                  },
+                  tag: "span",
+                },
+              ]
+            : undefined,
+      })
+    ),
+    ...fixedAreas.map(renderTextField),
+    renderTextField({
+      ...currencyField,
+      trailingAdornment: [
+        {
+          attributes: {
+            "aria-label": "Clear amount",
+            "data-clear-amount": "",
+            type: "button",
+          },
+          children: [
+            { attributes: { "data-ui-m3e-symbol": "cancel" }, tag: "span" },
+          ],
+          tag: "button",
+        },
+      ],
+    }),
+    ...longFields.map((field, position) =>
+      renderTextField({
+        ...field,
+        leadingIcon:
+          position === 0
+            ? [{ attributes: { "data-ui-m3e-symbol": "person" }, tag: "span" }]
+            : undefined,
+        trailingIcon:
+          position === 1
+            ? [{ attributes: { "data-ui-m3e-symbol": "info" }, tag: "span" }]
+            : undefined,
+      })
+    ),
+  ].join("");
 
 const hostAttributeProbe = (): string =>
   renderTextField({
@@ -67,19 +127,26 @@ export const renderFixture = (
     return undefined;
   }
   const ssrStates = params.get("probe") === "ssr-states";
+  const expressive = params.get("probe") === "expressive";
   const locale = params.get("probe") === "server-locale" ? "ar-EG" : undefined;
   let markup: string;
   switch (framework) {
     case "react": {
-      markup = renderToString(createElement(TextFields, { locale, ssrStates }));
+      markup = renderToString(
+        createElement(TextFields, { expressive, locale, ssrStates })
+      );
       break;
     }
     case "svelte": {
-      markup = render(SvelteTextFields, { props: { locale, ssrStates } }).body;
+      markup = render(SvelteTextFields, {
+        props: { expressive, locale, ssrStates },
+      }).body;
       break;
     }
     case "web": {
-      markup = webTextFields(ssrStates, locale);
+      markup = expressive
+        ? webExpressiveFields()
+        : webTextFields(ssrStates, locale);
       break;
     }
     default: {
@@ -118,10 +185,44 @@ export const renderFixture = (
   const density =
     ["0", "-1", "-2", "-3"].find((level) => level === params.get("density")) ??
     "0";
+  return fixturePage({
+    density,
+    expressive,
+    framework,
+    locale,
+    markup,
+    params,
+    probe,
+    ssrStates,
+  });
+};
+
+interface FixturePage {
+  readonly density: string;
+  readonly expressive: boolean;
+  readonly framework: string;
+  readonly locale?: string;
+  readonly markup: string;
+  readonly params: URLSearchParams;
+  readonly probe: string | null;
+  readonly ssrStates: boolean;
+}
+
+const fixturePage = ({
+  density,
+  expressive,
+  framework,
+  locale,
+  markup,
+  params,
+  probe,
+  ssrStates,
+}: FixturePage): string => {
   const dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
+  const scheme = params.get("scheme") === "dark" ? "dark" : "light";
 
   return `<!doctype html>
-<html lang="en" dir="${dir}" data-ui-m3e-scheme="light" data-ui-m3e-motion="auto" data-ui-m3e-density="${density}">
+<html lang="en" dir="${dir}" data-ui-m3e-scheme="${scheme}" data-ui-m3e-motion="auto" data-ui-m3e-density="${density}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -131,8 +232,8 @@ export const renderFixture = (
 <body>
   <main>
     <form aria-label="Profile">
-      <div id="fields" data-framework="${framework}"${ssrStates ? " data-ssr-states" : ""}${locale ? ` data-locale="${locale}"` : ""}>${markup}</div>${
-        ssrStates && framework !== "web"
+      <div id="fields" data-framework="${framework}"${ssrStates ? " data-ssr-states" : ""}${expressive ? " data-expressive" : ""}${locale === undefined ? "" : ` data-locale="${locale}"`}>${markup}</div>${
+        ssrStates
           ? `
       <p id="${authoredDescription.id}">${authoredDescription.text}</p>`
           : ""

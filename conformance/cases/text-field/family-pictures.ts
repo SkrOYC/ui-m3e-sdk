@@ -39,7 +39,7 @@ const [textField, switchFamily, card] = families;
 
 export const familyPictures: readonly PictureCase[] = [
   ...densityLevels.map((density) => ({
-    name: `density-${density.replace("-", "minus-")}`,
+    name: `expressive-density-${density.replace("-", "minus-")}`,
     family: textField,
     query: `?density=${density}`,
   })),

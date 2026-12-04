@@ -17,14 +17,30 @@ limitations under the License.
 <script lang="ts">
   import TextField from "../../../packages/svelte/src/text-field/text-field.svelte";
 
-  import { frameworkFixtureFields } from "./fields.js";
+  import { currencyField, fixedAreas, frameworkFixtureFields, longFields, stateMatrix } from "./fields.js";
 
-  let { locale, ssrStates = false }: { readonly locale?: string; readonly ssrStates?: boolean } = $props();
+  let { expressive = false, locale, ssrStates = false }: { readonly expressive?: boolean; readonly locale?: string; readonly ssrStates?: boolean } = $props();
 </script>
 
-{#each frameworkFixtureFields(ssrStates) as field ("id" in field ? field.id : field.label)}
-  <TextField {...field} {locale}>
-    {#snippet leadingIcon()}<span data-ui-m3e-symbol="person"></span>{/snippet}
-    {#snippet trailingIcon()}<span data-ui-m3e-symbol="info"></span>{/snippet}
+{#snippet errorIndicator()}<span role="img" aria-label="Error" data-ui-m3e-symbol="error"></span>{/snippet}
+{#snippet leadingIcon()}<span data-ui-m3e-symbol="person"></span>{/snippet}
+{#snippet trailingIcon()}<span data-ui-m3e-symbol="info"></span>{/snippet}
+
+{#if expressive}
+  {#each stateMatrix as field (field.id)}
+    <TextField {...field} trailingAdornment={"invalid" in field ? errorIndicator : undefined} />
+  {/each}
+  {#each fixedAreas as field (field.id)}
+    <TextField {...field} />
+  {/each}
+  <TextField {...currencyField}>
+    {#snippet trailingAdornment()}<button type="button" aria-label="Clear amount" data-clear-amount><span data-ui-m3e-symbol="cancel"></span></button>{/snippet}
   </TextField>
-{/each}
+  {#each longFields as field, position (field.id)}
+    <TextField {...field} leadingIcon={position === 0 ? leadingIcon : undefined} trailingIcon={position === 1 ? trailingIcon : undefined} />
+  {/each}
+{:else}
+  {#each frameworkFixtureFields(ssrStates) as field (field.id)}
+    <TextField {...field} {locale} {leadingIcon} {trailingIcon} />
+  {/each}
+{/if}

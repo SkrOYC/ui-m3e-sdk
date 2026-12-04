@@ -33,6 +33,7 @@ const parts = [
     source: "foundation-library",
   },
   { marker: "text-field-surface", name: "surface", source: "library" },
+  { marker: "text-field-editor", name: "editor", source: "library" },
   { marker: "text-field-outline", name: "outline", source: "library" },
   { marker: "text-field-outline-gap", name: "outline-gap", source: "library" },
   { marker: "text-field-label", name: "label", source: "foundation-library" },
@@ -42,6 +43,8 @@ const parts = [
     source: "library",
   },
   { marker: "text-field-input", name: "input", source: "foundation-library" },
+  { marker: "text-field-prefix", name: "prefix", source: "library" },
+  { marker: "text-field-suffix", name: "suffix", source: "library" },
   {
     marker: "text-field-leading-icon",
     name: "leading-icon",
@@ -64,6 +67,16 @@ const parts = [
     source: "foundation-library",
   },
   { marker: "text-field-count", name: "count", source: "library" },
+  {
+    marker: "text-field-count-description",
+    name: "count-description",
+    source: "library",
+  },
+  {
+    marker: "text-field-announcement",
+    name: "announcement",
+    source: "library",
+  },
 ] as const;
 
 const cases = [

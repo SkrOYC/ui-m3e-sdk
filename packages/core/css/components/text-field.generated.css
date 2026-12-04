@@ -24,6 +24,7 @@
   --ui-m3e-text-field-padding: 16px;
   --ui-m3e-text-field-supporting-gap: 4px;
   --ui-m3e-text-field-label-gap: 4px;
+  --ui-m3e-text-field-multiline-padding: 8px;
 }
 
 [data-ui-m3e="text-field"]:where([data-variant="filled"]) {

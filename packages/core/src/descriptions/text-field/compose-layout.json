@@ -1,5 +1,12 @@
 [
   {
+    "path": "TextField.kt",
+    "sha256": "00ed832c27f1dd8f2f6a57b9f8ecaf13be43e08cf96c79ca5b989a5fe5855ceb",
+    "declarations": [
+      "internal val TextFieldWithLabelVerticalPadding\n    get() = 8.dp"
+    ]
+  },
+  {
     "path": "TextFieldDefaults.kt",
     "sha256": "862b2e5705f879402c62c6dc30844ff2e40b0dcbcf56b868c0f84bffe3d32a41",
     "declarations": [

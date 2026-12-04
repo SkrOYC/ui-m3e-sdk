@@ -46,9 +46,61 @@ html[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
 }
 
 [data-ui-m3e-symbol="person"] {
-  mask-image: url("./person.svg");
+  mask-image: url("./person-mask-24.png");
 }
 
 [data-ui-m3e-symbol="info"] {
   mask-image: url("./info.svg");
+}
+
+[data-ui-m3e-symbol="error"],
+[data-ui-m3e-symbol="cancel"] {
+  background-color: transparent;
+}
+
+[data-ui-m3e-symbol="error"]::before,
+[data-ui-m3e-symbol="cancel"]::before {
+  align-items: center;
+  background-color: var(--md-sys-color-surface);
+  block-size: 1em;
+  border: solid currentColor 1px;
+  border-radius: 100%;
+  box-sizing: border-box;
+  display: inline-grid;
+  inline-size: 1em;
+  justify-items: center;
+}
+
+[data-ui-m3e-symbol="error"]::before {
+  background-color: var(--ui-m3e-text-field-trailing-color);
+  border-color: transparent;
+  color: var(--md-sys-color-on-error);
+  content: "!";
+}
+
+[data-ui-m3e-symbol="cancel"]::before {
+  content: "×";
+}
+
+[data-clear-amount] {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+[data-ui-m3e="text-field-surface"]:has(#amount:placeholder-shown)
+  [data-clear-amount] {
+  visibility: hidden;
+}
+
+#fields[data-expressive] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  justify-items: stretch;
+  max-inline-size: 900px;
+}
+
+#fields[data-expressive] > ui-m3e-text-field > ui-field {
+  inline-size: 100%;
 }

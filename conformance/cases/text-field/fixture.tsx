@@ -17,28 +17,79 @@
 import { useEffect } from "react";
 
 import { TextField } from "../../../packages/react/src/text-field/text-field.js";
-import { frameworkFixtureFields } from "./fields.js";
+import {
+  currencyField,
+  fixedAreas,
+  frameworkFixtureFields,
+  longFields,
+  stateMatrix,
+} from "./fields.js";
+
+const ExpressiveFields = (): React.JSX.Element => (
+  <>
+    {stateMatrix.map((field) => (
+      <TextField
+        {...field}
+        key={field.id}
+        trailingAdornment={
+          "invalid" in field ? (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The CSS symbol inherits the field's error color.
+            <span role="img" aria-label="Error" data-ui-m3e-symbol="error" />
+          ) : undefined
+        }
+      />
+    ))}
+    {fixedAreas.map((field) => (
+      <TextField {...field} key={field.id} />
+    ))}
+    <TextField
+      {...currencyField}
+      trailingAdornment={
+        <button type="button" aria-label="Clear amount" data-clear-amount>
+          <span data-ui-m3e-symbol="cancel" />
+        </button>
+      }
+    />
+    {longFields.map((field, position) => (
+      <TextField
+        {...field}
+        key={field.id}
+        leadingIcon={
+          position === 0 ? <span data-ui-m3e-symbol="person" /> : undefined
+        }
+        trailingIcon={
+          position === 1 ? <span data-ui-m3e-symbol="info" /> : undefined
+        }
+      />
+    ))}
+  </>
+);
 
 export const TextFields = ({
   onReady,
   locale,
   ssrStates = false,
+  expressive = false,
 }: {
   readonly onReady?: () => void;
   readonly locale?: string;
   readonly ssrStates?: boolean;
+  readonly expressive?: boolean;
 }): React.JSX.Element => {
   useEffect(() => {
     onReady?.();
   }, [onReady]);
 
+  if (expressive) {
+    return <ExpressiveFields />;
+  }
   return (
     <>
       {frameworkFixtureFields(ssrStates).map((field) => (
         <TextField
           {...field}
           locale={locale}
-          key={"id" in field ? field.id : field.label}
+          key={field.id}
           leadingIcon={<span data-ui-m3e-symbol="person" />}
           trailingIcon={<span data-ui-m3e-symbol="info" />}
         />

@@ -1,6 +1,6 @@
 # Text Field Expressive review
 
-Reviewed the mutable official pages at 04:29:54 UTC on 2026-12-03 and the SDK at revision `a4bd88f824f53518ee521fc68face56c6653c65d` (MEW-J005). Text Field remains in preview.
+Reviewed the official pages on 2026-12-03 at 04:29:54 UTC for MEW-J005 and on 2026-12-04 at 07:26 UTC for MEW-O002. The MEW-J005 observations describe SDK revision `a4bd88f824f53518ee521fc68face56c6653c65d`. Text Field remains in preview.
 
 ## Target and scope
 
@@ -12,7 +12,44 @@ The numeric reference is Compose Material3 1.5.0 at AndroidX `919e948eaa351c590e
 
 Official headings use Google Sans and the page loads Google Sans Text. Text Field lettering in the artwork and clips is rasterized, so the delivered assets don't identify its font family. Chromium reports Roboto Regular for the fixture labels. The fixture itself loads that font under the family alias `Text Field Roboto`. This is a family-specific fixture choice. Audit H-01 stays with Stage 1. [Fixture stylesheet](../../conformance/cases/text-field/fixture.css) · [Audit H-01](../../.constitution/reports/audit-2026-12-02-221742-material-3-expressive.md#h-01-the-reference-typeface-is-described-inconsistently)
 
-## Rendered comparison
+## MEW-O002 reference and browser checks
+
+The 2026-12-04 Specs diagrams show both 56-unit faces, 12 units from an icon to the adjacent container edge, and 16 units from the icon to the editor. A side without an icon keeps the 16-unit inset. The support and count share 4 units of top padding and have a 16-unit horizontal gap. The outlined label sits in a notch on the top stroke, with 4 units of space on either side. These web layout measurements use the pinned 16-unit Text Field padding, 4-unit label gap, and 24-unit icon size. Fixed-height text areas use the pinned 8-unit vertical padding. [Material Text Field specifications](https://m3.material.io/components/text-fields/specs) · [Pinned Compose layout declarations](../../packages/core/src/descriptions/text-field/compose-layout.json)
+
+The filled rule uses the pinned `on-surface-variant` color role at rest. The Specs text names item 10 `on-surface`. The native 2048 × 960 PNG paints the enabled rule in solid `#49454F` in light and `#CAC4D0` in dark. The sampled span from x=672 to x=914 has these exact colors across rows 292–293 and 758–759, respectively. The same diagram's `on-surface-variant` empty labels use those colors. The `on-surface` input text uses `#1D1B20` and `#E6E0E9`. The dated artwork and pinned token agree, which verifies TEXT-FIELD-07 for appearance. The written item-10 label differs from its artwork. [Material Text Field specifications](https://m3.material.io/components/text-fields/specs) · [Native color role diagram](https://lh3.googleusercontent.com/3QvK6g9HSsTheSVwbJnhS3xny_okcH05M7S-VzIzT8Y20T1azDNw3ab6oTjCFDJDqfz8rgA9If_Ra96-wTC9GoAVkjS1XvSfbPyAgiT3LHQcdw=s0) · [Pinned FilledTextFieldTokens](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/FilledTextFieldTokens.kt)
+
+The public fixtures cover both label placements, affixes, leading and trailing adornments, keyboard activation of a labeled Clear button, a labeled error glyph, and a text area that scrolls within its fixed height. A persistent alert contains the displayed error, and the native control references the localized count with configurable label text. The browser checks exercise ID references and accessible descriptions together with the visible error. Screen reader speech requires a separate check. [Expressive fixture checks](../../conformance/cases/text-field/expressive.test.ts) · [Server and activation checks](../../conformance/cases/text-field/ssr-states.test.ts) · [Material Text Field accessibility](https://m3.material.io/components/text-fields/accessibility)
+
+The 2026-12-04 Guidelines label clip was sampled at 24 frames per second from 0.9 s to 4.1 s. The filled label moves between the 1.050 s and 1.150 s frames. The outlined label moves between 3.517 s and 3.600 s as the notch opens. The pinned Compose label transition uses Fast Spatial. The SDK uses that generated spring through device and region motion settings. [Material label motion clip](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Flx32tcjs-GM3-Components-TextFields-Guidelines-1-v01.mp4?alt=media) · [Pinned TextFieldImpl](https://github.com/androidx/androidx/blob/919e948eaa351c590e7e6fc89d4014fad7a6e78c/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/TextFieldImpl.kt)
+
+### Oldest Chromium picture evidence
+
+Hosted run 47053489845 recorded four changed RGBA pixels in web components at density −1, starting at `(44, 24)` inside the leading person glyph. At wave base `c0b87c4434487829f45f4e135da5da9f4fc9f56e`, Chromium 125.0.6422.141 passed all 15 local repeats with its default EGL environment. With the hosted setting `__EGL_VENDOR_LIBRARY_FILENAMES=$PLAYWRIGHT_MESA_EGL_VENDOR`, 21 comparisons passed and three failed. Two failures were in Svelte and one was in web components. All three reported the hosted four-pixel signature. [Hosted oldest Chromium run](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47053489845) · [Picture matcher](../../conformance/cases/text-field/family-pictures.test.ts)
+
+A separate Chromium 125 React capture with the same EGL setting showed the four changed pixels at `(44, 24)`, `(45, 24)`, `(50, 24)`, and `(51, 24)`. All four lie on the antialiased edge of the filled field's leading SVG mask. Glyph bounds, device pixel ratio, mask settings, transform, and filter matched across adapters. With `--disable-gpu`, the first three manual captures matched the historical PNG. In a second check, 10 of 12 Chromium 125 Text Field comparisons passed with that flag. Two web components comparisons reproduced the same four-pixel difference. All 24 Switch and Card comparisons passed with their original browser options. The historical PNGs retain their original bytes.
+
+Replacing only the fixture glyph's mask with its 24 × 24 alpha raster passed all 18 Chromium 125 comparisons with the hosted EGL setting, six per adapter. The alpha-mask capture was byte-identical to the historical PNG. The fixture keeps painting the mask with `currentColor` and uses the existing exact pixel check. [Text Field fixture stylesheet](../../conformance/cases/text-field/fixture.css)
+
+The alpha mask derives from the checked-in Google Material Symbols Outlined person SVG, distributed under Apache License 2.0. To reproduce it, load the SVG bytes as an `image/svg+xml` data URL in headless Chromium 156.0.8078.4 with `--disable-lcd-text`. Await `Image.decode()`, draw the image at (0, 0) onto a transparent 24 × 24 canvas at its intrinsic size, and decode the PNG from `toDataURL("image/png")`. The resulting mask has SHA-256 `67fc38d79710d91e5b707dad25c61bc06b3ed935c1c43fb261c1c89babad87b9`. [Checked-in SVG](../../conformance/cases/text-field/person.svg) · [Pinned upstream glyph](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/symbols/web/person/materialsymbolsoutlined/person_24px.svg) · [Upstream license](https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE)
+
+### Current picture comparisons
+
+The `expressive-density-*` pictures cover all four density settings in the four Playwright projects. The increased icon-to-editor spacing moves the editor 12 CSS px inward. Both icon gaps together increase the intrinsic fixture width by 24 CSS px. The outlined field's border box aligns with the 56 CSS px surface at density 0, and the label opens a notch at the reference inset. Chromium painted the top stroke at the same position in the earlier populated capture because its native legend offset compensated for the 64 CSS px outline box. The reworked outline preserves the painted position while aligning its box with the surface. The historical-to-current comparison reports 5,191–6,161 changed pixels per picture. [Text Field layout checks](../../conformance/cases/text-field/expressive.test.ts) · [Material Text Field specifications](https://m3.material.io/components/text-fields/specs)
+
+Paired captures of the current fixture isolate the alpha mask's effect. The two Chromium projects are pixel-identical with the vector and alpha assets. Firefox changes 48 pixels and WebKit changes 38 pixels per density. All those pixels fall inside the two 24 × 24 regions occupied by the leading glyphs. Svelte, React, and web components matched exactly in 32 independent comparisons of the current alpha-mask captures. All 12 additional oldest Chromium capture repeats at density −1 also matched. [Current picture selection](../../conformance/cases/text-field/family-pictures.ts)
+
+### Coverage by requirement
+
+| Requirement | Observed coverage |
+| --- | --- |
+| TEXT-FIELD-01 | Chromium 156.0.8078.4 recordings of the three Launch Frameworks were sampled at 24 frames per second. Normal focus moves both labels through intermediate positions. For example, the outlined label is in flight at Svelte 3.360 s, React 2.840 s, and web components 3.240 s. Device and region reduced motion reach the floated position in a single presented frame. The browser test checks normal interpolation and immediate reduced motion. |
+| TEXT-FIELD-02 and TEXT-FIELD-03 | The layout case measures the filled shape corners in both directions. At density 0 the outline box fits the 56 CSS px face. The case also measures spacing of 12 CSS px from container to icon, 16 CSS px from icon to editor, and 16 CSS px between support and count. |
+| TEXT-FIELD-04 | The fixtures exercise a labeled Clear action by keyboard, a labeled error glyph, prefix and suffix descriptions, focus-only support, and native fixed-height text areas. The text area checks cover native scroll, form reset, and values before and after activation in four browser projects. |
+| TEXT-FIELD-05 | A persistent atomic alert exposes errors when validation replaces supporting text. The browser checks cover error references, authored descriptions, and a labeled localized count. Verification of speech output with a screen reader remains open for the family accessibility review. |
+| TEXT-FIELD-06 | The fixtures exercise adjacent and long labels, horizontal input scrolling, both icon positions individually and together, read-only values, and disabled fields. Chromium measurements of enabled, hover, and focus colors matched across adapters for empty and populated fields with and without errors. Each expanded light and compact dark layout agrees visually across adapters. In the light comparison, the web components outlined text area differed from the other adapters by 14 pixels at antialiased corners, with a maximum channel difference of one. |
+| TEXT-FIELD-07 | The native Material diagram and the pinned token agree on the enabled filled rule. The live rule is `#49454F` in light and `#CAC4D0` in dark across all three adapters. |
+
+## MEW-J005 rendered comparison
 
 | Case | Observation |
 | --- | --- |
@@ -33,7 +70,7 @@ I inspected `text-field-normal.webm` and `text-field-reduced.webm` from 0 to 4.1
 
 The Text Field conformance selection passed all 234 checks in Chromium, Firefox and WebKit. It compares pictures across all four density settings, settled server and activated Parts, and accessibility trees across Svelte, React and web components. The cases also check submitted values, validation and reset, locale and count, RTL, touch reach, forced colors, host isolation, reduced motion and agent actions. [Behavior](../../conformance/cases/text-field/text-field.test.ts) · [Server state](../../conformance/cases/text-field/ssr-states.test.ts) · [Release gates](../../conformance/cases/text-field/family-release.test.ts) · [Pictures](../../conformance/cases/text-field/family-pictures.test.ts)
 
-## Gaps
+## MEW-J005 gaps
 
 - **TEXT-FIELD-01 · Missing coverage.** Normal motion jumps between the centered and floated labels in both variants. Match the reference's intermediate movement and keep device- and region-reduced behavior immediate.
 - **TEXT-FIELD-02 · Missing coverage.** Filled's asymmetric top-only corners need logical sub-tokens. The live default raster is correct in both sampled directions.

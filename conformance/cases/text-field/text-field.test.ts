@@ -127,14 +127,21 @@ for (const framework of ["svelte", "react", "web"]) {
     );
     expect(accessibility.failures).toEqual([]);
 
-    await expect(filled).toHaveAccessibleDescription("Shown on your profile.");
+    await expect(filled).toHaveAccessibleDescription(
+      /Shown on your profile\./u
+    );
     await expect(outlined).toHaveAccessibleDescription(
-      "Used for account messages."
+      /Used for account messages\./u
     );
     await expect(filled).toHaveAttribute("required", "");
     await expect(
       page.locator('[data-ui-m3e="text-field-required-mark"]')
     ).toHaveCount(2);
+    const announcements = page.getByRole("alert");
+    await expect(announcements).toHaveCount(2);
+    expect(await announcements.first().ariaSnapshot()).not.toContain(
+      "Enter your display name."
+    );
 
     await filled.fill("");
     await outlined.fill("invalid");
@@ -154,6 +161,10 @@ for (const framework of ["svelte", "react", "web"]) {
         const error = errorParts.filter({ hasText: message });
         await expect(error).toBeVisible();
         await expect(error).toHaveText(message);
+        await expect(announcements.filter({ has: error })).toHaveAttribute(
+          "aria-atomic",
+          "true"
+        );
         await expect(error).toHaveAttribute("id", /\S/u);
         await expect(input).toHaveAccessibleDescription(
           new RegExp(message.replace(".", "\\."), "u")
@@ -169,9 +180,14 @@ for (const framework of ["svelte", "react", "web"]) {
     await page.getByRole("button", { name: "Reset profile" }).click();
     await expect(filled).toHaveValue("Ada");
     await expect(outlined).toHaveValue("reader@example.test");
-    await expect(filled).toHaveAccessibleDescription("Shown on your profile.");
+    expect(await announcements.first().ariaSnapshot()).not.toContain(
+      "Enter your display name."
+    );
+    await expect(filled).toHaveAccessibleDescription(
+      /Shown on your profile\./u
+    );
     await expect(outlined).toHaveAccessibleDescription(
-      "Used for account messages."
+      /Used for account messages\./u
     );
     await expect(
       page.locator('[data-ui-m3e="text-field-count"]').first()

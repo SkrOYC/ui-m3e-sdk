@@ -30,9 +30,14 @@ export type TextFieldType =
 export interface TextFieldConfiguration extends TextFieldOptions {
   readonly label: string;
   readonly supportingText?: string;
+  readonly supportOnFocus?: boolean;
   readonly errorText?: string;
   readonly invalid?: boolean;
   readonly showCharacterCount?: boolean;
+  readonly characterCountLabel?: string;
+  readonly prefix?: string;
+  readonly suffix?: string;
+  readonly adjacentLabel?: boolean;
   readonly maxLength?: number;
   readonly locale?: string;
 }
@@ -40,21 +45,23 @@ export interface TextFieldConfiguration extends TextFieldOptions {
 export const textFieldDescriptionReferences = (
   references: unknown,
   authored: string | null | undefined,
-  supportingText: string | undefined
+  supportingText: string | undefined,
+  ...partIds: readonly (string | undefined)[]
 ): string | undefined => {
-  if (
-    typeof references !== "string" ||
-    (supportingText !== undefined && supportingText !== "")
-  ) {
-    return typeof references === "string" ? references : undefined;
-  }
-  const ids = references.match(/\S+/gu) ?? [];
+  const ids: string[] =
+    typeof references === "string" ? (references.match(/\S+/gu) ?? []) : [];
   const authoredCount = authored?.match(/\S+/gu)?.length ?? 0;
-  if (ids[authoredCount]?.endsWith("-description")) {
+  if (
+    (supportingText === undefined || supportingText === "") &&
+    ids[authoredCount]?.endsWith("-description")
+  ) {
     ids.splice(authoredCount, 1);
   }
-  return ids.join(" ") || undefined;
+  ids.splice(authoredCount, 0, ...partIds.filter((id) => id !== undefined));
+  return [...new Set(ids)].join(" ") || undefined;
 };
+
+export const defaultCharacterCountLabel = "Character count";
 
 export const formatTextFieldCount = (
   value: string,

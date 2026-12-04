@@ -109,6 +109,45 @@ const expectAuthoredReferences = async (page: Page): Promise<void> => {
 };
 
 for (const framework of frameworks) {
+  test(`Text Field ${framework} preserves text areas and descriptions on activation`, async ({
+    browser,
+    page,
+  }, testInfo) => {
+    const { baseURL, locale, timezoneId, viewport } = testInfo.project.use;
+    const beforeContext = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+      locale,
+      timezoneId,
+      viewport,
+    });
+    try {
+      const before = await beforeContext.newPage();
+      const expressive = "?probe=expressive";
+      await Promise.all([
+        before.goto(`/cases/text-field/${framework}${expressive}`),
+        openFamily(page, textField, framework, expressive),
+      ]);
+      const controls = [before, page].map((view) =>
+        view.getByRole("textbox", { name: "Notes outlined" })
+      );
+      await Promise.all(
+        controls.map(async (control) => {
+          await expect(control).toHaveValue(/^First line\nSecond line/u);
+          await expect(control).toHaveAttribute("rows", "3");
+          await expect(control).toHaveAccessibleDescription(
+            /Character count \d+ \/ 300/u
+          );
+        })
+      );
+      expect(
+        await page.evaluate(() => window.textFieldFixture.keepsInputs())
+      ).toBe(true);
+    } finally {
+      await beforeContext.close();
+    }
+  });
+
   test(`Text Field ${framework} preserves the explicitly selected server locale on activation`, async ({
     browser,
     page,
@@ -182,12 +221,10 @@ for (const framework of frameworks) {
         expectStateReferences(before),
         expectStateReferences(page),
       ]);
-      if (framework !== "web") {
-        await Promise.all([
-          expectAuthoredReferences(before),
-          expectAuthoredReferences(page),
-        ]);
-      }
+      await Promise.all([
+        expectAuthoredReferences(before),
+        expectAuthoredReferences(page),
+      ]);
       const earlyTree = await before.locator("main").ariaSnapshot();
       expect(await page.locator("main").ariaSnapshot()).toBe(earlyTree);
     } finally {

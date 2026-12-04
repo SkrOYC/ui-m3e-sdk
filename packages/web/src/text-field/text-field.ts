@@ -16,7 +16,9 @@
 
 import "@ui-sdk/web/field";
 import "@ui-sdk/web/input";
+import "@ui-sdk/web/textarea";
 import {
+  defaultCharacterCountLabel,
   formatTextFieldCount,
   watchTextFieldLocale,
 } from "@ui-m3e-sdk/core/descriptions/text-field";
@@ -25,6 +27,9 @@ import { renderTextField } from "./server.js";
 
 const inputMarker = '[data-ui-m3e="text-field-input"]';
 const countMarker = '[data-ui-m3e="text-field-count"]';
+const countDescriptionMarker = '[data-ui-m3e="text-field-count-description"]';
+const foundationMarker = "ui-input, ui-textarea";
+type FoundationControl = HTMLElementTagNameMap["ui-input" | "ui-textarea"];
 const fieldTypes = [
   "text",
   "email",
@@ -46,12 +51,77 @@ const readLength = (host: Element, attribute: string): number | undefined => {
     : undefined;
 };
 
+const setOptionalAttribute = (
+  element: Element | null,
+  name: string,
+  value: string | null
+): void => {
+  if (value === null) {
+    element?.removeAttribute(name);
+  } else {
+    element?.setAttribute(name, value);
+  }
+};
+
+const mirrorControlAttribute = (
+  host: Element,
+  control: HTMLInputElement | HTMLTextAreaElement,
+  name: string,
+  value: string | null
+): void => {
+  switch (name) {
+    case "placeholder": {
+      control.setAttribute(name, value === null || value === "" ? " " : value);
+      break;
+    }
+    case "type": {
+      if (control instanceof HTMLInputElement) {
+        control.type = fieldTypes.find((type) => type === value) ?? "text";
+      }
+      break;
+    }
+    case "value": {
+      if (control instanceof HTMLTextAreaElement) {
+        control.defaultValue = value ?? "";
+      } else {
+        setOptionalAttribute(control, name, value);
+      }
+      break;
+    }
+    case "rows": {
+      const rows = readLength(host, name);
+      if (control instanceof HTMLTextAreaElement) {
+        setOptionalAttribute(
+          control,
+          name,
+          rows === undefined || rows < 1 ? null : String(rows)
+        );
+      }
+      break;
+    }
+    case "minlength":
+    case "maxlength": {
+      const length = readLength(host, name);
+      setOptionalAttribute(
+        control,
+        name,
+        length === undefined ? null : String(length)
+      );
+      break;
+    }
+    default: {
+      setOptionalAttribute(control, name, value);
+    }
+  }
+};
+
 export class TextFieldElement extends HTMLElement {
   static get observedAttributes(): string[] {
     return [
       "autocomplete",
       "disabled",
       "form",
+      "character-count-label",
       "maxlength",
       "minlength",
       "name",
@@ -59,6 +129,7 @@ export class TextFieldElement extends HTMLElement {
       "placeholder",
       "readonly",
       "required",
+      "rows",
       "type",
       "value",
     ];
@@ -69,15 +140,21 @@ export class TextFieldElement extends HTMLElement {
   #inheritedLocale: string | undefined;
 
   get input(): HTMLInputElement | null {
+    return this.querySelector(`input${inputMarker}`);
+  }
+
+  get control(): HTMLInputElement | HTMLTextAreaElement | null {
     return this.querySelector(inputMarker);
   }
 
   get value(): string {
-    return this.#value ?? this.input?.value ?? this.getAttribute("value") ?? "";
+    return (
+      this.#value ?? this.control?.value ?? this.getAttribute("value") ?? ""
+    );
   }
 
   set value(value: string) {
-    const input = this.querySelector("ui-input");
+    const input = this.querySelector<FoundationControl>(foundationMarker);
     if (input && this.#value === undefined) {
       input.value = value;
       this.#updateCount();
@@ -94,37 +171,18 @@ export class TextFieldElement extends HTMLElement {
     if (oldValue === value) {
       return;
     }
-    const { input } = this;
-    if (input === null) {
+    const { control } = this;
+    if (control === null) {
       return;
     }
-    const field = this.querySelector("ui-field");
     if (name === "disabled" || name === "name") {
-      if (value === null) {
-        field?.removeAttribute(name);
-      } else {
-        field?.setAttribute(name, value);
-      }
+      setOptionalAttribute(this.querySelector("ui-field"), name, value);
     }
-    if (name === "placeholder") {
-      input.setAttribute(name, value === null || value === "" ? " " : value);
-    } else if (name === "type") {
-      input.setAttribute(
-        name,
-        fieldTypes.find((type) => type === value) ?? "text"
-      );
-    } else if (name === "maxlength" || name === "minlength") {
-      const length = readLength(this, name);
-      if (length === undefined) {
-        input.removeAttribute(name);
-      } else {
-        input.setAttribute(name, String(length));
-      }
-    } else if (value === null) {
-      input.removeAttribute(name);
-    } else {
-      input.setAttribute(name, value);
+    if (name === "character-count-label") {
+      this.#updateCount();
+      return;
     }
+    mirrorControlAttribute(this, control, name, value);
     if (name === "value" || name === "maxlength") {
       this.#updateCount();
     }
@@ -141,7 +199,7 @@ export class TextFieldElement extends HTMLElement {
       Reflect.deleteProperty(this, "value");
       this.#value = String(value);
     }
-    if (this.input === null && this.ownerDocument.readyState === "loading") {
+    if (this.control === null && this.ownerDocument.readyState === "loading") {
       this.ownerDocument.addEventListener("DOMContentLoaded", this.#connect, {
         once: true,
       });
@@ -160,10 +218,10 @@ export class TextFieldElement extends HTMLElement {
     if (!this.isConnected || this.#cleanup) {
       return;
     }
-    if (this.input === null) {
+    if (this.control === null) {
       this.#fill();
     }
-    const foundation = this.querySelector("ui-input");
+    const foundation = this.querySelector<FoundationControl>(foundationMarker);
     if (foundation === null) {
       return;
     }
@@ -204,16 +262,24 @@ export class TextFieldElement extends HTMLElement {
 
   readonly #updateCount = (): void => {
     const count = this.querySelector(countMarker);
-    const { input } = this;
-    if (count === null || input === null) {
+    const { control } = this;
+    if (count === null || control === null) {
       return;
     }
     const locale = this.getAttribute("locale") ?? this.#inheritedLocale;
-    count.textContent = formatTextFieldCount(
-      input.value,
-      input.maxLength < 0 ? undefined : input.maxLength,
+    const formatted = formatTextFieldCount(
+      control.value,
+      control.maxLength < 0 ? undefined : control.maxLength,
       locale
     );
+    count.textContent = formatted;
+    const description = this.querySelector(countDescriptionMarker);
+    if (description !== null) {
+      const label =
+        this.getAttribute("character-count-label") ??
+        defaultCharacterCountLabel;
+      description.textContent = `${label} ${formatted}`;
+    }
   };
 
   #updateRequired(required: boolean): void {
@@ -264,9 +330,18 @@ export class TextFieldElement extends HTMLElement {
       this.getAttribute(name) ?? undefined;
     const leadingIcon = this.querySelector(':scope > [slot="leading-icon"]');
     const trailingIcon = this.querySelector(':scope > [slot="trailing-icon"]');
+    const leadingAdornment = this.querySelector(
+      ':scope > [slot="leading-adornment"]'
+    );
+    const trailingAdornment = this.querySelector(
+      ':scope > [slot="trailing-adornment"]'
+    );
     nextId += 1;
     const html = renderTextField({
+      "aria-describedby": attribute("aria-describedby"),
+      adjacentLabel: this.hasAttribute("adjacent-label"),
       autocomplete: attribute("autocomplete"),
+      characterCountLabel: attribute("character-count-label"),
       defaultValue: attribute("value"),
       disabled: this.hasAttribute("disabled"),
       errorText: attribute("error-text"),
@@ -276,6 +351,7 @@ export class TextFieldElement extends HTMLElement {
         ? attribute("invalid") !== "false"
         : undefined,
       label: attribute("label") ?? "",
+      leadingAdornment: leadingAdornment === null ? undefined : [],
       leadingIcon: leadingIcon === null ? undefined : [],
       locale: attribute("locale"),
       maxLength: readLength(this, "maxlength"),
@@ -283,25 +359,35 @@ export class TextFieldElement extends HTMLElement {
       name: attribute("name"),
       pattern: attribute("pattern"),
       placeholder: attribute("placeholder"),
+      prefix: attribute("prefix"),
       readOnly: this.hasAttribute("readonly"),
       required: this.hasAttribute("required"),
+      rows: readLength(this, "rows"),
       showCharacterCount: this.hasAttribute("show-character-count"),
+      suffix: attribute("suffix"),
+      supportOnFocus: this.hasAttribute("support-on-focus"),
       supportingText: attribute("supporting-text"),
+      trailingAdornment: trailingAdornment === null ? undefined : [],
       trailingIcon: trailingIcon === null ? undefined : [],
-      type: fieldTypes.find((type) => type === attribute("type")),
+      type:
+        attribute("type") === "textarea"
+          ? "textarea"
+          : fieldTypes.find((type) => type === attribute("type")),
       variant: attribute("variant") === "outlined" ? "outlined" : undefined,
     });
     const template = this.ownerDocument.createElement("template");
     template.innerHTML = html;
-    if (leadingIcon) {
+    const leading = leadingAdornment ?? leadingIcon;
+    const trailing = trailingAdornment ?? trailingIcon;
+    if (leading !== null) {
       template.content
         .querySelector('[data-ui-m3e="text-field-leading-icon"]')
-        ?.append(leadingIcon);
+        ?.append(leading);
     }
-    if (trailingIcon) {
+    if (trailing !== null) {
       template.content
         .querySelector('[data-ui-m3e="text-field-trailing-icon"]')
-        ?.append(trailingIcon);
+        ?.append(trailing);
     }
     const wrapper = template.content.firstElementChild;
     if (wrapper !== null) {

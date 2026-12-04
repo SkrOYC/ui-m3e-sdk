@@ -5,6 +5,7 @@ export {
 } from "./description.js";
 export type { TextFieldOptions } from "./description.js";
 export {
+  defaultCharacterCountLabel,
   formatTextFieldCount,
   textFieldDescriptionReferences,
   watchTextFieldLocale,

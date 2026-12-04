@@ -123,6 +123,9 @@ const supportingGap = dimension(
 const labelGap = dimension(
   /private val OutlinedTextFieldInnerPadding\s+get\(\) = (?<value>\d+)\.dp/gu
 );
+const verticalPadding = dimension(
+  /internal val TextFieldWithLabelVerticalPadding\s+get\(\) = (?<value>\d+)\.dp/gu
+);
 
 const data: unknown = JSON.parse(
   read("../../../../../reference/values/generated/comp-tokens.json")
@@ -201,6 +204,7 @@ const css = `${header}
   --ui-m3e-text-field-padding: ${padding};
   --ui-m3e-text-field-supporting-gap: ${supportingGap};
   --ui-m3e-text-field-label-gap: ${labelGap};
+  --ui-m3e-text-field-multiline-padding: ${verticalPadding};
 }
 
 ${variants.join("\n\n")}

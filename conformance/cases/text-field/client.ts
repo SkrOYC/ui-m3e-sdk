@@ -33,7 +33,7 @@ if (root === null) {
 }
 
 const originalMarkup = root.innerHTML;
-const originalInputs = [...root.querySelectorAll("input")];
+const originalInputs = [...root.querySelectorAll("input, textarea")];
 const originalRequiredMarks = [
   ...root.querySelectorAll('[data-ui-m3e="text-field-required-mark"]'),
 ];
@@ -44,6 +44,7 @@ const ready = (): void => {
 
 const { framework } = root.dataset;
 const ssrStates = Object.hasOwn(root.dataset, "ssrStates");
+const expressive = Object.hasOwn(root.dataset, "expressive");
 const { locale } = root.dataset;
 if (framework === undefined) {
   throw new TypeError("Missing text field framework.");
@@ -52,7 +53,12 @@ switch (framework) {
   case "react": {
     hydrateRoot(
       root,
-      createElement(TextFields, { locale, onReady: ready, ssrStates }),
+      createElement(TextFields, {
+        expressive,
+        locale,
+        onReady: ready,
+        ssrStates,
+      }),
       {
         onRecoverableError: (error) => {
           throw error;
@@ -62,7 +68,10 @@ switch (framework) {
     break;
   }
   case "svelte": {
-    hydrate(SvelteTextFields, { props: { locale, ssrStates }, target: root });
+    hydrate(SvelteTextFields, {
+      props: { expressive, locale, ssrStates },
+      target: root,
+    });
     await tick();
     ready();
     break;
@@ -76,6 +85,15 @@ switch (framework) {
     throw new TypeError("Unknown text field framework.");
   }
 }
+
+root.querySelector("[data-clear-amount]")?.addEventListener("click", () => {
+  const amount = root.querySelector<HTMLInputElement>("#amount");
+  if (amount !== null) {
+    amount.setRangeText("", 0, amount.value.length, "end");
+    amount.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    amount.focus();
+  }
+});
 
 const agent = createAgent();
 

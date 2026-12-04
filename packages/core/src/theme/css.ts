@@ -119,11 +119,18 @@ export const prepareThemeCss = (theme: Theme): string => {
     theme.name
   )}]`;
   const contrastAttribute = `${uiM3eAttributePrefix}-contrast`;
-  const standardDeclarations = [
-    ...colorCustomProperties(theme, "standard"),
-    ...nonColorCustomProperties(theme),
+  const rules = [
+    renderRule(themeSelector, colorCustomProperties(theme, "standard")),
   ];
-  const rules = [renderRule(themeSelector, standardDeclarations)];
+  const nonColorDeclarations = nonColorCustomProperties(theme);
+  if (nonColorDeclarations.length > 0) {
+    rules.push(
+      renderRule(
+        `${themeSelector}:where(:not([${themeInheritedAttribute}="true"]))`,
+        nonColorDeclarations
+      )
+    );
+  }
 
   for (const contrastLevel of ["medium", "high"] as const) {
     rules.push(

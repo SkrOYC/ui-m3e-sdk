@@ -160,7 +160,10 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [conformance/cases/text-field/family-pictures.ts]
+        justification: "Register the Switch picture under a distinct name so the matcher can compare the intended optional-icon geometry while preserving the four digest-pinned MEW-E004 pictures."
   - id: MEW-O004
     title: Complete Expressive Card feedback and applicable interactive states
     type: Feature

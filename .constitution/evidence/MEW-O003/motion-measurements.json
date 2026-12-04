@@ -1,0 +1,317 @@
+{
+  "react-expressive": {
+    "switchTimeMs": 363,
+    "spatialDuration": "0.408333s",
+    "travelCssPx": 37.859375,
+    "settledCssPx": 35.984375,
+    "firstSelectedFill": "rgb(230, 224, 233)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.0854779",
+      "0.0921762",
+      "0.0962452",
+      "0.0983201",
+      "0.0992785",
+      "0.0996986"
+    ]
+  },
+  "react-reduced-device": {
+    "switchTimeMs": 361,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.0854914",
+      "0.0921521",
+      "0.0962517",
+      "0.0983229",
+      "0.0992794",
+      "0.0996976"
+    ]
+  },
+  "react-reduced-region": {
+    "switchTimeMs": 355,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.0855075",
+      "0.0921679",
+      "0.0962592",
+      "0.0983175",
+      "0.0992775",
+      "0.0996983"
+    ]
+  },
+  "react-standard": {
+    "switchTimeMs": 363,
+    "spatialDuration": "0.270833s",
+    "travelCssPx": 36.015625,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(231, 224, 236)",
+    "finalSelectedFill": "rgb(101, 87, 137)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.0854992",
+      "0.0921587",
+      "0.0962554",
+      "0.0983241",
+      "0.0992763",
+      "0.0996979"
+    ]
+  },
+  "react-touch": {
+    "actionSeconds": 1.38,
+    "rest": {
+      "x": 40,
+      "width": 16,
+      "checked": "false"
+    },
+    "press": {
+      "x": 33.984375,
+      "width": 28,
+      "checked": "false"
+    },
+    "drag": {
+      "x": 54,
+      "width": 28,
+      "checked": "false"
+    },
+    "release": {
+      "x": 56,
+      "width": 23.984375,
+      "checked": "true"
+    },
+    "cancel": {
+      "x": 56,
+      "width": 24,
+      "checked": "true"
+    },
+    "tap": {
+      "x": 40.046875,
+      "width": 16.015625,
+      "checked": "false"
+    },
+    "scroll": {
+      "checked": "false",
+      "y": 154
+    }
+  },
+  "svelte-expressive": {
+    "switchTimeMs": 350,
+    "spatialDuration": "0.408333s",
+    "travelCssPx": 37.859375,
+    "settledCssPx": 35.984375,
+    "firstSelectedFill": "rgb(230, 224, 233)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.0855206",
+      "0.0921756",
+      "0.0962628",
+      "0.0983199",
+      "0.0992784",
+      "0.0996986"
+    ]
+  },
+  "svelte-reduced-device": {
+    "switchTimeMs": 353,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.08",
+      "0.0854905",
+      "0.0921514",
+      "0.0962673",
+      "0.0983227",
+      "0.0992754"
+    ]
+  },
+  "svelte-reduced-region": {
+    "switchTimeMs": 354,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.08",
+      "0.0855166",
+      "0.0921389",
+      "0.0962623",
+      "0.0983273",
+      "0.0992783"
+    ]
+  },
+  "svelte-standard": {
+    "switchTimeMs": 338,
+    "spatialDuration": "0.270833s",
+    "travelCssPx": 36.015625,
+    "settledCssPx": 35.9765625,
+    "firstSelectedFill": "rgb(231, 224, 236)",
+    "finalSelectedFill": "rgb(101, 87, 137)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.0921869",
+      "0.0962531",
+      "0.0983233",
+      "0.0992796",
+      "0.0996977",
+      "0.0998761"
+    ]
+  },
+  "svelte-touch": {
+    "actionSeconds": 1.146,
+    "rest": {
+      "x": 40,
+      "width": 16,
+      "checked": "false"
+    },
+    "press": {
+      "x": 33.984375,
+      "width": 28,
+      "checked": "false"
+    },
+    "drag": {
+      "x": 54,
+      "width": 28,
+      "checked": "false"
+    },
+    "release": {
+      "x": 56,
+      "width": 23.984375,
+      "checked": "true"
+    },
+    "cancel": {
+      "x": 56,
+      "width": 24,
+      "checked": "true"
+    },
+    "tap": {
+      "x": 40.015625,
+      "width": 16,
+      "checked": "false"
+    },
+    "scroll": {
+      "checked": "false",
+      "y": 116
+    }
+  },
+  "web-expressive": {
+    "switchTimeMs": 345,
+    "spatialDuration": "0.408333s",
+    "travelCssPx": 37.8515625,
+    "settledCssPx": 35.9921875,
+    "firstSelectedFill": "rgb(230, 224, 233)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.0854577",
+      "0.0921602",
+      "0.0962562",
+      "0.0983154",
+      "0.0992765",
+      "0.099698"
+    ]
+  },
+  "web-reduced-device": {
+    "switchTimeMs": 350,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.08",
+      "0.0855071",
+      "0.0921764",
+      "0.0962454",
+      "0.0983277",
+      "0.0992785"
+    ]
+  },
+  "web-reduced-region": {
+    "switchTimeMs": 351,
+    "spatialDuration": "0s",
+    "travelCssPx": 36,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(103, 80, 164)",
+    "finalSelectedFill": "rgb(103, 80, 164)",
+    "trackFillsDuringSelection": 1,
+    "pressedLayerOpacities": [
+      "0.0855088",
+      "0.0921776",
+      "0.0962638",
+      "0.0983279",
+      "0.0992786",
+      "0.0996971"
+    ]
+  },
+  "web-standard": {
+    "switchTimeMs": 350,
+    "spatialDuration": "0.270833s",
+    "travelCssPx": 36.015625,
+    "settledCssPx": 36,
+    "firstSelectedFill": "rgb(231, 224, 236)",
+    "finalSelectedFill": "rgb(101, 87, 137)",
+    "trackFillsDuringSelection": 9,
+    "pressedLayerOpacities": [
+      "0.085484",
+      "0.0921801",
+      "0.0962651",
+      "0.0983215",
+      "0.0992747",
+      "0.0996988"
+    ]
+  },
+  "web-touch": {
+    "actionSeconds": 1.401,
+    "rest": {
+      "x": 40,
+      "width": 16,
+      "checked": "false"
+    },
+    "press": {
+      "x": 34,
+      "width": 28,
+      "checked": "false"
+    },
+    "drag": {
+      "x": 54,
+      "width": 28,
+      "checked": "false"
+    },
+    "release": {
+      "x": 56,
+      "width": 23.984375,
+      "checked": "true"
+    },
+    "cancel": {
+      "x": 56,
+      "width": 23.984375,
+      "checked": "true"
+    },
+    "tap": {
+      "x": 40.015625,
+      "width": 16,
+      "checked": "false"
+    },
+    "scroll": {
+      "checked": "false",
+      "y": 88
+    }
+  }
+}

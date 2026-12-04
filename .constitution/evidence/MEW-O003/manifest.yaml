@@ -1,0 +1,42 @@
+owner: MEW-O003
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: 4c5bc707971314268d7beccac20a800fac164675
+  command: "In devenv, run pnpm conformance cases/switch/switch.test.ts, then run the same file on all four Playwright projects with --grep 'Switch (svelte|react|web) submits|Switch (svelte|react) follows a horizontal drag in ltr'. Capture the pictures with pnpm --filter @ui-m3e-sdk/conformance exec playwright test --config cases/text-field/playwright.family-capture.config.ts --grep 'capture switch'. Compare cases/text-field/family-pictures.test.ts with --grep 'switch.*densities-and-optional-icons'. Inspect recordings with pnpm review:motion at 24 fps for the SDK and 16 to 24 fps for the cited Material clips."
+  host: "Linux devenv with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "The track and focus outline retain a capsule. The held handle follows horizontal motion in both directions and commits on release. Enter and Space toggle only the Switch. The form submits and resets through its separate controls. Labels and icons preserve the required handle and focus behavior. Normal motion visibly settles and reduced motion retains only effects. Every registered adapter picture matches the reviewed browser reference with zero differing decoded RGBA pixels."
+files:
+  - path: observations.md
+    sha256: bf7904588e95dad6a1fb49e3e47888f1f8ebed0c56086493deac473168622b43
+    bytes: 1855
+    role: summary
+  - path: motion-measurements.json
+    sha256: c1bdb467060381952c26b3e74b22629cdcfe5f1408886e74c027d13333e008e9
+    bytes: 6878
+    role: measurement
+  - path: keyboard-focus.png
+    sha256: 8d4e46cb1f65422b90b086559a2929a0b8de63cc3a31d061f61e21bfd10e417a
+    bytes: 42633
+    role: screenshot
+  - path: touch-drag.png
+    sha256: c37e95de3f5defe968617e8cd7670c90c08a5169f5d2a97e8266df6904c233e8
+    bytes: 503330
+    role: screenshot
+  - path: ../../../conformance/cases/switch/baselines/chromium/densities-and-optional-icons.png
+    sha256: 392d53e496f306da22c8614b64f19c0b17f478836b54777eb423f6d30bbb08b4
+    bytes: 25805
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/firefox/densities-and-optional-icons.png
+    sha256: fac4da61548a2327aa2d3e66a692c9922541e5b2904a2908336e76f0e495ebfc
+    bytes: 30216
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/webkit/densities-and-optional-icons.png
+    sha256: b25658ab8f6e21bbd5a209269907f7a645d7b4664bc1684f9bf27611e4d4dda5
+    bytes: 31273
+    role: baseline
+  - path: ../../../conformance/cases/switch/baselines/oldest-chromium/densities-and-optional-icons.png
+    sha256: 43b2ebed9ddbf61717dcf4b7c64d0293a330dce7a12d82f599d4d42eb8c4a572
+    bytes: 26770
+    role: baseline

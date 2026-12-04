@@ -54,6 +54,19 @@ main > section details {
   padding: 16px;
 }
 
+[data-composition] summary::marker {
+  content: "+ ";
+}
+
+[data-composition] details[open] summary::marker {
+  content: "− ";
+}
+
+[data-composition] [data-ui-m3e="card"] a:link,
+[data-composition] [data-ui-m3e="card"] a:visited {
+  color: var(--md-sys-color-primary);
+}
+
 [data-card-collection] {
   display: grid;
   gap: 16px;

@@ -18,13 +18,13 @@
 
 <script lang="ts">
   import { Menu } from "../../../packages/svelte/src/menu/index.js";
-  import { fixtureIcon, items, menuLabel } from "./shared.js";
+  import { fixtureIcon, menuLabel } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
 
   const options: FixtureOptions = $props();
 </script>
 
-<Menu label={menuLabel} {items} {...options}>
+<Menu label={menuLabel} {...options}>
   {#snippet icon(item, position)}
     {fixtureIcon(item, position)}
   {/snippet}

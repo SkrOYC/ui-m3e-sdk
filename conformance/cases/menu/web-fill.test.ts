@@ -51,6 +51,19 @@ test("SDK menu fills and activates its authored parts without styling an unrelat
   ).toHaveAttribute("data-ui-m3e-symbol", "save");
   const bounds = await item.boundingBox();
   expect(bounds?.height).toBeGreaterThanOrEqual(48);
+  const host = page.locator("#bare-menu");
+  await host.evaluate((element) => {
+    element.setAttribute("variant", "vibrant");
+    element.setAttribute("motion", "instant");
+  });
+  await expect(host.locator(":scope > ui-menu")).toHaveAttribute(
+    "data-variant",
+    "vibrant"
+  );
+  await expect(host.locator(":scope > ui-menu")).toHaveAttribute(
+    "data-motion",
+    "instant"
+  );
   await item.click();
   await expect(page.locator("[data-action]")).toHaveAttribute(
     "data-action",

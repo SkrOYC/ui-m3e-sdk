@@ -18,7 +18,7 @@ import { useEffect } from "react";
 import type { ReactElement } from "react";
 
 import { Menu } from "../../../packages/react/src/menu/index.js";
-import { fixtureIcon, items, menuLabel } from "./shared.js";
+import { fixtureIcon, menuLabel } from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
 
 interface Props extends FixtureOptions {
@@ -30,7 +30,5 @@ export const MenuFixture = ({ onReady, ...options }: Props): ReactElement => {
     onReady?.();
   }, [onReady]);
 
-  return (
-    <Menu label={menuLabel} items={items} icon={fixtureIcon} {...options} />
-  );
+  return <Menu label={menuLabel} icon={fixtureIcon} {...options} />;
 };

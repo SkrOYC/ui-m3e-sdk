@@ -19,6 +19,7 @@
 <script lang="ts" module>
   import type { Snippet } from "svelte";
   import type {
+    MenuEntry,
     MenuIconPosition,
     MenuItemContent,
     MenuOptions,
@@ -34,19 +35,32 @@
     Menu as FoundationMenu,
     MenuCheckboxItem,
     MenuContent,
+    MenuContextTrigger,
+    MenuGroup,
     MenuItem,
     MenuRadioGroup,
     MenuRadioItem,
     MenuSeparator,
+    MenuSub,
+    MenuSubContent,
+    MenuSubTrigger,
     MenuTrigger,
   } from "@ui-sdk/svelte/menu";
 
-  import { menuParts } from "@ui-m3e-sdk/core/descriptions/menu";
+  import {
+    menuContextKeyDown,
+    menuItemTextAttributes,
+    menuParts,
+    menuRootAttributes,
+  } from "@ui-m3e-sdk/core/descriptions/menu";
 
   let {
     label,
     items,
     icon,
+    variant,
+    motion,
+    invoker,
     open = $bindable(),
     defaultOpen,
     onAction,
@@ -69,13 +83,109 @@
   {/if}
 {/snippet}
 
-{#snippet itemContent(item: MenuItemContent)}
+{#snippet itemContent(item: MenuItemContent, checkable = false, submenu = false)}
+  {#if checkable}
+    <span {...menuParts.checkmark} aria-hidden="true">✓</span>
+  {/if}
   {@render itemIcon(item, "leading")}
-  <span {...menuParts.label}>{item.label}</span>
+  <span {...menuParts.text}>
+    <span {...menuParts.label}>{item.label}</span>
+    {#if item.supportingText !== undefined}
+      <span {...menuParts.supportingText}>{item.supportingText}</span>
+    {/if}
+  </span>
+  {#if item.badge !== undefined}
+    <span {...menuParts.badge}>{item.badge}</span>
+  {/if}
+  {#if item.trailingText !== undefined}
+    <span {...menuParts.trailingText} aria-hidden="true">{item.trailingText}</span>
+  {/if}
   {@render itemIcon(item, "trailing")}
+  {#if submenu && item.trailingIcon === undefined}
+    <span {...menuParts.trailingIcon} aria-hidden="true" data-menu-submenu-arrow=""></span>
+  {/if}
 {/snippet}
 
-<div {...menuParts.root}>
+{#snippet entries(menuItems: readonly MenuEntry[])}
+  {#each menuItems as item (item.value)}
+    {#if item.kind === "divider"}
+      <MenuSeparator {...menuParts.divider} />
+    {:else if item.kind === "radio-group"}
+      <MenuRadioGroup
+        {...menuParts.group}
+        name={item.value}
+        aria-label={item.label}
+        defaultValue={item.defaultValue}
+      >
+        {#if item.showLabel}
+          <div {...menuParts.groupLabel} aria-hidden="true">{item.label}</div>
+        {/if}
+        {#each item.items as choice (choice.value)}
+          <MenuRadioItem
+            {...menuParts.item}
+            {...menuItemTextAttributes(choice)}
+            value={choice.value}
+            label={choice.label}
+            disabled={choice.disabled}
+            data-agent-confirm={choice["data-agent-confirm"]}
+          >
+            {@render itemContent(choice, true)}
+          </MenuRadioItem>
+        {/each}
+      </MenuRadioGroup>
+    {:else if item.kind === "group"}
+      <MenuGroup {...menuParts.group} aria-label={item.label}>
+        <div {...menuParts.groupLabel} aria-hidden="true">{item.label}</div>
+        {@render entries(item.items)}
+      </MenuGroup>
+    {:else if item.kind === "submenu"}
+      <div {...menuParts.submenu} role="none">
+        <MenuSub>
+          <MenuSubTrigger
+            {...menuParts.submenuTrigger}
+            {...menuItemTextAttributes(item)}
+            disabled={item.disabled}
+            data-agent-confirm={item["data-agent-confirm"]}
+          >
+            {@render itemContent(item, false, true)}
+          </MenuSubTrigger>
+          <MenuSubContent
+          {...menuParts.content}
+          aria-label={item.label}
+          keepMounted
+        >
+            {@render entries(item.items)}
+          </MenuSubContent>
+        </MenuSub>
+      </div>
+    {:else if item.kind === "checkbox"}
+      <MenuCheckboxItem
+        {...menuParts.item}
+        {...menuItemTextAttributes(item)}
+        value={item.value}
+        label={item.label}
+        disabled={item.disabled}
+        data-agent-confirm={item["data-agent-confirm"]}
+        defaultChecked={item.defaultChecked}
+      >
+        {@render itemContent(item, true)}
+      </MenuCheckboxItem>
+    {:else}
+      <MenuItem
+        {...menuParts.item}
+        {...menuItemTextAttributes(item)}
+        value={item.value}
+        label={item.label}
+        disabled={item.disabled}
+        data-agent-confirm={item["data-agent-confirm"]}
+      >
+        {@render itemContent(item)}
+      </MenuItem>
+    {/if}
+  {/each}
+{/snippet}
+
+<div {...menuRootAttributes({ variant, motion, invoker })}>
   <FoundationMenu
     bind:open
     {defaultOpen}
@@ -84,53 +194,19 @@
     {onOpenChange}
     {onValueChange}
   >
-    <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
+    {#if invoker === "context"}
+      <MenuContextTrigger
+        {...menuParts.contextTrigger}
+        onkeydown={(event) => menuContextKeyDown(event, event.currentTarget)}
+        tabindex={0}
+      >
+        {label}
+      </MenuContextTrigger>
+    {:else}
+      <MenuTrigger {...menuParts.trigger}>{label}</MenuTrigger>
+    {/if}
     <MenuContent {...menuParts.content} aria-label={label} keepMounted>
-      {#each items as item (item.value)}
-        {#if item.kind === "divider"}
-          <MenuSeparator {...menuParts.divider} />
-        {:else if item.kind === "radio-group"}
-          <MenuRadioGroup
-            {...menuParts.group}
-            name={item.value}
-            aria-label={item.label}
-            defaultValue={item.defaultValue}
-          >
-            {#each item.items as choice (choice.value)}
-              <MenuRadioItem
-                {...menuParts.item}
-                value={choice.value}
-                label={choice.label}
-                disabled={choice.disabled}
-                data-agent-confirm={choice["data-agent-confirm"]}
-              >
-                {@render itemContent(choice)}
-              </MenuRadioItem>
-            {/each}
-          </MenuRadioGroup>
-        {:else if item.kind === "checkbox"}
-          <MenuCheckboxItem
-            {...menuParts.item}
-            value={item.value}
-            label={item.label}
-            disabled={item.disabled}
-            data-agent-confirm={item["data-agent-confirm"]}
-            defaultChecked={item.defaultChecked}
-          >
-            {@render itemContent(item)}
-          </MenuCheckboxItem>
-        {:else}
-          <MenuItem
-            {...menuParts.item}
-            value={item.value}
-            label={item.label}
-            disabled={item.disabled}
-            data-agent-confirm={item["data-agent-confirm"]}
-          >
-            {@render itemContent(item)}
-          </MenuItem>
-        {/if}
-      {/each}
+      {@render entries(items)}
     </MenuContent>
   </FoundationMenu>
 </div>

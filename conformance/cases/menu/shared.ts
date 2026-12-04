@@ -69,9 +69,81 @@ export const fixtureIcon = (
   return item.value === "rename" ? "✎" : "▣";
 };
 
+export const expressiveItems: readonly MenuEntry[] = [
+  {
+    kind: "group",
+    label: "Manage file",
+    value: "manage",
+    items: [
+      {
+        kind: "action",
+        label: "Rename",
+        value: "rename",
+        leadingIcon: "edit",
+        trailingText: "F2",
+      },
+      {
+        kind: "submenu",
+        label: "Export",
+        value: "export",
+        items: [
+          { kind: "action", label: "PDF", value: "pdf" },
+          { kind: "action", label: "Plain text", value: "text" },
+        ],
+      },
+      {
+        kind: "action",
+        label: "Duplicate",
+        value: "duplicate",
+        supportingText: "Keep the original file",
+        badge: "New",
+      },
+      { kind: "action", label: "Restore", value: "restore", disabled: true },
+    ],
+  },
+  { kind: "divider", value: "view" },
+  {
+    kind: "checkbox",
+    label: "Show preview",
+    value: "preview",
+    defaultChecked: true,
+  },
+  { kind: "checkbox", label: "Show details", value: "details" },
+  {
+    kind: "radio-group",
+    label: "Layout",
+    value: "layout",
+    showLabel: true,
+    defaultValue: "list",
+    items: [
+      { label: "List", value: "list" },
+      { label: "Grid", value: "grid" },
+    ],
+  },
+];
+
+export const longItems: readonly MenuEntry[] = Array.from(
+  { length: 10 },
+  (_, index) => ({
+    kind: "action",
+    label: `Download a copy of the quarterly operations report, version ${index + 1}`,
+    value: `report-${index + 1}`,
+  })
+);
+
+export const fixtureEntries: Readonly<Record<string, readonly MenuEntry[]>> = {
+  default: items,
+  expressive: expressiveItems,
+  long: longItems,
+};
+
 export type FixtureOptions = Pick<
   MenuOptions,
   | "defaultOpen"
+  | "items"
+  | "invoker"
+  | "variant"
+  | "motion"
   | "onAction"
   | "onCheckedChange"
   | "onOpenChange"

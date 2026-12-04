@@ -115,6 +115,62 @@ test("Card Web clears an interrupted press when its host becomes disabled", asyn
 });
 
 for (const framework of frameworks) {
+  test(`Card ${framework} suppresses activation while a native link is aria-disabled`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/card/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const link = page.getByRole("link", { name: albumLabel, exact: true });
+    const output = page.locator("#card-result");
+
+    await link.evaluate((element: HTMLElement) => {
+      element.setAttribute("aria-disabled", "true");
+      element.click();
+    });
+    await expect(output).toHaveAttribute("data-count", "0");
+    await expect(page).toHaveURL(new RegExp(`/cases/card/${framework}$`, "u"));
+    await expect(link).toHaveAttribute("role", "link");
+    await expect(link).toHaveAttribute("tabindex", "-1");
+    await expect(link).not.toHaveAttribute("href");
+
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await link.click({ force: true });
+    await link.click({ button: "middle", force: true });
+    await page.evaluate(async (name) => {
+      await window.cardFixture.agent(true, name);
+    }, albumLabel);
+    await expect(output).toHaveAttribute("data-count", "0");
+    await expect(page).toHaveURL(new RegExp(`/cases/card/${framework}$`, "u"));
+
+    await link.evaluate((element) => {
+      element.setAttribute("href", "#changed-destination");
+    });
+    await expect(link).not.toHaveAttribute("href");
+    await link.evaluate((element) => {
+      element.removeAttribute("aria-disabled");
+    });
+    await expect(link).toHaveAttribute("href", "#changed-destination");
+    await expect(link).not.toHaveAttribute("role");
+    await expect(link).not.toHaveAttribute("tabindex");
+    await link.evaluate((element, href) => {
+      element.setAttribute("href", href);
+    }, albumDestination);
+    const enabledAgent = await page.evaluate(
+      async (name) => await window.cardFixture.agent(true, name),
+      albumLabel
+    );
+    expect(enabledAgent).toMatchObject({ actions: ["activate"], ok: true });
+    await expect(output).toHaveAttribute("data-count", "1");
+    await expect(page).toHaveURL(new RegExp(`${albumDestination}$`, "u"));
+    await page.evaluate(() => {
+      history.replaceState(null, "", location.pathname);
+    });
+    await link.press("Enter");
+    await expect(output).toHaveAttribute("data-count", "2");
+    await expect(page).toHaveURL(new RegExp(`${albumDestination}$`, "u"));
+  });
+
   test(`Card ${framework} exposes native link and independent nested actions before and after activation`, async ({
     page,
   }) => {

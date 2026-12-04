@@ -16,6 +16,94 @@
 
 import { expect, test } from "@playwright/test";
 
+test("declarative submenus fill their parts and retain authored content", async ({
+  page,
+}) => {
+  await page.goto("/cases/menu/web");
+  await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+    "data-ready",
+    ""
+  );
+  await page.evaluate(() => {
+    const area = document.createElement("div");
+    area.style.margin = "200px";
+    area.innerHTML =
+      '<ui-m3e-menu id="declarative-submenus"><button>Submenu actions</button><template><ui-menu-content keep-mounted><ui-menu-sub><ui-menu-sub-trigger leading-icon="folder"><em>More actions</em></ui-menu-sub-trigger><ui-menu-sub-content keep-mounted><ui-menu-item value="nested">Nested action</ui-menu-item></ui-menu-sub-content></ui-menu-sub><ui-menu-group><ui-menu-group-label>Group heading</ui-menu-group-label><ui-menu-item value="grouped">Grouped action</ui-menu-item></ui-menu-group><ui-menu-sub><ui-menu-sub-trigger trailing-icon="custom"><b>Custom action</b><span data-ui-m3e="menu-trailing-icon" data-ui-m3e-symbol="custom" aria-hidden="true"></span></ui-menu-sub-trigger><ui-menu-sub-content keep-mounted><ui-menu-item value="custom">Custom nested action</ui-menu-item></ui-menu-sub-content></ui-menu-sub></ui-menu-content></template></ui-m3e-menu>';
+    const template = area.querySelector("template");
+    Reflect.set(
+      window,
+      "authoredSubmenuLabel",
+      template?.content.querySelector("em")
+    );
+    Reflect.set(
+      window,
+      "authoredCustomLabel",
+      template?.content.querySelector("b")
+    );
+    document.body.append(area);
+  });
+
+  const host = page.locator("#declarative-submenus");
+  await host.getByRole("button", { name: "Submenu actions" }).click();
+  const trigger = host.getByRole("menuitem", { name: "More actions" });
+  await expect(trigger).toHaveAttribute("data-ui-m3e", "menu-submenu-trigger");
+  await expect(trigger).toHaveCSS("border-radius", "4px 4px 12px 12px");
+  await expect(trigger.locator('[data-ui-m3e="menu-label"] em')).toHaveText(
+    "More actions"
+  );
+  await expect(
+    trigger.locator('[data-ui-m3e="menu-leading-icon"]')
+  ).toHaveAttribute("data-ui-m3e-symbol", "folder");
+  const arrow = trigger.locator("[data-menu-submenu-arrow]");
+  await expect(arrow).toHaveAttribute("aria-hidden", "true");
+  await expect(host.locator("ui-menu-group-label")).toHaveAttribute(
+    "data-ui-m3e",
+    "menu-group-label"
+  );
+  const custom = host.getByRole("menuitem", { name: "Custom action" });
+  await expect(
+    custom.locator(':scope > [data-ui-m3e="menu-trailing-icon"]')
+  ).toHaveAttribute("data-ui-m3e-symbol", "custom");
+  await expect(custom.locator("[data-menu-submenu-arrow]")).toHaveCount(0);
+  expect(
+    await host.evaluate((element) => ({
+      label:
+        Reflect.get(window, "authoredSubmenuLabel") ===
+        element.querySelector("em"),
+      custom:
+        Reflect.get(window, "authoredCustomLabel") ===
+        element.querySelector("b"),
+    }))
+  ).toEqual({ label: true, custom: true });
+
+  await trigger.hover();
+  await expect(trigger).toHaveAttribute("data-highlighted", "");
+  await expect
+    .poll(
+      async () =>
+        await arrow.evaluate(
+          (element) => getComputedStyle(element, "::before").content
+        )
+    )
+    .toBe('"▸"');
+  await host.evaluate((element) => {
+    element.setAttribute("dir", "rtl");
+  });
+  await expect
+    .poll(
+      async () =>
+        await arrow.evaluate(
+          (element) => getComputedStyle(element, "::before").content
+        )
+    )
+    .toBe('"◂"');
+  await trigger.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(
+    host.getByRole("menuitem", { name: "Nested action" })
+  ).toBeVisible();
+});
+
 test("SDK menu fills and activates its authored parts without styling an unrelated Foundation menu", async ({
   page,
 }) => {

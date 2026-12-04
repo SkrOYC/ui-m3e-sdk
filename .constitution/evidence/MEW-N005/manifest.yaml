@@ -8,8 +8,8 @@ result: not_met
 pass_criteria: "The three Launch Frameworks match their browser reference with zero differing decoded pixels and preserve keyboard focus, scrolling, and modal lifecycle. Present distinct normal and reduced panel and scrim motion. Verify real screen-reader announcements and navigation as well as browser accessibility semantics."
 files:
   - path: summary.md
-    sha256: f629b27a7ab54744b8e52a982580ca131a725e27ce598619318312733e02f48f
-    bytes: 3220
+    sha256: b3233b7152ae7f4ad1260ac6ca6bd4092a44e30df02383164b3820a1ad6b0609
+    bytes: 3832
     role: summary
   - path: basic-expressive.png
     sha256: e3c6e1766b137af6c481a7ca49cac70df529282ec665b4b0f9bbf2cac594cbd1

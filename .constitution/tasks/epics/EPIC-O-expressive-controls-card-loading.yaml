@@ -222,4 +222,7 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [conformance/cases/navigation/pictures.ts]
+        justification: "Reuse the shared capture and comparison for Loading Indicator cases. The change updates its case rows and capture branch and preserves the eight digest-pinned MEW-F005 pictures."

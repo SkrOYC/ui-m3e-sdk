@@ -1,0 +1,82 @@
+owner: MEW-O005
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: ac34499176df4cd5219ac1b69ebe7677fbffa9ae
+  command: "In devenv with the CI EGL setting, run pnpm --filter @ui-m3e-sdk/conformance exec playwright test --config cases/navigation/picture-capture.config.ts --grep 'capture Svelte loading-indicator', then run cases/loading-indicator in all four projects. Rerun cases/loading-indicator/compositions.test.ts for the corrected selector, then repeat with --grep 'embeds the indicator' for the final placement check. Sample official and SDK clips with pnpm review:motion at the rates recorded in the family review."
+  host: "Linux devenv with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and Chromium 125.0.6422.141."
+result: pass
+pass_criteria: "The named indicators scale proportionally from 24 through 240 CSS px, with smooth large resting contours. Color roles and at least 3:1 shape contrast hold for both containments and supported placements. Each picture matches the reviewed reference with zero differing decoded RGBA pixels. Reduced motion remains fade-only and follows the nearest region, including where Firefox rejects @scope. Numeric compatibility and the browser coverage route remain documented."
+files:
+  - path: observations.md
+    sha256: c0b2946225b47a7dfc0c74ca03a0e20b6f351d3c711fbbc26c3d5d04f8ad5ebc
+    bytes: 2505
+    role: summary
+  - path: composition-motion.png
+    sha256: 40bb3a4ac8d0cb99376e72e0bd5e4d5c530f4635b7f7565e2fc4c7f7f1ac18c8
+    bytes: 100410
+    role: screenshot
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/contained-resting-soft-burst.png
+    sha256: 9b3c4d294124754f461a9c544ede5cb4f6d5e49d5d8126c349526b02df36226c
+    bytes: 1363
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/uncontained-resting-soft-burst.png
+    sha256: 64a623960b3f9ee9bafcbd00686f2d2e19cd40e5e27d647c0212ac24ddcb9ad3
+    bytes: 878
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/large-light.png
+    sha256: 85ef6f679c4349b60cbd6c31514c09cad8aadf5901e727a7f2e49a519744b061
+    bytes: 10705
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/chromium/large-dark.png
+    sha256: fc042bda29c5eb19e5b6324b5acadf53cec2c6f8df61d9bb5aa4fd0596ac639a
+    bytes: 12362
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/contained-resting-soft-burst.png
+    sha256: 16d3023f017030e4ae2dc19a39dac0085a7fc280ffab6ade72ca84a9327340dc
+    bytes: 1566
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/uncontained-resting-soft-burst.png
+    sha256: 0c234ade16824402d41fb2d8a5a47243af778fb6cce2bedfc5058c9e66101d23
+    bytes: 1029
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/large-light.png
+    sha256: 08efc0a5b0629eac1ea18909203171904b408a6946597236d105d0ab31cc2c6d
+    bytes: 13320
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/firefox/large-dark.png
+    sha256: b2ede851915e09ffc7c0988c184b7a42849e7416863f7361b193c87fe49d1ccb
+    bytes: 14855
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/contained-resting-soft-burst.png
+    sha256: 75dfbb1f9fc3a2d43624429878829bce18321616d95468370303325c62ac2403
+    bytes: 1492
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/uncontained-resting-soft-burst.png
+    sha256: fdaec96542f7741753e2e08ea4fd68348f5aab5a507987651a901ea953ba1138
+    bytes: 991
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/large-light.png
+    sha256: 765bda07f4de5979c3fccdc79f34225f9845442cacf04a394ed1776cf6b4d4c8
+    bytes: 12058
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/webkit/large-dark.png
+    sha256: f3dff0b0690b5e37f01d50c8474d6e1950b48e8a7c92c443c57dfe6ffdf99808
+    bytes: 14066
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/contained-resting-soft-burst.png
+    sha256: 70ad8d8d01cb118b8fb8eae421923c7840f234970c7d87e254337652a990af61
+    bytes: 1393
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/uncontained-resting-soft-burst.png
+    sha256: 404183228b9f9a8d1b7e44c2e22a3f175660af3436ec6fd685ffa9b326c0adc1
+    bytes: 928
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/large-light.png
+    sha256: 2503476b3ef06ee03749beca266dad07ae5add8ff4293e3e56145b2a64402ee9
+    bytes: 11417
+    role: baseline
+  - path: ../../../conformance/cases/loading-indicator/baselines/oldest-chromium/large-dark.png
+    sha256: b9c908378d854ca91dda5739e58a658ff3dc03e8f7c4c6dcd4610c62dbfb6abf
+    bytes: 13284
+    role: baseline

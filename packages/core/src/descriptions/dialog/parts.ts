@@ -16,6 +16,16 @@
 
 import { componentPartAttributes } from "../adapter.js";
 import { dialogDescription } from "./description.js";
+import type { DialogOptions } from "./options.js";
+
+export const dialogRootAttributes = (
+  form?: DialogOptions["form"]
+): ReturnType<typeof componentPartAttributes> =>
+  componentPartAttributes(dialogDescription, "root", { form });
+
+export const dialogRole = (
+  form?: DialogOptions["form"]
+): "dialog" | "alertdialog" => (form === "alert" ? "alertdialog" : "dialog");
 
 export const dialogParts: Readonly<
   Record<
@@ -23,6 +33,10 @@ export const dialogParts: Readonly<
     | "trigger"
     | "backdrop"
     | "content"
+    | "header"
+    | "heroIcon"
+    | "divider"
+    | "scrollBody"
     | "headline"
     | "body"
     | "actions"
@@ -30,10 +44,14 @@ export const dialogParts: Readonly<
     ReturnType<typeof componentPartAttributes>
   >
 > = {
-  root: componentPartAttributes(dialogDescription, "root"),
+  root: dialogRootAttributes(),
   trigger: componentPartAttributes(dialogDescription, "trigger"),
   backdrop: componentPartAttributes(dialogDescription, "backdrop"),
   content: componentPartAttributes(dialogDescription, "content"),
+  header: componentPartAttributes(dialogDescription, "header"),
+  heroIcon: componentPartAttributes(dialogDescription, "hero-icon"),
+  divider: componentPartAttributes(dialogDescription, "divider"),
+  scrollBody: componentPartAttributes(dialogDescription, "scroll-body"),
   headline: componentPartAttributes(dialogDescription, "headline"),
   body: componentPartAttributes(dialogDescription, "body"),
   actions: componentPartAttributes(dialogDescription, "actions"),

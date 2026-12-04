@@ -17,7 +17,11 @@
 "use client";
 
 import type { DialogOptions } from "@ui-m3e-sdk/core/descriptions/dialog";
-import { dialogParts } from "@ui-m3e-sdk/core/descriptions/dialog";
+import {
+  dialogParts,
+  dialogRole,
+  dialogRootAttributes,
+} from "@ui-m3e-sdk/core/descriptions/dialog";
 import {
   Dialog as FoundationDialog,
   DialogBackdrop,
@@ -38,22 +42,49 @@ interface ChildrenProps {
 
 export interface DialogPart {
   readonly key: string;
-  readonly part: "headline" | "body" | "actions";
+  readonly part:
+    | "headline"
+    | "body"
+    | "hero-icon"
+    | "scroll-body"
+    | "actions"
+    | "stacked-actions";
   readonly content: ReactNode;
+}
+
+export interface DialogHeaderPart {
+  readonly key: string;
+  readonly part: "header";
+  readonly content: ReactNode;
+  readonly start: ReactNode;
+  readonly end: ReactNode;
+}
+
+export interface DialogDividerPart {
+  readonly key: string;
+  readonly part: "divider";
 }
 
 export interface DialogProps extends DialogOptions {
   readonly trigger: ReactNode;
-  readonly parts: readonly DialogPart[];
+  readonly parts: readonly (
+    | DialogPart
+    | DialogHeaderPart
+    | DialogDividerPart
+  )[];
 }
 
 export const Dialog = ({
   parts,
   trigger,
+  form,
+  triggerLabel,
   ...options
 }: DialogProps): ReactElement => {
   const id = useId();
-  const lastHeadline = parts.findLastIndex((part) => part.part === "headline");
+  const lastHeadline = parts.findLastIndex(
+    (part) => part.part === "headline" || part.part === "header"
+  );
   const lastBody = parts.findLastIndex((part) => part.part === "body");
   const labelId =
     lastHeadline === -1 ? `${id}-trigger` : `${id}-headline-${lastHeadline}`;
@@ -61,12 +92,21 @@ export const Dialog = ({
     lastBody === -1 ? undefined : `${id}-description-${lastBody}`;
 
   return (
-    <div {...dialogParts.root}>
-      <FoundationDialog {...options} modal closeOnOutsidePress>
+    <div {...dialogRootAttributes(form)}>
+      <FoundationDialog
+        {...options}
+        modal
+        closeOnOutsidePress={form !== "alert"}
+      >
         <DialogTrigger
           {...dialogParts.trigger}
           render={(attributes) => (
-            <button {...attributes} id={`${id}-trigger`} type="button">
+            <button
+              {...attributes}
+              id={`${id}-trigger`}
+              type="button"
+              aria-label={triggerLabel}
+            >
               {trigger}
             </button>
           )}
@@ -78,10 +118,22 @@ export const Dialog = ({
           render={(attributes) => (
             <div
               {...attributes}
+              role={dialogRole(form)}
               aria-labelledby={labelId}
               aria-describedby={descriptionId}
             >
               {parts.map((part, index) => {
+                if (part.part === "header") {
+                  return (
+                    <header key={part.key} {...dialogParts.header}>
+                      {part.start}
+                      <DialogHeadline id={`${id}-headline-${index}`}>
+                        {part.content}
+                      </DialogHeadline>
+                      {part.end}
+                    </header>
+                  );
+                }
                 if (part.part === "headline") {
                   return (
                     <DialogHeadline
@@ -102,8 +154,36 @@ export const Dialog = ({
                     </DialogBody>
                   );
                 }
+                if (part.part === "hero-icon") {
+                  return (
+                    <span key={part.key} {...dialogParts.heroIcon} aria-hidden>
+                      {part.content}
+                    </span>
+                  );
+                }
+                if (part.part === "divider") {
+                  return <hr key={part.key} {...dialogParts.divider} />;
+                }
+                if (part.part === "scroll-body") {
+                  return (
+                    <section
+                      key={part.key}
+                      {...dialogParts.scrollBody}
+                      aria-labelledby={labelId}
+                      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+                      tabIndex={0}
+                    >
+                      {part.content}
+                    </section>
+                  );
+                }
                 return (
-                  <DialogActions key={part.key}>{part.content}</DialogActions>
+                  <DialogActions
+                    key={part.key}
+                    stacked={part.part === "stacked-actions"}
+                  >
+                    {part.content}
+                  </DialogActions>
                 );
               })}
             </div>
@@ -142,23 +222,34 @@ export const DialogBody = ({
   />
 );
 
-export const DialogActions = ({ children }: ChildrenProps): ReactElement => (
-  <div {...dialogParts.actions}>{children}</div>
+export const DialogActions = ({
+  children,
+  stacked,
+}: ChildrenProps & { readonly stacked?: boolean }): ReactElement => (
+  <div
+    {...dialogParts.actions}
+    data-stacked={stacked === true ? "true" : undefined}
+  >
+    {children}
+  </div>
 );
 
 export interface DialogActionProps extends ChildrenProps {
   readonly value?: string;
+  readonly "aria-label"?: string;
   readonly "data-agent-confirm"?: string;
 }
 
 export const DialogAction = ({
   children,
   value,
+  "aria-label": label,
   "data-agent-confirm": confirmation,
 }: DialogActionProps): ReactElement => (
   <DialogClose
     {...dialogParts.action}
     value={value}
+    aria-label={label}
     data-agent-confirm={confirmation}
   >
     {children}

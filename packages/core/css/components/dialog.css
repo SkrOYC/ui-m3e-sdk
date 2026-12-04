@@ -41,11 +41,18 @@
   display: block;
   background: var(--md-scrim-container-color, var(--md-sys-color-scrim));
   opacity: var(
-    --md-scrim-container-opacity,
-    var(--ui-m3e-dialog-scrim-opacity)
+    --ui-m3e-dialog-compact-scrim,
+    var(--md-scrim-container-opacity, var(--ui-m3e-dialog-scrim-opacity))
   );
-  transition: opacity var(--md-sys-motion-duration-short3)
+  transition: opacity var(--md-sys-motion-duration-short4)
     var(--md-sys-motion-easing-standard);
+}
+
+[data-ui-m3e="dialog-backdrop"]:where([data-open]) {
+  transition-delay: var(
+    --ui-m3e-dialog-reduced-motion,
+    var(--md-sys-motion-duration-short1)
+  );
 }
 
 [data-ui-m3e="dialog-content"] {
@@ -53,54 +60,148 @@
     --md-dialog-container-padding,
     var(--ui-m3e-dialog-padding)
   );
-  --ui-m3e-dialog-inline-limit: calc(100dvi - 2 * var(--ui-m3e-dialog-edge));
+  --ui-m3e-dialog-inline-limit: calc(
+    100dvi -
+      max(
+        var(--ui-m3e-dialog-edge),
+        var(--ui-m3e-dialog-inset-inline-start, var(--ui-m3e-dialog-edge))
+      ) -
+      max(
+        var(--ui-m3e-dialog-edge),
+        var(--ui-m3e-dialog-inset-inline-end, var(--ui-m3e-dialog-edge))
+      )
+  );
+  --ui-m3e-dialog-block-limit: calc(
+    var(--visual-viewport-height, 100dvb) -
+      max(
+        var(--ui-m3e-dialog-edge),
+        var(--ui-m3e-dialog-inset-block-start, var(--ui-m3e-dialog-edge))
+      ) -
+      max(
+        var(--ui-m3e-dialog-edge),
+        var(--ui-m3e-dialog-inset-block-end, var(--ui-m3e-dialog-edge))
+      )
+  );
   --ui-m3e-dialog-elevation: var(
     --md-dialog-container-elevation,
     var(--md-sys-elevation-level3)
   );
 
+  --ui-m3e-dialog-open-clip: inset(calc(-4 * var(--ui-m3e-dialog-elevation)));
+  --ui-m3e-dialog-start-clip: inset(
+    0 0 calc(100% - 2 * var(--ui-m3e-dialog-radius)) 0 round
+      var(--ui-m3e-dialog-radius)
+  );
+  --ui-m3e-dialog-radius: var(
+    --md-dialog-container-shape,
+    var(--md-sys-shape-corner-extra-large)
+  );
+  --ui-m3e-dialog-surface: var(
+    --md-dialog-container-color,
+    var(--md-sys-color-surface-container-high)
+  );
+
   position: fixed;
-  inset: 0;
+  inset-inline: var(
+    --ui-m3e-dialog-compact-inset-inline,
+    var(--ui-m3e-dialog-inset-inline-start, 0)
+      var(--ui-m3e-dialog-inset-inline-end, 0)
+  );
+  inset-block: var(
+    --ui-m3e-dialog-compact-inset-block,
+    var(--ui-m3e-dialog-inset-block-start, 0)
+      var(--ui-m3e-dialog-inset-block-end, 0)
+  );
   display: block;
   box-sizing: border-box;
-  margin: auto;
-  padding: var(--ui-m3e-dialog-edge);
-  block-size: fit-content;
-  inline-size: max-content;
+  margin-block: var(
+    --ui-m3e-dialog-compact-margin,
+    var(--ui-m3e-dialog-margin-block, auto)
+  );
+  margin-inline: var(
+    --ui-m3e-dialog-compact-margin,
+    var(--ui-m3e-dialog-margin-inline, auto)
+  );
+  padding-inline: var(--ui-m3e-dialog-edge);
+  padding-block: var(
+      --ui-m3e-dialog-compact-padding-start,
+      var(--ui-m3e-dialog-edge)
+    )
+    var(--ui-m3e-dialog-edge);
+  block-size: var(--ui-m3e-dialog-compact-block-size, fit-content);
+  inline-size: var(--ui-m3e-dialog-compact-inline-size, max-content);
   min-inline-size: min(
     var(--md-dialog-container-width-minimum, var(--ui-m3e-dialog-min-width)),
-    var(--ui-m3e-dialog-inline-limit)
+    var(--ui-m3e-dialog-compact-inline-size, var(--ui-m3e-dialog-inline-limit))
   );
-  max-inline-size: min(
-    var(--md-dialog-container-width-maximum, var(--ui-m3e-dialog-max-width)),
-    var(--ui-m3e-dialog-inline-limit)
+  max-inline-size: var(
+    --ui-m3e-dialog-compact-inline-size,
+    min(
+      var(--md-dialog-container-width-maximum, var(--ui-m3e-dialog-max-width)),
+      var(--ui-m3e-dialog-inline-limit)
+    )
   );
-  max-block-size: calc(
-    var(--visual-viewport-height, 100dvb) - 2 * var(--ui-m3e-dialog-edge)
+  max-block-size: var(
+    --ui-m3e-dialog-compact-block-size,
+    var(--ui-m3e-dialog-block-limit)
   );
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
   border-radius: var(
-    --md-dialog-container-shape,
-    var(--md-sys-shape-corner-extra-large)
+    --ui-m3e-dialog-compact-radius,
+    var(--ui-m3e-dialog-radius)
   );
-  background: var(
-    --md-dialog-container-color,
-    var(--md-sys-color-surface-container-high)
+  background: var(--ui-m3e-dialog-surface);
+  box-shadow: var(
+    --ui-m3e-dialog-compact-shadow,
+    0 var(--ui-m3e-dialog-elevation) calc(var(--ui-m3e-dialog-elevation) * 2)
+      color-mix(
+        in srgb,
+        var(--md-sys-color-shadow)
+          calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
+        transparent
+      )
   );
-  box-shadow: 0 var(--ui-m3e-dialog-elevation)
-    calc(var(--ui-m3e-dialog-elevation) * 2)
-    color-mix(
-      in srgb,
-      var(--md-sys-color-shadow)
-        calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%),
-      transparent
-    );
   color: var(--md-sys-color-on-surface);
   opacity: 1;
-  transition: opacity var(--md-sys-motion-duration-short3)
+  transition: opacity var(--md-sys-motion-duration-short2)
     var(--md-sys-motion-easing-standard);
+}
+
+[data-ui-m3e="dialog-content"]:where(
+  :has(> [data-ui-m3e="dialog-scroll-body"])
+) {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-ui-m3e="dialog-content"]:where([data-open], [data-starting-style]) {
+  clip-path: var(
+    --ui-m3e-dialog-reduced-motion,
+    var(--ui-m3e-dialog-open-clip)
+  );
+  transition: opacity var(--md-sys-motion-duration-short2)
+    var(--md-sys-motion-easing-standard)
+    var(
+      --ui-m3e-dialog-reduced-motion,
+      ,
+      clip-path var(--md-sys-motion-spring-fast-spatial-duration)
+        var(--md-sys-motion-spring-fast-spatial),
+      background-color var(--md-sys-motion-spring-default-effects-duration)
+        var(--md-sys-motion-spring-default-effects)
+    );
+}
+
+[data-ui-m3e="dialog-content"]:where([data-starting-style]) {
+  background-color: var(
+    --ui-m3e-dialog-reduced-motion,
+    var(--ui-m3e-dialog-compact-start-color, var(--ui-m3e-dialog-surface))
+  );
+  clip-path: var(
+    --ui-m3e-dialog-reduced-motion,
+    var(--ui-m3e-dialog-compact-start-clip, var(--ui-m3e-dialog-start-clip))
+  );
 }
 
 [data-ui-m3e="dialog-backdrop"]:where([hidden]),
@@ -134,6 +235,81 @@
   overflow-wrap: anywhere;
 }
 
+[data-ui-m3e="dialog-hero-icon"] {
+  display: grid;
+  place-items: center;
+  margin-block-end: var(--ui-m3e-dialog-icon-gap);
+  color: var(--md-dialog-icon-color, var(--md-sys-color-secondary));
+  font-size: var(--md-dialog-icon-size, var(--ui-m3e-dialog-icon-size));
+  line-height: var(--md-dialog-icon-size, var(--ui-m3e-dialog-icon-size));
+}
+
+[data-ui-m3e="dialog-content"]:where(:has(> [data-ui-m3e="dialog-hero-icon"]))
+  > [data-ui-m3e="dialog-headline"] {
+  text-align: center;
+}
+
+[data-ui-m3e="dialog-divider"] {
+  flex: none;
+  border: 0;
+  border-block-start: var(
+      --md-divider-thickness,
+      var(--ui-m3e-dialog-divider-size)
+    )
+    solid var(--md-divider-color, var(--md-sys-color-outline-variant));
+  margin: 0;
+}
+
+[data-ui-m3e="dialog-header"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(min-content, max-content);
+  align-items: center;
+  flex: none;
+  gap: var(--ui-m3e-dialog-action-gap);
+  min-block-size: var(--ui-m3e-dialog-header-size);
+  margin-inline: var(--ui-m3e-dialog-compact-header-margin, 0);
+  padding-inline: var(--ui-m3e-dialog-compact-header-padding, 0);
+}
+
+[data-ui-m3e="dialog-header"] > [data-ui-m3e="dialog-headline"] {
+  margin-block-end: 0;
+  font: var(
+    --md-dialog-full-screen-headline-font,
+    var(--md-sys-typescale-title-large)
+  );
+}
+
+[data-ui-m3e="dialog-header"]
+  :where(
+    [data-ui-m3e="dialog-action"][aria-label],
+    [data-ui-m3e="dialog"][data-form="alert"]
+      > [data-ui-m3e="dialog-trigger"][aria-label],
+    [data-ui-m3e="dialog"][data-form="alert"]
+      > [data-ui-m3e="dialog-trigger-wrapper"]
+      > [data-ui-m3e="dialog-trigger"][aria-label]
+  ) {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-dialog-icon-size, var(--ui-m3e-dialog-icon-size));
+}
+
+[data-ui-m3e="dialog-scroll-body"] {
+  flex: auto;
+  min-block-size: var(--md-sys-touch-target-minimum);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  color: var(
+    --md-dialog-supporting-text-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  font: var(
+    --md-dialog-supporting-text-font,
+    var(--md-sys-typescale-body-medium)
+  );
+}
+
 [data-ui-m3e="dialog-body"] {
   display: block;
   margin: 0;
@@ -149,14 +325,22 @@
 }
 
 [data-ui-m3e="dialog-actions"] {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--md-dialog-action-between-space, var(--ui-m3e-dialog-action-gap));
+  align-items: center;
+  min-block-size: var(--ui-m3e-dialog-compact-footer-size, 0);
   margin-block-start: var(
     --md-dialog-action-top-space,
     var(--ui-m3e-dialog-body-gap)
   );
+}
+
+[data-ui-m3e="dialog-actions"]:where([data-stacked="true"]) {
+  flex-flow: column nowrap;
+  align-items: flex-end;
 }
 
 [data-ui-m3e="dialog-action"] {
@@ -173,6 +357,8 @@
   );
   min-block-size: var(--md-sys-touch-target-minimum);
   min-inline-size: var(--md-sys-touch-target-minimum);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
   padding-inline: var(--ui-m3e-dialog-action-gap);
   cursor: pointer;
 }
@@ -230,9 +416,22 @@
   }
 }
 
+[data-ui-m3e-motion] {
+  --ui-m3e-dialog-reduced-motion: initial;
+}
+
+[data-ui-m3e-motion]:where([data-ui-m3e-motion="reduced"]) {
+  --ui-m3e-dialog-reduced-motion: ;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-ui-m3e="dialog-backdrop"],
-  [data-ui-m3e="dialog-content"] {
-    transition: none;
+  [data-ui-m3e-motion]:where(:not([data-ui-m3e-motion="full"])),
+  [data-ui-m3e="dialog-backdrop"]:where(
+    :not([data-ui-m3e-motion], [data-ui-m3e-motion] *)
+  ),
+  [data-ui-m3e="dialog-content"]:where(
+    :not([data-ui-m3e-motion], [data-ui-m3e-motion] *)
+  ) {
+    --ui-m3e-dialog-reduced-motion: ;
   }
 }

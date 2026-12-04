@@ -14,14 +14,35 @@
  * limitations under the License.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import {
   Dialog,
   DialogAction,
 } from "../../../packages/react/src/dialog/index.js";
-import { body, confirmation, headline, triggerLabel } from "./shared.js";
+import {
+  alertBody,
+  alertHeadline,
+  alertTrigger,
+  body,
+  confirmation,
+  discardActions,
+  discardBody,
+  discardHeadline,
+  discardTrigger,
+  editorFields,
+  editorHeadline,
+  editorTrigger,
+  headline,
+  joinLabel,
+  leaveLabel,
+  resetEditorDraft,
+  scrollChoices,
+  scrollHeadline,
+  scrollTrigger,
+  triggerLabel,
+} from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
 
 interface Props extends FixtureOptions {
@@ -35,11 +56,138 @@ export const DialogFixture = ({
   omitHeadline,
   multipleHeadlines,
   directBody: _directBody,
+  example,
   ...options
 }: Props): ReactElement => {
+  const [editorOpen, setEditorOpen] = useState(options.defaultOpen ?? false);
   useEffect(() => {
     onReady?.();
   }, [onReady]);
+
+  if (example === "acknowledge") {
+    return (
+      <Dialog
+        {...options}
+        form="alert"
+        trigger={alertTrigger}
+        parts={[
+          { key: "headline", part: "headline", content: alertHeadline },
+          { key: "body", part: "body", content: alertBody },
+          {
+            key: "actions",
+            part: "actions",
+            content: <DialogAction value="acknowledged">OK</DialogAction>,
+          },
+        ]}
+      />
+    );
+  }
+  if (example === "scroll") {
+    return (
+      <Dialog
+        {...options}
+        trigger={scrollTrigger}
+        parts={[
+          { key: "icon", part: "hero-icon", content: "✦" },
+          { key: "headline", part: "headline", content: scrollHeadline },
+          { key: "divider", part: "divider" },
+          {
+            key: "choices",
+            part: "scroll-body",
+            content: scrollChoices.map((choice) => (
+              <label className="dialog-choice" key={choice}>
+                <input
+                  type="radio"
+                  name="network"
+                  value={choice}
+                  defaultChecked={choice === scrollChoices[0]}
+                />
+                {choice}
+              </label>
+            )),
+          },
+          {
+            key: "actions",
+            part: "stacked-actions",
+            content: (
+              <>
+                <DialogAction value="join">{joinLabel}</DialogAction>
+                <DialogAction value="leave">{leaveLabel}</DialogAction>
+              </>
+            ),
+          },
+        ]}
+      />
+    );
+  }
+  if (example === "editor") {
+    return (
+      <Dialog
+        form="adaptive"
+        open={editorOpen}
+        onOpenChange={(open, details) => {
+          options.onOpenChange?.(open, details);
+          if (!details.canceled) {
+            setEditorOpen(open);
+          }
+        }}
+        trigger={editorTrigger}
+        parts={[
+          {
+            key: "header",
+            part: "header",
+            content: editorHeadline,
+            start: (
+              <Dialog
+                form="alert"
+                trigger="×"
+                triggerLabel={discardTrigger}
+                onOpenChange={(open, details) => {
+                  if (!open && details.returnValue === "discard") {
+                    resetEditorDraft(document);
+                    setEditorOpen(false);
+                  }
+                }}
+                parts={[
+                  {
+                    key: "headline",
+                    part: "headline",
+                    content: discardHeadline,
+                  },
+                  { key: "body", part: "body", content: discardBody },
+                  {
+                    key: "actions",
+                    part: "actions",
+                    content: discardActions.map(({ label, value }) => (
+                      <DialogAction key={value} value={value}>
+                        {label}
+                      </DialogAction>
+                    )),
+                  },
+                ]}
+              />
+            ),
+            end: <DialogAction value="save">Save</DialogAction>,
+          },
+          { key: "divider", part: "divider" },
+          {
+            key: "fields",
+            part: "scroll-body",
+            content: (
+              <form data-dialog-draft="">
+                {editorFields.map((field) => (
+                  <label className="dialog-field" key={field}>
+                    {field}
+                    <input type="text" />
+                  </label>
+                ))}
+              </form>
+            ),
+          },
+        ]}
+      />
+    );
+  }
 
   return (
     <Dialog

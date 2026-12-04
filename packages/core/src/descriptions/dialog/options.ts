@@ -16,10 +16,16 @@
 
 import type { DialogOpenChangeDetails } from "@ui-sdk/core/dialog";
 
-export interface DialogOptions {
+import type { AdapterOptionsFor } from "../parity.js";
+import type { dialogDescription } from "./description.js";
+
+export interface DialogOptions extends AdapterOptionsFor<
+  typeof dialogDescription
+> {
   readonly defaultOpen?: boolean;
   readonly open?: boolean;
   readonly dismissible?: boolean;
+  readonly triggerLabel?: string;
   readonly onOpenChange?: (
     open: boolean,
     details: DialogOpenChangeDetails

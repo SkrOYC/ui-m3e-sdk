@@ -25,12 +25,13 @@
   interface Props {
     readonly children: Snippet;
     readonly value?: string;
+    readonly "aria-label"?: string;
     readonly "data-agent-confirm"?: string;
   }
 
-  let { children, value, "data-agent-confirm": confirmation }: Props = $props();
+  let { children, value, "aria-label": label, "data-agent-confirm": confirmation }: Props = $props();
 </script>
 
-<DialogClose {...dialogParts.action} {value} data-agent-confirm={confirmation}>
+<DialogClose {...dialogParts.action} {value} aria-label={label} data-agent-confirm={confirmation}>
   {@render children()}
 </DialogClose>

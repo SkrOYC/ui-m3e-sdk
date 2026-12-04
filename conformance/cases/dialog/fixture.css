@@ -38,3 +38,80 @@ body[data-case="edge"] main {
   inset-inline-end: 24px;
   inset-block-start: 24px;
 }
+
+[data-example="scroll"] #outside {
+  inset-block: auto 24px;
+}
+
+[data-text="large"] {
+  font-size: 200%;
+}
+
+[data-example="editor"] main {
+  --fixture-editor-trigger-width: 120px;
+  --fixture-editor-trigger-height: 48px;
+  --fixture-editor-trigger-edge: 24px;
+
+  inset-block: auto var(--fixture-editor-trigger-edge);
+  inset-inline: auto var(--fixture-editor-trigger-edge);
+}
+
+[data-example="editor"] [data-form="adaptive"] > [data-ui-m3e="dialog-trigger"],
+[data-example="editor"]
+  [data-form="adaptive"]
+  > [data-ui-m3e="dialog-trigger-wrapper"]
+  > [data-ui-m3e="dialog-trigger"] {
+  inline-size: var(--fixture-editor-trigger-width);
+  min-block-size: var(--fixture-editor-trigger-height);
+}
+
+[data-example="editor"] [data-ui-m3e="dialog"][data-form="adaptive"] {
+  --fixture-editor-trigger-top: calc(
+    100% - var(--fixture-editor-trigger-edge) -
+      var(--fixture-editor-trigger-height)
+  );
+  --fixture-editor-trigger-start: calc(
+    100% - var(--fixture-editor-trigger-edge) -
+      var(--fixture-editor-trigger-width)
+  );
+  --ui-m3e-dialog-full-screen-origin: var(--fixture-editor-trigger-top)
+    var(--fixture-editor-trigger-edge) var(--fixture-editor-trigger-edge)
+    var(--fixture-editor-trigger-start);
+}
+
+[dir="rtl"]
+  [data-example="editor"]
+  [data-ui-m3e="dialog"][data-form="adaptive"] {
+  --ui-m3e-dialog-full-screen-origin: var(--fixture-editor-trigger-top)
+    var(--fixture-editor-trigger-start) var(--fixture-editor-trigger-edge)
+    var(--fixture-editor-trigger-edge);
+}
+
+[data-placement="end"]
+  [data-ui-m3e="dialog"][data-form="adaptive"]
+  > [data-ui-m3e="dialog-content"] {
+  --ui-m3e-dialog-inset-inline-start: var(--ui-m3e-dialog-wide-edge);
+  --ui-m3e-dialog-inset-inline-end: var(--ui-m3e-dialog-wide-edge);
+  --ui-m3e-dialog-margin-inline: auto 0;
+}
+
+.dialog-choice,
+.dialog-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding-inline: 4px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 4px;
+  margin-block: 16px;
+}
+
+.dialog-field input {
+  min-inline-size: 0;
+  padding: 8px;
+  font: inherit;
+}

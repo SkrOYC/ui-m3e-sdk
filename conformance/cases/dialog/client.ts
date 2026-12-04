@@ -16,9 +16,11 @@
 
 import { checkServerEquivalence } from "@ui-m3e-sdk/testing";
 import { createAgent } from "@ui-sdk/web/agent";
-import type { UiDialogElement } from "@ui-sdk/web/dialog";
+import type { UiAlertDialogElement } from "@ui-sdk/web/alert-dialog";
+import type { DialogEvents, UiDialogElement } from "@ui-sdk/web/dialog";
 
 import { hydrateReactFixture } from "./react-client.js";
+import { dialogExample, resetEditorDraft } from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
 import { hydrateSvelteFixture } from "./svelte-client.js";
 
@@ -50,6 +52,7 @@ const agent = createAgent({
 });
 
 const options: FixtureOptions = {
+  example: dialogExample(target.dataset.example),
   defaultOpen: target.dataset.defaultOpen === "true",
   omitBody: target.dataset.omitBody === "true",
   multipleBodies: target.dataset.multipleBodies === "true",
@@ -71,10 +74,11 @@ if (target.dataset.dialogFixture === "react") {
   await hydrateReactFixture(target, options);
 } else if (target.dataset.dialogFixture === "web") {
   const element = target.querySelector<UiDialogElement>("ui-dialog");
-  if (element === null) {
+  const alert = target.querySelector<UiAlertDialogElement>("ui-alert-dialog");
+  if (element === null && alert === null) {
     throw new Error("Missing Web Dialog element.");
   }
-  element.addEventListener("openchange", (event) => {
+  const recordChange = (event: DialogEvents["openchange"]): void => {
     const { detail } = event;
     target.dataset.open = String(detail.value);
     target.dataset.source = detail.source;
@@ -83,7 +87,18 @@ if (target.dataset.dialogFixture === "react") {
     if (refuseChange) {
       event.preventDefault();
     }
-  });
+  };
+  if (element === null) {
+    alert?.addEventListener("openchange", recordChange);
+  } else {
+    element.addEventListener("openchange", recordChange);
+    alert?.addEventListener("openchange", (event) => {
+      if (!event.detail.value && event.detail.returnValue === "discard") {
+        resetEditorDraft(target);
+        element.open = false;
+      }
+    });
+  }
 
   await import("../../../packages/web/src/dialog/index.js");
 } else {
@@ -105,14 +120,14 @@ const normalize = (root: ParentNode): void => {
   root
     .querySelector('[data-ui-m3e="dialog-content"][popover="manual"]')
     ?.removeAttribute("popover");
-  const content = root.querySelector<HTMLElement>(
+  for (const content of root.querySelectorAll<HTMLElement>(
     '[data-ui-m3e="dialog-content"]'
-  );
-  if (content !== null) {
-    const trigger = root.querySelector<HTMLElement>(
-      '[data-ui-m3e="dialog-trigger"]'
-    );
+  )) {
+    const trigger = content
+      .closest('[data-ui-m3e="dialog"]')
+      ?.querySelector<HTMLElement>('[data-ui-m3e="dialog-trigger"]');
     if (
+      trigger !== undefined &&
       trigger !== null &&
       content.getAttribute("aria-labelledby") === trigger.id &&
       content.getAttribute("aria-label") === trigger.textContent?.trim()

@@ -177,4 +177,15 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: deferred
+    deferred_to: MEW-P003
+    deviations:
+      - files:
+          - reference/deviations.json
+        justification: "Record the observed Material and WAI-ARIA conflict under CAP-056, keeping the alert role for important interruptions."
+      - files:
+          - reference/supplement.json
+          - reference/values/generated/comp-tokens.json
+          - reference/values/generated/index.json
+          - reference/values/generated/typed-names.json
+        justification: "Use the existing official-source supplement and intake for the full-screen header, bottom action bar, and wider custom-placement margin that the pinned Compose Dialog source does not cover."

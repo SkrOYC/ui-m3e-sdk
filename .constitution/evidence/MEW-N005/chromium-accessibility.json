@@ -1,0 +1,26 @@
+[
+  {
+    "framework": "svelte",
+    "role": "alertdialog",
+    "name": "Connection lost",
+    "description": "Reconnect to continue editing this project.",
+    "modal": true,
+    "acknowledgeFocused": true
+  },
+  {
+    "framework": "react",
+    "role": "alertdialog",
+    "name": "Connection lost",
+    "description": "Reconnect to continue editing this project.",
+    "modal": true,
+    "acknowledgeFocused": true
+  },
+  {
+    "framework": "web",
+    "role": "alertdialog",
+    "name": "Connection lost",
+    "description": "Reconnect to continue editing this project.",
+    "modal": true,
+    "acknowledgeFocused": true
+  }
+]

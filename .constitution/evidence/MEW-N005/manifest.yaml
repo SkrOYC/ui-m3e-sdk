@@ -1,0 +1,33 @@
+owner: MEW-N005
+mode: visual_regression
+produced:
+  date: "2026-12-04"
+  commit: e92323337df3e1e8b94c3240b62fa794440b990d
+  command: "Run the Dialog Expressive, picture, Web fill, and release-gate Playwright checks in Chromium, Firefox, WebKit, and oldest-chromium through the repository fixture, with LD_LIBRARY_PATH unset for Chromium 125. Record Svelte Chromium panel and scrim motion and sample presented frames with pnpm review:motion at 25 fps. Inspect the Chromium accessibility tree on the urgent acknowledgment fixture in each Launch Framework."
+result: not_met
+pass_criteria: "The three Launch Frameworks match their browser reference with zero differing decoded pixels and preserve keyboard focus, scrolling, and modal lifecycle. Present distinct normal and reduced panel and scrim motion. Verify real screen-reader announcements and navigation as well as browser accessibility semantics."
+files:
+  - path: summary.md
+    sha256: 86c9c87e0ff11043bf16ecb0f12b5fbf7608f8a52d8adaaa8b1da9c9709e3839
+    bytes: 2350
+    role: summary
+  - path: basic-expressive.png
+    sha256: e3c6e1766b137af6c481a7ca49cac70df529282ec665b4b0f9bbf2cac594cbd1
+    bytes: 302975
+    role: screenshot
+  - path: basic-region-reduced.png
+    sha256: ccc2fd6923fefec145659db31160110b5562f8820e71c3f1d2c49ba3b0615702
+    bytes: 327367
+    role: screenshot
+  - path: compact-transform.png
+    sha256: d7adb16ac8899cde14dde877cdf15056aafb77546df1d2bc00a06dcc02cd2c72
+    bytes: 71765
+    role: screenshot
+  - path: scroll-stacked-rtl.png
+    sha256: a68a10927a5577488dd903ba3fbcc4902aee85f53f36e89c0e64262199cd52ce
+    bytes: 29769
+    role: baseline
+  - path: chromium-accessibility.json
+    sha256: 476fd4cf34f65d361154163b1452a3a2a3a6708cb9d805ffdf39919466c7adfb
+    bytes: 629
+    role: measurement

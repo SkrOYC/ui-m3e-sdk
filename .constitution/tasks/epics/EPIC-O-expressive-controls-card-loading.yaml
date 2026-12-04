@@ -200,6 +200,8 @@ tickets:
     deviations:
       - files: [conformance/cases/text-field/family-pictures.ts]
         justification: "Register the expressive Card matrix under its own picture name while keeping the four digest-pinned earlier pictures for MEW-E004."
+      - files: [conformance/cases/text-field/family-release-client.ts, conformance/cases/text-field/family-release.test.ts]
+        justification: "Extend the existing shared Card direction gate to measure all applicable labels and the native disclosure and link in the expressive matrix. Preserve the exact mirror comparison."
   - id: MEW-O005
     title: "Complete Loading Indicator sizing, composition, and visual evidence"
     type: Feature

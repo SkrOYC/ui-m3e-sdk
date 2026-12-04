@@ -161,17 +161,25 @@ export const cardInlineAlignment = (): readonly {
   left: number;
   right: number;
 }[] =>
-  [...document.querySelectorAll(marker("card"))].map((card) => {
-    const text = part("span", card);
-    const range = document.createRange();
-    range.selectNodeContents(text);
+  [...document.querySelectorAll(marker("card"))].flatMap((card) => {
+    const targets = [...card.querySelectorAll("span, summary, details + a")];
+    if (targets.length === 0) {
+      throw new Error("Missing visible Card fixture content.");
+    }
     const bounds = card.getBoundingClientRect();
-    const content = range.getBoundingClientRect();
-    return {
-      direction: getComputedStyle(card).direction,
-      left: Math.round(content.left - bounds.left),
-      right: Math.round(bounds.right - content.right),
-    };
+    return targets.map((target) => {
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      const content = range.getBoundingClientRect();
+      if (content.width === 0 || content.height === 0) {
+        throw new Error("Card fixture content is not visible.");
+      }
+      return {
+        direction: getComputedStyle(card).direction,
+        left: Math.round(content.left - bounds.left),
+        right: Math.round(bounds.right - content.right),
+      };
+    });
   });
 
 export const forcedColors = (family: FamilyName): ReleaseGateResult => {

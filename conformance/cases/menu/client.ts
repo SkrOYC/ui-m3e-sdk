@@ -62,7 +62,15 @@ const agent = createAgent({
 });
 
 const options: FixtureOptions = {
-  defaultOpen: target.dataset.defaultOpen === "true",
+  defaultOpen:
+    target.dataset.controlled === "true"
+      ? undefined
+      : target.dataset.defaultOpen === "true",
+  open:
+    target.dataset.controlled === "true"
+      ? target.dataset.defaultOpen === "true"
+      : undefined,
+  controlled: target.dataset.controlled === "true",
   items: fixtureEntries[target.dataset.menuCase ?? "default"] ?? items,
   invoker: target.dataset.invoker === "context" ? "context" : "button",
   variant: target.dataset.palette === "vibrant" ? "vibrant" : "standard",
@@ -131,6 +139,13 @@ if (target.dataset.menuFixture === "react") {
     { capture: true }
   );
   await import("../../../packages/web/src/menu/index.js");
+  if (options.controlled === true) {
+    window.addEventListener("menu-fixture-controlled-open", (event) => {
+      if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+        element.open = event.detail;
+      }
+    });
+  }
 } else {
   await hydrateSvelteFixture(target, options);
 }

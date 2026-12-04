@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { writeFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 
@@ -216,7 +218,17 @@ for (const framework of frameworks) {
               `edge-vertical-script-blocked-${dir}.png`,
               directory
             );
-            await assertMatchesPicture(blockedPicture, baseline);
+            try {
+              await assertMatchesPicture(blockedPicture, baseline);
+            } catch (error) {
+              const picturePath = testInfo.outputPath("script-blocked.png");
+              await writeFile(picturePath, blockedPicture);
+              await testInfo.attach("Script-blocked Menu picture", {
+                path: picturePath,
+                contentType: "image/png",
+              });
+              throw error;
+            }
             await assertMatchesPicture(
               await page.screenshot(screenshotOptions),
               new URL(`edge-vertical-activated-${dir}.png`, directory)

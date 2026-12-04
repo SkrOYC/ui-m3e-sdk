@@ -31,6 +31,7 @@
 </script>
 
 <script lang="ts">
+  import { onMount, untrack } from "svelte";
   import {
     Menu as FoundationMenu,
     MenuCheckboxItem,
@@ -52,6 +53,7 @@
     menuItemTextAttributes,
     menuParts,
     menuRootAttributes,
+    observeMenuInitialClose,
   } from "@ui-m3e-sdk/core/descriptions/menu";
 
   let {
@@ -68,6 +70,15 @@
     onOpenChange,
     onValueChange,
   }: MenuProps = $props();
+  let initiallyOpen = $state(untrack(() => open ?? defaultOpen ?? false));
+  let root: HTMLDivElement;
+  onMount(() => {
+    if (initiallyOpen) {
+      return observeMenuInitialClose(root, () => {
+        initiallyOpen = false;
+      });
+    }
+  });
 </script>
 
 {#snippet itemIcon(item: MenuItemContent, position: MenuIconPosition)}
@@ -185,7 +196,11 @@
   {/each}
 {/snippet}
 
-<div {...menuRootAttributes({ variant, motion, invoker })}>
+<div
+  {...menuRootAttributes({ variant, motion, invoker })}
+  data-ui-m3e-menu-initial-open={initiallyOpen ? "" : undefined}
+  bind:this={root}
+>
   <FoundationMenu
     bind:open
     {defaultOpen}

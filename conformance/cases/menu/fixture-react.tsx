@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Menu } from "../../../packages/react/src/menu/index.js";
@@ -25,10 +25,36 @@ interface Props extends FixtureOptions {
   readonly onReady?: () => void;
 }
 
-export const MenuFixture = ({ onReady, ...options }: Props): ReactElement => {
+export const MenuFixture = ({
+  onReady,
+  controlled,
+  ...options
+}: Props): ReactElement => {
+  const [open, setOpen] = useState(options.open ?? false);
   useEffect(() => {
     onReady?.();
   }, [onReady]);
 
-  return <Menu label={menuLabel} icon={fixtureIcon} {...options} />;
+  useEffect(() => {
+    const update = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+        setOpen(event.detail);
+      }
+    };
+    if (controlled === true) {
+      window.addEventListener("menu-fixture-controlled-open", update);
+    }
+    return () => {
+      window.removeEventListener("menu-fixture-controlled-open", update);
+    };
+  }, [controlled]);
+
+  return (
+    <Menu
+      label={menuLabel}
+      icon={fixtureIcon}
+      {...options}
+      open={controlled === true ? open : undefined}
+    />
+  );
 };

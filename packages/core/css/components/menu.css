@@ -370,6 +370,13 @@
   --ui-m3e-menu-reveal-size: calc(var(--ui-m3e-menu-closed-scale) * 100%);
 }
 
+[data-ui-m3e="menu"]:where([data-ui-m3e-menu-initial-open])
+  [data-ui-m3e="menu-content"]:where(:not([data-nested])[data-starting-style]) {
+  --ui-m3e-menu-reveal-size: 100%;
+  opacity: 1;
+  transition: none;
+}
+
 [data-ui-m3e="menu-submenu"] {
   display: contents;
 }

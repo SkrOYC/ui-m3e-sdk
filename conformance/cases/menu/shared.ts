@@ -140,6 +140,7 @@ export const fixtureEntries: Readonly<Record<string, readonly MenuEntry[]>> = {
 export type FixtureOptions = Pick<
   MenuOptions,
   | "defaultOpen"
+  | "open"
   | "items"
   | "invoker"
   | "variant"
@@ -148,4 +149,4 @@ export type FixtureOptions = Pick<
   | "onCheckedChange"
   | "onOpenChange"
   | "onValueChange"
->;
+> & { readonly controlled?: boolean };

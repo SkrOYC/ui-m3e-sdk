@@ -17,14 +17,27 @@
 -->
 
 <script lang="ts">
+  import { onMount, untrack } from "svelte";
   import { Menu } from "../../../packages/svelte/src/menu/index.js";
   import { fixtureIcon, menuLabel } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
 
-  const options: FixtureOptions = $props();
+  let { controlled, ...options }: FixtureOptions = $props();
+  let open = $state(untrack(() => options.open ?? false));
+  onMount(() => {
+    if (!controlled) return;
+    const update = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === "boolean") {
+        open = event.detail;
+      }
+    };
+    window.addEventListener("menu-fixture-controlled-open", update);
+    return () =>
+      window.removeEventListener("menu-fixture-controlled-open", update);
+  });
 </script>
 
-<Menu label={menuLabel} {...options}>
+<Menu label={menuLabel} {...options} open={controlled ? open : undefined}>
   {#snippet icon(item, position)}
     {fixtureIcon(item, position)}
   {/snippet}

@@ -190,3 +190,63 @@ tickets:
           - reference/values/generated/index.json
           - reference/values/generated/typed-names.json
         justification: "Use the existing official-source supplement and intake for the full-screen header, bottom action bar, and wider custom-placement margin that the pinned Compose Dialog source does not cover."
+
+closeout:
+  tickets_completed: [MEW-N001, MEW-N003, MEW-N004]
+  tickets_deferred:
+    - id: MEW-N002
+      route: tasks
+      reason: "Anchor, submenu, reduced-motion, scrolling, and composed cases have local evidence. The touch-origin ripple needs implementation and verification. Persistent scrollbar visibility on overlay-scrollbar platforms remains unverified."
+    - id: MEW-N005
+      route: MEW-P003
+      reason: "Visual, keyboard, and browser accessibility-tree checks pass. A screen-reader session must still verify spoken announcements and virtual-cursor navigation."
+  points_completed: 21
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Added the standard and vibrant Expressive Menu appearance, grouped and nested actions, contextual invocation, and anchor motion. Preserved compact fallback behavior and documented remaining touch ripple and scrollbar coverage."
+    - directory: tasks
+      type: added
+      text: "Added fixed-width standard and modal Adaptive Navigation rails, secondary destinations, a medium horizontal bar, and verified normal and reduced motion with independently scrolling page content."
+    - directory: tasks
+      type: added
+      text: "Added Expressive Dialog motion, scrollable and adaptive forms, and urgent Alert Dialog semantics. Recorded the CAP-056 Deviation and deferred actual screen-reader verification to First Tier readiness."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tasks
+      item: "MEW-N002 needs a scoped follow-up for the Material touch-origin ripple and persistent scrollbar observation on overlay-scrollbar platforms."
+    - stage: tasks
+      item: "MEW-P003 carries MEW-N005 human screen-reader verification for urgent acknowledgment and discard, including announcements, virtual-cursor navigation, and focus return."
+  follow_ups:
+    - "MEW-P001 retains MENU-10 cold fixture investigation. MEW-Q001 retains native browser coverage and the Menu generated fallback."
+    - "Carry the optional Navigation coverage and motion gaps from reference/reviews/adaptive-navigation.md into MEW-P003. All three Component Families remain in preview."
+  code_decisions:
+    - summary: "The Menu surface adds standard and vibrant palettes, instant and animated opening, button and context invocation, and typed nested and grouped items across the Launch Frameworks."
+      kind: contract_shape
+      paths:
+        - packages/core/src/descriptions/menu/description.ts
+        - packages/core/src/descriptions/menu/options.ts
+      commit: 71eaa52
+    - summary: "The Menu reveals anchored content with a CSS mask so the action geometry and hit area stay stable. The reduced setting retains the opacity transition."
+      kind: pattern
+      paths: [packages/core/css/components/menu.css]
+      commit: 71eaa52
+    - summary: "Navigation exposes fixed and adaptive layout options and a modal Part for composition inside a named native dialog. The application owns the modal lifecycle, destination content, and scroll decoration."
+      kind: contract_shape
+      paths:
+        - packages/core/src/descriptions/navigation/description.ts
+        - packages/core/css/components/navigation.css
+      commit: b607fb1
+    - summary: "Dialog exposes basic, alert, and adaptive forms. The explicit alert uses the Foundation Library's alert semantics, and the CAP-056 Deviation preserves ordinary Dialog semantics for user-initiated tasks."
+      kind: contract_shape
+      paths:
+        - packages/core/src/descriptions/dialog/description.ts
+        - packages/web/src/dialog/server.ts
+        - reference/deviations.json
+      commit: e923233
+    - summary: "Dialog uses independent panel and scrim timing and a stationary reduced-motion path. Its adaptive editor accepts trigger geometry from the host for compact spatial entry."
+      kind: pattern
+      paths: [packages/core/css/components/dialog.css]
+      commit: e923233
+  settled: []

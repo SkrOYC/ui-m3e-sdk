@@ -59,6 +59,38 @@ if (framework === "react") {
 }
 
 const form = document.querySelector(`#${formId}`);
+const enterForm = document.querySelector<HTMLFormElement>("#switch-enter-form");
+if (enterForm === null) {
+  throw new Error("Missing Switch Enter fixture form.");
+}
+enterForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  enterForm.dataset.submissions = String(
+    Number(enterForm.dataset.submissions ?? 0) + 1
+  );
+  enterForm.dataset.values = JSON.stringify([...new FormData(enterForm)]);
+});
+if (framework === "web") {
+  enterForm.querySelector("ui-m3e-switch")?.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        !(event instanceof KeyboardEvent) ||
+        event.key !== "Enter" ||
+        !(event.target instanceof HTMLButtonElement)
+      ) {
+        return;
+      }
+      const control = event.target;
+      control.dataset.entryChecked = control.getAttribute("aria-checked") ?? "";
+      control.dataset.entryPrevented = String(event.defaultPrevented);
+      if (Object.hasOwn(control.dataset, "cancelEnter")) {
+        event.preventDefault();
+      }
+    },
+    { capture: true }
+  );
+}
 const output = document.querySelector("#switch-result");
 if (!(form instanceof HTMLFormElement) || output === null) {
   throw new Error("Missing Switch fixture form.");

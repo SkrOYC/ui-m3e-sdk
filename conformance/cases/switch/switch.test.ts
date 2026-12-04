@@ -241,6 +241,49 @@ test("Switch Web adopts prepared markup while the document is still loading", as
 });
 
 for (const framework of frameworks) {
+  test(`Switch ${framework} honors Enter cancellation before toggling in a form`, async ({
+    page,
+  }) => {
+    await page.goto(`/cases/switch/${framework}`);
+    await expect(page.locator("main")).toHaveAttribute("data-ready", "");
+    const form = page.locator("#switch-enter-form");
+    const control = form.getByRole("switch", { name: "Enter cancellation" });
+    await control.evaluate((element) => {
+      element.dataset.cancelEnter = "";
+      element.addEventListener("click", () => {
+        element.dataset.clicked = "";
+      });
+    });
+
+    await control.press("Enter");
+    await expect(control).toHaveAttribute("data-entry-checked", "false");
+    await expect(control).toHaveAttribute("data-entry-prevented", "false");
+    await expect(control).toHaveAttribute("aria-checked", "false");
+    await expect(control).not.toHaveAttribute("data-clicked");
+    await expect(form).not.toHaveAttribute("data-submissions");
+
+    await control.evaluate((element) => {
+      delete element.dataset.cancelEnter;
+    });
+    await control.press("Enter");
+    await expect(control).toHaveAttribute("data-entry-checked", "false");
+    await expect(control).toHaveAttribute("data-entry-prevented", "false");
+    await expect(control).toHaveAttribute("aria-checked", "true");
+    await expect(control).not.toHaveAttribute("data-clicked");
+    await expect(form).not.toHaveAttribute("data-submissions");
+
+    await form.getByRole("button", { name: "Submit Enter form" }).click();
+    await expect(form).toHaveAttribute("data-submissions", "1");
+    await expect(form).toHaveAttribute(
+      "data-values",
+      '[["enter-choice","on"]]'
+    );
+    await form.getByRole("button", { name: "Reset Enter form" }).click();
+    await expect(control).toHaveAttribute("aria-checked", "false");
+    await control.press("Space");
+    await expect(control).toHaveAttribute("aria-checked", "true");
+  });
+
   test(`Switch ${framework} submits and resets with icons and a full hit target at each density`, async ({
     page,
   }) => {

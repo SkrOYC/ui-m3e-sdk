@@ -83,6 +83,7 @@ const web = (stacked: boolean): string => {
     `<form id="${formId}">${rows}<button type="submit">Save settings</button><button type="reset">Reset settings</button></form>`,
     `<section aria-label="Optional icons">${optionalIcons}</section>`,
     `<output id="switch-result"></output>`,
+    `<form id="switch-enter-form">${renderSwitch({ attributes: { "aria-label": "Enter cancellation" }, name: "enter-choice" })}<button type="submit">Submit Enter form</button><button type="reset">Reset Enter form</button></form>`,
     stacked ? stackedSettings() : "",
   ].join("");
 };

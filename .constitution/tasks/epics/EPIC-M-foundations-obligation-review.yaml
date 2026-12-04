@@ -111,3 +111,77 @@ tickets:
     certainty: assumed
     status: done
     replaces: ["EPIC-B#follow-up:958f26eff580"]
+closeout:
+  tickets_completed: [MEW-M001, MEW-M002, MEW-M003, MEW-M004]
+  tickets_deferred: []
+  points_completed: 13
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: fixed
+      text: Preserve inherited non-color Theme values when a nested region selects its own contrast, and document prepared and runtime composition.
+    - directory: tasks
+      type: changed
+      text: Mark pure Core Theme and vendored color modules as eligible for tree shaking while preserving styles and development registration.
+    - directory: tasks
+      type: changed
+      text: Resolve the extra contrast catalog and cross-host shape provenance obligations with verified consumer and intake evidence.
+  candidate_terms: []
+  routed_upstream:
+    - stage: architecture
+      item: Align apply-a-brand with the approved contrast catalog retirement. Theme returns structured contrast failures directly to consumers in both builds. The flow currently shows failures sent to BND-11.
+  follow_ups: []
+  obligation_resolutions:
+    - source: "EPIC-B#follow-up:b068361f6da7"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M001
+        date: 2026-12-04
+        note: Browser checks verify declaration ownership and computed colors. The theming guide documents the supported calls.
+    - source: "EPIC-B#follow-up:4e352497d6ce"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M001
+        date: 2026-12-04
+        note: Explicit and automatic descendant contrast select colors while non-color declarations inherit from the defining region.
+    - source: "EPIC-B#follow-up:03a387759af4"
+      outcome: retired
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M001
+        date: 2026-12-04
+        note: The packed fixture produces the same actionable, non-mutating Theme contrast report in development and production.
+      reason: The project owner approved retirement when the structured report covers the supported consumer need. The packed consumer evidence met that condition.
+    - source: "EPIC-B#follow-up:496f8b417eb8"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M001
+        date: 2026-12-04
+        note: Packed Vite and Bun checks verify a measurable Theme bundle saving, retained CSS and initialization, and production report stripping.
+    - source: "EPIC-B#follow-up:958f26eff580"
+      outcome: retired
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M004
+        date: 2026-12-04
+        note: Linux intake reproduced the complete set of four shape artifacts, including provenance.
+      reason: The project owner approved Linux as the required regeneration host and retirement after a passing Linux regeneration. Reopen the obligation if another regeneration host becomes required.
+  code_decisions:
+    - summary: Prepared Theme styles place non-color declarations on defining Theme boundaries. Inherited Theme regions can select contrast colors while inheriting other values. Runtime Theme application owns its inline declarations and settings own its region attributes.
+      kind: pattern
+      paths: [packages/core/src/theme/css.ts, site/src/content/docs/how-to/theming.md]
+      commit: b3c5fe5
+    - summary: Core declares CSS and non-Theme JavaScript entry directories as side-effectful. Pure Theme and vendored color modules are eligible for tree shaking. Packed browser checks preserve development duplicate registration and production stripping.
+      kind: convention
+      paths: [packages/core/package.json, tools/verify-packages/consumer.ts]
+      commit: b3c5fe5
+  settled:
+    - record: tech-spec/contracts/theme-api.meta.yaml
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-M001
+        date: 2026-12-04
+        note: The browser applies a Theme generated from a Source Color, and the packed consumer reports the deliberately failing contrast pair.

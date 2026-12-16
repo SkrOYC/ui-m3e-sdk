@@ -31,9 +31,13 @@ const markup = renderMenu({ id: "web-sort", items, label: "Sort projects" });
     const output = example.querySelector("output");
 
     if (menu && output) {
-      menu.addEventListener("valuechange", (event) => {
-        output.value = `Sort order: ${event.detail.value}`;
-      }, { capture: true });
+      menu.addEventListener(
+        "valuechange",
+        (event) => {
+          output.value = `Sort order: ${event.detail.value}`;
+        },
+        { capture: true }
+      );
     }
   }
 </script>

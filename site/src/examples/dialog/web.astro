@@ -6,7 +6,10 @@ const markup = renderDialog({
   trigger: "Change visibility",
   parts: [
     { part: "headline", text: "Project visibility" },
-    { part: "body", text: "A public project is visible to anyone with its link." },
+    {
+      part: "body",
+      text: "A public project is visible to anyone with its link.",
+    },
     {
       part: "actions",
       actions: [
@@ -27,7 +30,9 @@ const markup = renderDialog({
   import type { UiDialogElement } from "@ui-m3e-sdk/web/dialog";
   import "@ui-m3e-sdk/web/dialog";
 
-  for (const example of document.querySelectorAll("[data-visibility-example]")) {
+  for (const example of document.querySelectorAll(
+    "[data-visibility-example]"
+  )) {
     const dialog = example.querySelector<UiDialogElement>("ui-dialog");
     const output = example.querySelector("output");
 

@@ -3,14 +3,16 @@ import { renderIconButton } from "@ui-m3e-sdk/web/server";
 
 const markup = renderIconButton({
   attributes: { "aria-label": "Favorite project" },
-  icon: [{
-    tag: "span",
-    attributes: {
-      "aria-hidden": "true",
-      class: "specimen-favorite",
-      "data-ui-m3e-symbol": "favorite",
+  icon: [
+    {
+      tag: "span",
+      attributes: {
+        "aria-hidden": "true",
+        class: "specimen-favorite",
+        "data-ui-m3e-symbol": "favorite",
+      },
     },
-  }],
+  ],
   size: "medium",
   toggle: true,
   variant: "filled",

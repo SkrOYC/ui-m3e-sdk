@@ -1,0 +1,16 @@
+owner: MEW-P003
+mode: runbook_probe
+produced:
+  date: "2026-12-16"
+  commit: c0461b5bbc88f39557956ecd24fa1d6d2e4cfe67
+  command: "Read reference/readiness/README.md and its companions; resolve every relative link and line anchor in reference/readiness/*.md against the tree with a bun link checker; run pnpm site:build, pnpm format:check, and git diff --check in devenv."
+  host: "Linux kernel 7.3.8 devenv on an AMD Ryzen 7 PRO 4750U (16 threads)."
+result: pass
+pass_criteria: "The package links all nine family coverage records with their disposition and open gaps, the Menu, filled Text Field, and modal rail corner checks in both directions, the deviations and upstream workarounds, the outstanding browser proof and pending owner rulings, and every B9 reference, with a blank owner checklist per family. Every relative link and line anchor resolves to the cited content. Final approval is left to the promotion step."
+files:
+  - path: ../../../reference/readiness/README.md
+    role: summary
+  - path: ../../../reference/readiness/coverage.md
+    role: summary
+  - path: ../../../reference/readiness/owner-checklists.md
+    role: summary

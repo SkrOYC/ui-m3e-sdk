@@ -78,5 +78,5 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [judge-and-upgrade, one-design-language]
     certainty: assumed
-    status: planned
+    status: done
     replaces: [MEW-H004, MEW-J010, "EPIC-J#follow-up:c4fe1b291ae4"]

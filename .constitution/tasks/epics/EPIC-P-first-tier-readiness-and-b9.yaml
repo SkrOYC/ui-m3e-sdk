@@ -4,7 +4,7 @@ kind: product
 priority: 6
 capabilities: [CAP-017, CAP-051, CAP-052, CAP-055, CAP-058]
 depends_on: [N, O]
-estimated_diff_lines: 4550
+estimated_diff_lines: 4650
 scope:
   paths:
     - conformance/vite.config.ts
@@ -13,6 +13,7 @@ scope:
     - conformance/cases/menu
     - conformance/cases/switch
     - reference/readiness
+    - packages/core/css/components/text-field.css
   tech_spec_patchable: []
 tickets:
   - id: MEW-P001
@@ -80,3 +81,28 @@ tickets:
     certainty: assumed
     status: done
     replaces: [MEW-H004, MEW-J010, "EPIC-J#follow-up:c4fe1b291ae4"]
+  - id: MEW-P004
+    title: Use logical corner properties for the filled Text Field
+    type: Chore
+    effort: 2
+    depends_on: [MEW-P003]
+    scope:
+      in:
+        - packages/core/css/components/text-field.css
+        - reference/readiness
+      out:
+        - packages/core/css/components/text-field.generated.css
+        - packages/core/src/descriptions
+    verification:
+      command: pnpm conformance
+      expected: "The filled Text Field expressive and picture checks pass in Chromium, Firefox, and WebKit in both directions, and pnpm lint and pnpm verify:packages still pass for the shipped stylesheet."
+    stop_conditions:
+      - "The four logical corner longhands can't reproduce the current corners without changing a generated token or a component description: hold MEW-P004 and route the token or description change to its owning stage or epic."
+      - "Keeping --md-filled-text-field-container-shape working as an override would require changing its published form: record the change as a code decision, check it against the compatibility ADR, and hold the ticket if that ADR doesn't allow it."
+    description: "The filled Text Field container passes a physical four-value border-radius and swaps it under :dir(rtl). Replace that with the four logical corner longhands and the existing corner sub-tokens so the top corners follow the inline direction without a direction-specific override, keeping the rendered shape and the container-shape override unchanged. Update the logical corner row in the readiness package."
+    acceptance:
+      mode: runbook_probe
+      evidence: "The stylesheet sets the filled container's corners with logical longhands and has no :dir(rtl) corner swap. The existing ltr and rtl corner assertions in conformance/cases/text-field/expressive.test.ts and the Text Field pictures pass unchanged in Chromium, Firefox, and WebKit. The readiness corner table records the filled Text Field as logical in both directions."
+    flows: [one-design-language]
+    certainty: assumed
+    status: planned

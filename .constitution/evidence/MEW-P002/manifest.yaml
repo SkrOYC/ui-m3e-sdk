@@ -9,8 +9,8 @@ result: pass
 pass_criteria: "Every .size-limit.json entry has a recorded size. The web, React, and Svelte adapters each have ten measured iterations, after a discarded warm-up, of a Button press (discrete; read in the same frame the spring writes and started from rest, with the callback order checked per sample), Menu open, move, and select (composed), and Loading Indicator frame timing (sustained), with interpolated median and spread. Two consecutive runs are recorded with revision, host, load, browser, configuration, and run instructions. The measurements are references, not thresholds."
 files:
   - path: ../../../reference/readiness/b9/README.md
-    sha256: 6cc83de5cdbe2e2a13a9be722b43c17fc2a95466f5e8f28330a7fa9a12e66cdc
-    bytes: 7541
+    sha256: 7b36acd86663e4e8ee58b5117d1999d5f9518c994f22fb4cec9e623ea5abc2e3
+    bytes: 7920
     role: summary
   - path: ../../../reference/readiness/b9/results.md
     sha256: 682c4ae38db1e339e06ea5fcf8849f0627b83cea9cead25ff9aced91f7ed9de6

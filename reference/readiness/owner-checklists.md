@@ -6,7 +6,7 @@ These checklists are blank inputs for the human promotion review required by NFC
 
 ## Adaptive Navigation
 
-- Fixture page: `/cases/navigation/{framework}?scenario=standard` and `/cases/navigation/{framework}?scenario=modal`; fixture sources [Svelte](../../conformance/cases/navigation/fixture.svelte), [React](../../conformance/cases/navigation/fixture-react.tsx), and [server routing](../../conformance/cases/navigation/server.ts).
+- Fixture page: `/cases/navigation/{framework}?scenario=standard`, `/cases/navigation/{framework}?scenario=modal`, and `/cases/navigation/{framework}?scenario=medium` (the medium bar; view it narrower than 600 CSS px); fixture sources [Svelte](../../conformance/cases/navigation/fixture.svelte), [React](../../conformance/cases/navigation/fixture-react.tsx), and [server routing](../../conformance/cases/navigation/server.ts).
 - Material references: [Navigation rail specifications](https://m3.material.io/components/navigation-rail/specs), [Navigation rail guidelines](https://m3.material.io/components/navigation-rail/guidelines), [Navigation bar specifications](https://m3.material.io/components/navigation-bar/specs), and [Navigation bar guidelines](https://m3.material.io/components/navigation-bar/guidelines); the family review records the dated examples and follow-up cases. [Review](../reviews/adaptive-navigation.md)
 - Conformance: [Expressive cases](../../conformance/cases/navigation/expressive.test.ts), [picture cases](../../conformance/cases/navigation/pictures.test.ts), and [Web fill cases](../../conformance/cases/navigation/web-fill.test.ts).
 

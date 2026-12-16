@@ -21,7 +21,9 @@ const markup = renderNavigation({
 <script>
   import "@ui-m3e-sdk/web/navigation";
 
-  for (const example of document.querySelectorAll("[data-navigation-example]")) {
+  for (const example of document.querySelectorAll(
+    "[data-navigation-example]"
+  )) {
     const navigation = example.querySelector("ui-m3e-navigation");
     const output = example.querySelector("output");
 

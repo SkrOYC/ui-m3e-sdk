@@ -1,6 +1,6 @@
 # Download weight
 
-Recorded at revision `87c342a53bf8c13d677c0dc1bb7f6bf82b69d654` on 2026-12-16 with `direnv exec . pnpm size` (exit code 0). Sizes are the exact size-limit results: minified and brotlied with all dependencies, using each entry's configured path and ignores. These are reference numbers, not thresholds.
+Recorded at revision `d67aa22370796110e85e15e434ca677f0b6038d8` on 2026-12-16, after MEW-P004 changed the filled Text Field stylesheet, with `direnv exec . pnpm size` (exit code 0). Sizes are the exact size-limit results: minified and brotlied with all dependencies, using each entry's configured path and ignores. These are reference numbers, not thresholds.
 
 | Entry                                                   |      Size |
 | ------------------------------------------------------- | --------: |
@@ -24,7 +24,7 @@ Recorded at revision `87c342a53bf8c13d677c0dc1bb7f6bf82b69d654` on 2026-12-16 wi
 | `@ui-m3e-sdk/core/descriptions/navigation`              |    1.9 kB |
 | `@ui-m3e-sdk/core/descriptions/switch`                  |   4.22 kB |
 | `@ui-m3e-sdk/core/descriptions/text-field`              |   2.63 kB |
-| `@ui-m3e-sdk/core/css/index.css`                        |  62.41 kB |
+| `@ui-m3e-sdk/core/css/index.css`                        |  62.43 kB |
 | `@ui-m3e-sdk/core/css/base.css`                         |   7.33 kB |
 | `@ui-m3e-sdk/core/css/components/button.css`            |   3.12 kB |
 | `@ui-m3e-sdk/core/css/components/icon-button.css`       |   2.83 kB |
@@ -34,7 +34,7 @@ Recorded at revision `87c342a53bf8c13d677c0dc1bb7f6bf82b69d654` on 2026-12-16 wi
 | `@ui-m3e-sdk/core/css/components/menu.css`              |   4.46 kB |
 | `@ui-m3e-sdk/core/css/components/navigation.css`        |   4.54 kB |
 | `@ui-m3e-sdk/core/css/components/switch.css`            |   2.77 kB |
-| `@ui-m3e-sdk/core/css/components/text-field.css`        |   3.41 kB |
+| `@ui-m3e-sdk/core/css/components/text-field.css`        |   3.43 kB |
 | `@ui-m3e-sdk/react`                                     |   4.46 kB |
 | `@ui-m3e-sdk/react/button`                              |     738 B |
 | `@ui-m3e-sdk/react/icon-button`                         |     653 B |

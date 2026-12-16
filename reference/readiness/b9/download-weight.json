@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "87c342a53bf8c13d677c0dc1bb7f6bf82b69d654",
+  "revision": "d67aa22370796110e85e15e434ca677f0b6038d8",
   "measuredAt": "2026-12-16",
   "command": "direnv exec . pnpm size",
   "exitCode": 0,
@@ -151,7 +151,7 @@
         "packages/core/css/components/navigation.css",
         "packages/core/css/components/navigation.generated.css"
       ],
-      "size": "62.41 kB",
+      "size": "62.43 kB",
       "measurement": "minified and brotlied with all dependencies"
     },
     {
@@ -243,7 +243,7 @@
         "packages/core/css/components/text-field.css",
         "packages/core/css/components/text-field.generated.css"
       ],
-      "size": "3.41 kB",
+      "size": "3.43 kB",
       "measurement": "minified and brotlied with all dependencies"
     },
     {

@@ -50,10 +50,10 @@ A family stays in preview while required coverage is missing or unverified, and 
 | Case | Readiness state | Sources |
 | --- | --- | --- |
 | Menu | Implemented and locally verified in both inline directions. The row styles use the four logical corner longhands, and the direction-dependent active-submenu adjoining corner and submenu side are exercised in LTR and RTL. The EPIC-N evidence records logical corner coverage and a passing final Menu suite. | [`border-start-start-radius`](../../packages/core/css/components/menu.css#L421-L433) · [LTR and RTL submenu case](../../conformance/cases/menu/expressive.test.ts#L177-L205) · [logical corner changes](../../.constitution/evidence/MEW-N001/summary.md#L5-L7) |
-| Filled Text Field | Rendering is correct in both directions, but implementation does not yet satisfy the logical-corner obligation: the test reads `4px, 4px, 0px, 0px` through logical properties in LTR and RTL while the stylesheet uses a physical four-value `border-radius` plus a `:dir(rtl)` swap. Conversion to logical corner properties is still pending. | [LTR and RTL readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [physical radius and RTL swap](../../packages/core/css/components/text-field.css#L321-L340) · [review obligation](../reviews/text-field.md#L61) |
+| Filled Text Field | Implemented and locally verified in both inline directions. The filled container uses the four logical corner longhands, and the unchanged conformance case reads `4px, 4px, 0px, 0px` through logical properties in LTR and RTL. | [`border-start-start-radius`](../../packages/core/css/components/text-field.css#L321-L351) · [LTR and RTL readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [review obligation](../reviews/text-field.md#L61) |
 | Modal rail | Applicable and locally verified: the modal rail is in scope, its stylesheet uses logical corner longhands for the free edge, and the modal case checks mirrored 16 px and 0 px corners in both directions across the Launch Frameworks. | [modal rail scope ruling](../../.constitution/reports/open-decisions.yaml#L304-L305) · [`border-start-start-radius`](../../packages/core/css/components/navigation.css#L358-L366) · [modal corner case](../../conformance/cases/navigation/expressive.test.ts#L169-L224) · [mirrored free corners](../../.constitution/evidence/MEW-N003/summary.md#L5) |
 
-The EPIC-P file contains no separate implementation ticket for the pending filled Text Field conversion; MEW-P003 is the document-only readiness ticket. This is a planning mismatch to resolve before or during promotion, not a completed conversion. [MEW-P003 scope](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml#L64-L82) · [logical-corner follow-up route](../../.constitution/tasks/critical-path.md#L62)
+MEW-P004 delivers the filled Text Field conversion; the review citation above records the obligation it closes. [MEW-P004](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml#L84-L105)
 
 ## B9 summary
 
@@ -65,7 +65,7 @@ The B9 files are reference observations, not thresholds. They were recorded at r
 | Adapter source lines | React 1,629 lines in 11 files, Svelte 1,303 in 25, Web 4,353 in 27. | [adapter totals](b9/adapter-source-lines.md#L13-L17) |
 | Discrete action | Button-press input-to-effect medians across adapters were 19.4–29.1 ms in run 1 and 25.4–28.8 ms in run 2; these frame-ordered values are not like-for-like with the superseded observer-lagged Button runs in git history. | [input latency rows](b9/results.md#L29-L40) |
 | Composed interaction | Menu open+move+select step-sum medians across adapters were 82.5–83.8 ms in run 1 and 79.4–83.3 ms in run 2; open-to-selection elapsed medians were 281.6–286.9 ms and 282.4–292.3 ms. | [composed Menu rows](b9/results.md#L50-L52) |
-| Sustained motion | Loading Indicator interval medians were 16.7 ms in every row, with zero long frames in either run. | [sustained motion rows](b9/results.md#L60-L65) · [comparability note](b9/results.md#L67-L69) |
+| Sustained motion | Loading Indicator interval medians were 16.7 ms in every row, with zero long frames in either run. | [sustained motion rows](b9/results.md#L54-L65) · [comparability note](b9/results.md#L67-L69) |
 
 ## Outstanding proof and prerequisites
 

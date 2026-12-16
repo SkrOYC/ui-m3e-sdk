@@ -320,23 +320,33 @@
 
 [data-ui-m3e="text-field"]:where([data-variant="filled"])
   > [data-ui-m3e="text-field-surface"] {
-  border-radius: var(
-    --md-filled-text-field-container-shape,
-    var(--md-sys-shape-corner-extra-small-top-top-start)
-      var(--md-sys-shape-corner-extra-small-top-top-end)
-      var(--md-sys-shape-corner-extra-small-top-bottom-end)
-      var(--md-sys-shape-corner-extra-small-top-bottom-start)
-  );
-}
-
-[data-ui-m3e="text-field"]:where([data-variant="filled"])
-  > [data-ui-m3e="text-field-surface"]:where(:dir(rtl)) {
-  border-radius: var(
-    --md-filled-text-field-container-shape,
-    var(--md-sys-shape-corner-extra-small-top-top-end)
+  border-start-start-radius: var(
+    --md-filled-text-field-container-shape-start-start,
+    var(
+      --md-filled-text-field-container-shape,
       var(--md-sys-shape-corner-extra-small-top-top-start)
+    )
+  );
+  border-start-end-radius: var(
+    --md-filled-text-field-container-shape-start-end,
+    var(
+      --md-filled-text-field-container-shape,
+      var(--md-sys-shape-corner-extra-small-top-top-end)
+    )
+  );
+  border-end-start-radius: var(
+    --md-filled-text-field-container-shape-end-start,
+    var(
+      --md-filled-text-field-container-shape,
       var(--md-sys-shape-corner-extra-small-top-bottom-start)
+    )
+  );
+  border-end-end-radius: var(
+    --md-filled-text-field-container-shape-end-end,
+    var(
+      --md-filled-text-field-container-shape,
       var(--md-sys-shape-corner-extra-small-top-bottom-end)
+    )
   );
 }
 

@@ -105,4 +105,4 @@ tickets:
       evidence: "The stylesheet sets the filled container's corners with logical longhands and has no :dir(rtl) corner swap. The existing ltr and rtl corner assertions in conformance/cases/text-field/expressive.test.ts and the Text Field pictures pass unchanged in Chromium, Firefox, and WebKit. The readiness corner table records the filled Text Field as logical in both directions."
     flows: [one-design-language]
     certainty: assumed
-    status: planned
+    status: done

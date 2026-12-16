@@ -29,7 +29,7 @@ routed:
   - stage: tasks
     item: "Plan First Tier repairs and targeted verification using reference/reviews/first-tier-gap-summary.md, including the owner scope questions and proposed Switch Enter Deviation. The nine families remain in preview."
     from: J
-  - stage: prd
+  - stage: product
     item: "Resolve audit H-01 for CAP-050. The vision names Google Sans Flex, the theming guide describes platform sans-serif, and the summary records the available official and fixture typeface observations for all nine families."
     from: J
 proposed_decisions: [OD-08, OD-09]

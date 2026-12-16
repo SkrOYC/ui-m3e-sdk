@@ -37,7 +37,7 @@ tickets:
       constraints: [NFC-01]
     flows: [judge-and-upgrade, one-design-language]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-P002
     title: Capture reproducible B9 references
     type: Chore

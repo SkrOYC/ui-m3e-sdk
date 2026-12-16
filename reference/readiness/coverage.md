@@ -16,7 +16,7 @@ This companion records the current coverage disposition for each family. It trea
 | [Loading Indicator](#loading-indicator) | LOADING-INDICATOR-03 partial for native browser proof | LOADING-INDICATOR-01, LOADING-INDICATOR-02, and LOADING-INDICATOR-04 locally or by recorded disposition |
 | [Menu](#menu) | MENU-05 open; MENU-06 partial; MENU-08 open | MENU-01 through MENU-04, MENU-07, MENU-09, and MENU-10 locally or by bounded composition |
 | [Switch](#switch) | No family-specific gap ID open after the MEW-P001 readiness repair | SWITCH-01 through SWITCH-06 |
-| [Text Field](#text-field) | TEXT-FIELD-02 and TEXT-FIELD-05 partial | TEXT-FIELD-01, TEXT-FIELD-03, TEXT-FIELD-04, TEXT-FIELD-06, and TEXT-FIELD-07 |
+| [Text Field](#text-field) | TEXT-FIELD-05 partial | TEXT-FIELD-01, TEXT-FIELD-02, TEXT-FIELD-03, TEXT-FIELD-04, TEXT-FIELD-06, and TEXT-FIELD-07 |
 
 ## Adaptive Navigation
 
@@ -141,16 +141,16 @@ Closed or bounded locally:
 
 ## Text Field
 
-[Review](../reviews/text-field.md) · Disposition: `preview`. The EPIC-O coverage pass is local, but filled-corner implementation conversion and actual screen-reader speech remain open, along with NFC-05 browser proof and owner review. [MEW-O002 pass criteria](../../.constitution/evidence/MEW-O002/manifest.yaml#L8-L12)
+[Review](../reviews/text-field.md) · Disposition: `preview`. The EPIC-O coverage pass is local, but actual screen-reader speech remains open, along with NFC-05 browser proof and owner review. [MEW-O002 pass criteria](../../.constitution/evidence/MEW-O002/manifest.yaml#L8-L12)
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| TEXT-FIELD-02 | Partially open. The rendered filled corners measure correctly in both directions, but the stylesheet still uses physical `border-radius` with a `:dir(rtl)` swap; conversion to logical corner properties remains pending and no separate implementation ticket exists in EPIC-P. | [coverage row](../reviews/text-field.md#L46) · [corner readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [physical radius](../../packages/core/css/components/text-field.css#L321-L340) · [EPIC-P tickets](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml#L64-L82) |
 | TEXT-FIELD-05 | Partially open. Browser checks cover the persistent alert, error references, authored descriptions, and labeled localized count; actual screen-reader speech for replacement errors remains open. | [TEXT-FIELD-05 row](../reviews/text-field.md#L48) · [EPIC-O follow-up](../../.constitution/tasks/critical-path.md#L91) |
 
 Closed or bounded locally:
 
 - TEXT-FIELD-01 has intermediate normal label motion and immediate reduced-motion evidence in all three frameworks. [TEXT-FIELD-01 row](../reviews/text-field.md#L45)
+- TEXT-FIELD-02 is closed locally by MEW-P004: the filled container uses logical corner longhands, and the unchanged LTR and RTL conformance case reads `4px, 4px, 0px, 0px` through logical properties. [coverage row](../reviews/text-field.md#L46) · [logical corners](../../packages/core/css/components/text-field.css#L321-L351) · [corner readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [MEW-P004](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml#L84-L105)
 - TEXT-FIELD-03 has the 56 px outline box and reference spacing measurements. [TEXT-FIELD-03 row](../reviews/text-field.md#L46) · [current picture comparison](../reviews/text-field.md#L37)
 - TEXT-FIELD-04 has affixes, labeled actions, focus-only support, fixed-height text areas, native scrolling, reset, and pre/post-activation values. [TEXT-FIELD-04 row](../reviews/text-field.md#L47)
 - TEXT-FIELD-06 has long and adjacent labels, scrolling, icon positions, read-only and disabled states, color measurements, and cross-adapter visual comparisons. [TEXT-FIELD-06 row](../reviews/text-field.md#L49)

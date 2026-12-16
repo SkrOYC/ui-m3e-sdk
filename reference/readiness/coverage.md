@@ -41,8 +41,8 @@ Closed or bounded locally: NAV-07 has independent-content scrolling and value-ha
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| BUTTON-02 | Partially open. The follow-up measured enlarged text through the public typography token, stretched narrow and expanded layouts, and contrast; browser text zoom remains unmeasured. | [Button follow-up coverage](../reviews/button.md#L52) · [EPIC-O follow-up](../../.constitution/tasks/critical-path.md#L90) |
-| BUTTON-03 | Open as an unverified optional comparison. Repeated presses show intermediate corners locally; Material publishes no numeric modified curve, and EPIC-O leaves exact agreement open if Material publishes its parameters. | [BUTTON-03 follow-up](../reviews/button.md#L54) · [EPIC-O follow-up](../../.constitution/tasks/critical-path.md#L90) |
+| BUTTON-02 | Partially open. The follow-up measured enlarged text through the public typography token, stretched narrow and expanded layouts, and contrast; browser text zoom remains unmeasured. | [Button follow-up coverage](../reviews/button.md#L52) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L252) |
+| BUTTON-03 | Open as an unverified optional comparison. Repeated presses show intermediate corners locally; Material publishes no numeric modified curve, and EPIC-O leaves exact agreement open if Material publishes its parameters. | [BUTTON-03 follow-up](../reviews/button.md#L54) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L252) |
 
 Closed or bounded locally:
 
@@ -113,7 +113,7 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| MENU-05 | Open for the touch-origin ripple and its presented-frame check. Other anchor, submenu, instant, reduced-motion, and hit-area evidence is local. The MEW-N002 route is only the generic `tasks` destination, so no numbered implementation ticket currently owns this remainder. | [MENU-05 remainder](../reviews/menu.md#L85) · [MEW-N002 deferral](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L195-L197) · [critical-path route](../../.constitution/tasks/critical-path.md#L85) |
+| MENU-05 | Open for the touch-origin ripple and its presented-frame check. Other anchor, submenu, instant, reduced-motion, and hit-area evidence is local. The MEW-N002 route is only the generic `tasks` destination, so no numbered implementation ticket currently owns this remainder. | [MENU-05 remainder](../reviews/menu.md#L85) · [MEW-N002 deferred route](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L195-L197) |
 | MENU-06 | Partially open. EPIC-K repaired the initially open edge placement locally in both directions and all three frameworks, with passing evidence in four local projects; native fallback checks, the OD-10/OD-11/OD-12 rulings, transformed-or-contained ancestors, vertical writing modes, and additional size combinations remain open. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L95) · [pass evidence](../../.constitution/evidence/MEW-K001/summary.md#L3-L7) · [corner-matrix evidence](../../.constitution/evidence/MEW-K001/summary.md#L22-L32) · [open follow-ups](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L109-L116) · [MENU-06 remainder](../reviews/menu.md#L86) |
 | MENU-08 | Open for persistent scrollbar visibility on overlay-scrollbar platforms. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#L87) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
 
@@ -145,12 +145,12 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| TEXT-FIELD-05 | Partially open. Browser checks cover the persistent alert, error references, authored descriptions, and labeled localized count; actual screen-reader speech for replacement errors remains open. | [TEXT-FIELD-05 row](../reviews/text-field.md#L48) · [EPIC-O follow-up](../../.constitution/tasks/critical-path.md#L91) |
+| TEXT-FIELD-05 | Partially open. Browser checks cover the persistent alert, error references, authored descriptions, and labeled localized count; actual screen-reader speech for replacement errors remains open. | [TEXT-FIELD-05 row](../reviews/text-field.md#L48) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L253) |
 
 Closed or bounded locally:
 
 - TEXT-FIELD-01 has intermediate normal label motion and immediate reduced-motion evidence in all three frameworks. [TEXT-FIELD-01 row](../reviews/text-field.md#L45)
-- TEXT-FIELD-02 is closed locally by MEW-P004: the filled container uses logical corner longhands, and the unchanged LTR and RTL conformance case reads `4px, 4px, 0px, 0px` through logical properties. [coverage row](../reviews/text-field.md#L46) · [logical corners](../../packages/core/css/components/text-field.css#L321-L351) · [corner readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [MEW-P004](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml#L84-L105)
+- TEXT-FIELD-02 is closed locally by MEW-P004: the filled container uses logical corner longhands, and the unchanged LTR and RTL conformance case reads `4px, 4px, 0px, 0px` through logical properties. [coverage row](../reviews/text-field.md#L46) · [logical corners](../../packages/core/css/components/text-field.css#L321-L351) · [corner readings](../../conformance/cases/text-field/expressive.test.ts#L146-L165) · [MEW-P004 evidence manifest](../../.constitution/evidence/MEW-P004/manifest.yaml#L9)
 - TEXT-FIELD-03 has the 56 px outline box and reference spacing measurements. [TEXT-FIELD-03 row](../reviews/text-field.md#L46) · [current picture comparison](../reviews/text-field.md#L37)
 - TEXT-FIELD-04 has affixes, labeled actions, focus-only support, fixed-height text areas, native scrolling, reset, and pre/post-activation values. [TEXT-FIELD-04 row](../reviews/text-field.md#L47)
 - TEXT-FIELD-06 has long and adjacent labels, scrolling, icon positions, read-only and disabled states, color measurements, and cross-adapter visual comparisons. [TEXT-FIELD-06 row](../reviews/text-field.md#L49)

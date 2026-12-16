@@ -1,7 +1,7 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: "reports/2026-11-28-interview-prd.md (A33)"
+ruling: "reports/2026-11-28-interview-product.md (A33)"
 ---
 # Insulating the Foundation Library
 

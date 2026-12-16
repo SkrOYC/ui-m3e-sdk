@@ -1,7 +1,7 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: "reports/2026-11-28-interview-prd.md (A10)"
+ruling: "reports/2026-11-28-interview-product.md (A10)"
 ---
 # Copy-in source distribution
 

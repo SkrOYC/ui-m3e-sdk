@@ -1,7 +1,7 @@
 ---
 decision: rejected
 date: "2026-11-28"
-ruling: "reports/2026-11-28-interview-prd.md (A3)"
+ruling: "reports/2026-11-28-interview-product.md (A3)"
 ---
 # Sharing a Material definition with the owner's native project
 

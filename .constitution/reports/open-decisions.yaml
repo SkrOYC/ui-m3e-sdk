@@ -2,7 +2,7 @@ decisions:
   - id: OD-01
     question: "What are the product name and the package names of the library, given they must contain no Google mark?"
     blocks:
-      - prd/vision.md
+      - product/vision.md
       - tech-spec/adrs/ADR-0001-packages-and-module-identity.md
       - tech-spec/contracts/styles-and-settings.md
     options:
@@ -38,7 +38,7 @@ decisions:
     interim:
       assumption: "Documents call the product 'the library'; the repository name is a working title. Working code uses package scope @ui-m3e-sdk/* and attribute prefix data-ui-m3e (centralized, with private: true) until OD-01 closes."
       applied_by:
-        - prd/vision.md
+        - product/vision.md
         - reports/2026-11-30-interview-tasks.md
         - tasks/epics/EPIC-A-tooling.yaml
         - tasks/epics/EPIC-B-foundations.yaml
@@ -46,7 +46,7 @@ decisions:
     status: closed
     asked:
       date: 2026-11-28
-      in: reports/2026-11-28-interview-prd.md
+      in: reports/2026-11-28-interview-product.md
     ruling:
       ref: Project owner in chat on 2026-12-02
       date: 2026-12-02
@@ -55,9 +55,9 @@ decisions:
   - id: OD-02
     question: "How does a ready-made web component deliver complete markup from a server, given the Foundation Library's elements build their inner parts only in the browser?"
     blocks:
-      - "prd/capabilities.yaml#CAP-017"
-      - "prd/capabilities.yaml#CAP-018"
-      - "prd/capabilities.yaml#CAP-049"
+      - "product/capabilities.yaml#CAP-017"
+      - "product/capabilities.yaml#CAP-018"
+      - "product/capabilities.yaml#CAP-049"
     options:
       - name: Library writes the markup on the server
         pros:
@@ -116,9 +116,9 @@ decisions:
   - id: OD-04
     question: "Can a per-application subset of the variable Material Symbols font be delivered with an animated fill, a small size, and nothing stray shown while it loads or if it fails?"
     blocks:
-      - "prd/capabilities.yaml#CAP-023"
-      - "prd/capabilities.yaml#CAP-048"
-      - "prd/capabilities.yaml#CAP-072"
+      - "product/capabilities.yaml#CAP-023"
+      - "product/capabilities.yaml#CAP-048"
+      - "product/capabilities.yaml#CAP-072"
     options:
       - name: Subset of the variable font
         pros:

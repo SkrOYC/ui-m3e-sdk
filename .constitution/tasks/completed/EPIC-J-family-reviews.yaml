@@ -252,7 +252,7 @@ closeout:
   routed_upstream:
     - stage: tasks
       item: "Plan First Tier repairs and targeted verification using reference/reviews/first-tier-gap-summary.md, including the owner scope questions and proposed Switch Enter Deviation. The nine families remain in preview."
-    - stage: prd
+    - stage: product
       item: "Resolve audit H-01 for CAP-050. The vision names Google Sans Flex, the theming guide describes platform sans-serif, and the summary records the available official and fixture typeface observations for all nine families."
   follow_ups:
     - "Carry MEW-F005 and EPIC-F#follow-up:20e8d8b8727f forward. Repair and verify initially open Menu placement at 280 × 280 CSS px before MEW-H004, including scripts blocked, both inline directions, and each Launch Framework. See MENU-06."

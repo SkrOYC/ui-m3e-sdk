@@ -8,7 +8,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A14, A24"
   - id: CAP-002
@@ -20,7 +20,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A14
   - id: CAP-003
@@ -32,7 +32,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A14
   - id: CAP-004
@@ -52,7 +52,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A28
   - id: CAP-006
@@ -80,7 +80,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A28
   - id: CAP-009
@@ -92,7 +92,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A28
   - id: CAP-010
@@ -104,7 +104,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A16
   - id: CAP-011
@@ -116,7 +116,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A16
   - id: CAP-012
@@ -136,7 +136,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A15
   - id: CAP-014
@@ -148,7 +148,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A15
   - id: CAP-015
@@ -160,7 +160,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A17
   - id: CAP-016
@@ -172,7 +172,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A39, B5"
   - id: CAP-017
@@ -196,7 +196,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A4, A10"
   - id: CAP-019
@@ -208,7 +208,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A10
   - id: CAP-020
@@ -220,7 +220,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A38
   - id: CAP-021
@@ -232,7 +232,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A38
   - id: CAP-022
@@ -244,7 +244,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A29
   - id: CAP-023
@@ -256,7 +256,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A26
   - id: CAP-024
@@ -268,7 +268,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: B4
   - id: CAP-025
@@ -280,7 +280,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A8
   - id: CAP-026
@@ -292,7 +292,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A9
   - id: CAP-027
@@ -304,7 +304,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A25
   - id: CAP-028
@@ -316,7 +316,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A25
   - id: CAP-029
@@ -328,7 +328,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A25, A30"
   - id: CAP-030
@@ -340,7 +340,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A21
   - id: CAP-031
@@ -352,7 +352,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A22
   - id: CAP-032
@@ -364,7 +364,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A24
   - id: CAP-033
@@ -376,7 +376,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A24
   - id: CAP-034
@@ -388,7 +388,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A24
   - id: CAP-035
@@ -400,7 +400,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A24
   - id: CAP-036
@@ -412,7 +412,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A22, A24"
   - id: CAP-037
@@ -424,7 +424,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A13
   - id: CAP-038
@@ -436,7 +436,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A13
   - id: CAP-039
@@ -448,7 +448,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A23
   - id: CAP-040
@@ -460,7 +460,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A23
   - id: CAP-041
@@ -472,7 +472,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A18
   - id: CAP-042
@@ -500,7 +500,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A20
   - id: CAP-045
@@ -512,7 +512,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A20
   - id: CAP-046
@@ -524,7 +524,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A39
   - id: CAP-047
@@ -536,7 +536,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A11
   - id: CAP-048
@@ -548,7 +548,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A11, A29"
   - id: CAP-049
@@ -560,7 +560,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A12
   - id: CAP-050
@@ -584,7 +584,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A35
   - id: CAP-052
@@ -596,7 +596,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A4, A35"
   - id: CAP-053
@@ -608,7 +608,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A31, A34"
   - id: CAP-054
@@ -620,7 +620,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A34
   - id: CAP-055
@@ -632,7 +632,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: B2
   - id: CAP-056
@@ -644,7 +644,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: B2
   - id: CAP-057
@@ -656,7 +656,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: B3
   - id: CAP-058
@@ -668,7 +668,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A36
   - id: CAP-059
@@ -680,7 +680,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A32; C21 in reports/2026-11-28-interview-architecture.md"
   - id: CAP-060
@@ -692,7 +692,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: A37
   - id: CAP-061
@@ -716,7 +716,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A39, B5"
   - id: CAP-063
@@ -728,7 +728,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A39, B5"
   - id: CAP-064
@@ -740,7 +740,7 @@ capabilities:
     certainty: settled
     evidence:
       kind: ruling
-      ref: reports/2026-11-28-interview-prd.md
+      ref: reports/2026-11-28-interview-product.md
       date: 2026-11-28
       note: "A39, B5"
   - id: CAP-065

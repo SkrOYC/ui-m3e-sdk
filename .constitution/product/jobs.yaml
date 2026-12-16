@@ -4,52 +4,52 @@ jobs:
     statement: "Give several applications one design language. A team with applications in different Launch Frameworks gets the same Material 3 Expressive components, with the same names, options, and behavior, in each."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A1, A4, A10" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A1, A4, A10" }
   - id: JOB-02
     actor: "Multi-Framework Team"
     statement: "Adopt gradually. A team adds components one at a time to an application that already has other styling, pays only for what it uses, and the rest of the page doesn't change."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A11" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A11" }
   - id: JOB-03
     actor: "Brand Themer"
     statement: "Apply a brand once. A Brand Themer defines a Theme, every component in every application follows it without edits to component internals, and the themer is told when the Theme fails an accessibility requirement."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A6, A14, A16, A17" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A6, A14, A16, A17" }
   - id: JOB-04
     actor: "Person Using the Application"
     statement: "Operate the interface by any means. A person completes a task with an equivalent outcome through any input method, language direction, or Device Preference, without extra work by the application."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A6, A21, A24" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A6, A21, A24" }
   - id: JOB-05
     actor: "Operating Agent"
     statement: "Operate the interface for a person. An Operating Agent finds every control by name, reads its state, and performs every action a person can."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A7, A18" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A7, A18" }
   - id: JOB-06
     actor: "Multi-Framework Team"
     statement: "Judge readiness and upgrade safely. A team sees how finished each Component Family is, what a Release was verified against, where the library deviates from the Material Reference, and how to adapt to each breaking change."
     priority: P0
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A31, A34, A35, A36, B2" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A31, A34, A35, A36, B2" }
   - id: JOB-07
     actor: "Coding Assistant"
     statement: "Build correct screens for a developer. A Coding Assistant reads documentation that matches the installed Release and follows shipped instructions to choose, compose, and theme components."
     priority: P1
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A7, A20" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A7, A20" }
   - id: JOB-08
     actor: "Multi-Framework Team"
     statement: "Verify a team's own screens. A team runs ready-made checks that confirm a screen is accessible, free of Theme contrast failures, and operable by an Operating Agent."
     priority: P1
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39, B5" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A39, B5" }
   - id: JOB-09
     actor: "Multi-Framework Team"
     statement: "Extend the design language. A team or its Coding Assistant designs a component the library lacks, and shipped guidance leads to a result that follows the design system."
     priority: P2
     certainty: settled
-    evidence: { kind: ruling, ref: reports/2026-11-28-interview-prd.md, date: "2026-11-28", note: "A39" }
+    evidence: { kind: ruling, ref: reports/2026-11-28-interview-product.md, date: "2026-11-28", note: "A39" }

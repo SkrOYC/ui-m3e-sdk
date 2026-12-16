@@ -28,6 +28,24 @@ const longFrameThresholdMs = 32;
 const nominalFrameIntervalMs = 1000 / 60;
 const measurementTimeoutMs = 5000;
 
+type B9CaseId = B9CaseResult["id"];
+
+const expectedCaseIds: readonly B9CaseId[] = [
+  "button-press",
+  "menu-open",
+  "menu-move",
+  "menu-select",
+  "menu-open-move-select",
+  "loading-indicator-motion",
+];
+const caseKey = (framework: Framework, id: B9CaseId): string =>
+  `${framework}:${id}`;
+const expectedCaseKeys = new Set(
+  frameworks.flatMap((framework) =>
+    expectedCaseIds.map((id) => caseKey(framework, id))
+  )
+);
+
 type EffectKind = "button-press" | "menu-open" | "menu-move" | "menu-select";
 
 interface MeasurementSpec {
@@ -90,9 +108,18 @@ const caseResults: B9CaseResult[] = [];
 let browserName = "unknown";
 let browserVersion = "unknown";
 let measurementSequence = 0;
+let collectionFailed = false;
 
 test.describe.configure({ mode: "serial" });
 test.setTimeout(180_000);
+
+// Playwright requires the first hook argument to use object destructuring.
+// oxlint-disable-next-line no-empty-pattern
+test.afterEach(({}, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) {
+    collectionFailed = true;
+  }
+});
 
 const installInputMeasurement = async (
   page: Page,
@@ -848,6 +875,52 @@ test.afterAll(async () => {
     },
     cases: caseResults,
   };
+
+  const collectedCaseKeys = new Set<string>();
+  const duplicateCaseKeys = new Set<string>();
+  for (const resultCase of caseResults) {
+    const key = caseKey(resultCase.framework, resultCase.id);
+    if (collectedCaseKeys.has(key)) {
+      duplicateCaseKeys.add(key);
+    }
+    collectedCaseKeys.add(key);
+  }
+  const missingCaseKeys = [...expectedCaseKeys].filter(
+    (key) => !collectedCaseKeys.has(key)
+  );
+  const unexpectedCaseKeys = [...collectedCaseKeys].filter(
+    (key) => !expectedCaseKeys.has(key)
+  );
+  const incompleteCaseKeys = caseResults
+    .filter(
+      (resultCase) =>
+        resultCase.measuredIterations !== measuredIterations ||
+        resultCase.samples.length !== measuredIterations
+    )
+    .map((resultCase) => caseKey(resultCase.framework, resultCase.id));
+  const publicationBlockers = [
+    collectionFailed ? "at least one measurement test failed" : undefined,
+    missingCaseKeys.length > 0
+      ? `missing cases: ${missingCaseKeys.join(", ")}`
+      : undefined,
+    unexpectedCaseKeys.length > 0
+      ? `unexpected cases: ${unexpectedCaseKeys.join(", ")}`
+      : undefined,
+    duplicateCaseKeys.size > 0
+      ? `duplicate cases: ${[...duplicateCaseKeys].join(", ")}`
+      : undefined,
+    incompleteCaseKeys.length > 0
+      ? `incomplete cases: ${incompleteCaseKeys.join(", ")}`
+      : undefined,
+  ].filter((blocker) => blocker !== undefined);
+
+  if (publicationBlockers.length > 0) {
+    console.info(
+      `B9 measurement artifact not written to ${outputPath}: ${publicationBlockers.join("; ")}.`
+    );
+    return;
+  }
+
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${JSON.stringify(result, null, 2)}\n`, "utf-8");
 });

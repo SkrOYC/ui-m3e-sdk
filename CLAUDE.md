@@ -13,6 +13,10 @@ Instructions for any coding assistant working in this repository. The canonical 
 - Never guess a tool's configuration: check its public reference, and verify nixpkgs names with `devenv search` before adding them to `devenv.nix`.
 - A Release is built and published only from GitHub Actions. A Component Family's status changes to released only in a commit that names the passing run and the owner's approval of appearance and motion.
 
+## Constitution layout
+
+Framework v0.1.0 / constitution schema v2 renamed Stage 1 from `prd` to `product`. Current operational references use `.constitution/product/`. Historical evidence, completed-epic narratives, interview contents, commit messages, and git history may still mention `prd`; do not rewrite those historical records. A live machine-readable `prd` reference on a current branch indicates an incomplete layout migration.
+
 ## Environment
 
 The toolchain is [devenv](https://devenv.sh) and loads automatically through direnv (`.envrc`). When the environment isn't loaded — non-interactive shells, scripts, CI, subagents — prefix commands with `direnv exec . <command>` (or `devenv shell -- <command>`).

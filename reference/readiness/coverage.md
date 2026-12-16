@@ -48,7 +48,7 @@ Closed or bounded locally:
 
 - BUTTON-01 has square-start action and toggle coverage across sizes, styles, inverse selection, targets, and contrast. [Button follow-up coverage](../reviews/button.md#L52)
 - BUTTON-04 is repaired locally: the focus ring sits on the face and follows its corner transition. [Focus repair](../reviews/button.md#L50)
-- BUTTON-05 is closed as a cold fixture-readiness gap by MEW-P001, subject to the limit that the original failure did not reproduce locally. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [failing-before, passing-after pair](../../.constitution/evidence/MEW-P001/observations.md#L25)
+- BUTTON-05 is closed as a cold fixture-readiness gap by MEW-P001, subject to the limit that the original failure did not reproduce locally. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [reproduction limit](../../.constitution/evidence/MEW-P001/observations.md#L25)
 - The four-engine focused run passed locally; native browser coverage remains with EPIC-Q. [Button local run](../reviews/button.md#L60)
 
 ## Card
@@ -124,7 +124,7 @@ Closed or bounded locally:
 - MENU-03 has grouped and nested actions, context invocation, selected checkmark, supporting text, group label, badge, and shortcut-text evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L5-L7)
 - MENU-04 has logical-corner coverage in both directions; see the [logical corner table](README.md#logical-corner-table).
 - MENU-09 is closed as a composition case: the recovered clip was inspected and the runnable combobox filters, commits, and closes. [type-to-filter evidence](../reviews/menu.md#L63) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5)
-- MENU-10 is closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [failing-before, passing-after pair](../../.constitution/evidence/MEW-P001/observations.md#L25)
+- MENU-10 is closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [reproduction limit](../../.constitution/evidence/MEW-P001/observations.md#L25)
 
 ## Switch
 
@@ -137,7 +137,7 @@ Closed or bounded locally:
 | SWITCH-03 | Closed by owner ruling and local behavior evidence: Enter and Space toggle without submitting, while the form's submit control submits and reset restores initial values. | [SWITCH-03 row](../reviews/switch.md#L21) · [deviation note](../reviews/switch.md#L44) |
 | SWITCH-04 | Closed locally for states, adjacent labels, icon combinations, color schemes, and forced colors. | [SWITCH-04 row](../reviews/switch.md#L22) |
 | SWITCH-05 | Closed locally. Expressive and Standard motion, spatial settling, device and region reduction, and the short state-layer fade have evidence. | [SWITCH-05 motion](../reviews/switch.md#L30-L32) |
-| SWITCH-06 | Closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. | [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [failing-before, passing-after pair](../../.constitution/evidence/MEW-P001/observations.md#L25) |
+| SWITCH-06 | Closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. | [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [reproduction limit](../../.constitution/evidence/MEW-P001/observations.md#L25) |
 
 ## Text Field
 

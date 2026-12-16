@@ -32,7 +32,7 @@ routed:
   - stage: tech-spec
     item: "SPK-MEW-L002 leaves these NFC-05 cases without a measured route: the oldest Safari in the window (17.6, on no hosted image), mobile Safari, Chrome, Edge, and Firefox, desktop Edge, and current desktop Firefox on a hosted runner. Each needs a route or an owner-approved limitation before the supported-browser Release Gate."
     from: L
-  - stage: prd
+  - stage: product
     item: "NFC-05 Firefox floor: decide whether Firefox ESR releases count as the oldest version released within the 30 months before a Release. The 115 ESR line received updates inside the window (115.12.0esr on 2024-06-11 through 115.46.0esr on 2026-11-24). SPK-MEW-L002 used the first mainline release on or after the boundary, Firefox 127.0 for the 2026-12-03 probe. Stage 3 applies the answer to ADR-0008 and the probe workflow."
     from: L
   - stage: tasks

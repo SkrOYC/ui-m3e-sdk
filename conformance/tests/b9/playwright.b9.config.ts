@@ -24,7 +24,7 @@ export default defineConfig({
       },
     },
   ],
-  reporter: [["list"]],
+  reporter: [["list"], ["./publish-reporter.ts"]],
   testDir: ".",
   testMatch: "**/*.b9.ts",
   use: {

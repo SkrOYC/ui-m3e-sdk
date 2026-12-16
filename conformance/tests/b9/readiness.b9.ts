@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
 import type { Framework } from "../../fixtures/shared.js";
+import { b9OutputPath, b9PendingOutputPath, repositoryRoot } from "./output.js";
 import { roundMeasurement, summarize } from "./results.js";
 import type {
   B9CaseResult,
@@ -76,11 +76,8 @@ declare global {
   }
 }
 
-const repositoryRoot = fileURLToPath(new URL("../../..", import.meta.url));
-const outputPath = path.resolve(
-  repositoryRoot,
-  process.env.B9_OUTPUT ?? "reference/readiness/b9/latest-run.json"
-);
+const outputPath = b9OutputPath();
+const pendingOutputPath = b9PendingOutputPath(outputPath);
 const runLabel =
   process.env.B9_RUN_LABEL ??
   path.basename(outputPath, path.extname(outputPath));
@@ -108,18 +105,9 @@ const caseResults: B9CaseResult[] = [];
 let browserName = "unknown";
 let browserVersion = "unknown";
 let measurementSequence = 0;
-let collectionFailed = false;
 
 test.describe.configure({ mode: "serial" });
 test.setTimeout(180_000);
-
-// Playwright requires the first hook argument to use object destructuring.
-// oxlint-disable-next-line no-empty-pattern
-test.afterEach(({}, testInfo) => {
-  if (testInfo.status !== testInfo.expectedStatus) {
-    collectionFailed = true;
-  }
-});
 
 const installInputMeasurement = async (
   page: Page,
@@ -899,7 +887,6 @@ test.afterAll(async () => {
     )
     .map((resultCase) => caseKey(resultCase.framework, resultCase.id));
   const publicationBlockers = [
-    collectionFailed ? "at least one measurement test failed" : undefined,
     missingCaseKeys.length > 0
       ? `missing cases: ${missingCaseKeys.join(", ")}`
       : undefined,
@@ -916,11 +903,15 @@ test.afterAll(async () => {
 
   if (publicationBlockers.length > 0) {
     console.info(
-      `B9 measurement artifact not written to ${outputPath}: ${publicationBlockers.join("; ")}.`
+      `B9 measurement artifact not staged for ${outputPath}: ${publicationBlockers.join("; ")}.`
     );
     return;
   }
 
-  await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, `${JSON.stringify(result, null, 2)}\n`, "utf-8");
+  await mkdir(path.dirname(pendingOutputPath), { recursive: true });
+  await writeFile(
+    pendingOutputPath,
+    `${JSON.stringify(result, null, 2)}\n`,
+    "utf-8"
+  );
 });

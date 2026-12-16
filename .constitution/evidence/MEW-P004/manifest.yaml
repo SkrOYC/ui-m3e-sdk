@@ -6,7 +6,7 @@ produced:
   command: "In devenv: pnpm --filter @ui-m3e-sdk/conformance exec playwright test --project=chromium --project=firefox --project=webkit cases/text-field/; pnpm lint; pnpm format:check; pnpm verify:packages; grep -n ':dir(rtl)' packages/core/css/components/text-field.css; the readiness link check."
   host: "Linux kernel 7.3.8 devenv on an AMD Ryzen 7 PRO 4750U (16 threads), Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2."
 result: pass
-pass_criteria: "The filled container sets its corners with the four logical longhands from the logical corner sub-tokens and has no :dir(rtl) corner swap. The ltr and rtl corner assertions in conformance/cases/text-field/expressive.test.ts and the Text Field pictures pass unchanged in Chromium, Firefox, and WebKit (423 of 423 Text Field cases). The readiness corner table records the filled Text Field as logical in both directions."
+pass_criteria: "The filled container sets its corners with the four logical longhands from the logical corner sub-tokens and has no :dir(rtl) corner swap. The ltr and rtl corner assertions in conformance/cases/text-field/expressive.test.ts and the Text Field pictures pass unchanged in Chromium, Firefox, and WebKit: all 9 logical ltr and rtl shape cases and all 36 Text Field picture cases, within 423 of 423 tests selected by cases/text-field/ (309 Text Field cases and 114 shared Switch and Card cases housed there). The readiness corner table records the filled Text Field as logical in both directions."
 files:
   - path: ../../../packages/core/css/components/text-field.css
     role: summary

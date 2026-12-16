@@ -4,7 +4,7 @@ Independent Material 3 Expressive UI library for the web. Unaffiliated with Goog
 
 **Work in progress.** Button and Icon Button are available in the local preview for Svelte, React, and web components. The packages are unpublished, and their APIs can change.
 
-I'm building ui-m3e-sdk so teams can use one design system across frameworks. It builds on ui-sdk's accessible behavior and adds Material 3 Expressive theming, typography, shape, and motion. My goal is to make every released component operable by software agents and ship documentation that coding assistants can read from installed packages. See the [project vision](.constitution/prd/vision.md).
+I'm building ui-m3e-sdk so teams can use one design system across frameworks. It builds on ui-sdk's accessible behavior and adds Material 3 Expressive theming, typography, shape, and motion. My goal is to make every released component operable by software agents and ship documentation that coding assistants can read from installed packages. See the [project vision](.constitution/product/vision.md).
 
 The libraries use the `@ui-m3e-sdk` package scope. The private `ui-m3e-sdk-workspace` package manages development in this repository.
 

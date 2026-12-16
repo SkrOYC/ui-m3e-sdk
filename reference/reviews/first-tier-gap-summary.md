@@ -111,7 +111,7 @@ Switch has one proposal. Retain Foundation Library Enter-to-submit behavior for 
 
 ## Reference typeface decision for Stage 1
 
-Audit H-01 remains open. The vision names Google Sans Flex as the reference typeface. The theming guide describes the reference as the platform sans-serif, typically Roboto on Android, and the SDK defaults to device fonts. Decide what the documented reference means for CAP-050 and how it relates to app defaults and deterministic fixture fonts. [Vision](../../.constitution/prd/vision.md) · [Theming guide](../../site/src/content/docs/how-to/theming.md#set-the-typeface) · [Audit H-01](../../.constitution/reports/audit-2026-12-02-221742-material-3-expressive.md#h-01-the-reference-typeface-is-described-inconsistently)
+Audit H-01 remains open. The vision names Google Sans Flex as the reference typeface. The theming guide describes the reference as the platform sans-serif, typically Roboto on Android, and the SDK defaults to device fonts. Decide what the documented reference means for CAP-050 and how it relates to app defaults and deterministic fixture fonts. [Vision](../../.constitution/product/vision.md) · [Theming guide](../../site/src/content/docs/how-to/theming.md#set-the-typeface) · [Audit H-01](../../.constitution/reports/audit-2026-12-02-221742-material-3-expressive.md#h-01-the-reference-typeface-is-described-inconsistently)
 
 The nine rendered official pages use Google Sans headings and load Google Sans Text. Component lettering, when present, appears in raster artwork or video with no attributable font metadata. Those observations establish the page chrome and the limits of the artwork evidence. Typeface-only differences are outside the gap inventory.
 

@@ -1,0 +1,2443 @@
+{
+  "schemaVersion": 1,
+  "runLabel": "run-2",
+  "revision": "87c342a53bf8c13d677c0dc1bb7f6bf82b69d654",
+  "measuredAt": "2026-12-16T06:14:39.860Z",
+  "workingTreeContainedUncommittedHarness": true,
+  "gitStatusShort": "M package.json\n?? conformance/tests/b9/\n?? reference/readiness/",
+  "host": {
+    "cpuModel": "AMD Ryzen 7 PRO 4750U with Radeon Graphics",
+    "logicalProcessors": 16,
+    "memoryFreeH": "total        used        free      shared  buff/cache   available\nMem:            29Gi       8.1Gi       6.5Gi       113Mi        15Gi        21Gi\nSwap:           14Gi       700Mi        13Gi",
+    "kernel": "7.3.8",
+    "os": "Linux"
+  },
+  "loadAverage": {
+    "start": "1.48 3.62 5.89 2/1277 796962",
+    "end": "4.22 3.89 5.82 6/1568 804020"
+  },
+  "browser": {
+    "name": "chromium",
+    "version": "156.0.8078.4"
+  },
+  "configuration": {
+    "viewport": {
+      "width": 1000,
+      "height": 800
+    },
+    "reducedMotion": "no-preference",
+    "warmUpIterations": 1,
+    "measuredIterations": 10,
+    "loadingWindowMs": 1000,
+    "longFrameThresholdMs": 32,
+    "inputEffectDefinition": "event.timeStamp of the input event to performance.now() at the start of the first requestAnimationFrame callback in which the declared effect predicate is true"
+  },
+  "cases": [
+    {
+      "type": "input-to-effect",
+      "id": "button-press",
+      "framework": "svelte",
+      "workload": "Button pilot /fixtures/buttons-svelte: small square filled Button #button-square-filled-small under the pointer",
+      "input": "pointerdown with the primary mouse button; release after the first effect frame",
+      "effect": "first animation frame whose computed border-start-start-radius differs from rest by at least 0.25 CSS px",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 2188.4,
+          "inputProcessingAtMs": 2192.3,
+          "inputDispatchLatencyMs": 3.9,
+          "effectFrameTimestampMs": 2234.5,
+          "inputToEffectFrameMs": 46.1,
+          "effectDetail": "border-start-start-radius 11.250 px from rest 12.172 px"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 2409.3,
+          "inputProcessingAtMs": 2410.9,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 2451.2,
+          "inputToEffectFrameMs": 41.9,
+          "effectDetail": "border-start-start-radius 11.438 px from rest 12.219 px"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2644.4,
+          "inputProcessingAtMs": 2645.5,
+          "inputDispatchLatencyMs": 1.1,
+          "effectFrameTimestampMs": 2685.4,
+          "inputToEffectFrameMs": 41,
+          "effectDetail": "border-start-start-radius 11.453 px from rest 12.188 px"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 3016.2,
+          "inputProcessingAtMs": 3017.7,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 3051.3,
+          "inputToEffectFrameMs": 35.1,
+          "effectDetail": "border-start-start-radius 11.578 px from rest 11.969 px"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3332.3,
+          "inputProcessingAtMs": 3338.7,
+          "inputDispatchLatencyMs": 6.4,
+          "effectFrameTimestampMs": 3372.4,
+          "inputToEffectFrameMs": 40.1,
+          "effectDetail": "border-start-start-radius 11.656 px from rest 12.000 px"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3578.1,
+          "inputProcessingAtMs": 3579.3,
+          "inputDispatchLatencyMs": 1.2,
+          "effectFrameTimestampMs": 3633.2,
+          "inputToEffectFrameMs": 55.1,
+          "effectDetail": "border-start-start-radius 11.328 px from rest 12.234 px"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 3840.9,
+          "inputProcessingAtMs": 3842,
+          "inputDispatchLatencyMs": 1.1,
+          "effectFrameTimestampMs": 3884.6,
+          "inputToEffectFrameMs": 43.7,
+          "effectDetail": "border-start-start-radius 11.250 px from rest 12.172 px"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4158.3,
+          "inputProcessingAtMs": 4159.8,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 4201.8,
+          "inputToEffectFrameMs": 43.5,
+          "effectDetail": "border-start-start-radius 11.203 px from rest 11.984 px"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 4479.4,
+          "inputProcessingAtMs": 4481.7,
+          "inputDispatchLatencyMs": 2.3,
+          "effectFrameTimestampMs": 4517.8,
+          "inputToEffectFrameMs": 38.4,
+          "effectDetail": "border-start-start-radius 11.234 px from rest 11.984 px"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 4710.3,
+          "inputProcessingAtMs": 4711.9,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 4751.1,
+          "inputToEffectFrameMs": 40.8,
+          "effectDetail": "border-start-start-radius 11.453 px from rest 12.172 px"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 35.1,
+        "p25": 40.1,
+        "median": 41,
+        "p75": 43.7,
+        "p95": 55.1,
+        "maximum": 55.1
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-open",
+      "framework": "svelte",
+      "workload": "Menu case /cases/menu/svelte: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown on the closed trigger",
+      "effect": "first animation frame where the trigger is expanded, the menu content is visible, and its opacity is greater than zero",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1198.3,
+          "inputProcessingAtMs": 1198.5,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 1242.8,
+          "inputToEffectFrameMs": 44.5,
+          "effectDetail": "menu visible=true opacity=0.197076"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1703.6,
+          "inputProcessingAtMs": 1703.8,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 1742.8,
+          "inputToEffectFrameMs": 39.2,
+          "effectDetail": "menu visible=true opacity=0.200277"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2203.1,
+          "inputProcessingAtMs": 2203.3,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2242.8,
+          "inputToEffectFrameMs": 39.7,
+          "effectDetail": "menu visible=true opacity=0.198142"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2717.2,
+          "inputProcessingAtMs": 2717.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2776.1,
+          "inputToEffectFrameMs": 58.9,
+          "effectDetail": "menu visible=true opacity=0.200491"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3243.7,
+          "inputProcessingAtMs": 3244.1,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 3292.7,
+          "inputToEffectFrameMs": 49,
+          "effectDetail": "menu visible=true opacity=0.199262"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3758.3,
+          "inputProcessingAtMs": 3758.6,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3792.7,
+          "inputToEffectFrameMs": 34.4,
+          "effectDetail": "menu visible=true opacity=0.199796"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 4232.1,
+          "inputProcessingAtMs": 4232.4,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4276,
+          "inputToEffectFrameMs": 43.9,
+          "effectDetail": "menu visible=true opacity=0.199423"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4730.6,
+          "inputProcessingAtMs": 4730.9,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4776,
+          "inputToEffectFrameMs": 45.4,
+          "effectDetail": "menu visible=true opacity=0.199957"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 5218.1,
+          "inputProcessingAtMs": 5218.4,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5276,
+          "inputToEffectFrameMs": 57.9,
+          "effectDetail": "menu visible=true opacity=0.200491"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5731.5,
+          "inputProcessingAtMs": 5731.8,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5776,
+          "inputToEffectFrameMs": 44.5,
+          "effectDetail": "menu visible=true opacity=0.198355"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 34.4,
+        "p25": 39.7,
+        "median": 44.5,
+        "p75": 49,
+        "p95": 58.9,
+        "maximum": 58.9
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-move",
+      "framework": "svelte",
+      "workload": "Menu case /cases/menu/svelte: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown while Rename is highlighted",
+      "effect": "first animation frame where Archive is focused and has data-highlighted",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1446.2,
+          "inputProcessingAtMs": 1446.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1459.5,
+          "inputToEffectFrameMs": 13.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1943,
+          "inputProcessingAtMs": 1943.5,
+          "inputDispatchLatencyMs": 0.5,
+          "effectFrameTimestampMs": 1959.4,
+          "inputToEffectFrameMs": 16.4,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2449.4,
+          "inputProcessingAtMs": 2449.8,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 2459.4,
+          "inputToEffectFrameMs": 10,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2985,
+          "inputProcessingAtMs": 2985.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2992.8,
+          "inputToEffectFrameMs": 7.8,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3497.4,
+          "inputProcessingAtMs": 3497.7,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3509.8,
+          "inputToEffectFrameMs": 12.4,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3990.3,
+          "inputProcessingAtMs": 3990.5,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3992.6,
+          "inputToEffectFrameMs": 2.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 4477.3,
+          "inputProcessingAtMs": 4477.5,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4492.6,
+          "inputToEffectFrameMs": 15.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4973.7,
+          "inputProcessingAtMs": 4973.9,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4975.8,
+          "inputToEffectFrameMs": 2.1,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 5485.7,
+          "inputProcessingAtMs": 5486,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5492.7,
+          "inputToEffectFrameMs": 7,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5974.2,
+          "inputProcessingAtMs": 5974.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5976,
+          "inputToEffectFrameMs": 1.8,
+          "effectDetail": "Archive highlighted=true focused=true"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 1.8,
+        "p25": 2.3,
+        "median": 7.8,
+        "p75": 13.3,
+        "p95": 16.4,
+        "maximum": 16.4
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-select",
+      "framework": "svelte",
+      "workload": "Menu case /cases/menu/svelte: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown Enter on Archive",
+      "effect": "first animation frame after the fixture records the archive action when the menu is hidden or its opacity has decreased by at least 0.01",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1464.8,
+          "inputProcessingAtMs": 1465,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 1492.9,
+          "inputToEffectFrameMs": 28.1,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1964.8,
+          "inputProcessingAtMs": 1965.2,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 1993,
+          "inputToEffectFrameMs": 28.2,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2466.9,
+          "inputProcessingAtMs": 2467.3,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 2492.8,
+          "inputToEffectFrameMs": 25.9,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 3000.7,
+          "inputProcessingAtMs": 3001,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3026.1,
+          "inputToEffectFrameMs": 25.4,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3515.5,
+          "inputProcessingAtMs": 3515.8,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3543.4,
+          "inputToEffectFrameMs": 27.9,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3999,
+          "inputProcessingAtMs": 3999.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4026.1,
+          "inputToEffectFrameMs": 27.1,
+          "effectDetail": "action=archive visible=true opacity=0.801"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 4498.7,
+          "inputProcessingAtMs": 4499.1,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 4525.9,
+          "inputToEffectFrameMs": 27.2,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4982.7,
+          "inputProcessingAtMs": 4982.9,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 5009.3,
+          "inputToEffectFrameMs": 26.6,
+          "effectDetail": "action=archive visible=true opacity=0.801"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 5497.9,
+          "inputProcessingAtMs": 5498.2,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5526.3,
+          "inputToEffectFrameMs": 28.4,
+          "effectDetail": "action=archive visible=true opacity=0.799"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5982.9,
+          "inputProcessingAtMs": 5983.1,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 6009.3,
+          "inputToEffectFrameMs": 26.4,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 25.4,
+        "p25": 26.4,
+        "median": 27.1,
+        "p75": 28.1,
+        "p95": 28.4,
+        "maximum": 28.4
+      }
+    },
+    {
+      "type": "composed-input",
+      "id": "menu-open-move-select",
+      "framework": "svelte",
+      "workload": "Menu case /cases/menu/svelte: open the File actions menu, move from Rename to Archive, select Archive",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "stepInputToEffectMs": [44.5, 13.3, 28.1],
+          "stepLatencySumMs": 85.9,
+          "openInputToSelectionEffectMs": 294.6
+        },
+        {
+          "iteration": 2,
+          "stepInputToEffectMs": [39.2, 16.4, 28.2],
+          "stepLatencySumMs": 83.8,
+          "openInputToSelectionEffectMs": 289.4
+        },
+        {
+          "iteration": 3,
+          "stepInputToEffectMs": [39.7, 10, 25.9],
+          "stepLatencySumMs": 75.6,
+          "openInputToSelectionEffectMs": 289.7
+        },
+        {
+          "iteration": 4,
+          "stepInputToEffectMs": [58.9, 7.8, 25.4],
+          "stepLatencySumMs": 92.1,
+          "openInputToSelectionEffectMs": 308.9
+        },
+        {
+          "iteration": 5,
+          "stepInputToEffectMs": [49, 12.4, 27.9],
+          "stepLatencySumMs": 89.3,
+          "openInputToSelectionEffectMs": 299.7
+        },
+        {
+          "iteration": 6,
+          "stepInputToEffectMs": [34.4, 2.3, 27.1],
+          "stepLatencySumMs": 63.8,
+          "openInputToSelectionEffectMs": 267.8
+        },
+        {
+          "iteration": 7,
+          "stepInputToEffectMs": [43.9, 15.3, 27.2],
+          "stepLatencySumMs": 86.4,
+          "openInputToSelectionEffectMs": 293.8
+        },
+        {
+          "iteration": 8,
+          "stepInputToEffectMs": [45.4, 2.1, 26.6],
+          "stepLatencySumMs": 74.1,
+          "openInputToSelectionEffectMs": 278.7
+        },
+        {
+          "iteration": 9,
+          "stepInputToEffectMs": [57.9, 7, 28.4],
+          "stepLatencySumMs": 93.3,
+          "openInputToSelectionEffectMs": 308.2
+        },
+        {
+          "iteration": 10,
+          "stepInputToEffectMs": [44.5, 1.8, 26.4],
+          "stepLatencySumMs": 72.7,
+          "openInputToSelectionEffectMs": 277.8
+        }
+      ],
+      "stepLatencySumMs": {
+        "minimum": 63.8,
+        "p25": 74.1,
+        "median": 83.8,
+        "p75": 89.3,
+        "p95": 93.3,
+        "maximum": 93.3
+      },
+      "openInputToSelectionEffectMs": {
+        "minimum": 267.8,
+        "p25": 278.7,
+        "median": 289.7,
+        "p75": 299.7,
+        "p95": 308.9,
+        "maximum": 308.9
+      }
+    },
+    {
+      "type": "sustained-motion",
+      "id": "loading-indicator-motion",
+      "framework": "svelte",
+      "workload": "Loading Indicator case /cases/loading-indicator/svelte: indeterminate uncontained indicator animation already running",
+      "measuredIterations": 10,
+      "windowMs": 1000,
+      "longFrameThresholdMs": 32,
+      "totalFrameCount": 616,
+      "frameCountPerWindow": {
+        "minimum": 61,
+        "p25": 61,
+        "median": 62,
+        "p75": 62,
+        "p95": 62,
+        "maximum": 62
+      },
+      "intervalMs": {
+        "minimum": 16.5,
+        "p25": 16.6,
+        "median": 16.7,
+        "p75": 16.7,
+        "p95": 16.7,
+        "maximum": 16.8
+      },
+      "totalLongFrames": 0,
+      "totalIntervals": 606,
+      "estimatedMissedFramesAt60Hz": 0,
+      "samples": [
+        {
+          "iteration": 1,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.6, 16.8, 16.6, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.7, 16.6, 16.6, 16.7, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 2,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.8,
+            16.6, 16.7, 16.6, 16.6, 16.8, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 3,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8, 16.5, 16.8,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 4,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.7,
+          "intervalsMs": [
+            16.7, 16.6, 16.8, 16.6, 16.6, 16.8, 16.6, 16.7, 16.6, 16.8, 16.5,
+            16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.5, 16.8, 16.7
+          ]
+        },
+        {
+          "iteration": 5,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.6, 16.8, 16.6, 16.6, 16.8, 16.6, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 6,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.8,
+            16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 7,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.5, 16.8, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 8,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 9,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.2,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 10,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.4,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8, 16.6,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.8
+          ]
+        }
+      ]
+    },
+    {
+      "type": "input-to-effect",
+      "id": "button-press",
+      "framework": "react",
+      "workload": "Button pilot /fixtures/buttons-react: small square filled Button #button-square-filled-small under the pointer",
+      "input": "pointerdown with the primary mouse button; release after the first effect frame",
+      "effect": "first animation frame whose computed border-start-start-radius differs from rest by at least 0.25 CSS px",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1203.9,
+          "inputProcessingAtMs": 1205.4,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 1246.3,
+          "inputToEffectFrameMs": 42.4,
+          "effectDetail": "border-start-start-radius 11.375 px from rest 12.172 px"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1437.8,
+          "inputProcessingAtMs": 1439.3,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 1479.6,
+          "inputToEffectFrameMs": 41.8,
+          "effectDetail": "border-start-start-radius 11.406 px from rest 12.188 px"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 1670.5,
+          "inputProcessingAtMs": 1672.1,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 1712.9,
+          "inputToEffectFrameMs": 42.4,
+          "effectDetail": "border-start-start-radius 11.359 px from rest 12.188 px"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 1903.8,
+          "inputProcessingAtMs": 1905.1,
+          "inputDispatchLatencyMs": 1.3,
+          "effectFrameTimestampMs": 1946.1,
+          "inputToEffectFrameMs": 42.3,
+          "effectDetail": "border-start-start-radius 11.359 px from rest 12.188 px"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 2137.4,
+          "inputProcessingAtMs": 2138.9,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 2179.6,
+          "inputToEffectFrameMs": 42.2,
+          "effectDetail": "border-start-start-radius 11.375 px from rest 12.188 px"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 2371.9,
+          "inputProcessingAtMs": 2373.5,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 2412.9,
+          "inputToEffectFrameMs": 41,
+          "effectDetail": "border-start-start-radius 11.438 px from rest 12.188 px"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 2604.7,
+          "inputProcessingAtMs": 2605.9,
+          "inputDispatchLatencyMs": 1.2,
+          "effectFrameTimestampMs": 2646.3,
+          "inputToEffectFrameMs": 41.6,
+          "effectDetail": "border-start-start-radius 11.391 px from rest 12.188 px"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 2840.4,
+          "inputProcessingAtMs": 2842,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 2879.5,
+          "inputToEffectFrameMs": 39.1,
+          "effectDetail": "border-start-start-radius 11.531 px from rest 12.188 px"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 3072,
+          "inputProcessingAtMs": 3073.5,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 3112.9,
+          "inputToEffectFrameMs": 40.9,
+          "effectDetail": "border-start-start-radius 11.438 px from rest 12.172 px"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 3304.1,
+          "inputProcessingAtMs": 3305.6,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 3346.3,
+          "inputToEffectFrameMs": 42.2,
+          "effectDetail": "border-start-start-radius 11.375 px from rest 12.188 px"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 39.1,
+        "p25": 41,
+        "median": 41.8,
+        "p75": 42.3,
+        "p95": 42.4,
+        "maximum": 42.4
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-open",
+      "framework": "react",
+      "workload": "Menu case /cases/menu/react: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown on the closed trigger",
+      "effect": "first animation frame where the trigger is expanded, the menu content is visible, and its opacity is greater than zero",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 780.2,
+          "inputProcessingAtMs": 780.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 828,
+          "inputToEffectFrameMs": 47.8,
+          "effectDetail": "menu visible=true opacity=0.20017"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1278,
+          "inputProcessingAtMs": 1278.2,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 1328,
+          "inputToEffectFrameMs": 50,
+          "effectDetail": "menu visible=true opacity=0.200704"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 1773.6,
+          "inputProcessingAtMs": 1773.9,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1828,
+          "inputToEffectFrameMs": 54.4,
+          "effectDetail": "menu visible=true opacity=0.201239"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2282.2,
+          "inputProcessingAtMs": 2282.4,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2328,
+          "inputToEffectFrameMs": 45.8,
+          "effectDetail": "menu visible=true opacity=0.199102"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 2780.5,
+          "inputProcessingAtMs": 2780.7,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2828.1,
+          "inputToEffectFrameMs": 47.6,
+          "effectDetail": "menu visible=true opacity=0.199636"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3286.5,
+          "inputProcessingAtMs": 3286.7,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3327.9,
+          "inputToEffectFrameMs": 41.4,
+          "effectDetail": "menu visible=true opacity=0.20017"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 3768.5,
+          "inputProcessingAtMs": 3768.8,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3811.5,
+          "inputToEffectFrameMs": 43,
+          "effectDetail": "menu visible=true opacity=0.199796"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4270.2,
+          "inputProcessingAtMs": 4270.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4311.3,
+          "inputToEffectFrameMs": 41.1,
+          "effectDetail": "menu visible=true opacity=0.20033"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 4755.8,
+          "inputProcessingAtMs": 4756,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4811.2,
+          "inputToEffectFrameMs": 55.4,
+          "effectDetail": "menu visible=true opacity=0.200865"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5246,
+          "inputProcessingAtMs": 5246.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5294.5,
+          "inputToEffectFrameMs": 48.5,
+          "effectDetail": "menu visible=true opacity=0.200491"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 41.1,
+        "p25": 43,
+        "median": 47.6,
+        "p75": 50,
+        "p95": 55.4,
+        "maximum": 55.4
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-move",
+      "framework": "react",
+      "workload": "Menu case /cases/menu/react: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown while Rename is highlighted",
+      "effect": "first animation frame where Archive is focused and has data-highlighted",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1027.9,
+          "inputProcessingAtMs": 1028.3,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 1044.6,
+          "inputToEffectFrameMs": 16.7,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1527.2,
+          "inputProcessingAtMs": 1527.6,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 1528.7,
+          "inputToEffectFrameMs": 1.5,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2031.5,
+          "inputProcessingAtMs": 2031.8,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2044.7,
+          "inputToEffectFrameMs": 13.2,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2530,
+          "inputProcessingAtMs": 2530.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2544.6,
+          "inputToEffectFrameMs": 14.6,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3032.6,
+          "inputProcessingAtMs": 3032.9,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3044.7,
+          "inputToEffectFrameMs": 12.1,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3522.2,
+          "inputProcessingAtMs": 3522.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3527.9,
+          "inputToEffectFrameMs": 5.7,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 4012.6,
+          "inputProcessingAtMs": 4012.8,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4027.9,
+          "inputToEffectFrameMs": 15.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4509.3,
+          "inputProcessingAtMs": 4509.6,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4511.2,
+          "inputToEffectFrameMs": 1.9,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 5008.7,
+          "inputProcessingAtMs": 5008.9,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 5011.3,
+          "inputToEffectFrameMs": 2.6,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5488.6,
+          "inputProcessingAtMs": 5489,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 5494.6,
+          "inputToEffectFrameMs": 6,
+          "effectDetail": "Archive highlighted=true focused=true"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 1.5,
+        "p25": 2.6,
+        "median": 6,
+        "p75": 14.6,
+        "p95": 16.7,
+        "maximum": 16.7
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-select",
+      "framework": "react",
+      "workload": "Menu case /cases/menu/react: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown Enter on Archive",
+      "effect": "first animation frame after the fixture records the archive action when the menu is hidden or its opacity has decreased by at least 0.01",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1049.9,
+          "inputProcessingAtMs": 1050.2,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1078,
+          "inputToEffectFrameMs": 28.1,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1538.6,
+          "inputProcessingAtMs": 1539,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 1561.4,
+          "inputToEffectFrameMs": 22.8,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2051.4,
+          "inputProcessingAtMs": 2051.8,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 2078,
+          "inputToEffectFrameMs": 26.6,
+          "effectDetail": "action=archive visible=true opacity=0.801"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2550.8,
+          "inputProcessingAtMs": 2551.2,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 2577.9,
+          "inputToEffectFrameMs": 27.1,
+          "effectDetail": "action=archive visible=true opacity=0.801"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 3050,
+          "inputProcessingAtMs": 3050.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3077.9,
+          "inputToEffectFrameMs": 27.9,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3533.3,
+          "inputProcessingAtMs": 3533.6,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3561.3,
+          "inputToEffectFrameMs": 28,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 4033.7,
+          "inputProcessingAtMs": 4033.9,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4061.2,
+          "inputToEffectFrameMs": 27.5,
+          "effectDetail": "action=archive visible=true opacity=0.803"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4519,
+          "inputProcessingAtMs": 4519.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4544.5,
+          "inputToEffectFrameMs": 25.5,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 5015.7,
+          "inputProcessingAtMs": 5016,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5045,
+          "inputToEffectFrameMs": 29.3,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5498.8,
+          "inputProcessingAtMs": 5499,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 5528,
+          "inputToEffectFrameMs": 29.2,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 22.8,
+        "p25": 26.6,
+        "median": 27.5,
+        "p75": 28.1,
+        "p95": 29.3,
+        "maximum": 29.3
+      }
+    },
+    {
+      "type": "composed-input",
+      "id": "menu-open-move-select",
+      "framework": "react",
+      "workload": "Menu case /cases/menu/react: open the File actions menu, move from Rename to Archive, select Archive",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "stepInputToEffectMs": [47.8, 16.7, 28.1],
+          "stepLatencySumMs": 92.6,
+          "openInputToSelectionEffectMs": 297.8
+        },
+        {
+          "iteration": 2,
+          "stepInputToEffectMs": [50, 1.5, 22.8],
+          "stepLatencySumMs": 74.3,
+          "openInputToSelectionEffectMs": 283.4
+        },
+        {
+          "iteration": 3,
+          "stepInputToEffectMs": [54.4, 13.2, 26.6],
+          "stepLatencySumMs": 94.2,
+          "openInputToSelectionEffectMs": 304.4
+        },
+        {
+          "iteration": 4,
+          "stepInputToEffectMs": [45.8, 14.6, 27.1],
+          "stepLatencySumMs": 87.5,
+          "openInputToSelectionEffectMs": 295.7
+        },
+        {
+          "iteration": 5,
+          "stepInputToEffectMs": [47.6, 12.1, 27.9],
+          "stepLatencySumMs": 87.6,
+          "openInputToSelectionEffectMs": 297.4
+        },
+        {
+          "iteration": 6,
+          "stepInputToEffectMs": [41.4, 5.7, 28],
+          "stepLatencySumMs": 75.1,
+          "openInputToSelectionEffectMs": 274.8
+        },
+        {
+          "iteration": 7,
+          "stepInputToEffectMs": [43, 15.3, 27.5],
+          "stepLatencySumMs": 85.8,
+          "openInputToSelectionEffectMs": 292.7
+        },
+        {
+          "iteration": 8,
+          "stepInputToEffectMs": [41.1, 1.9, 25.5],
+          "stepLatencySumMs": 68.5,
+          "openInputToSelectionEffectMs": 274.3
+        },
+        {
+          "iteration": 9,
+          "stepInputToEffectMs": [55.4, 2.6, 29.3],
+          "stepLatencySumMs": 87.3,
+          "openInputToSelectionEffectMs": 289.2
+        },
+        {
+          "iteration": 10,
+          "stepInputToEffectMs": [48.5, 6, 29.2],
+          "stepLatencySumMs": 83.7,
+          "openInputToSelectionEffectMs": 282
+        }
+      ],
+      "stepLatencySumMs": {
+        "minimum": 68.5,
+        "p25": 75.1,
+        "median": 85.8,
+        "p75": 87.6,
+        "p95": 94.2,
+        "maximum": 94.2
+      },
+      "openInputToSelectionEffectMs": {
+        "minimum": 274.3,
+        "p25": 282,
+        "median": 289.2,
+        "p75": 297.4,
+        "p95": 304.4,
+        "maximum": 304.4
+      }
+    },
+    {
+      "type": "sustained-motion",
+      "id": "loading-indicator-motion",
+      "framework": "react",
+      "workload": "Loading Indicator case /cases/loading-indicator/react: indeterminate uncontained indicator animation already running",
+      "measuredIterations": 10,
+      "windowMs": 1000,
+      "longFrameThresholdMs": 32,
+      "totalFrameCount": 615,
+      "frameCountPerWindow": {
+        "minimum": 61,
+        "p25": 61,
+        "median": 61,
+        "p75": 62,
+        "p95": 62,
+        "maximum": 62
+      },
+      "intervalMs": {
+        "minimum": 16.5,
+        "p25": 16.6,
+        "median": 16.7,
+        "p75": 16.7,
+        "p95": 16.7,
+        "maximum": 16.8
+      },
+      "totalLongFrames": 0,
+      "totalIntervals": 605,
+      "estimatedMissedFramesAt60Hz": 0,
+      "samples": [
+        {
+          "iteration": 1,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.8, 16.5, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.8, 16.7, 16.5, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6,
+            16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 2,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.7, 16.7, 16.6,
+            16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 3,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 4,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.7,
+          "intervalsMs": [
+            16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6,
+            16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8,
+            16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.8, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.6,
+            16.7, 16.8, 16.5, 16.7, 16.8
+          ]
+        },
+        {
+          "iteration": 5,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.8, 16.6,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 6,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 7,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.2,
+          "intervalsMs": [
+            16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 8,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.4,
+          "intervalsMs": [
+            16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.6, 16.8
+          ]
+        },
+        {
+          "iteration": 9,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.7, 16.6,
+            16.6, 16.7, 16.7, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 10,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.8, 16.7,
+            16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.6, 16.8, 16.6, 16.7
+          ]
+        }
+      ]
+    },
+    {
+      "type": "input-to-effect",
+      "id": "button-press",
+      "framework": "web",
+      "workload": "Button pilot /fixtures/buttons-web: small square filled Button #button-square-filled-small under the pointer",
+      "input": "pointerdown with the primary mouse button; release after the first effect frame",
+      "effect": "first animation frame whose computed border-start-start-radius differs from rest by at least 0.25 CSS px",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1063.3,
+          "inputProcessingAtMs": 1065,
+          "inputDispatchLatencyMs": 1.7,
+          "effectFrameTimestampMs": 1103.7,
+          "inputToEffectFrameMs": 40.4,
+          "effectDetail": "border-start-start-radius 11.453 px from rest 12.172 px"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1296,
+          "inputProcessingAtMs": 1297.8,
+          "inputDispatchLatencyMs": 1.8,
+          "effectFrameTimestampMs": 1337,
+          "inputToEffectFrameMs": 41,
+          "effectDetail": "border-start-start-radius 11.422 px from rest 12.188 px"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 1530.4,
+          "inputProcessingAtMs": 1532.6,
+          "inputDispatchLatencyMs": 2.2,
+          "effectFrameTimestampMs": 1570.2,
+          "inputToEffectFrameMs": 39.8,
+          "effectDetail": "border-start-start-radius 11.516 px from rest 12.188 px"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 1762.5,
+          "inputProcessingAtMs": 1764.3,
+          "inputDispatchLatencyMs": 1.8,
+          "effectFrameTimestampMs": 1803.6,
+          "inputToEffectFrameMs": 41.1,
+          "effectDetail": "border-start-start-radius 11.406 px from rest 12.172 px"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 1995,
+          "inputProcessingAtMs": 1996.5,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 2036.7,
+          "inputToEffectFrameMs": 41.7,
+          "effectDetail": "border-start-start-radius 11.391 px from rest 12.188 px"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 2227.6,
+          "inputProcessingAtMs": 2229.2,
+          "inputDispatchLatencyMs": 1.6,
+          "effectFrameTimestampMs": 2270.1,
+          "inputToEffectFrameMs": 42.5,
+          "effectDetail": "border-start-start-radius 11.359 px from rest 12.188 px"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 2462.9,
+          "inputProcessingAtMs": 2464.4,
+          "inputDispatchLatencyMs": 1.5,
+          "effectFrameTimestampMs": 2503.5,
+          "inputToEffectFrameMs": 40.6,
+          "effectDetail": "border-start-start-radius 11.453 px from rest 12.188 px"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 2695,
+          "inputProcessingAtMs": 2696.8,
+          "inputDispatchLatencyMs": 1.8,
+          "effectFrameTimestampMs": 2737,
+          "inputToEffectFrameMs": 42,
+          "effectDetail": "border-start-start-radius 11.391 px from rest 12.188 px"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 2930.1,
+          "inputProcessingAtMs": 2931.9,
+          "inputDispatchLatencyMs": 1.8,
+          "effectFrameTimestampMs": 2970.3,
+          "inputToEffectFrameMs": 40.2,
+          "effectDetail": "border-start-start-radius 11.469 px from rest 12.188 px"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 3163.8,
+          "inputProcessingAtMs": 3165.5,
+          "inputDispatchLatencyMs": 1.7,
+          "effectFrameTimestampMs": 3203.6,
+          "inputToEffectFrameMs": 39.8,
+          "effectDetail": "border-start-start-radius 11.484 px from rest 12.188 px"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 39.8,
+        "p25": 40.2,
+        "median": 40.6,
+        "p75": 41.7,
+        "p95": 42.5,
+        "maximum": 42.5
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-open",
+      "framework": "web",
+      "workload": "Menu case /cases/menu/web: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown on the closed trigger",
+      "effect": "first animation frame where the trigger is expanded, the menu content is visible, and its opacity is greater than zero",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 813.4,
+          "inputProcessingAtMs": 813.6,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 859.5,
+          "inputToEffectFrameMs": 46.1,
+          "effectDetail": "menu visible=true opacity=0.198302"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1297.9,
+          "inputProcessingAtMs": 1298.1,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 1342.8,
+          "inputToEffectFrameMs": 44.9,
+          "effectDetail": "menu visible=true opacity=0.200598"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 1779.7,
+          "inputProcessingAtMs": 1780,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1826.2,
+          "inputToEffectFrameMs": 46.5,
+          "effectDetail": "menu visible=true opacity=0.200224"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2258.6,
+          "inputProcessingAtMs": 2258.9,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2292.8,
+          "inputToEffectFrameMs": 34.2,
+          "effectDetail": "menu visible=true opacity=0.198942"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 2728.4,
+          "inputProcessingAtMs": 2728.6,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2776.1,
+          "inputToEffectFrameMs": 47.7,
+          "effectDetail": "menu visible=true opacity=0.201239"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3213,
+          "inputProcessingAtMs": 3213.2,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3259.4,
+          "inputToEffectFrameMs": 46.4,
+          "effectDetail": "menu visible=true opacity=0.200865"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 3693.8,
+          "inputProcessingAtMs": 3694,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3742.8,
+          "inputToEffectFrameMs": 49,
+          "effectDetail": "menu visible=true opacity=0.200491"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4170.9,
+          "inputProcessingAtMs": 4171.1,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 4226.1,
+          "inputToEffectFrameMs": 55.2,
+          "effectDetail": "menu visible=true opacity=0.200117"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 4652.2,
+          "inputProcessingAtMs": 4652.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4709.5,
+          "inputToEffectFrameMs": 57.3,
+          "effectDetail": "menu visible=true opacity=0.199743"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5171.2,
+          "inputProcessingAtMs": 5171.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5209.3,
+          "inputToEffectFrameMs": 38.1,
+          "effectDetail": "menu visible=true opacity=0.197609"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 34.2,
+        "p25": 44.9,
+        "median": 46.4,
+        "p75": 49,
+        "p95": 57.3,
+        "maximum": 57.3
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-move",
+      "framework": "web",
+      "workload": "Menu case /cases/menu/web: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown ArrowDown while Rename is highlighted",
+      "effect": "first animation frame where Archive is focused and has data-highlighted",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1055.3,
+          "inputProcessingAtMs": 1055.6,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1059.4,
+          "inputToEffectFrameMs": 4.1,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1535.3,
+          "inputProcessingAtMs": 1535.6,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1543.6,
+          "inputToEffectFrameMs": 8.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2021,
+          "inputProcessingAtMs": 2021.3,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2026,
+          "inputToEffectFrameMs": 5,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2488,
+          "inputProcessingAtMs": 2488.1,
+          "inputDispatchLatencyMs": 0.1,
+          "effectFrameTimestampMs": 2492.7,
+          "inputToEffectFrameMs": 4.7,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 2968.7,
+          "inputProcessingAtMs": 2969,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 2976.1,
+          "inputToEffectFrameMs": 7.4,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3448.2,
+          "inputProcessingAtMs": 3448.5,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3459.4,
+          "inputToEffectFrameMs": 11.2,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 3931.8,
+          "inputProcessingAtMs": 3932,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3942.8,
+          "inputToEffectFrameMs": 11,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4419.7,
+          "inputProcessingAtMs": 4420.2,
+          "inputDispatchLatencyMs": 0.5,
+          "effectFrameTimestampMs": 4421,
+          "inputToEffectFrameMs": 1.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 4912.6,
+          "inputProcessingAtMs": 4912.9,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 4926.2,
+          "inputToEffectFrameMs": 13.6,
+          "effectDetail": "Archive highlighted=true focused=true"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5408.4,
+          "inputProcessingAtMs": 5408.8,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 5409.7,
+          "inputToEffectFrameMs": 1.3,
+          "effectDetail": "Archive highlighted=true focused=true"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 1.3,
+        "p25": 4.1,
+        "median": 5,
+        "p75": 11,
+        "p95": 13.6,
+        "maximum": 13.6
+      }
+    },
+    {
+      "type": "input-to-effect",
+      "id": "menu-select",
+      "framework": "web",
+      "workload": "Menu case /cases/menu/web: open the File actions menu, move from Rename to Archive, select Archive",
+      "input": "keydown Enter on Archive",
+      "effect": "first animation frame after the fixture records the archive action when the menu is hidden or its opacity has decreased by at least 0.01",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "inputEventTimestampMs": 1063.8,
+          "inputProcessingAtMs": 1064.1,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1092.9,
+          "inputToEffectFrameMs": 29.1,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 2,
+          "inputEventTimestampMs": 1548.4,
+          "inputProcessingAtMs": 1548.7,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 1576.2,
+          "inputToEffectFrameMs": 27.8,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 3,
+          "inputEventTimestampMs": 2030.7,
+          "inputProcessingAtMs": 2030.9,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2059.5,
+          "inputToEffectFrameMs": 28.8,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 4,
+          "inputEventTimestampMs": 2497.2,
+          "inputProcessingAtMs": 2497.4,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 2526.1,
+          "inputToEffectFrameMs": 28.9,
+          "effectDetail": "action=archive visible=true opacity=0.802"
+        },
+        {
+          "iteration": 5,
+          "inputEventTimestampMs": 2980.9,
+          "inputProcessingAtMs": 2981.2,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 3009.4,
+          "inputToEffectFrameMs": 28.5,
+          "effectDetail": "action=archive visible=true opacity=0.799"
+        },
+        {
+          "iteration": 6,
+          "inputEventTimestampMs": 3463.5,
+          "inputProcessingAtMs": 3463.7,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3492.8,
+          "inputToEffectFrameMs": 29.3,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 7,
+          "inputEventTimestampMs": 3946.3,
+          "inputProcessingAtMs": 3946.5,
+          "inputDispatchLatencyMs": 0.2,
+          "effectFrameTimestampMs": 3976,
+          "inputToEffectFrameMs": 29.7,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 8,
+          "inputEventTimestampMs": 4430.7,
+          "inputProcessingAtMs": 4431.2,
+          "inputDispatchLatencyMs": 0.5,
+          "effectFrameTimestampMs": 4442.7,
+          "inputToEffectFrameMs": 12,
+          "effectDetail": "action=archive visible=true opacity=0.801"
+        },
+        {
+          "iteration": 9,
+          "inputEventTimestampMs": 4932.3,
+          "inputProcessingAtMs": 4932.7,
+          "inputDispatchLatencyMs": 0.4,
+          "effectFrameTimestampMs": 4959.7,
+          "inputToEffectFrameMs": 27.4,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        },
+        {
+          "iteration": 10,
+          "inputEventTimestampMs": 5419.7,
+          "inputProcessingAtMs": 5420,
+          "inputDispatchLatencyMs": 0.3,
+          "effectFrameTimestampMs": 5442.9,
+          "inputToEffectFrameMs": 23.2,
+          "effectDetail": "action=archive visible=true opacity=0.800"
+        }
+      ],
+      "inputToEffectFrameMs": {
+        "minimum": 12,
+        "p25": 27.4,
+        "median": 28.5,
+        "p75": 29.1,
+        "p95": 29.7,
+        "maximum": 29.7
+      }
+    },
+    {
+      "type": "composed-input",
+      "id": "menu-open-move-select",
+      "framework": "web",
+      "workload": "Menu case /cases/menu/web: open the File actions menu, move from Rename to Archive, select Archive",
+      "measuredIterations": 10,
+      "samples": [
+        {
+          "iteration": 1,
+          "stepInputToEffectMs": [46.1, 4.1, 29.1],
+          "stepLatencySumMs": 79.3,
+          "openInputToSelectionEffectMs": 279.5
+        },
+        {
+          "iteration": 2,
+          "stepInputToEffectMs": [44.9, 8.3, 27.8],
+          "stepLatencySumMs": 81,
+          "openInputToSelectionEffectMs": 278.3
+        },
+        {
+          "iteration": 3,
+          "stepInputToEffectMs": [46.5, 5, 28.8],
+          "stepLatencySumMs": 80.3,
+          "openInputToSelectionEffectMs": 279.8
+        },
+        {
+          "iteration": 4,
+          "stepInputToEffectMs": [34.2, 4.7, 28.9],
+          "stepLatencySumMs": 67.8,
+          "openInputToSelectionEffectMs": 267.5
+        },
+        {
+          "iteration": 5,
+          "stepInputToEffectMs": [47.7, 7.4, 28.5],
+          "stepLatencySumMs": 83.6,
+          "openInputToSelectionEffectMs": 281
+        },
+        {
+          "iteration": 6,
+          "stepInputToEffectMs": [46.4, 11.2, 29.3],
+          "stepLatencySumMs": 86.9,
+          "openInputToSelectionEffectMs": 279.8
+        },
+        {
+          "iteration": 7,
+          "stepInputToEffectMs": [49, 11, 29.7],
+          "stepLatencySumMs": 89.7,
+          "openInputToSelectionEffectMs": 282.2
+        },
+        {
+          "iteration": 8,
+          "stepInputToEffectMs": [55.2, 1.3, 12],
+          "stepLatencySumMs": 68.5,
+          "openInputToSelectionEffectMs": 271.8
+        },
+        {
+          "iteration": 9,
+          "stepInputToEffectMs": [57.3, 13.6, 27.4],
+          "stepLatencySumMs": 98.3,
+          "openInputToSelectionEffectMs": 307.5
+        },
+        {
+          "iteration": 10,
+          "stepInputToEffectMs": [38.1, 1.3, 23.2],
+          "stepLatencySumMs": 62.6,
+          "openInputToSelectionEffectMs": 271.7
+        }
+      ],
+      "stepLatencySumMs": {
+        "minimum": 62.6,
+        "p25": 68.5,
+        "median": 80.3,
+        "p75": 86.9,
+        "p95": 98.3,
+        "maximum": 98.3
+      },
+      "openInputToSelectionEffectMs": {
+        "minimum": 267.5,
+        "p25": 271.8,
+        "median": 279.5,
+        "p75": 281,
+        "p95": 307.5,
+        "maximum": 307.5
+      }
+    },
+    {
+      "type": "sustained-motion",
+      "id": "loading-indicator-motion",
+      "framework": "web",
+      "workload": "Loading Indicator case /cases/loading-indicator/web: indeterminate uncontained indicator animation already running",
+      "measuredIterations": 10,
+      "windowMs": 1000,
+      "longFrameThresholdMs": 32,
+      "totalFrameCount": 615,
+      "frameCountPerWindow": {
+        "minimum": 61,
+        "p25": 61,
+        "median": 61,
+        "p75": 62,
+        "p95": 62,
+        "maximum": 62
+      },
+      "intervalMs": {
+        "minimum": 16.5,
+        "p25": 16.6,
+        "median": 16.7,
+        "p75": 16.7,
+        "p95": 16.7,
+        "maximum": 33.3
+      },
+      "totalLongFrames": 1,
+      "totalIntervals": 605,
+      "estimatedMissedFramesAt60Hz": 1,
+      "samples": [
+        {
+          "iteration": 1,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8,
+            16.6, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 2,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7,
+            16.6, 16.8, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.8, 16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.6
+          ]
+        },
+        {
+          "iteration": 3,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.4,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.8
+          ]
+        },
+        {
+          "iteration": 4,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.8,
+            16.6, 16.7, 16.6, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 5,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.8, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.8
+          ]
+        },
+        {
+          "iteration": 6,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.6,
+          "intervalsMs": [
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.8, 16.6, 16.7,
+            16.7, 16.6, 16.6, 16.7, 16.6, 16.8, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 7,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.2,
+          "intervalsMs": [
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.6,
+            16.7, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.8, 16.5, 16.7
+          ]
+        },
+        {
+          "iteration": 8,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.8,
+            "maximum": 33.3
+          },
+          "longFrameCount": 1,
+          "estimatedMissedFramesAt60Hz": 1,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.3,
+          "intervalsMs": [
+            16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 33.3, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.8,
+            16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.8, 16.6, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.6, 16.7, 16.7, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.6, 16.7
+          ]
+        },
+        {
+          "iteration": 9,
+          "frameCount": 61,
+          "intervalCount": 60,
+          "intervalMs": {
+            "minimum": 16.5,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.8
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1016.7,
+          "intervalsMs": [
+            16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6,
+            16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7,
+            16.7, 16.6, 16.6, 16.8, 16.6, 16.7, 16.6, 16.7, 16.6, 16.8, 16.7,
+            16.6, 16.6, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.8, 16.5, 16.7, 16.7, 16.7
+          ]
+        },
+        {
+          "iteration": 10,
+          "frameCount": 62,
+          "intervalCount": 61,
+          "intervalMs": {
+            "minimum": 16.6,
+            "p25": 16.6,
+            "median": 16.7,
+            "p75": 16.7,
+            "p95": 16.7,
+            "maximum": 16.7
+          },
+          "longFrameCount": 0,
+          "estimatedMissedFramesAt60Hz": 0,
+          "animationName": "ui-m3e-loading-indicator-morph",
+          "animationAdvancedMs": 1033.2,
+          "intervalsMs": [
+            16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6,
+            16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.6, 16.7, 16.6, 16.7, 16.7, 16.6, 16.7, 16.6, 16.7,
+            16.7, 16.6, 16.7, 16.7, 16.7, 16.7, 16.6, 16.6, 16.7, 16.7, 16.7,
+            16.6, 16.7, 16.7, 16.6, 16.7, 16.6
+          ]
+        }
+      ]
+    }
+  ]
+}

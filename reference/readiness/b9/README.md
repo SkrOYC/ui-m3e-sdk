@@ -34,6 +34,8 @@ B9_OUTPUT=reference/readiness/b9/run-N.json B9_RUN_LABEL=run-N direnv exec . pnp
 
 Run it from the repository root; `B9_OUTPUT` resolves against the repository root. Without `B9_OUTPUT`, the harness writes `reference/readiness/b9/latest-run.json`. The Playwright project is Chromium with a 1000 × 800 CSS px viewport, `en-US` locale, UTC timezone, and reduced motion set to `no-preference`. Each input or motion case discards one warm-up iteration and records ten measured iterations per adapter.
 
+The harness stages a run at `<B9_OUTPUT>.pending-<runner PID>`, and the reporter renames that file onto `B9_OUTPUT` only when the whole Playwright run passes. A failed or incomplete run leaves an existing output file untouched. An interrupted run can leave a `.pending-<pid>` file; a later run uses a different runner PID, so the leftover is never published and can be deleted.
+
 ## Measurement method
 
 Input latency is `event.timeStamp` for the input event to `performance.now()` at the start of the first requestAnimationFrame callback in which the declared effect predicate is true. This includes browser input queue and dispatch delay, framework event handling and state updates applied by that point, and waiting for the frame callback; it excludes the style resolution forced by inspecting the predicate, paint, rasterization, compositing, and display presentation after that callback. The requestAnimationFrame callback argument is not used for input latency because it is the frame's vsync timestamp and can precede an input that arrived during the preceding frame interval.

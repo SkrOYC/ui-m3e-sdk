@@ -92,11 +92,11 @@ bill_of_materials:
     assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
   - name: "svelte"
     role: framework
-    version: "5.59.2"
+    version: "5.61.0"
     ecosystem: npm
     justification: "Launch Framework."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "react"
     role: framework
     version: "19.3.1"
@@ -120,18 +120,18 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "material-symbols"
     role: library
-    version: "0.49.0"
+    version: "0.51.0"
     ecosystem: npm
     justification: "Source of the variable font the symbols tool subsets."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "subset-font"
     role: tooling
-    version: "2.9.0"
+    version: "2.10.0"
     ecosystem: npm
     justification: "Subsets the variable font (SPK-MEW-OD004)."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "opentype.js"
     role: tooling
     version: "1.3.4"
@@ -141,11 +141,11 @@ bill_of_materials:
     assumption: "Not installed; the version SPK-MEW-OD004 used."
   - name: "tsdown"
     role: tooling
-    version: "0.23.7"
+    version: "0.23.10"
     ecosystem: npm
     justification: "Per-file ESM output with declarations."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "@sveltejs/package"
     role: tooling
     version: "3.0.3"
@@ -155,25 +155,25 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "svelte-check"
     role: tooling
-    version: "4.7.8"
+    version: "4.8.0"
     ecosystem: npm
     justification: "Type checks Svelte files."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "vite"
     role: tooling
-    version: "8.4.0"
+    version: "8.4.3"
     ecosystem: npm
     justification: "Builds the fixture pages."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "@sveltejs/vite-plugin-svelte"
     role: tooling
-    version: "7.3.2"
+    version: "7.3.3"
     ecosystem: npm
     justification: "Svelte fixture pages."
     certainty: assumed
-    assumption: "Not installed; the version SPK-MEW-OD003 used."
+    assumption: "Not installed; the registry's on 2026-12-15, a patch over 7.3.2, the version SPK-MEW-OD003 used."
   - name: "@vitejs/plugin-react"
     role: tooling
     version: "6.3.0"
@@ -204,11 +204,11 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "oxlint"
     role: tooling
-    version: "1.96.0"
+    version: "1.98.0"
     ecosystem: npm
     justification: "Lints JavaScript, TypeScript, JSX, TSX, and framework script blocks directly with Ultracite presets (K12)."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-30."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "oxlint-tsgolint"
     role: tooling
     version: "7.0.2009"
@@ -218,11 +218,11 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-30."
   - name: "oxfmt"
     role: tooling
-    version: "0.81.0"
+    version: "0.83.0"
     ecosystem: npm
-    justification: "Formats TypeScript, JavaScript, JSON, CSS, HTML, Markdown, and YAML directly with the Ultracite preset (K12)."
+    justification: "Formats TypeScript, JavaScript, JSON, CSS, HTML, Astro, Markdown, and YAML directly with the Ultracite preset (K12)."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-30."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "ultracite"
     role: tooling
     version: "8.3.2"
@@ -232,11 +232,11 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-30."
   - name: "@changesets/cli"
     role: tooling
-    version: "3.1.0"
+    version: "3.2.0"
     ecosystem: npm
     justification: "Versions the packages and holds adaptation notes."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "publint"
     role: tooling
     version: "0.3.25"
@@ -246,11 +246,11 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "@arethetypeswrong/cli"
     role: tooling
-    version: "0.18.5"
+    version: "0.18.6"
     ecosystem: npm
     justification: "Checks that declarations resolve for consumers."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "size-limit"
     role: tooling
     version: "14.3.0"
@@ -260,18 +260,18 @@ bill_of_materials:
     assumption: "Not installed; the version is the registry's on 2026-11-29."
   - name: "astro"
     role: tooling
-    version: "7.4.13"
+    version: "7.5.1"
     ecosystem: npm
     justification: "Documentation site."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "@astrojs/starlight"
     role: tooling
-    version: "0.43.2"
+    version: "0.43.3"
     ecosystem: npm
     justification: "Documentation theme."
     certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    assumption: "Not installed; the version is the registry's on 2026-12-15."
   - name: "actions/checkout"
     role: tooling
     version: "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"

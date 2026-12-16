@@ -1,4 +1,17 @@
 entries:
+  - version: v0.3.5
+    date: 2026-12-16
+    added:
+      - "MEW-P004 (Chore, 2 points, after MEW-P003) replaces the filled Text Field's physical four-value border-radius and its :dir(rtl) swap with the four logical corner longhands and the existing corner sub-tokens, keeping the rendered corners and the --md-filled-text-field-container-shape override, and updates the readiness corner row. The existing ltr and rtl corner assertions are its proof. The owner ruled on 2026-12-16 to widen EPIC-P's scope for this after the planned readiness work."
+    changed:
+      - "EPIC-P owns packages/core/css/components/text-field.css; estimated_diff_lines rises from 4550 to 4650. No active epic owns that file, so the rendered waves are unchanged."
+      - "EPIC-B#follow-up:ac652673d8ee stays owned by MEW-P003 through MEW-J010; MEW-P004 delivers its Text Field implementation, and EPIC-P's closeout records the resolution with MEW-P004's evidence rather than adding a second owner."
+      - "Planned against the observed 1.42 actual-to-estimate ratio over 14 completed epics."
+    by: stage
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.23
   - version: v0.3.4
     date: 2026-12-04
     changed:

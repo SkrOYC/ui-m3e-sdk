@@ -57,15 +57,15 @@ The EPIC-P file contains no separate implementation ticket for the pending fille
 
 ## B9 summary
 
-The B9 files are reference observations, not thresholds. They were recorded at revision `87c342a53bf8c13d677c0dc1bb7f6bf82b69d654` on 2026-12-16; the responsiveness working tree contained the then-uncommitted B9 harness and reference artifacts. The host was an AMD Ryzen 7 PRO 4750U with 16 logical processors, 29 GiB of memory, Linux 7.3.8 x86_64, and Chromium 156.0.8078.4; the browser used a 1000 × 800 CSS px viewport and ten measured iterations after one warm-up. Each run started below a 1-minute load average of 4, while run 2 ended at 4.22 under unrelated load. [B9 method](b9/README.md#L3-L15) · [results environment](b9/results.md#L3-L21)
+The B9 files are reference observations, not thresholds. They were recorded at revision `328a70f26a1a4678f3aea9b0a1477345c7d04054` on 2026-12-16; the responsiveness working tree contained the uncommitted frame-ordered B9 harness, and the reference artifacts were regenerated from the two runs. The host was an AMD Ryzen 7 PRO 4750U with 16 logical processors, 29 GiB of memory, Linux 7.3.8 x86_64, and Chromium 156.0.8078.4; the browser used a 1000 × 800 CSS px viewport and ten measured iterations after one warm-up. Every measured Button sample started with the press-motion attribute absent and records the component `paint` callback executing before the observer `readFrame` callback in the same first frame. Each run started below a 1-minute load average of 4; run 1 ended at 4.52 and run 2 ended at 3.73. [B9 method](b9/README.md#L37-L53) · [results environment](b9/results.md#L3-L21)
 
 | Reference | Short summary | Sources |
 | --- | --- | --- |
 | Download weight | Core is 6.88 kB, `core/css/index.css` is 62.41 kB, React is 4.46 kB, Svelte source is 14.61 kB, Web is 12.17 kB, and Testing is 156.72 kB, all minified and brotlied under each size-limit entry's configuration. | [core entries](b9/download-weight.md#L7-L37) · [adapter and package entries](b9/download-weight.md#L38-L72) |
 | Adapter source lines | React 1,629 lines in 11 files, Svelte 1,303 in 25, Web 4,353 in 27. | [adapter totals](b9/adapter-source-lines.md#L13-L17) |
-| Discrete action | Button-press input-to-effect medians across adapters were 38.7–39.6 ms in run 1 and 40.6–41.8 ms in run 2. | [input latency rows](b9/results.md#L29-L40) |
-| Composed interaction | Menu open+move+select step-sum medians across adapters were 75.3–78.4 ms in run 1 and 80.3–85.8 ms in run 2; open-to-selection elapsed medians were 286.3–288.1 ms and 279.5–289.7 ms. | [composed Menu rows](b9/results.md#L46-L50) |
-| Sustained motion | Loading Indicator interval medians were 16.7 ms in every row, with zero long frames except one Web interval in run 2. | [sustained motion rows](b9/results.md#L56-L63) · [comparability note](b9/results.md#L67) |
+| Discrete action | Button-press input-to-effect medians across adapters were 19.4–29.1 ms in run 1 and 25.4–28.8 ms in run 2; these frame-ordered values are not like-for-like with the superseded observer-lagged Button runs in git history. | [input latency rows](b9/results.md#L29-L40) |
+| Composed interaction | Menu open+move+select step-sum medians across adapters were 82.5–83.8 ms in run 1 and 79.4–83.3 ms in run 2; open-to-selection elapsed medians were 281.6–286.9 ms and 282.4–292.3 ms. | [composed Menu rows](b9/results.md#L50-L52) |
+| Sustained motion | Loading Indicator interval medians were 16.7 ms in every row, with zero long frames in either run. | [sustained motion rows](b9/results.md#L60-L65) · [comparability note](b9/results.md#L67-L69) |
 
 ## Outstanding proof and prerequisites
 

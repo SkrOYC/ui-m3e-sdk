@@ -16,6 +16,7 @@ import type {
   B9CaseResult,
   B9RunResult,
   CompositeInputSample,
+  FrameCallbackOrderProof,
   FrameWindowSample,
   InputToEffectSample,
 } from "./results.js";
@@ -41,6 +42,14 @@ interface RawFrameWindow {
   readonly frameTimestampsMs: readonly number[];
   readonly animationName: string;
   readonly animationAdvancedMs: number;
+}
+
+interface FrameCallbackRecord {
+  readonly callbackName: string;
+  readonly registrationOrder: number;
+  readonly registeredAtMs: number;
+  executionOrder?: number;
+  frameTimestampMs?: number;
 }
 
 declare global {
@@ -222,11 +231,52 @@ const installInputMeasurement = async (
       });
       measurements.set(measurement.token, promise);
       let inputSeen = false;
+      const useCapture = measurement.effectKind !== "button-press";
+      let frameCallbacks: Map<number, FrameCallbackRecord> | undefined;
+      let lastFrameCallbackHandle: number | undefined;
+      let restoreFrameCallbacks: (() => void) | undefined;
+
+      if (measurement.effectKind === "button-press") {
+        const originalRequestAnimationFrame = window.requestAnimationFrame;
+        const records = new Map<number, FrameCallbackRecord>();
+        let nextRegistrationOrder = 0;
+        let nextExecutionOrder = 0;
+        const patchedRequestAnimationFrame = (
+          runFrame: FrameRequestCallback
+        ): number => {
+          nextRegistrationOrder += 1;
+          const record: FrameCallbackRecord = {
+            callbackName: runFrame.name,
+            registrationOrder: nextRegistrationOrder,
+            registeredAtMs: performance.now(),
+          };
+          const handle = originalRequestAnimationFrame.call(
+            window,
+            (timestamp) => {
+              nextExecutionOrder += 1;
+              record.executionOrder = nextExecutionOrder;
+              record.frameTimestampMs = timestamp;
+              runFrame(timestamp);
+            }
+          );
+          records.set(handle, record);
+          lastFrameCallbackHandle = handle;
+          return handle;
+        };
+        window.requestAnimationFrame = patchedRequestAnimationFrame;
+        restoreFrameCallbacks = () => {
+          if (window.requestAnimationFrame === patchedRequestAnimationFrame) {
+            window.requestAnimationFrame = originalRequestAnimationFrame;
+          }
+        };
+        frameCallbacks = records;
+      }
 
       const cleanup = (): void => {
         window.clearTimeout(timeout);
+        restoreFrameCallbacks?.();
         eventTarget.removeEventListener(measurement.eventType, inputListener, {
-          capture: true,
+          capture: useCapture,
         });
       };
       const fail = (message: string): void => {
@@ -237,8 +287,81 @@ const installInputMeasurement = async (
         inputSeen = true;
         const inputEventTimestampMs = event.timeStamp;
         const inputProcessingAtMs = performance.now();
+        const componentFrameHandle = lastFrameCallbackHandle;
+        const componentFrameRegistration =
+          componentFrameHandle === undefined
+            ? undefined
+            : frameCallbacks?.get(componentFrameHandle);
+        if (
+          measurement.effectKind === "button-press" &&
+          (componentFrameRegistration === undefined ||
+            componentFrameRegistration.registeredAtMs < inputEventTimestampMs ||
+            componentFrameRegistration.registeredAtMs > inputProcessingAtMs)
+        ) {
+          fail(
+            "Could not identify the Button spring frame registration after the input."
+          );
+          return;
+        }
+
+        const observerFrameReference: { handle?: number } = {};
+        let frameOrderProof: FrameCallbackOrderProof | undefined;
+        let frameOrderChecked = false;
         const readFrame = (): void => {
           const effectFrameTimestampMs = performance.now();
+          if (measurement.effectKind === "button-press" && !frameOrderChecked) {
+            frameOrderChecked = true;
+            const componentFrame =
+              componentFrameHandle === undefined
+                ? undefined
+                : frameCallbacks?.get(componentFrameHandle);
+            const observerFrame =
+              observerFrameReference.handle === undefined
+                ? undefined
+                : frameCallbacks?.get(observerFrameReference.handle);
+            if (
+              componentFrame?.executionOrder === undefined ||
+              componentFrame.frameTimestampMs === undefined ||
+              observerFrame?.executionOrder === undefined ||
+              observerFrame.frameTimestampMs === undefined
+            ) {
+              fail("Missing the Button first-frame callback order proof.");
+              return;
+            }
+            frameOrderProof = {
+              componentCallbackName: componentFrame.callbackName,
+              componentRegistrationOrder: componentFrame.registrationOrder,
+              componentExecutionOrder: componentFrame.executionOrder,
+              componentFrameTimestampMs: componentFrame.frameTimestampMs,
+              observerCallbackName: observerFrame.callbackName,
+              observerRegistrationOrder: observerFrame.registrationOrder,
+              observerExecutionOrder: observerFrame.executionOrder,
+              observerFrameTimestampMs: observerFrame.frameTimestampMs,
+            };
+            if (
+              Math.abs(
+                frameOrderProof.componentFrameTimestampMs -
+                  frameOrderProof.observerFrameTimestampMs
+              ) > 0.001
+            ) {
+              fail(
+                `The Button frame callbacks ran in different frames: component timestamp ${String(frameOrderProof.componentFrameTimestampMs)}, observer timestamp ${String(frameOrderProof.observerFrameTimestampMs)}.`
+              );
+              return;
+            }
+            if (
+              frameOrderProof.componentRegistrationOrder >=
+                frameOrderProof.observerRegistrationOrder ||
+              frameOrderProof.componentExecutionOrder >=
+                frameOrderProof.observerExecutionOrder
+            ) {
+              fail(
+                `The Button frame order is invalid: component registration ${String(frameOrderProof.componentRegistrationOrder)} execution ${String(frameOrderProof.componentExecutionOrder)}, observer registration ${String(frameOrderProof.observerRegistrationOrder)} execution ${String(frameOrderProof.observerExecutionOrder)}.`
+              );
+              return;
+            }
+          }
+
           const observation = readEffect();
           if (observation.changed) {
             cleanup();
@@ -252,12 +375,15 @@ const installInputMeasurement = async (
               inputToEffectFrameMs:
                 effectFrameTimestampMs - inputEventTimestampMs,
               effectDetail: observation.detail,
+              ...(frameOrderProof === undefined
+                ? {}
+                : { frameCallbackOrder: frameOrderProof }),
             });
             return;
           }
           window.requestAnimationFrame(readFrame);
         };
-        window.requestAnimationFrame(readFrame);
+        observerFrameReference.handle = window.requestAnimationFrame(readFrame);
       };
       const timeout = window.setTimeout(() => {
         fail(
@@ -267,7 +393,7 @@ const installInputMeasurement = async (
         );
       }, measurement.timeoutMs);
       eventTarget.addEventListener(measurement.eventType, inputListener, {
-        capture: true,
+        capture: useCapture,
         once: true,
       });
     },
@@ -349,6 +475,12 @@ const measureButton = async (
 
   for (let iteration = 0; iteration <= measuredIterations; iteration += 1) {
     await button.hover();
+    const startedSettled = await button.evaluate(
+      (element) => !Object.hasOwn(element.dataset, "uiM3ePressMotion")
+    );
+    if (!startedSettled) {
+      throw new Error("A measured Button press did not start settled.");
+    }
     const finish = await installInputMeasurement(page, {
       eventType: "pointerdown",
       selector: "#button-square-filled-small",
@@ -361,8 +493,14 @@ const measureButton = async (
     await page.waitForFunction(
       (rest) => {
         const control = document.querySelector("#button-square-filled-small");
-        const face = control?.querySelector('[data-ui-m3e="button-surface"]');
-        if (face === null || face === undefined) {
+        if (
+          !(control instanceof HTMLElement) ||
+          Object.hasOwn(control.dataset, "uiM3ePressMotion")
+        ) {
+          return false;
+        }
+        const face = control.querySelector('[data-ui-m3e="button-surface"]');
+        if (face === null) {
           return false;
         }
         const value = getComputedStyle(face).getPropertyValue(
@@ -381,7 +519,7 @@ const measureButton = async (
       { timeout: measurementTimeoutMs }
     );
     if (iteration > 0) {
-      samples.push({ ...measured, iteration });
+      samples.push({ ...measured, iteration, startedSettled });
     }
   }
 
@@ -643,6 +781,9 @@ const measureLoading = async (
       0
     ),
     frameCountPerWindow: summarize(samples.map((sample) => sample.frameCount)),
+    intervalCountPerWindow: summarize(
+      samples.map((sample) => sample.intervalCount)
+    ),
     intervalMs: summarize(intervals),
     totalLongFrames: samples.reduce(
       (frames, sample) => frames + sample.longFrameCount,

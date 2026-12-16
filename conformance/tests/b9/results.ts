@@ -9,6 +9,17 @@ export interface MeasurementSpread {
   readonly maximum: number;
 }
 
+export interface FrameCallbackOrderProof {
+  readonly componentCallbackName: string;
+  readonly componentRegistrationOrder: number;
+  readonly componentExecutionOrder: number;
+  readonly componentFrameTimestampMs: number;
+  readonly observerCallbackName: string;
+  readonly observerRegistrationOrder: number;
+  readonly observerExecutionOrder: number;
+  readonly observerFrameTimestampMs: number;
+}
+
 export interface InputToEffectSample {
   readonly iteration: number;
   readonly inputEventTimestampMs: number;
@@ -17,6 +28,8 @@ export interface InputToEffectSample {
   readonly effectFrameTimestampMs: number;
   readonly inputToEffectFrameMs: number;
   readonly effectDetail: string;
+  readonly startedSettled?: boolean;
+  readonly frameCallbackOrder?: FrameCallbackOrderProof;
 }
 
 export interface InputToEffectCaseResult {
@@ -71,6 +84,7 @@ export interface MotionCaseResult {
   readonly longFrameThresholdMs: number;
   readonly totalFrameCount: number;
   readonly frameCountPerWindow: MeasurementSpread;
+  readonly intervalCountPerWindow: MeasurementSpread;
   readonly intervalMs: MeasurementSpread;
   readonly totalLongFrames: number;
   readonly totalIntervals: number;
@@ -132,14 +146,12 @@ export const summarize = (values: readonly number[]): MeasurementSpread => {
     throw new Error("Cannot summarize an empty measurement series.");
   }
   const percentile = (percent: number): number => {
-    const index = Math.max(
-      0,
-      Math.min(
-        sorted.length - 1,
-        Math.ceil((percent / 100) * sorted.length) - 1
-      )
-    );
-    return roundMeasurement(sorted[index] ?? first);
+    const rank = (percent / 100) * (sorted.length - 1);
+    const lowerIndex = Math.floor(rank);
+    const upperIndex = Math.ceil(rank);
+    const lower = sorted[lowerIndex] ?? first;
+    const upper = sorted[upperIndex] ?? lower;
+    return roundMeasurement(lower + (upper - lower) * (rank - lowerIndex));
   };
   return {
     minimum: roundMeasurement(first),

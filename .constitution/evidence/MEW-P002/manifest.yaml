@@ -1,0 +1,38 @@
+owner: MEW-P002
+mode: runbook_probe
+produced:
+  date: "2026-12-16"
+  commit: b8be1c9cf18b19181c8e2d350320de199cbb0415
+  command: "In devenv from the repository root: pnpm size; then B9_OUTPUT=reference/readiness/b9/run-N.json B9_RUN_LABEL=run-N pnpm --filter @ui-m3e-sdk/conformance exec playwright test --config tests/b9/playwright.b9.config.ts twice in a row; then the git ls-files line count in reference/readiness/b9/adapter-source-lines.md."
+  host: "Linux 7.8 devenv on an AMD Ryzen 7 PRO 4750U (16 threads, 29 GiB), headless Chromium 156.0.8078.4, 1000 x 800 viewport; 1-minute load below 4 at the start of each run."
+result: pass
+pass_criteria: "Every .size-limit.json entry has a recorded size. The web, React, and Svelte adapters each have ten measured iterations, after a discarded warm-up, of a Button press (discrete), Menu open, move, and select (composed), and Loading Indicator frame timing (sustained), with median and spread. Two consecutive runs are recorded with revision, host, load, browser, configuration, and run instructions. The measurements are references, not thresholds."
+files:
+  - path: ../../../reference/readiness/b9/README.md
+    sha256: c1631db12af29f6746853fb69f3705038d6da37988a1223358d6530bc40beea6
+    bytes: 6086
+    role: summary
+  - path: ../../../reference/readiness/b9/results.md
+    sha256: 550958ff1fe25cc5027266f8c18996724d8eea5d564b5e536ef12037aa82da2e
+    bytes: 5516
+    role: summary
+  - path: ../../../reference/readiness/b9/run-1.json
+    sha256: 5707f83ff27dcb878eb68aec3f6f94577a5978e1636d47fd3c6d13d990f9878a
+    bytes: 86740
+    role: measurement
+  - path: ../../../reference/readiness/b9/run-2.json
+    sha256: 5b0498c71ea5262e068949487c8b0e3db68326bd671e647241ba9bdf3d29628d
+    bytes: 86729
+    role: measurement
+  - path: ../../../reference/readiness/b9/download-weight.md
+    sha256: c753a86e3e9b0e7c317ab7a744bd4df4f59027ac56a21098d2eecce06a9dfa20
+    bytes: 5218
+    role: measurement
+  - path: ../../../reference/readiness/b9/download-weight.json
+    sha256: c889cb92b4edc06b21a2af0f0391f36af058ebdaea17e33f10484fd996d9d82d
+    bytes: 17621
+    role: measurement
+  - path: ../../../reference/readiness/b9/adapter-source-lines.md
+    sha256: 2f0ebc3e22dd100c4e9fed4416a145cdbf4f00b87b578e62ed1686a96375fa65
+    bytes: 3764
+    role: measurement

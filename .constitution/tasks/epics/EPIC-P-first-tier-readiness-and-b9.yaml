@@ -54,7 +54,13 @@ tickets:
       evidence: "Record per-entry build sizes and instrumented input-to-effect and animation observations for at least one discrete action, one composed interaction, and one sustained motion case. Retain the workload, revision, environment, and run instructions so the next tranche can compare like for like."
     flows: [judge-and-upgrade, one-design-language]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files:
+          - conformance/tests/b9/playwright.b9.config.ts
+          - conformance/tests/b9/readiness.b9.ts
+          - conformance/tests/b9/results.ts
+        justification: "The instrumented responsiveness and motion measurements need a runnable Playwright harness, which can't live in reference/readiness. It sits under conformance/tests, inside the epic's scope, with its own config and a .b9.ts suffix, so pnpm conformance's test set is unchanged."
   - id: MEW-P003
     title: Assemble First Tier readiness and corner evidence
     type: Chore

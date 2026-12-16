@@ -1,18 +1,18 @@
 // oxlint-disable eslint/class-methods-use-this
-import { access, rename, rm } from "node:fs/promises";
+import type { Stats } from "node:fs";
+import { rename, rm, stat } from "node:fs/promises";
 import process from "node:process";
 
 import type { FullResult, Reporter } from "@playwright/test/reporter";
 
 import { b9OutputPath, b9PendingOutputPath } from "./output.js";
 
-const pathExists = async (target: string): Promise<boolean> => {
+const pathStats = async (target: string): Promise<Stats | undefined> => {
   try {
-    await access(target);
-    return true;
+    return await stat(target);
   } catch (error) {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return false;
+      return undefined;
     }
     throw error;
   }
@@ -20,8 +20,13 @@ const pathExists = async (target: string): Promise<boolean> => {
 
 class B9PublishReporter implements Reporter {
   private observedTest = false;
+  private runStartedAtMs = 0;
 
   printsToStdio = (): boolean => false;
+
+  onBegin = (): void => {
+    this.runStartedAtMs = Date.now();
+  };
 
   onTestBegin = (): void => {
     this.observedTest = true;
@@ -34,7 +39,15 @@ class B9PublishReporter implements Reporter {
 
     const outputPath = b9OutputPath();
     const pendingOutputPath = b9PendingOutputPath(process.pid, outputPath);
-    if (!(await pathExists(pendingOutputPath))) {
+    const pendingStats = await pathStats(pendingOutputPath);
+    if (pendingStats === undefined) {
+      return;
+    }
+
+    if (pendingStats.mtimeMs < this.runStartedAtMs) {
+      console.info(
+        `B9 stale staged measurement artifact ignored at ${pendingOutputPath}.`
+      );
       return;
     }
 

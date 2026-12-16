@@ -106,3 +106,77 @@ tickets:
     flows: [one-design-language]
     certainty: assumed
     status: done
+closeout:
+  tickets_completed: [MEW-P001, MEW-P002, MEW-P003, MEW-P004]
+  tickets_deferred: []
+  points_completed: 11
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: fixed
+      text: "Resolved the cold-start readiness gap behind MENU-10, BUTTON-05, and SWITCH-06: conformance runs start only after Vite's client and SSR dependency optimization has committed, every browser-executed fixture module is scanned, and a failed optimization stops the run with a 500 from the readiness route. The original failures did not reproduce locally."
+    - directory: tasks
+      type: added
+      text: "Recorded B9 reference measurements in reference/readiness/b9: per-entry download weight, adapter source lines, and Chromium input-to-effect and frame timing for a Button press, a Menu open-move-select sequence, and a running Loading Indicator across web, React, and Svelte, with a separate harness under conformance/tests/b9 and the run method. They are references, not thresholds."
+    - directory: tasks
+      type: added
+      text: "Assembled the First Tier readiness package in reference/readiness: the Status Table (all nine families in preview), per-family coverage and open gaps, deviations and upstream workarounds, the logical corner table, the B9 summary, blank owner checklists, and the outstanding proof and owner rulings promotion needs."
+    - directory: tasks
+      type: changed
+      text: "The filled Text Field sets its corners with logical longhands from the corner sub-tokens, with per-corner overrides --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end. The aggregate --md-filled-text-field-container-shape now applies as a single length; a four-value tuple assigned to it makes every corner 0px, so asymmetric overrides use the per-corner properties."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "MEW-P004 introduced four component custom properties, --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end, that aren't in the pinned comp-token corpus (reference/values/generated/comp-tokens.json), following Material Web. Decide whether logical per-corner component shape tokens join the token pipeline and the styles contract for every asymmetric component shape."
+  follow_ups:
+    - "Release adaptation note: the Changeset for the first release containing f2e26f3 needs an Adaptation paragraph. A four-value tuple assigned to --md-filled-text-field-container-shape now makes every corner 0px; use the four --md-filled-text-field-container-shape-* logical properties for asymmetric overrides (ADR-0009)."
+    - "The WebKit React Dialog touch gate (conformance/cases/dialog/release-gates.test.ts:45) failed once in the full cold conformance run at 55e0b89 under load average up to 13.6 (Cancel and Share centers not receiving input at density 0) and then passed 50 of 50 in isolation. Track it as a load-sensitive flake under conformance reliability or EPIC-Q."
+    - "The filled Text Field ltr and rtl corner assertions (conformance/cases/text-field/expressive.test.ts:146-165) can't tell the directions apart, because both top corners are 4px. A durable regression check needs an asymmetric logical override compared against physical corners in rtl; the M4 review's probe supplied that evidence once."
+    - "/fixtures/harness-ready hangs instead of answering 500 if Vite fails synchronously while creating its optimizer cache (for example EACCES on the cache directory), because the processing promises stay pending. Playwright still times out instead of starting tests. A bounded wait or a logged-error latch would report it."
+    - "The B9 harness identifies the Button's frame callback by order and records callback names, but doesn't reject unexpected names; asserting the names would make the proof self-checking. There is also no committed generator for reference/readiness/b9/results.md from new run JSON files."
+    - "reference/reviews/first-tier-gap-summary.md is stale (MENU-06, LOADING-INDICATOR-03, and later dispositions); reference/readiness/coverage.md is the current source. Update or retire the summary under the owner of reference/reviews."
+    - "MEW-P001's root cause stays inferential: the original MENU-10, BUTTON-05, and SWITCH-06 failures never reproduced locally. If a cold-start failure recurs, capture it with DEBUG=vite:deps."
+    - "Tooling issues filed in constitutional-framework-skills during this wave's step 0: #27 (the CLI runs commands when given --help or unknown flags), #28 (migrate-layout leaves stage: prd enums in numbered reconciliation reports), #29 (TSK-010 rejects product durations quoted in spikes), and #30 (the upgrade survey and migrate-layout dry run hide validation errors that appear only after the layout move)."
+  obligation_resolutions:
+    - source: MEW-H004
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-P003
+        date: 2026-12-16
+        note: "reference/readiness holds the First Tier readiness package; every relative link and line anchor resolves."
+    - source: MEW-J010
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-P003
+        date: 2026-12-16
+        note: "The readiness package carries the family review gaps forward with their current dispositions."
+    - source: "EPIC-J#follow-up:c4fe1b291ae4"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-P004
+        date: 2026-12-16
+        note: "Menu, the modal rail, and now the filled Text Field use logical corner longhands checked in both inline directions; the readiness corner table cites each."
+    - source: "EPIC-B#follow-up:ac652673d8ee"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-P004
+        date: 2026-12-16
+        note: "The filled Text Field, the last component passing an asymmetric shape tuple to physical border-radius, now uses the logical corner sub-tokens through logical longhands."
+  code_decisions:
+    - summary: "Conformance start waits on a /fixtures/harness-ready route that judges Vite's committed optimizer metadata (every discovered dependency optimized, no logged scan failure) instead of promise rejection; browser-executed fixture modules must be named client.ts or *-client.ts (or listed, like fixtures/pilot-face.ts) so optimizeDeps.entries scans them, and holdUntilCrawlEnd is off."
+      kind: convention
+      paths: [conformance/vite.config.ts, conformance/playwright.config.ts]
+      commit: fa5b487
+    - summary: "B9 measurements live under conformance/tests/b9 with their own Playwright config and a .b9.ts suffix so pnpm conformance never collects them; they assert only that each workload ran, read effects in the same animation frame as the component's writer with the callback order checked per sample, and report interpolated percentiles."
+      kind: convention
+      paths: [conformance/tests/b9/playwright.b9.config.ts, conformance/tests/b9/readiness.b9.ts, conformance/tests/b9/results.ts]
+      commit: 2d8f42b
+    - summary: "Asymmetric component corners take per-corner logical component overrides (--md-<component>-container-shape-start-start and siblings) that fall back to the aggregate shape as one length and then to the logical system sub-token, following Material Web."
+      kind: contract_shape
+      paths: [packages/core/css/components/text-field.css]
+      commit: f2e26f3
+  settled: []

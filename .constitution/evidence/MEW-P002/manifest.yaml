@@ -25,11 +25,11 @@ files:
     bytes: 100969
     role: measurement
   - path: ../../../reference/readiness/b9/download-weight.md
-    sha256: c753a86e3e9b0e7c317ab7a744bd4df4f59027ac56a21098d2eecce06a9dfa20
-    bytes: 5218
+    sha256: e05be71066655df03016b554b50943913eaafdc9d103239a9bba69cb1a4247e4
+    bytes: 5276
     role: measurement
   - path: ../../../reference/readiness/b9/download-weight.json
-    sha256: c889cb92b4edc06b21a2af0f0391f36af058ebdaea17e33f10484fd996d9d82d
+    sha256: 6976a7b54f5c11d7e66a84ba4493efb2722b047507cde5873380b13ad9e66a1b
     bytes: 17621
     role: measurement
   - path: ../../../reference/readiness/b9/adapter-source-lines.md

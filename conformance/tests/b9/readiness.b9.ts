@@ -77,7 +77,7 @@ declare global {
 }
 
 const outputPath = b9OutputPath();
-const pendingOutputPath = b9PendingOutputPath(outputPath);
+const pendingOutputPath = b9PendingOutputPath(process.ppid, outputPath);
 const runLabel =
   process.env.B9_RUN_LABEL ??
   path.basename(outputPath, path.extname(outputPath));

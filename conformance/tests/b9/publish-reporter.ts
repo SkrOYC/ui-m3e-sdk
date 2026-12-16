@@ -1,6 +1,6 @@
 // oxlint-disable eslint/class-methods-use-this
-import { rmSync } from "node:fs";
 import { access, rename, rm } from "node:fs/promises";
+import process from "node:process";
 
 import type { FullResult, Reporter } from "@playwright/test/reporter";
 
@@ -23,26 +23,24 @@ class B9PublishReporter implements Reporter {
 
   printsToStdio = (): boolean => false;
 
-  onBegin = (): void => {
-    rmSync(b9PendingOutputPath(), { force: true });
-  };
-
   onTestBegin = (): void => {
     this.observedTest = true;
   };
 
   onEnd = async (result: FullResult): Promise<void> => {
+    if (!this.observedTest) {
+      return;
+    }
+
     const outputPath = b9OutputPath();
-    const pendingOutputPath = b9PendingOutputPath(outputPath);
+    const pendingOutputPath = b9PendingOutputPath(process.pid, outputPath);
+    if (!(await pathExists(pendingOutputPath))) {
+      return;
+    }
+
     if (result.status === "passed") {
-      if (await pathExists(pendingOutputPath)) {
-        await rename(pendingOutputPath, outputPath);
-        console.info(`B9 measurement artifact published to ${outputPath}.`);
-      } else if (this.observedTest) {
-        console.info(
-          `B9 measurement artifact not published to ${outputPath}: no complete staged result exists.`
-        );
-      }
+      await rename(pendingOutputPath, outputPath);
+      console.info(`B9 measurement artifact published to ${outputPath}.`);
       return;
     }
 

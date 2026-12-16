@@ -12,5 +12,7 @@ export const b9OutputPath = (): string =>
     process.env.B9_OUTPUT ?? "reference/readiness/b9/latest-run.json"
   );
 
-export const b9PendingOutputPath = (outputPath = b9OutputPath()): string =>
-  `${outputPath}.pending`;
+export const b9PendingOutputPath = (
+  runnerPid: number,
+  outputPath = b9OutputPath()
+): string => `${outputPath}.pending-${runnerPid}`;

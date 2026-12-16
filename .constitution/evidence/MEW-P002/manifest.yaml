@@ -2,27 +2,27 @@ owner: MEW-P002
 mode: runbook_probe
 produced:
   date: "2026-12-16"
-  commit: b8be1c9cf18b19181c8e2d350320de199cbb0415
+  commit: 2d8f42bec026d602b89500bc3f66db4c87ad5ee7
   command: "In devenv from the repository root: pnpm size; then B9_OUTPUT=reference/readiness/b9/run-N.json B9_RUN_LABEL=run-N pnpm --filter @ui-m3e-sdk/conformance exec playwright test --config tests/b9/playwright.b9.config.ts twice in a row; then the git ls-files line count in reference/readiness/b9/adapter-source-lines.md."
-  host: "Linux 7.8 devenv on an AMD Ryzen 7 PRO 4750U (16 threads, 29 GiB), headless Chromium 156.0.8078.4, 1000 x 800 viewport; 1-minute load below 4 at the start of each run."
+  host: "Linux kernel 7.3.8 devenv on an AMD Ryzen 7 PRO 4750U (16 threads, 29 GiB), headless Chromium 156.0.8078.4, 1000 x 800 viewport; 1-minute load below 4 at the start of each run."
 result: pass
-pass_criteria: "Every .size-limit.json entry has a recorded size. The web, React, and Svelte adapters each have ten measured iterations, after a discarded warm-up, of a Button press (discrete), Menu open, move, and select (composed), and Loading Indicator frame timing (sustained), with median and spread. Two consecutive runs are recorded with revision, host, load, browser, configuration, and run instructions. The measurements are references, not thresholds."
+pass_criteria: "Every .size-limit.json entry has a recorded size. The web, React, and Svelte adapters each have ten measured iterations, after a discarded warm-up, of a Button press (discrete; read in the same frame the spring writes and started from rest, with the callback order checked per sample), Menu open, move, and select (composed), and Loading Indicator frame timing (sustained), with interpolated median and spread. Two consecutive runs are recorded with revision, host, load, browser, configuration, and run instructions. The measurements are references, not thresholds."
 files:
   - path: ../../../reference/readiness/b9/README.md
-    sha256: c1631db12af29f6746853fb69f3705038d6da37988a1223358d6530bc40beea6
-    bytes: 6086
+    sha256: 6cc83de5cdbe2e2a13a9be722b43c17fc2a95466f5e8f28330a7fa9a12e66cdc
+    bytes: 7541
     role: summary
   - path: ../../../reference/readiness/b9/results.md
-    sha256: 550958ff1fe25cc5027266f8c18996724d8eea5d564b5e536ef12037aa82da2e
-    bytes: 5516
+    sha256: 682c4ae38db1e339e06ea5fcf8849f0627b83cea9cead25ff9aced91f7ed9de6
+    bytes: 6144
     role: summary
   - path: ../../../reference/readiness/b9/run-1.json
-    sha256: 5707f83ff27dcb878eb68aec3f6f94577a5978e1636d47fd3c6d13d990f9878a
-    bytes: 86740
+    sha256: c668888d58940592d2941e0d6875d0c4bf374b9f711427a148c487c6cb331711
+    bytes: 100975
     role: measurement
   - path: ../../../reference/readiness/b9/run-2.json
-    sha256: 5b0498c71ea5262e068949487c8b0e3db68326bd671e647241ba9bdf3d29628d
-    bytes: 86729
+    sha256: 9a4cd875dcab32eb4e41aadae6b547b86d58f81a6bba43613c84eab779878b2e
+    bytes: 100969
     role: measurement
   - path: ../../../reference/readiness/b9/download-weight.md
     sha256: c753a86e3e9b0e7c317ab7a744bd4df4f59027ac56a21098d2eecce06a9dfa20

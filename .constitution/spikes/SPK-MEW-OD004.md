@@ -179,7 +179,7 @@
   - Risk 7 is retired for Vite's build only; the dev server and other build tools remain open.
   - CAP-023, CAP-048, CAP-049, and CAP-072 hold under the stated conditions. CAP-022 isn't affected.
 - **Unproven:**
-  - Browser versions older than the Playwright 1.64.1 engines, mobile browsers, Safari on Apple platforms, and real forced-colour modes. This includes support for `content: x / ""` within NFC-05's 30-month window.
+  - Browser versions older than the Playwright 1.64.1 engines, mobile browsers, Safari on Apple platforms, and real forced-colour modes. This includes support for `content: x / ""` within NFC-05's thirty-month window.
   - Native accessibility trees in Firefox and WebKit; only Playwright's computation and Chromium's tree were read. Screen reader output.
   - The Rounded and Sharp styles, `optional` with preload, caching across pages, and Google Fonts' `icon_names`.
   - The cause of the anti-aliasing difference in Firefox and WebKit, and whether the alternate's final step is visible to people.

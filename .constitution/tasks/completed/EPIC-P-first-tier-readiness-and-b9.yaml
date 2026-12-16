@@ -3,7 +3,7 @@ name: First Tier readiness and B9 reference measurements
 kind: product
 priority: 6
 capabilities: [CAP-017, CAP-051, CAP-052, CAP-055, CAP-058]
-depends_on: [N, O]
+depends_on: ["N", O]
 estimated_diff_lines: 4650
 scope:
   paths:
@@ -70,7 +70,7 @@ tickets:
     scope:
       in: [reference/readiness]
     verification:
-      command: pnpm site:build
+      command: "pnpm site:build"
       expected: "The readiness package presents the Status Table, reviews, verified logical corners, B9 data, and remaining approval or coverage items."
     description: "Deliver the MEW-H004 readiness package. Consolidate dated family coverage, logical corner verification, the Deviations and workarounds, and the person's appearance, motion, keyboard, and screen-reader review. Include operator prerequisites and outstanding browser cases as applicable."
     acceptance:
@@ -87,9 +87,7 @@ tickets:
     effort: 2
     depends_on: [MEW-P003]
     scope:
-      in:
-        - packages/core/css/components/text-field.css
-        - reference/readiness
+      in: [packages/core/css/components/text-field.css, reference/readiness]
       out:
         - packages/core/css/components/text-field.generated.css
         - packages/core/src/descriptions
@@ -152,7 +150,7 @@ closeout:
         kind: measurement
         ref: evidence/MEW-P003
         date: 2026-12-16
-        note: "The readiness package carries the family review gaps forward with their current dispositions."
+        note: The readiness package carries the family review gaps forward with their current dispositions.
     - source: "EPIC-J#follow-up:c4fe1b291ae4"
       outcome: delivered
       evidence:
@@ -174,10 +172,33 @@ closeout:
       commit: fa5b487
     - summary: "B9 measurements live under conformance/tests/b9 with their own Playwright config and a .b9.ts suffix so pnpm conformance never collects them; they assert only that each workload ran, read effects in the same animation frame as the component's writer with the callback order checked per sample, and report interpolated percentiles."
       kind: convention
-      paths: [conformance/tests/b9/playwright.b9.config.ts, conformance/tests/b9/readiness.b9.ts, conformance/tests/b9/results.ts]
+      paths:
+        - conformance/tests/b9/playwright.b9.config.ts
+        - conformance/tests/b9/readiness.b9.ts
+        - conformance/tests/b9/results.ts
       commit: 2d8f42b
     - summary: "Asymmetric component corners take per-corner logical component overrides (--md-<component>-container-shape-start-start and siblings) that fall back to the aggregate shape, read as one corner's radius, and then to the logical system sub-token, following Material Web."
       kind: contract_shape
       paths: [packages/core/css/components/text-field.css]
       commit: f2e26f3
   settled: []
+  actuals:
+    diff_lines: 15782
+    files_touched: 26
+    milestones: 24
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-P001
+        diff_lines: 198
+        review_rounds: 0
+      - id: MEW-P002
+        diff_lines: 15094
+        review_rounds: 0
+      - id: MEW-P003
+        diff_lines: 365
+        review_rounds: 0
+      - id: MEW-P004
+        diff_lines: 125
+        review_rounds: 0
+    merged_commit: eb83083
+    measured_at: 2026-12-16

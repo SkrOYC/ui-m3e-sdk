@@ -1,4 +1,29 @@
 entries:
+  - version: v0.3.6
+    date: 2026-12-16
+    changed:
+      - "The filled Text Field sets its corners with logical longhands from the corner sub-tokens, with per-corner overrides --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end. The aggregate --md-filled-text-field-container-shape now feeds each corner longhand: a single length still rounds every corner, a two-value override such as 8px 2px now gives every corner the same 8px by 2px ellipse instead of alternating circular corners, and three-value, four-value, or slash-separated shorthands are invalid and make every corner 0px. Asymmetric overrides use the per-corner properties."
+      - "EPIC-P First Tier readiness and B9 reference measurements archived: 4 tickets, 11 points, 15782 diff lines, 0 review rounds"
+    added:
+      - "Recorded B9 reference measurements in reference/readiness/b9: per-entry download weight, adapter source lines, and Chromium input-to-effect and frame timing for a Button press, a Menu open-move-select sequence, and a running Loading Indicator across web, React, and Svelte, with a separate harness under conformance/tests/b9 and the run method. They are references, not thresholds."
+      - "Assembled the First Tier readiness package in reference/readiness: the Status Table (all nine families in preview), per-family coverage and open gaps, deviations and upstream workarounds, the logical corner table, the B9 summary, blank owner checklists, and the outstanding proof and owner rulings promotion needs."
+      - "Follow-up from EPIC-P: Release adaptation note: the Changeset for the first release containing f2e26f3 needs an Adaptation paragraph covering every multi-value --md-filled-text-field-container-shape override. A single length still applies to all four corners; a two-value override (for example 8px 2px) now gives every corner the same elliptical radius instead of alternating circular corners; three-value, four-value, and slash-separated shorthands make every corner 0px. Asymmetric overrides move to the four --md-filled-text-field-container-shape-* logical properties (ADR-0009)."
+      - "Follow-up from EPIC-P: The WebKit React Dialog touch gate (conformance/cases/dialog/release-gates.test.ts:45) failed once in the full cold conformance run at 55e0b89 under load average up to 13.6 (Cancel and Share centers not receiving input at density 0) and then passed 50 of 50 in isolation. Track it as a load-sensitive flake under conformance reliability or EPIC-Q."
+      - "Follow-up from EPIC-P: The filled Text Field ltr and rtl corner assertions (conformance/cases/text-field/expressive.test.ts:146-165) can't tell the directions apart, because both top corners are 4px. A durable regression check needs an asymmetric logical override compared against physical corners in rtl; the M4 review's probe supplied that evidence once."
+      - "Follow-up from EPIC-P: /fixtures/harness-ready hangs instead of answering 500 if Vite fails synchronously while creating its optimizer cache (for example EACCES on the cache directory), because the processing promises stay pending. Playwright still times out instead of starting tests. A bounded wait or a logged-error latch would report it."
+      - "Follow-up from EPIC-P: The B9 harness identifies the Button's frame callback by order and records callback names, but doesn't reject unexpected names; asserting the names would make the proof self-checking. There is also no committed generator for reference/readiness/b9/results.md from new run JSON files."
+      - "Follow-up from EPIC-P: The B9 publish reporter renames the staged result in its onEnd before Playwright's built-in last-run reporter writes its state; if that write fails (for example --last-failed-file pointing at a directory), the run ends failed after B9 already published. Consider publishing from onExit after recording onEnd's status and any onError reporter errors."
+      - "Follow-up from EPIC-P: reference/reviews/first-tier-gap-summary.md is stale (MENU-06, LOADING-INDICATOR-03, and later dispositions); reference/readiness/coverage.md is the current source. Update or retire the summary under the owner of reference/reviews."
+      - "Follow-up from EPIC-P: MEW-P001's root cause stays inferential: the original MENU-10, BUTTON-05, and SWITCH-06 failures never reproduced locally. If a cold-start failure recurs, capture it with DEBUG=vite:deps."
+      - "Follow-up from EPIC-P: Tooling issues filed in constitutional-framework-skills during this wave's step 0: #27 (the CLI runs commands when given --help or unknown flags), #28 (migrate-layout leaves stage: prd enums in numbered reconciliation reports), #29 (TSK-010 rejects product durations quoted in spikes), and #30 (the upgrade survey and migrate-layout dry run hide validation errors that appear only after the layout move)."
+    by: reconcile
+    fixed:
+      - "Closed a cold-start readiness gap matching MENU-10, BUTTON-05, and SWITCH-06: conformance runs start only after Vite's client and SSR dependency optimization has committed, and every browser-executed fixture module is scanned. A logged scan failure or a caught optimizer failure makes the readiness route answer 500; a synchronous cache-creation failure leaves it pending and an initial optimization rejection exits Vite before it listens, so in every observed failure Playwright doesn't start tests. The original failures did not reproduce locally, so the attribution is inferential."
+    fast_lane_through: eb830838f0bbce04ef089968da5822ac43ccd567
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.23
   - version: v0.3.5
     date: 2026-12-16
     added:

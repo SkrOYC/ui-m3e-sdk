@@ -1,0 +1,23 @@
+date: 2026-12-16
+commit: eb83083
+epics: [P]
+routed:
+  - stage: tech-spec
+    item: "MEW-P004 introduced four component custom properties, --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end, that aren't in the pinned comp-token corpus (reference/values/generated/comp-tokens.json), following Material Web. Decide whether logical per-corner component shape tokens join the token pipeline and the styles contract for every asymmetric component shape."
+    from: P
+  - stage: tech-spec
+    item: "code decision (convention): Conformance start waits on a /fixtures/harness-ready route that judges Vite's committed optimizer metadata (every discovered dependency optimized, no logged scan failure) instead of promise rejection; browser-executed fixture modules must be named client.ts or *-client.ts (or listed, like fixtures/pilot-face.ts) so optimizeDeps.entries scans them, and holdUntilCrawlEnd is off. [conformance/vite.config.ts, conformance/playwright.config.ts] at fa5b487"
+    from: P
+  - stage: tech-spec
+    item: "code decision (convention): B9 measurements live under conformance/tests/b9 with their own Playwright config and a .b9.ts suffix so pnpm conformance never collects them; they assert only that each workload ran, read effects in the same animation frame as the component's writer with the callback order checked per sample, and report interpolated percentiles. [conformance/tests/b9/playwright.b9.config.ts, conformance/tests/b9/readiness.b9.ts, conformance/tests/b9/results.ts] at 2d8f42b"
+    from: P
+  - stage: tech-spec
+    item: "code decision (contract_shape): Asymmetric component corners take per-corner logical component overrides (--md-<component>-container-shape-start-start and siblings) that fall back to the aggregate shape, read as one corner's radius, and then to the logical system sub-token, following Material Web. [packages/core/css/components/text-field.css] at f2e26f3"
+    from: P
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-P001/manifest.yaml: MEW-P001"
+  - ".constitution/evidence/MEW-P003/manifest.yaml: MEW-P003"
+  - ".constitution/evidence/MEW-P002/manifest.yaml: MEW-P002"
+  - ".constitution/evidence/MEW-P004/manifest.yaml: MEW-P004"

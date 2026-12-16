@@ -114,7 +114,7 @@ closeout:
   changelog_entries:
     - directory: tasks
       type: fixed
-      text: "Resolved the cold-start readiness gap behind MENU-10, BUTTON-05, and SWITCH-06: conformance runs start only after Vite's client and SSR dependency optimization has committed, every browser-executed fixture module is scanned, and a failed optimization stops the run with a 500 from the readiness route. The original failures did not reproduce locally."
+      text: "Closed a cold-start readiness gap matching MENU-10, BUTTON-05, and SWITCH-06: conformance runs start only after Vite's client and SSR dependency optimization has committed, and every browser-executed fixture module is scanned. A logged scan failure or a caught optimizer failure makes the readiness route answer 500; a synchronous cache-creation failure leaves it pending and an initial optimization rejection exits Vite before it listens, so in every observed failure Playwright doesn't start tests. The original failures did not reproduce locally, so the attribution is inferential."
     - directory: tasks
       type: added
       text: "Recorded B9 reference measurements in reference/readiness/b9: per-entry download weight, adapter source lines, and Chromium input-to-effect and frame timing for a Button press, a Menu open-move-select sequence, and a running Loading Indicator across web, React, and Svelte, with a separate harness under conformance/tests/b9 and the run method. They are references, not thresholds."
@@ -123,13 +123,13 @@ closeout:
       text: "Assembled the First Tier readiness package in reference/readiness: the Status Table (all nine families in preview), per-family coverage and open gaps, deviations and upstream workarounds, the logical corner table, the B9 summary, blank owner checklists, and the outstanding proof and owner rulings promotion needs."
     - directory: tasks
       type: changed
-      text: "The filled Text Field sets its corners with logical longhands from the corner sub-tokens, with per-corner overrides --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end. The aggregate --md-filled-text-field-container-shape now applies as a single length; a four-value tuple assigned to it makes every corner 0px, so asymmetric overrides use the per-corner properties."
+      text: "The filled Text Field sets its corners with logical longhands from the corner sub-tokens, with per-corner overrides --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end. The aggregate --md-filled-text-field-container-shape now feeds each corner longhand: a single length still rounds every corner, a two-value override such as 8px 2px now gives every corner the same 8px by 2px ellipse instead of alternating circular corners, and three-value, four-value, or slash-separated shorthands are invalid and make every corner 0px. Asymmetric overrides use the per-corner properties."
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
       item: "MEW-P004 introduced four component custom properties, --md-filled-text-field-container-shape-start-start, -start-end, -end-start, and -end-end, that aren't in the pinned comp-token corpus (reference/values/generated/comp-tokens.json), following Material Web. Decide whether logical per-corner component shape tokens join the token pipeline and the styles contract for every asymmetric component shape."
   follow_ups:
-    - "Release adaptation note: the Changeset for the first release containing f2e26f3 needs an Adaptation paragraph. A four-value tuple assigned to --md-filled-text-field-container-shape now makes every corner 0px; use the four --md-filled-text-field-container-shape-* logical properties for asymmetric overrides (ADR-0009)."
+    - "Release adaptation note: the Changeset for the first release containing f2e26f3 needs an Adaptation paragraph covering every multi-value --md-filled-text-field-container-shape override. A single length still applies to all four corners; a two-value override (for example 8px 2px) now gives every corner the same elliptical radius instead of alternating circular corners; three-value, four-value, and slash-separated shorthands make every corner 0px. Asymmetric overrides move to the four --md-filled-text-field-container-shape-* logical properties (ADR-0009)."
     - "The WebKit React Dialog touch gate (conformance/cases/dialog/release-gates.test.ts:45) failed once in the full cold conformance run at 55e0b89 under load average up to 13.6 (Cancel and Share centers not receiving input at density 0) and then passed 50 of 50 in isolation. Track it as a load-sensitive flake under conformance reliability or EPIC-Q."
     - "The filled Text Field ltr and rtl corner assertions (conformance/cases/text-field/expressive.test.ts:146-165) can't tell the directions apart, because both top corners are 4px. A durable regression check needs an asymmetric logical override compared against physical corners in rtl; the M4 review's probe supplied that evidence once."
     - "/fixtures/harness-ready hangs instead of answering 500 if Vite fails synchronously while creating its optimizer cache (for example EACCES on the cache directory), because the processing promises stay pending. Playwright still times out instead of starting tests. A bounded wait or a logged-error latch would report it."
@@ -175,7 +175,7 @@ closeout:
       kind: convention
       paths: [conformance/tests/b9/playwright.b9.config.ts, conformance/tests/b9/readiness.b9.ts, conformance/tests/b9/results.ts]
       commit: 2d8f42b
-    - summary: "Asymmetric component corners take per-corner logical component overrides (--md-<component>-container-shape-start-start and siblings) that fall back to the aggregate shape as one length and then to the logical system sub-token, following Material Web."
+    - summary: "Asymmetric component corners take per-corner logical component overrides (--md-<component>-container-shape-start-start and siblings) that fall back to the aggregate shape, read as one corner's radius, and then to the logical system sub-token, following Material Web."
       kind: contract_shape
       paths: [packages/core/css/components/text-field.css]
       commit: f2e26f3

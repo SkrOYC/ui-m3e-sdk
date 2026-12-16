@@ -26,11 +26,13 @@ export default defineConfig({
   optimizeDeps: {
     entries: [
       "cases/*/client.ts",
-      "fixtures/blocks-client.ts",
+      "cases/*/*-client.ts",
       "fixtures/client.ts",
-      "fixtures/pilot-client.ts",
-      "fixtures/pilot-mixed-client.ts",
+      "fixtures/*-client.ts",
+      "fixtures/pilot-face.ts",
+      "tests/*-client.ts",
     ],
+    holdUntilCrawlEnd: false,
   },
   plugins: [
     svelte(),
@@ -39,6 +41,40 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use((request, response, next) => {
           const path = new URL(request.url ?? "/", "http://localhost");
+          if (path.pathname === "/fixtures/harness-ready") {
+            const respond = async (): Promise<void> => {
+              try {
+                await Promise.all(
+                  Object.values(server.environments).map(
+                    async (environment) => {
+                      const optimizer = environment.depsOptimizer;
+                      if (optimizer === undefined) {
+                        return;
+                      }
+                      await optimizer.scanProcessing;
+                      await Promise.all(
+                        optimizer.metadata.depInfoList.flatMap((dependency) =>
+                          dependency.processing === undefined
+                            ? []
+                            : [dependency.processing]
+                        )
+                      );
+                    }
+                  )
+                );
+                response.setHeader("Content-Type", "text/plain; charset=utf-8");
+                response.end("ready");
+              } catch (error: unknown) {
+                response.statusCode = 500;
+                response.end("Fixture harness dependencies are not ready.");
+                server.config.logger.error(
+                  error instanceof Error ? error.message : String(error)
+                );
+              }
+            };
+            void respond();
+            return;
+          }
           const fonts: Record<string, string | undefined> = {
             "/fixtures/pilot-font-regular.ttf":
               process.env.PILOT_VISUAL_FONT_REGULAR,

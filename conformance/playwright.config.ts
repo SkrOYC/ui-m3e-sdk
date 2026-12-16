@@ -68,7 +68,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm exec vite",
     reuseExistingServer: false,
-    url: `${origin}/fixtures/web`,
+    url: `${origin}/fixtures/harness-ready`,
   },
   workers: 2,
 });

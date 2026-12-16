@@ -325,7 +325,7 @@ closeout:
         date: 2026-12-02
         ref: tools/verify-packages/fixtures/smoke.ts
         note: "The packed consumer passes accessibility, Theme contrast, and agent operability with the public testing package."
-    - record: "prd/capabilities.yaml#CAP-061"
+    - record: "product/capabilities.yaml#CAP-061"
       evidence:
         kind: repository
         date: 2026-12-02

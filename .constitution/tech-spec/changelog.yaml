@@ -7,7 +7,7 @@ entries:
       - "Held on purpose: @playwright/test stays at 1.64.1 with the nixpkgs driver, @ui-sdk/* stay at 0.1.0-beta.17 until a CAP-074 adoption, typescript stays on 6.x because @sveltejs/package peers on ^6, @types/node stays on 24.x with the Node 24 runtime, and opentype.js stays at 1.3.4, the version SPK-MEW-OD004 used."
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.7
   - version: v0.0.22
     date: 2026-12-04
@@ -18,7 +18,7 @@ entries:
       - Settle the Web server markup contract using the combined First Tier conformance results.
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.7
   - version: v0.0.21
     date: 2026-12-04
@@ -28,7 +28,7 @@ entries:
       - Document Core's sideEffects convention and the coverage provided by packed consumer verification.
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.7
   - version: v0.0.20
     date: 2026-12-03
@@ -41,7 +41,7 @@ entries:
       - "guidelines.md: the conformance:oldest note says a parent process, here a Nix-packaged launcher wrapper, exported LD_LIBRARY_PATH rather than the shell, and explains the 487-test run at 47f6c07 (460 passed, 27 skipped) against EPIC-K's earlier 482 passed and 3 skipped."
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.6
   - version: v0.0.19
     date: 2026-12-03
@@ -59,7 +59,7 @@ entries:
       - "adrs/ADR-0003.md, adrs/ADR-0006.md, adrs/ADR-0008.md, guidelines.md, stack.yaml: the EPIC-K and EPIC-L adoption notes now say the decision is recorded as built in pull requests #15 and #14 and is assumed until the owner confirms it, and the ADR-0003 marker rule, the ADR-0006 Menu height and the probe's inert state are stated precisely."
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.6
   - version: v0.0.18
     date: 2026-12-03
@@ -69,7 +69,7 @@ entries:
       - Ground the supported-browser gate in a GitHub Actions investigation and record the hosted provenance and Pages evidence.
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
       architecture: v0.0.6
   - version: v0.0.17
     date: 2026-12-03
@@ -91,7 +91,7 @@ entries:
       - "guidelines.md: the review-motion command is owned by MEW-I001, following the helper into its own epic."
     by: stage
     upstream:
-      prd: v0.3.0
+      product: v0.3.0
       architecture: v0.0.5
   - version: v0.0.13
     date: 2026-12-02
@@ -104,7 +104,7 @@ entries:
       - Identify the published graphics-shapes 1.0.1 sources as the existing vector reference under OD-07.
     by: stage
     upstream:
-      prd: v0.3.0
+      product: v0.3.0
       architecture: v0.0.5
   - version: v0.0.12
     date: 2026-12-02
@@ -180,7 +180,7 @@ entries:
       - "Switched documentation deployment in guidelines.md and ADR-0009 from Cloudflare to GitHub Pages (github.io), keeping Cloudflare as a future option (ruling K8)."
     by: patch-lane
     upstream:
-      prd: v0.2.2
+      product: v0.2.2
       architecture: v0.0.4
   - version: v0.0.2
     date: 2026-11-29
@@ -190,7 +190,7 @@ entries:
       - "After an isolated review: ADR-0008 is open on OD-06 because the cloud route can't run through the main test tool; unruled parts of settled ADRs are listed as assumed; spike numbers and conditions are quoted exactly; the styles contract defines the names it pins; nix pins cite devenv.lock; claims with no pinned source are sourced or reworded; rules stated in several files are stated once."
     by: stage
     upstream:
-      prd: v0.2.2
+      product: v0.2.2
       architecture: v0.0.4
   - version: v0.0.1
     date: 2026-11-29
@@ -198,5 +198,5 @@ entries:
       - "First Stage 3 decisions pass (Greenfield) from reports/2026-11-29-interview-techspec.md, two independent designs, and spikes SPK-MEW-OD003 to SPK-MEW-OD005."
     by: stage
     upstream:
-      prd: v0.2.1
+      product: v0.2.1
       architecture: v0.0.3

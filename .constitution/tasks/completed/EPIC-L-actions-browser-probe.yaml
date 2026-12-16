@@ -70,7 +70,7 @@ closeout:
       item: "OD-06 stays open. SPK-MEW-L002 recommends driving the in-page checks on GitHub Actions runners for current desktop Safari (macos-26 with the bundled SafariDriver) and the NFC-05 desktop Firefox floor (the checksummed Mozilla archive build with geckodriver 0.37.1 on ubuntu-24.04), with the floor recomputed for each Release date. Align ADR-0008 and ADR-0009 and put the OD-06 ruling to the owner. MEW-L002 is done, but the epic lead closed no register entry."
     - stage: tech-spec
       item: "SPK-MEW-L002 leaves these NFC-05 cases without a measured route: the oldest Safari in the window (17.6, on no hosted image), mobile Safari, Chrome, Edge, and Firefox, desktop Edge, and current desktop Firefox on a hosted runner. Each needs a route or an owner-approved limitation before the supported-browser Release Gate."
-    - stage: prd
+    - stage: product
       item: "NFC-05 Firefox floor: decide whether Firefox ESR releases count as the oldest version released within the 30 months before a Release. The 115 ESR line received updates inside the window (115.12.0esr on 2024-06-11 through 115.46.0esr on 2026-11-24). SPK-MEW-L002 used the first mainline release on or after the boundary, Firefox 127.0 for the 2026-12-03 probe. Stage 3 applies the answer to ADR-0008 and the probe workflow."
     - stage: tasks
       item: "Assign the retirement of .github/workflows/browser-coverage-probe.yml. It stays on master, where its push filter (feat/epic-l-actions-browser-probe only) keeps it from running, until a workflow replaces it; EPIC-Q owns browser-verification.yml but not this file, so no planned ticket retires it."

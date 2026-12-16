@@ -6,7 +6,7 @@ entries:
       - Record inherited settings in region precedence and identify page markup as the source of direction.
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
   - version: v0.0.6
     date: 2026-12-03
     changed:
@@ -14,28 +14,28 @@ entries:
       - Use readiness measurements to inform subsequent preview work while required browser evidence holds release.
     by: stage
     upstream:
-      prd: v0.3.1
+      product: v0.3.1
   - version: v0.0.5
     date: 2026-12-02
     changed:
       - Gate the transition from preview to released on verified applicable Expressive coverage.
     by: stage
     upstream:
-      prd: v0.3.0
+      product: v0.3.0
   - version: v0.0.4
     date: 2026-11-29
     fixed:
       - "Risks 3 and 11 and BND-09's outputs follow what SPK-MEW-OD003 and SPK-MEW-OD004 found."
     by: patch-lane
     upstream:
-      prd: v0.2.2
+      product: v0.2.2
   - version: v0.0.3
     date: 2026-11-29
     changed:
       - "risks.md: risks 1, 6, 7, 8, and 10 updated with what SPK-MEW-OD003, SPK-MEW-OD004, and SPK-MEW-OD005 measured and with ruling T17."
     by: patch-lane
     upstream:
-      prd: v0.2.1
+      product: v0.2.1
   - version: v0.0.2
     date: 2026-11-29
     added:
@@ -44,11 +44,11 @@ entries:
       - "After an isolated review: edges now point from the dependent boundary to the one it uses; BND-04 no longer depends on BND-07 and follows Device Preferences without script; the Released state has no backward step (rulings C21 and C22); added the edges that flows needed, three risks, and the injection threat note; corrected the adapter line counts; cut text repeated across files."
     by: stage
     upstream:
-      prd: v0.2.0
+      product: v0.2.0
   - version: v0.0.1
     date: 2026-11-28
     added:
       - "First Stage 2 pass (Greenfield) from reports/2026-11-28-interview-architecture.md and SPK-MEW-OD002."
     by: stage
     upstream:
-      prd: v0.1.0
+      product: v0.1.0

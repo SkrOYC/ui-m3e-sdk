@@ -1,7 +1,7 @@
 ---
 decision: deferred
 date: "2026-11-28"
-ruling: "reports/2026-11-28-interview-prd.md (A37)"
+ruling: "reports/2026-11-28-interview-product.md (A37)"
 ---
 # Visual theme builder
 

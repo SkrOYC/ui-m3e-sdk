@@ -1,7 +1,7 @@
 ---
 decision: deferred
 date: "2026-11-28"
-ruling: "reports/2026-11-28-interview-prd.md (framework default, source S6)"
+ruling: "reports/2026-11-28-interview-product.md (framework default, source S6)"
 ---
 # Promise for browser-provided agent tools
 

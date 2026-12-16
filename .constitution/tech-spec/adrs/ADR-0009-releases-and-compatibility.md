@@ -3,7 +3,7 @@ id: ADR-0009
 status: accepted
 date: "2026-11-29"
 certainty: settled
-evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "T4, T8, and T14; A2, A31, and A36 in reports/2026-11-28-interview-prd.md; K8 in reports/2026-11-30-interview-tasks.md" }
+evidence: { kind: ruling, ref: reports/2026-11-29-interview-techspec.md, date: "2026-11-29", note: "T4, T8, and T14; A2, A31, and A36 in reports/2026-11-28-interview-product.md; K8 in reports/2026-11-30-interview-tasks.md" }
 ---
 # ADR-0009 Releases and compatibility
 

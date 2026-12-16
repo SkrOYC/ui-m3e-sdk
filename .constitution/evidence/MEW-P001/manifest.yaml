@@ -1,0 +1,12 @@
+owner: MEW-P001
+mode: runbook_probe
+produced:
+  date: "2026-12-16"
+  commit: 55e0b8937576282522d6787c8c49277494aa642d
+  command: "In devenv, run pnpm conformance from a clean start. Remove conformance/node_modules/.vite, then run DEBUG=vite:deps pnpm --filter @ui-m3e-sdk/conformance exec playwright test --project=chromium cases/menu/release-gates.test.ts cases/menu/pictures.test.ts tests/pilot-gates.test.ts cases/switch/switch.test.ts three times cold and once warm; run the same files on chromium, firefox, and webkit and probe /fixtures/harness-ready against Vite's 'dependencies optimized' log line."
+  host: "Linux devenv on an AMD Ryzen 7 PRO 4750U (16 threads), Playwright 1.64.1, Vite 8.4.3."
+result: pass
+pass_criteria: "Playwright starts only after every environment's dependency scan and optimization settle. Clean-start runs of the Menu, Button, and Switch finding tests pass without retries, longer timeouts, or warm-up runs, show no dependency reoptimization, and match the warm result. The checks observe the fixture's own readiness markers."
+files:
+  - path: observations.md
+    role: summary

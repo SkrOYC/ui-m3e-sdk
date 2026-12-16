@@ -20,7 +20,7 @@
 ## Codebase baseline
 
 - **State today:** EPIC-H delivered the in-page WebDriver runner. It reuses the Playwright button accessibility and touch-target checks and the Loading Indicator server-equivalence check. It also checks nested region motion. MEW-H003 passed these checks in local Chromium 125 and observed the reduced-motion failure in local Firefox 157.0 with CSS `@scope` disabled. [WebDriver runner](../../conformance/cloud/README.md) · [Local browser observations](../evidence/MEW-H003/observations.md)
-- **Discovered constraints:** NFC-05 requires behavior checks and picture comparison for current versions and the oldest releases within the 30-month window before the Release. The existing Playwright route runs Chromium, Firefox, WebKit, and an oldest Chromium project. Separate Edge verification is a known limitation. Native Safari and the Firefox floor require separate evidence. [NFC-05](../prd/constraints.yaml#L38) · [ADR-0008](../tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
+- **Discovered constraints:** NFC-05 requires behavior checks and picture comparison for current versions and the oldest releases within the thirty-month window before the Release. The existing Playwright route runs Chromium, Firefox, WebKit, and an oldest Chromium project. Separate Edge verification is a known limitation. Native Safari and the Firefox floor require separate evidence. [NFC-05](../prd/constraints.yaml#L38) · [ADR-0008](../tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 
 ## Decisive pilot or probe
 
@@ -75,7 +75,7 @@ The Firefox failures reproduce the known component defect LOADING-INDICATOR-03, 
 
 ### Firefox floor selection
 
-The 30-month boundary for the 2026-12-03 probe is 2024-06-03. Firefox 127.0, released on 2024-06-11, is the first mainline release on or after that boundary. The workflow checked the SHA-256 digests of the Mozilla archive build and geckodriver 0.37.1 before extraction. [Mozilla release history](https://product-details.mozilla.org/1.0/firefox.json) · [Firefox archive checksums](https://archive.mozilla.org/pub/firefox/releases/127.0/SHA256SUMS) · [geckodriver release](https://github.com/mozilla/geckodriver/releases/tag/v0.37.1) · [Driver support table](https://firefox-source-docs.mozilla.org/testing/geckodriver/Support.html)
+The thirty-month boundary for the 2026-12-03 probe is 2024-06-03. Firefox 127.0, released on 2024-06-11, is the first mainline release on or after that boundary. The workflow checked the SHA-256 digests of the Mozilla archive build and geckodriver 0.37.1 before extraction. [Mozilla release history](https://product-details.mozilla.org/1.0/firefox.json) · [Firefox archive checksums](https://archive.mozilla.org/pub/firefox/releases/127.0/SHA256SUMS) · [geckodriver release](https://github.com/mozilla/geckodriver/releases/tag/v0.37.1) · [Driver support table](https://firefox-source-docs.mozilla.org/testing/geckodriver/Support.html)
 
 The Firefox 127 release tag defaults `layout.css.at-scope.enabled` to `false`. Firefox 146 enables it by default. The workflow set no preference, and the fixture reported CSS `@scope` unavailable. [Firefox 127 preferences](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_127_0_RELEASE/modules/libpref/init/StaticPrefList.yaml) · [Firefox 146 preferences](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_146_0_RELEASE/modules/libpref/init/StaticPrefList.yaml) · [Firefox job](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252/job/144171107652)
 

@@ -4,7 +4,7 @@ Verified at commit 55e0b89 on an AMD Ryzen 7 PRO 4750U (16 threads), Linux, deve
 
 ## Findings and classification
 
-- MENU-10, BUTTON-05, and SWITCH-06 are classified as fixture readiness caused by dependency-optimization start-up ordering, not test synchronization. The Menu picture and Switch cases already wait for `data-ready`, the navigation parity helper waits for its module script to load, and the Button pilot awaits its gate client import. The failures were missing readiness markers and lost execution contexts, which occur when client modules don't finish loading.
+- MENU-10, BUTTON-05, and SWITCH-06 are classified as fixture readiness, most plausibly from dependency-optimization start-up ordering, not test synchronization. The attribution is inferential: the original failures did not reproduce locally (see Limits). The Menu picture and Switch cases already wait for `data-ready`, the navigation parity helper waits for its module script to load, and the Button pilot awaits its gate client import. The failures were missing readiness markers and lost execution contexts, which occur when client modules don't finish loading.
 - The old readiness URL `/fixtures/web` is rendered through `ssrLoadModule`, so it could answer while client dependency optimization was still running. Several browser-only modules (`cases/navigation/gates-client.ts`, `fixtures/pilot-gates-client.ts`, adapter `*-client.ts` files, `tests/theme-regions-client.ts`) were outside `optimizeDeps.entries`, so a dependency first seen there could trigger reoptimization and a full reload of every connected page.
 
 ## Before the fix
@@ -27,3 +27,5 @@ This closes a demonstrated readiness gap that matches the cold-fail, warm-pass e
 ## Failure reporting follow-up
 
 The milestone review found that the first version answered `ready` even when optimization failed, because Vite 8.4.3 resolves its scan and processing promises on failure instead of rejecting them. Commit fa5b487 judges Vite's committed metadata instead: every discovered dependency must appear in `metadata.optimized`, and a logged scan failure counts as failure. Forced scan and optimizer failures in scratch configs answered 500. The real config answered 200 seven milliseconds after optimization on a cold cache, and promptly on a warm cache. The focused files passed 68 of 68 in Chromium from a cold cache.
+
+The scoped re-review of fa5b487 probed two further failure paths in scratch configs on another port. When Vite failed synchronously while creating its optimizer cache (a read-only cache directory, EACCES), the processing promises stayed pending and `/fixtures/harness-ready` didn't answer within the probe's 4-second limit. When the initial scan-batch optimization rejected, Vite exited before it listened. Neither answers 500, and in both cases Playwright starts no tests: it times out waiting for the URL or sees the server exit. The pending case is a closeout follow-up.

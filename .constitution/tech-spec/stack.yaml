@@ -188,6 +188,20 @@ bill_of_materials:
     justification: "Checks that need no browser."
     certainty: assumed
     assumption: "Not installed; the version is the registry's on 2026-11-29."
+  - name: "fast-check"
+    role: testing
+    version: "5.0.1"
+    ecosystem: npm
+    justification: "Property-based tests for pure color, shape, settings, and token invariants (F-05) and fc.commands state-machine model tests for Dialog, Menu, and Navigation invariants inside pnpm test without adding a JVM or Nix runtime (F-09, ruling N10)."
+    certainty: assumed
+    assumption: "Not installed; the version is the registry's on 2026-12-27."
+  - name: "knip"
+    role: tooling
+    version: "6.59.0"
+    ecosystem: npm
+    justification: "Unused-export and unused-file checking wired into pnpm lint (F-06)."
+    certainty: assumed
+    assumption: "Not installed; the version is the registry's on 2026-12-27."
   - name: "axe-core"
     role: testing
     version: "4.14.1"

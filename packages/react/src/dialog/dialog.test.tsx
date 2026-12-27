@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { renderDialog } from "@ui-m3e-sdk/web/server";
 import {
   Dialog as FoundationDialog,
   DialogContent,
@@ -21,7 +22,6 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { renderDialog } from "../../../web/src/dialog/server.js";
 import { Dialog, DialogBody } from "./index.js";
 
 describe("Dialog server rendering", () => {

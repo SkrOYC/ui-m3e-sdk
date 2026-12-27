@@ -1,0 +1,211 @@
+id: U
+name: Agent-readiness tooling, static lint, property, model, and eval hardening
+kind: tooling
+priority: 1
+capabilities: []
+depends_on: [P]
+estimated_diff_lines: 4500
+scope:
+  paths:
+    - oxlint.config.ts
+    - package.json
+    - pnpm-workspace.yaml
+    - pnpm-lock.yaml
+    - tsconfig.json
+    - knip.json
+    - tools/generators
+    - tools/lint
+    - tools/evals
+    - packages/core/package.json
+    - packages/core/src/theme
+    - packages/core/src/blocks
+    - packages/core/src/settings
+    - packages/core/src/descriptions
+    - packages/core/src/behaviors
+    - packages/react/src/dialog/dialog.test.tsx
+    - packages/web/src/internal
+    - packages/web/src/button/control.ts
+    - packages/web/src/card/index.ts
+    - packages/web/src/dialog/fill.ts
+    - packages/web/src/menu/fill.ts
+    - packages/web/src/switch/index.ts
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-U001
+    title: Move Node generator scripts out of packages/core/src and ban node:* in browser packages
+    type: Chore
+    category: Tech-Debt
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - tools/generators
+        - packages/core/src/theme
+        - packages/core/src/blocks
+        - packages/core/src/descriptions
+        - oxlint.config.ts
+        - package.json
+        - tsconfig.json
+    verification:
+      command: pnpm lint
+      expected: "oxlint rejects node:* imports in shipped package source and every moved generator under tools/generators/ reproduces identical checked-in artifacts."
+    stop_conditions:
+      - "If moving a generator requires changing generated CSS or public package exports, stop and confirm the public contract before changing generated output."
+    description: "Move the nine Node-only generator scripts (theme/generate-base-css.ts, theme/generate-baseline.ts, blocks/shapes/generate-precomputed-morphs.ts, and the six descriptions/*/generate-css.ts scripts) out of packages/core/src/ into tools/generators/, update package scripts and TypeScript project references, and add an oxlint rule banning node:* imports across non-test source in browser-shipped packages (F-02)."
+    acceptance:
+      mode: contract_test
+      evidence: "All nine Node generator scripts live under tools/generators/ with zero node:* imports remaining in non-test source under packages/*/src/. Running oxlint fails on any node:* import in shipped package source, and pnpm verify:packages confirms packed core tarballs ship no Node generator scripts."
+    flows: [adopt-gradually, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-U002
+    title: Fix cross-package relative import and enforce package import boundaries
+    type: Chore
+    category: Tech-Debt
+    effort: 3
+    depends_on: [MEW-U001]
+    scope:
+      in:
+        - packages/react/src/dialog/dialog.test.tsx
+        - oxlint.config.ts
+        - tools/lint
+        - package.json
+    verification:
+      command: pnpm lint
+      expected: "oxlint and tools/lint/check-boundaries.ts pass with zero cross-package relative imports and fail with a teaching message when any package or test imports a sibling via a relative path."
+    stop_conditions:
+      - "If a test relies on an unexported internal helper from a sibling package, expose only the intended public server or testing entrypoint rather than punching a hole in the boundary rule."
+    description: "Replace the cross-package relative import at packages/react/src/dialog/dialog.test.tsx with the declared @ui-m3e-sdk/web package entrypoint, add oxlint import restriction rules, and implement the zero-dependency tools/lint/check-boundaries.ts checker wired into pnpm lint without dependency-cruiser (F-03, N9)."
+    acceptance:
+      mode: contract_test
+      evidence: "packages/react/src/dialog/dialog.test.tsx imports server markup only through the declared @ui-m3e-sdk/web package entrypoint. Both oxlint and tools/lint/check-boundaries.ts (wired into pnpm lint with zero external dependencies) reject cross-package relative imports across all workspace packages and tests and emit a teaching message naming the allowed package entrypoint."
+    flows: [adopt-gradually, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-U003
+    title: Extract shared web fill-scheduler timer and ban raw timers outside platform helpers
+    type: Chore
+    category: Tech-Debt
+    effort: 3
+    depends_on: [MEW-U002]
+    scope:
+      in:
+        - packages/web/src/internal
+        - packages/web/src/button/control.ts
+        - packages/web/src/card/index.ts
+        - packages/web/src/dialog/fill.ts
+        - packages/web/src/menu/fill.ts
+        - packages/web/src/switch/index.ts
+        - oxlint.config.ts
+    verification:
+      command: pnpm lint
+      expected: "oxlint rejects raw setTimeout, setInterval, and Date.now calls in shipped package source outside vetted platform helpers, and pnpm test passes with the shared fill-scheduler helper."
+    stop_conditions:
+      - "If extracting the shared helper alters observable web component fill scheduling or teardown behavior, stop and preserve the existing contract."
+    description: "Extract the five repeated setTimeout fill schedulers in packages/web/src/ (button/control.ts, card/index.ts, dialog/fill.ts, menu/fill.ts, switch/index.ts) into one vetted helper under packages/web/src/internal/, and configure oxlint to ban raw setTimeout, setInterval, and Date.now calls in shipped package source outside vetted platform helper paths (F-04)."
+    acceptance:
+      mode: contract_test
+      evidence: "All five web fill schedulers delegate to one vetted helper under packages/web/src/internal/. oxlint fails on raw setTimeout, setInterval, or Date.now calls in shipped package source outside vetted helper paths while pnpm test confirms unchanged web component fill behavior."
+    flows: [operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-U004
+    title: Add teaching remediation to CSS checker and wire knip into pnpm lint
+    type: Chore
+    category: DX
+    effort: 2
+    depends_on: [MEW-U002]
+    scope:
+      in:
+        - tools/lint
+        - knip.json
+        - package.json
+        - pnpm-workspace.yaml
+        - pnpm-lock.yaml
+    verification:
+      command: pnpm lint
+      expected: "pnpm lint runs oxlint, tools/lint/check-css.ts, tools/lint/check-boundaries.ts, and knip cleanly with zero unused exports or files."
+    stop_conditions:
+      - "If knip flags intentional public package entrypoints or Starlight site routes, configure knip.json entry rules rather than deleting supported public exports."
+    description: "Update tools/lint/css-checker.ts so literal design value violations emit a teaching remediation message pointing to generated custom properties and ADR-0003. Install knip 6.59.0 via the pnpm catalog, add knip.json covering workspace packages and tools, and wire knip into pnpm lint (F-06)."
+    acceptance:
+      mode: contract_test
+      evidence: "tools/lint/css-checker.ts reports literal design value violations with actionable remediation naming the generated token custom property pattern and ADR-0003. knip 6.59.0 is pinned in pnpm-workspace.yaml, configured in knip.json, and runs inside pnpm lint with zero false positives and zero unconfigured unused exports or files."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-U005
+    title: Add branded token and marker string types with satisfies never exhaustiveness
+    type: Chore
+    category: Tech-Debt
+    effort: 3
+    depends_on: [MEW-U001]
+    scope:
+      in:
+        - packages/core/src/theme
+        - packages/core/src/settings
+        - packages/core/src/descriptions
+        - packages/core/src/behaviors
+        - packages/core/package.json
+    verification:
+      command: pnpm typecheck
+      expected: "pnpm typecheck passes across all workspace packages and rejects unbranded strings passed into branded CSS custom property or marker attribute surfaces."
+    stop_conditions:
+      - "If a branded type breaks documented consumer call sites in adapters or packed declarations, keep the public boundary ergonomic with narrow constructors or overloads rather than weakening strictness."
+    description: "Introduce branded string types for critical string domains (CSS custom property names and marker attributes) across packages/core/src/ and enforce satisfies never exhaustiveness checks on discriminated switches in shared token, settings, description, and behavior logic (F-07)."
+    acceptance:
+      mode: contract_test
+      evidence: "Branded string types guard CSS custom property names and marker attributes across packages/core/src/ with clean declaration emission verified by pnpm typecheck and pnpm verify:packages. Discriminated switches over shared unions assert exhaustiveness with satisfies never."
+    flows: [one-design-language, apply-a-brand]
+    certainty: assumed
+    status: planned
+  - id: MEW-U006
+    title: Add fast-check property-based tests and fc.commands state-machine model tests
+    type: Feature
+    category: Correctness
+    effort: 5
+    depends_on: [MEW-U003, MEW-U005]
+    scope:
+      in:
+        - pnpm-workspace.yaml
+        - pnpm-lock.yaml
+        - package.json
+        - packages/core/src/theme
+        - packages/core/src/blocks
+        - packages/core/src/settings
+        - packages/core/src/behaviors
+    verification:
+      command: pnpm test
+      expected: "Vitest runs both the fast-check property-based invariant suites and the fc.commands state-machine model suites for Dialog, Menu, and Navigation with zero failures."
+    stop_conditions:
+      - "If a property or model test uncovers a real product behavior bug in Dialog, Menu, or Navigation, record the minimal failing counterexample and route any product behavior change outside EPIC-U."
+    description: "Install fast-check 5.0.1 via the pnpm catalog without adding a JVM or Nix runtime. Add property-based test suites in pnpm test covering pure color contrast and theme generation, shape morphing bounds, and settings resolution invariants (F-05), and add fc.commands / fc.modelRun state-machine model tests verifying Dialog open/close/focus-return, Menu open/move/select/dismiss, and Navigation selection/rail state invariants against reference models inside pnpm test (F-09, N10)."
+    acceptance:
+      mode: invariant
+      evidence: "fast-check 5.0.1 is pinned in pnpm-workspace.yaml with no devenv.nix runtime addition. pnpm test executes property-based tests for color, shape, settings, and token invariants and fc.commands state-machine model tests for Dialog, Menu, and Navigation against reference models with reproducible seeds and zero failures."
+    flows: [apply-a-brand, one-design-language, operate-by-any-means]
+    certainty: assumed
+    status: planned
+  - id: MEW-U007
+    title: Add repository-internal blinded prose evaluation harness under tools/evals
+    type: Feature
+    category: DX
+    effort: 3
+    depends_on: [MEW-U004]
+    scope:
+      in:
+        - tools/evals
+        - package.json
+        - tsconfig.json
+    verification:
+      command: pnpm test
+      expected: "Unit tests for tools/evals/ verify task fixture loading, blinded prompt assembly, and deterministic scoring through typecheck, lint, and test without requiring a live LLM call."
+    stop_conditions:
+      - "Keep the eval harness strictly outside published npm packages and never introduce a live-tool-server surface (product/out-of-scope/live-tool-server.md) or a mandatory live-LLM pull-request gate."
+    description: "Build a repository-internal blinded prose evaluation harness under tools/evals/ wired as pnpm eval:prose for on-demand runs or changes to CLAUDE.md, guidelines.md, and skills/. Score generated candidate solutions deterministically with pnpm typecheck, pnpm lint, and pnpm test, and include offline unit tests covering fixture parsing and scoring (F-08, N11)."
+    acceptance:
+      mode: contract_test
+      evidence: "tools/evals/ implements blinded prose evaluation fixtures and a deterministic scorer running pnpm typecheck, pnpm lint, and pnpm test, wired as pnpm eval:prose. Offline unit tests in pnpm test verify fixture loading and scoring without live LLM calls, and pnpm verify:packages confirms tools/evals/ never ships in any published tarball."
+    flows: [adopt-gradually, judge-and-upgrade]
+    certainty: assumed
+    status: planned

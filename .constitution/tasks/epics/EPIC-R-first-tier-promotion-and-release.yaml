@@ -11,7 +11,7 @@ capabilities:
   - CAP-058
   - CAP-068
   - CAP-074
-depends_on: [P, Q]
+depends_on: [P, Q, V]
 estimated_diff_lines: 4250
 scope:
   paths:
@@ -61,7 +61,7 @@ tickets:
       command: pnpm release:check
       expected: "Eligible families have complete reviews, passing Release Gates, and explicit owner approval tied to their verified pins."
     stop_conditions:
-      - Keep affected descriptions at preview until the owner has approved appearance and motion and the required coverage and browser checks pass.
+      - Keep affected descriptions at preview until the owner has approved appearance and motion, the required coverage and browser checks pass, and owner rulings are recorded for OD-11 and OD-12.
     description: Use the readiness package and verified browser evidence to prepare the First Tier promotion. Bind the evidence to the tested Release candidate and name the passing run and owner approval in any promotion commit.
     acceptance:
       mode: runbook_probe

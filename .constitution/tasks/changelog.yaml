@@ -1,4 +1,17 @@
 entries:
+  - version: v0.3.7
+    date: 2026-12-27
+    added:
+      - "Planned EPIC-U (kind: tooling, 7 tickets, 22 points) covering agent-readiness audit findings F-02 through F-09: moving the nine Node generators to tools/generators/ and banning node:* in browser packages, fixing the cross-package relative import and adding zero-dependency tools/lint/check-boundaries.ts (N9), extracting the shared web fill-scheduler timer and banning raw timers/clocks, adding teaching remediation to css-checker.ts and wiring knip 6.59.0 into pnpm lint, adding branded token/marker types with satisfies never exhaustiveness, adding fast-check 5.0.1 property tests and fc.commands state-machine model tests inside pnpm test (N10), and adding the repository-internal tools/evals/ blinded prose eval harness (N11)."
+      - "Planned EPIC-V (kind: product, 5 tickets, 11 points) covering F-01 (Menu activation screenshot flake), absorbed conformance-flake follow-ups (EPIC-P#follow-up:2a8f24015962, EPIC-K#follow-up:d1f5d3b5b9ec), the OD-11 minimal Chromium crash reproduction (EPIC-K#follow-up:72d311cd00c4), the OD-12 independent review of the PR #15 threshold diff carrying the archived MEW-K001 Menu placement chain (MEW-K001, EPIC-K#follow-up:f70cdde52b38), and reconciling/retiring stale reference/reviews/first-tier-gap-summary.md (EPIC-K#follow-up:31c453ad0972, EPIC-P#follow-up:f14bd4f01cd6)."
+    changed:
+      - "Sequenced hardening ahead of First Tier verification and release (rulings N2, N6, N7, N12): EPIC-Q now depends on EPIC-V, EPIC-R depends on EPIC-Q and EPIC-V (requiring OD-11 and OD-12 owner rulings before promotion), and EPIC-S depends on EPIC-U so next-tranche work builds against the strict lint and boundary rules while staying scope-disjoint in Wave 2 alongside EPIC-V."
+      - "Calibration basis carried into this pass: INFO-CAL = 1.55 over 15 completed epics (EPIC-A excluded)."
+    by: stage
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.24
   - version: v0.3.6
     date: 2026-12-16
     changed:

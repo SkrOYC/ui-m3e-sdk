@@ -1,6 +1,8 @@
 import { createPreference, preferencesScript } from "@ui-sdk/core";
 import type { Preference, PreferenceLike, ValueStorage } from "@ui-sdk/core";
 
+import { markerAttributeName } from "../theme/brands.js";
+import type { MarkerAttributeName } from "../theme/brands.js";
 import { regionAttributes } from "./attributes.js";
 import type {
   RegionContrastSetting,
@@ -40,7 +42,7 @@ export interface RegionSettingsPreferencesConfig {
 }
 
 export interface RegionThemePreference {
-  readonly attribute: `data-${string}`;
+  readonly attribute: MarkerAttributeName;
   readonly global: boolean;
   readonly values: readonly string[];
   readonly defaultValue: string | undefined;
@@ -109,7 +111,7 @@ const createDefaultThemePreference = (
   });
 
   return {
-    attribute: inner.attribute,
+    attribute: markerAttributeName(inner.attribute),
     defaultValue: inner.defaultValue,
     get: inner.get,
     global: inner.global,
@@ -154,7 +156,7 @@ const createOmissionThemePreference = (
   };
 
   return {
-    attribute: inner.attribute,
+    attribute: markerAttributeName(inner.attribute),
     defaultValue: undefined,
     get,
     global: inner.global,
@@ -276,6 +278,22 @@ export const createRegionSettingsPreferences = (
 const scriptLiteral = (value: unknown): string =>
   JSON.stringify(value).replaceAll("<", "\\u003c");
 
+const storageRead = (storage: ValueStorage): string => {
+  switch (storage.kind) {
+    case "cookie": {
+      return `var m=("; "+document.cookie).split("; "+encodeURIComponent(${scriptLiteral(storage.id)})+"=");if(m.length>1)s=decodeURIComponent(m[1].split(";")[0]);`;
+    }
+    case "local":
+    case "session": {
+      return `s=${storage.kind === "local" ? "localStorage" : "sessionStorage"}.getItem(${scriptLiteral(storage.id)});`;
+    }
+    default: {
+      const exhaustive = storage.kind satisfies never;
+      throw new TypeError(`unexpected storage kind: ${String(exhaustive)}`);
+    }
+  }
+};
+
 // With omission semantics the script writes the attribute only when a valid
 // choice is saved and removes it otherwise, so the pre-hydration DOM matches
 // the server render, which omits the attribute unless a cookie saved one.
@@ -286,10 +304,7 @@ const themeOmissionScript = (theme: RegionThemePreference): string => {
     return "";
   }
 
-  const read =
-    storage.kind === "cookie"
-      ? `var m=("; "+document.cookie).split("; "+encodeURIComponent(${scriptLiteral(storage.id)})+"=");if(m.length>1)s=decodeURIComponent(m[1].split(";")[0]);`
-      : `s=${storage.kind === "local" ? "localStorage" : "sessionStorage"}.getItem(${scriptLiteral(storage.id)});`;
+  const read = storageRead(storage);
 
   return `(function(){try{var t=document.currentScript,e=t&&t.parentElement,o=${theme.global ? "document.documentElement" : "e"};if(!o)return;var s=null;${read}var v=${scriptLiteral([...theme.values])},a=${scriptLiteral(theme.attribute)};if(s!==null&&v.indexOf(s)>-1)o.setAttribute(a,s);else o.removeAttribute(a)}catch(n){}})()`;
 };

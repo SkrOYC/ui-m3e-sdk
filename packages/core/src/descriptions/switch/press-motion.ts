@@ -22,9 +22,22 @@ import {
 import type { PressBinding, PressSpring } from "../../blocks/press.js";
 import { motionSprings } from "../../blocks/spring.js";
 import { regionMotionAttribute } from "../../settings/attributes.js";
+import {
+  cssCustomPropertyName,
+  markerAttributeName,
+} from "../../theme/brands.js";
 
-const motionAttribute = "data-ui-m3e-switch-press-motion";
-const progressProperty = "--ui-m3e-switch-press-progress";
+const pressedAttribute = markerAttributeName(pressAttribute);
+const motionAttribute = markerAttributeName("data-ui-m3e-switch-press-motion");
+const progressProperty = cssCustomPropertyName(
+  "--ui-m3e-switch-press-progress"
+);
+const fastSpatialEasingProperty = cssCustomPropertyName(
+  "--md-sys-motion-spring-fast-spatial"
+);
+const standardFastSpatialEasingProperty = cssCustomPropertyName(
+  "--md-sys-motion-spring-fast-spatial-standard"
+);
 
 export const bindSwitchPress = (
   control: HTMLButtonElement
@@ -43,11 +56,9 @@ export const bindSwitchPress = (
   };
   const makeSpring = (): PressSpring => {
     const style = view.getComputedStyle(control);
-    const easing = style
-      .getPropertyValue("--md-sys-motion-spring-fast-spatial")
-      .trim();
+    const easing = style.getPropertyValue(fastSpatialEasingProperty).trim();
     const standard = style
-      .getPropertyValue("--md-sys-motion-spring-fast-spatial-standard")
+      .getPropertyValue(standardFastSpatialEasingProperty)
       .trim();
     const scheme =
       easing !== "" && easing === standard ? "standard" : "expressive";
@@ -78,7 +89,7 @@ export const bindSwitchPress = (
       return;
     }
     if (unavailable()) {
-      control.removeAttribute(pressAttribute);
+      control.removeAttribute(pressedAttribute);
       clear();
       return;
     }
@@ -102,7 +113,7 @@ export const bindSwitchPress = (
   const binding = bindPress(control, {
     onPressChange(pressed) {
       if (unavailable()) {
-        control.removeAttribute(pressAttribute);
+        control.removeAttribute(pressedAttribute);
         clear();
         return;
       }

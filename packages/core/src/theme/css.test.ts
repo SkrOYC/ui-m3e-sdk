@@ -3,6 +3,7 @@ import {
   applyTheme,
   baselineTheme,
   createTheme,
+  markerAttributeName,
   prepareThemeCss,
 } from "@ui-m3e-sdk/core/theme";
 import { describe, expect, it } from "vitest";
@@ -202,7 +203,9 @@ describe("runtime theme application", () => {
     for (const [name, value] of Object.entries(
       prepareRegionAttributes({ inherited: { theme: "outer" } })
     )) {
-      target.setAttribute(name, value);
+      if (value !== undefined) {
+        target.setAttribute(markerAttributeName(name), value);
+      }
     }
 
     expect(region.attributes.get("data-ui-m3e-theme-inherited")).toBe("true");

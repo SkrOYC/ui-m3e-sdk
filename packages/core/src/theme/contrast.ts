@@ -216,14 +216,25 @@ export const reportThemeContrast = (
         const ratio = contrastRatio(foreground, background);
         pairsChecked += 1;
 
-        if (pair.kind === "text") {
-          lowestText =
-            lowestText === undefined ? ratio : Math.min(lowestText, ratio);
-        } else {
-          lowestNonText =
-            lowestNonText === undefined
-              ? ratio
-              : Math.min(lowestNonText, ratio);
+        switch (pair.kind) {
+          case "text": {
+            lowestText =
+              lowestText === undefined ? ratio : Math.min(lowestText, ratio);
+            break;
+          }
+          case "non-text": {
+            lowestNonText =
+              lowestNonText === undefined
+                ? ratio
+                : Math.min(lowestNonText, ratio);
+            break;
+          }
+          default: {
+            const exhaustive = pair.kind satisfies never;
+            throw new TypeError(
+              `unexpected contrast pair kind: ${String(exhaustive)}`
+            );
+          }
         }
 
         if (ratio < pair.minimumRatio) {

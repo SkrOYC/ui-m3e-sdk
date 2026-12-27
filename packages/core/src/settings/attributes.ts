@@ -1,4 +1,6 @@
 import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
+import { markerAttributeName } from "../theme/brands.js";
+import type { MarkerAttributeName } from "../theme/brands.js";
 import type {
   RegionContrastSetting,
   RegionDensityLevel,
@@ -13,11 +15,19 @@ import {
   regionSchemeValues,
 } from "./types.js";
 
-export const regionThemeAttribute: `${typeof uiM3eAttributePrefix}-theme` = `${uiM3eAttributePrefix}-theme`;
-export const regionSchemeAttribute: `${typeof uiM3eAttributePrefix}-scheme` = `${uiM3eAttributePrefix}-scheme`;
-export const regionContrastAttribute: `${typeof uiM3eAttributePrefix}-contrast` = `${uiM3eAttributePrefix}-contrast`;
-export const regionMotionAttribute: `${typeof uiM3eAttributePrefix}-motion` = `${uiM3eAttributePrefix}-motion`;
-export const regionDensityAttribute: `${typeof uiM3eAttributePrefix}-density` = `${uiM3eAttributePrefix}-density`;
+type RegionMarkerAttribute<Name extends string> = MarkerAttributeName &
+  `${typeof uiM3eAttributePrefix}-${Name}`;
+
+export const regionThemeAttribute: RegionMarkerAttribute<"theme"> =
+  markerAttributeName(`${uiM3eAttributePrefix}-theme`);
+export const regionSchemeAttribute: RegionMarkerAttribute<"scheme"> =
+  markerAttributeName(`${uiM3eAttributePrefix}-scheme`);
+export const regionContrastAttribute: RegionMarkerAttribute<"contrast"> =
+  markerAttributeName(`${uiM3eAttributePrefix}-contrast`);
+export const regionMotionAttribute: RegionMarkerAttribute<"motion"> =
+  markerAttributeName(`${uiM3eAttributePrefix}-motion`);
+export const regionDensityAttribute: RegionMarkerAttribute<"density"> =
+  markerAttributeName(`${uiM3eAttributePrefix}-density`);
 
 export type RegionAttribute =
   | typeof regionContrastAttribute

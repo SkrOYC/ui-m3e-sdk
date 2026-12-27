@@ -1,4 +1,5 @@
 import { baselineColorRoles, themeColorRoles } from "./baseline.generated.js";
+import type { CssCustomPropertyName } from "./brands.js";
 import { deriveThemeColorRoles } from "./derive.js";
 import type {
   CreateThemeInput,
@@ -22,20 +23,30 @@ import {
   requireThemeName,
 } from "./validation.js";
 
-const schemeStyles = [
-  "tonal-spot",
-  "expressive",
-  "neutral",
-  "vibrant",
-] as const satisfies readonly ThemeSchemeStyle[];
 const colorRoleSet: ReadonlySet<string> = new Set(themeColorRoles);
 const systemColorPrefix = "--md-sys-color-";
 
 const isThemeColorRole = (value: string): value is ThemeColorRole =>
   colorRoleSet.has(value);
 
-const isThemeSchemeStyle = (value: string): value is ThemeSchemeStyle =>
-  (schemeStyles as readonly string[]).includes(value);
+const requireSchemeStyle = (
+  schemeStyle: ThemeSchemeStyle
+): ThemeSchemeStyle => {
+  switch (schemeStyle) {
+    case "tonal-spot":
+    case "expressive":
+    case "neutral":
+    case "vibrant": {
+      return schemeStyle;
+    }
+    default: {
+      const exhaustive = schemeStyle satisfies never;
+      throw new TypeError(
+        `unsupported 2025 scheme style: ${String(exhaustive)}`
+      );
+    }
+  }
+};
 
 const normalizeSourceColors = (
   sourceColors: ThemeSourceColors
@@ -171,14 +182,20 @@ const applyColorOverrides = (
   }
 
   for (const [name, value] of Object.entries(input.system ?? {})) {
-    if (value === undefined || !name.startsWith(systemColorPrefix)) {
+    if (value === undefined) {
       continue;
     }
 
-    const role = name.slice(systemColorPrefix.length);
+    const property = requireSystemProperty(name);
+
+    if (!property.startsWith(systemColorPrefix)) {
+      continue;
+    }
+
+    const role = property.slice(systemColorPrefix.length);
 
     if (isThemeColorRole(role)) {
-      values[role] = requireHexColor(value, name);
+      values[role] = requireHexColor(value, property);
     }
   }
 
@@ -188,7 +205,7 @@ const applyColorOverrides = (
 const copySystemOverrides = (
   overrides: ThemeSystemOverrides | undefined
 ): ThemeSystemOverrides => {
-  const copy: Record<string, string> = {};
+  const copy: Record<CssCustomPropertyName, string> = {};
 
   for (const [name, value] of Object.entries(overrides ?? {}).toSorted(
     ([first], [second]) => first.localeCompare(second)
@@ -197,11 +214,11 @@ const copySystemOverrides = (
       continue;
     }
 
-    requireSystemProperty(name);
+    const property = requireSystemProperty(name);
 
-    copy[name] = name.startsWith(systemColorPrefix)
-      ? requireHexColor(value, name)
-      : requireSafeCssCustomValue(value, name);
+    copy[property] = property.startsWith(systemColorPrefix)
+      ? requireHexColor(value, property)
+      : requireSafeCssCustomValue(value, property);
   }
 
   return Object.freeze(copy) as ThemeSystemOverrides;
@@ -210,7 +227,7 @@ const copySystemOverrides = (
 const copyComponentOverrides = (
   overrides: ThemeComponentOverrides | undefined
 ): ThemeComponentOverrides => {
-  const copy: Record<string, string> = {};
+  const copy: Record<CssCustomPropertyName, string> = {};
 
   for (const [name, value] of Object.entries(overrides ?? {}).toSorted(
     ([first], [second]) => first.localeCompare(second)
@@ -219,8 +236,8 @@ const copyComponentOverrides = (
       continue;
     }
 
-    requireComponentProperty(name);
-    copy[name] = requireSafeCssCustomValue(value, name);
+    const property = requireComponentProperty(name);
+    copy[property] = requireSafeCssCustomValue(value, property);
   }
 
   return Object.freeze(copy) as ThemeComponentOverrides;
@@ -228,14 +245,7 @@ const copyComponentOverrides = (
 
 export const createTheme = (input: CreateThemeInput): Theme => {
   const name = requireThemeName(input.name);
-  const schemeStyle = input.schemeStyle ?? "tonal-spot";
-
-  if (!isThemeSchemeStyle(schemeStyle)) {
-    throw new TypeError(
-      `unsupported 2025 scheme style: ${String(schemeStyle)}`
-    );
-  }
-
+  const schemeStyle = requireSchemeStyle(input.schemeStyle ?? "tonal-spot");
   const sourceColors = normalizeSourceColors(input.sourceColors);
   const deriveFor = (
     contrastLevel: ThemeContrastLevel,

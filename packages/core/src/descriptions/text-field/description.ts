@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
 import { componentPartAttributes } from "../adapter.js";
 import { defineComponentDescription } from "../define.js";
 import type { AdapterOptionsFor } from "../parity.js";
@@ -112,7 +113,7 @@ export const textFieldDescription: TextFieldDescription =
     ],
     attributes: [
       {
-        attribute: "data-variant",
+        attribute: markerAttributeName("data-variant"),
         option: "variant",
         values: variants.map((variant) => ({
           attribute: variant,
@@ -137,12 +138,12 @@ export type TextFieldOptions = AdapterOptionsFor<typeof textFieldDescription>;
 
 export const textFieldRootAttributes = (
   appearance: TextFieldOptions
-): Readonly<Record<`data-${string}`, string | undefined>> =>
+): ReturnType<typeof componentPartAttributes> =>
   componentPartAttributes(textFieldDescription, "root", appearance);
 
 type OtherPart = Exclude<(typeof parts)[number]["name"], "root">;
 
 export const textFieldPart = (
   name: OtherPart
-): Readonly<Record<`data-${string}`, string | undefined>> =>
+): ReturnType<typeof componentPartAttributes> =>
   componentPartAttributes(textFieldDescription, name);

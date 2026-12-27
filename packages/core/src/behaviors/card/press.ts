@@ -15,9 +15,14 @@
  */
 
 import { bindPress, pressAttribute } from "../../blocks/press.js";
+import {
+  cssCustomPropertyName,
+  markerAttributeName,
+} from "../../theme/brands.js";
 
-const rippleAttribute = "data-ui-m3e-card-ripple";
-const originProperty = "--ui-m3e-card-ripple-origin";
+const pressedAttribute = markerAttributeName(pressAttribute);
+const rippleAttribute = markerAttributeName("data-ui-m3e-card-ripple");
+const originProperty = cssCustomPropertyName("--ui-m3e-card-ripple-origin");
 const releaseAnimation = "ui-m3e-card-ripple-release";
 const disabledSelector = ":disabled, [aria-disabled='true']";
 
@@ -39,7 +44,7 @@ export const attachCardPress = (
   if (control.hasAttribute(rippleAttribute)) {
     clearRipple();
   }
-  control.removeAttribute(pressAttribute);
+  control.removeAttribute(pressedAttribute);
   if (!control.matches("a, button")) {
     return undefined;
   }
@@ -175,7 +180,7 @@ export const attachCardPress = (
       },
       onPressChange: (pressed) => {
         if (pressed && isDisabled()) {
-          control.removeAttribute(pressAttribute);
+          control.removeAttribute(pressedAttribute);
         }
         if (!pressed && control.hasAttribute(rippleAttribute)) {
           if (isDisabled()) {

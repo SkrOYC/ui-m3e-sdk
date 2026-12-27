@@ -23,6 +23,8 @@ import {
   determinateFrameCount,
   loadingIndicatorDescription,
 } from "../../descriptions/loading-indicator/description.js";
+import { uiM3eAttributePrefix } from "../../diagnostics/prefix.js";
+import { markerAttributeName } from "../../theme/brands.js";
 
 export interface LoadingIndicatorProps extends LoadingIndicatorOptions {
   readonly label: string;
@@ -47,6 +49,12 @@ const readState = (props: LoadingIndicatorProps): LoadingState => ({
 });
 
 const shape = componentPartAttributes(loadingIndicatorDescription, "shape");
+const progressAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-progress`
+);
+const progressFrameAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-progress-frame`
+);
 
 // The Foundation Library requires a Record of named slots.
 // oxlint-disable-next-line typescript/consistent-type-definitions
@@ -66,9 +74,9 @@ const loadingSlots = (
       "aria-valuemax": state.value === null ? undefined : "1",
       "aria-valuemin": state.value === null ? undefined : "0",
       "aria-valuenow": state.value === null ? undefined : String(state.value),
-      "data-ui-m3e-progress":
+      [progressAttribute]:
         state.value === null ? "indeterminate" : "determinate",
-      "data-ui-m3e-progress-frame":
+      [progressFrameAttribute]:
         state.value === null
           ? undefined
           : String(Math.round(state.value * (determinateFrameCount - 1))),

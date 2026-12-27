@@ -1,16 +1,18 @@
 import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
 import { themeColorRoles } from "./baseline.generated.js";
 import { themeInheritedAttribute } from "./boundary.js";
+import { cssCustomPropertyName, markerAttributeName } from "./brands.js";
+import type { CssCustomPropertyName, MarkerAttributeName } from "./brands.js";
 import type { Theme, ThemeContrastLevel } from "./types.js";
 import { requireHexColor, requireSafeCssCustomValue } from "./validation.js";
 
 export interface ThemeRegionTarget {
   readonly style: {
-    readonly removeProperty: (name: string) => void;
-    readonly setProperty: (name: string, value: string) => void;
+    readonly removeProperty: (name: CssCustomPropertyName) => void;
+    readonly setProperty: (name: CssCustomPropertyName, value: string) => void;
   };
-  readonly setAttribute: (name: string, value: string) => void;
-  readonly removeAttribute?: (name: string) => void;
+  readonly setAttribute: (name: MarkerAttributeName, value: string) => void;
+  readonly removeAttribute?: (name: MarkerAttributeName) => void;
 }
 
 export interface ApplyThemeOptions {
@@ -18,13 +20,20 @@ export interface ApplyThemeOptions {
 }
 
 interface CssDeclaration {
-  readonly name: string;
+  readonly name: CssCustomPropertyName;
   readonly value: string;
 }
 
-const appliedThemeProperties = new WeakMap<object, ReadonlySet<string>>();
+const appliedThemeProperties = new WeakMap<
+  object,
+  ReadonlySet<CssCustomPropertyName>
+>();
 const systemColorPrefix = "--md-sys-color-";
 const colorRoleSet: ReadonlySet<string> = new Set(themeColorRoles);
+const themeAttribute = markerAttributeName(`${uiM3eAttributePrefix}-theme`);
+const contrastAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-contrast`
+);
 
 const escapeCssString = (value: string): string => {
   const escaped: string[] = [];
@@ -59,7 +68,7 @@ const colorCustomProperties = (
     );
 
     return {
-      name: `--md-sys-color-${role}`,
+      name: cssCustomPropertyName(`--md-sys-color-${role}`),
       value: `light-dark(${light}, ${dark})`,
     };
   });
@@ -74,8 +83,9 @@ const nonColorCustomProperties = (theme: Theme): readonly CssDeclaration[] => {
       continue;
     }
 
-    const colorRole = name.startsWith(systemColorPrefix)
-      ? name.slice(systemColorPrefix.length)
+    const property = cssCustomPropertyName(name);
+    const colorRole = property.startsWith(systemColorPrefix)
+      ? property.slice(systemColorPrefix.length)
       : undefined;
 
     if (colorRole !== undefined && colorRoleSet.has(colorRole)) {
@@ -83,8 +93,8 @@ const nonColorCustomProperties = (theme: Theme): readonly CssDeclaration[] => {
     }
 
     declarations.push({
-      name,
-      value: requireSafeCssCustomValue(value, name),
+      name: property,
+      value: requireSafeCssCustomValue(value, property),
     });
   }
 
@@ -95,9 +105,11 @@ const nonColorCustomProperties = (theme: Theme): readonly CssDeclaration[] => {
       continue;
     }
 
+    const property = cssCustomPropertyName(name);
+
     declarations.push({
-      name,
-      value: requireSafeCssCustomValue(value, name),
+      name: property,
+      value: requireSafeCssCustomValue(value, property),
     });
   }
 
@@ -115,10 +127,7 @@ const renderRule = (
 ): string => `${selector} {\n${renderDeclarations(declarations)}\n}`;
 
 export const prepareThemeCss = (theme: Theme): string => {
-  const themeSelector = `[${uiM3eAttributePrefix}-theme=${escapeCssString(
-    theme.name
-  )}]`;
-  const contrastAttribute = `${uiM3eAttributePrefix}-contrast`;
+  const themeSelector = `[${themeAttribute}=${escapeCssString(theme.name)}]`;
   const standardDeclarations = [
     ...colorCustomProperties(theme, "standard"),
     ...nonColorCustomProperties(theme),
@@ -169,10 +178,11 @@ export const applyTheme = (
     ...colorCustomProperties(theme, contrastLevel),
     ...nonColorCustomProperties(theme),
   ];
-  const nextNames = new Set(
+  const nextNames = new Set<CssCustomPropertyName>(
     declarations.map((declaration) => declaration.name)
   );
-  const previousNames = appliedThemeProperties.get(region) ?? new Set<string>();
+  const previousNames =
+    appliedThemeProperties.get(region) ?? new Set<CssCustomPropertyName>();
 
   for (const name of previousNames) {
     if (!nextNames.has(name)) {
@@ -184,7 +194,7 @@ export const applyTheme = (
     region.style.setProperty(declaration.name, declaration.value);
   }
 
-  region.setAttribute(`${uiM3eAttributePrefix}-theme`, theme.name);
+  region.setAttribute(themeAttribute, theme.name);
 
   if (region.removeAttribute === undefined) {
     region.setAttribute(themeInheritedAttribute, "false");

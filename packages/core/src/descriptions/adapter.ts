@@ -1,9 +1,11 @@
 import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
+import { markerAttributeName } from "../theme/brands.js";
+import type { MarkerAttributeName } from "../theme/brands.js";
 import type { AdapterOptionsFor } from "./parity.js";
 import type { ComponentDescription } from "./schema.js";
 
 interface PartAttributes {
-  [name: `data-${string}`]: string | undefined;
+  [name: MarkerAttributeName]: string | undefined;
   [uiM3eAttributePrefix]: string;
 }
 
@@ -52,7 +54,7 @@ export const componentPartAttributes = <
       );
     }
 
-    attributes[attribute.attribute] = serialized.attribute;
+    attributes[markerAttributeName(attribute.attribute)] = serialized.attribute;
   }
 
   return attributes;

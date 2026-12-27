@@ -6,6 +6,7 @@ import {
   createRegionSettingsPreferences,
   prepareRegionAttributes,
   prepareSavedChoiceScript,
+  regionAttributes,
 } from "@ui-m3e-sdk/core/settings";
 import { createCookieStorage, createLocalStorage } from "@ui-sdk/core";
 import { describe, expect, it } from "vitest";
@@ -404,7 +405,7 @@ describe("server render with a saved choice", () => {
       saved: { theme: preferences.theme?.initialState.value },
     });
 
-    expect(attributes["data-ui-m3e-theme"]).toBe("brand");
+    expect(attributes[regionAttributes.theme]).toBe("brand");
   });
 
   it("keeps the application override above the cookie-saved choice", () => {
@@ -419,6 +420,6 @@ describe("server render with a saved choice", () => {
       saved: { scheme: preferences.scheme?.initialState.value },
     });
 
-    expect(attributes["data-ui-m3e-scheme"]).toBe("light");
+    expect(attributes[regionAttributes.scheme]).toBe("light");
   });
 });

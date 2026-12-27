@@ -17,10 +17,14 @@
 import { bindDrag, dragThreshold } from "@ui-sdk/core";
 import type { SwitchController } from "@ui-sdk/core/switch";
 
+import {
+  cssCustomPropertyName,
+  markerAttributeName,
+} from "../../theme/brands.js";
 import { bindSwitchPress } from "./press-motion.js";
 
-const dragAttribute = "data-ui-m3e-switch-dragging";
-const selectionProperty = "--ui-m3e-switch-selection";
+const dragAttribute = markerAttributeName("data-ui-m3e-switch-dragging");
+const selectionProperty = cssCustomPropertyName("--ui-m3e-switch-selection");
 
 export const handleSwitchEnter = (
   control: HTMLButtonElement,

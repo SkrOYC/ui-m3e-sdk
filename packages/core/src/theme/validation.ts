@@ -1,3 +1,5 @@
+import { cssCustomPropertyName } from "./brands.js";
+import type { CssCustomPropertyName } from "./brands.js";
 import type { ThemeHexColor } from "./types.js";
 
 const hexColorPattern = /^#[\da-f]{6}$/iu;
@@ -87,16 +89,22 @@ export const requireThemeName = (name: string): string => {
   return name;
 };
 
-export const requireSystemProperty = (name: string): void => {
+export const requireSystemProperty = (name: string): CssCustomPropertyName => {
   if (!systemPropertyPattern.test(name)) {
     throw new TypeError(`invalid system custom property name: ${name}`);
   }
+
+  return cssCustomPropertyName(name);
 };
 
-export const requireComponentProperty = (name: string): void => {
+export const requireComponentProperty = (
+  name: string
+): CssCustomPropertyName => {
   if (!componentPropertyPattern.test(name)) {
     throw new TypeError(`invalid component custom property name: ${name}`);
   }
+
+  return cssCustomPropertyName(name);
 };
 
 export const requireSafeCssCustomValue = (

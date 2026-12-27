@@ -7,9 +7,24 @@ import type { PressSpring } from "../../blocks/press.js";
 import { motionSprings } from "../../blocks/spring.js";
 import { uiM3eAttributePrefix } from "../../diagnostics/prefix.js";
 import { regionMotionAttribute } from "../../settings/attributes.js";
+import {
+  cssCustomPropertyName,
+  markerAttributeName,
+} from "../../theme/brands.js";
 
-const motionAttribute = `${uiM3eAttributePrefix}-press-motion`;
-const progressProperty = "--ui-m3e-button-press-progress";
+const pressedAttribute = markerAttributeName(pressAttribute);
+const motionAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-press-motion`
+);
+const progressProperty = cssCustomPropertyName(
+  "--ui-m3e-button-press-progress"
+);
+const fastSpatialEasingProperty = cssCustomPropertyName(
+  "--md-sys-motion-spring-fast-spatial"
+);
+const standardFastSpatialEasingProperty = cssCustomPropertyName(
+  "--md-sys-motion-spring-fast-spatial-standard"
+);
 const restPosition = 0;
 const pressedPosition = 1;
 
@@ -31,11 +46,9 @@ export const attachButtonPress = (control: HTMLButtonElement): (() => void) => {
 
   const createSpring = (): PressSpring => {
     const style = view.getComputedStyle(control);
-    const easing = style
-      .getPropertyValue("--md-sys-motion-spring-fast-spatial")
-      .trim();
+    const easing = style.getPropertyValue(fastSpatialEasingProperty).trim();
     const standard = style
-      .getPropertyValue("--md-sys-motion-spring-fast-spatial-standard")
+      .getPropertyValue(standardFastSpatialEasingProperty)
       .trim();
     const scheme =
       easing !== "" && easing === standard ? "standard" : "expressive";
@@ -69,7 +82,7 @@ export const attachButtonPress = (control: HTMLButtonElement): (() => void) => {
       return;
     }
     if (unavailable()) {
-      control.removeAttribute(pressAttribute);
+      control.removeAttribute(pressedAttribute);
       clearMotion();
       return;
     }
@@ -90,7 +103,7 @@ export const attachButtonPress = (control: HTMLButtonElement): (() => void) => {
   const binding = bindPress(control, {
     onPressChange(pressed) {
       if (pressed && unavailable()) {
-        control.removeAttribute(pressAttribute);
+        control.removeAttribute(pressedAttribute);
         return;
       }
       if (!pressed && spring === undefined) {

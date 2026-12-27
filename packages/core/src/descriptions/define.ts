@@ -3,7 +3,6 @@ import type {
   ComponentOption,
   ComponentOptionScalar,
 } from "./schema.js";
-import { componentStatuses } from "./schema.js";
 
 const dataAttributePattern = /^data-[a-z][a-z\d]*(?:-[a-z\d]+)*$/u;
 const kebabCasePattern = /^[a-z][a-z\d]*(?:-[a-z\d]+)*$/u;
@@ -153,8 +152,15 @@ const validateParts = (description: ComponentDescription): void => {
     requireText(part.name, "part name");
     requireText(part.marker, `marker for part ${part.name}`);
 
-    if (part.source !== "foundation-library" && part.source !== "library") {
-      fail(`part ${part.name} has an unknown source`);
+    switch (part.source) {
+      case "foundation-library":
+      case "library": {
+        break;
+      }
+      default: {
+        const exhaustive = part.source satisfies never;
+        fail(`part ${part.name} has an unknown source: ${String(exhaustive)}`);
+      }
     }
 
     if (!kebabCasePattern.test(part.marker)) {
@@ -308,8 +314,18 @@ const validateDescription = (description: ComponentDescription): void => {
     requireText(description.forms[range], `forms.${range}`);
   }
 
-  if (!componentStatuses.includes(description.status)) {
-    fail("status must be planned, preview, or released");
+  switch (description.status) {
+    case "planned":
+    case "preview":
+    case "released": {
+      break;
+    }
+    default: {
+      const exhaustive = description.status satisfies never;
+      fail(
+        `status must be planned, preview, or released: ${String(exhaustive)}`
+      );
+    }
   }
 };
 

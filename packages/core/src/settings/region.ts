@@ -1,6 +1,7 @@
 import { toLocale } from "@ui-sdk/core";
 
 import { themeInheritedAttribute } from "../theme/boundary.js";
+import type { MarkerAttributeName } from "../theme/brands.js";
 import {
   asRegionContrast,
   asRegionDensity,
@@ -22,14 +23,16 @@ import type {
   ResolvedRegionSettings,
 } from "./types.js";
 
+type RegionElementAttribute = MarkerAttributeName | "dir" | "lang";
+
 export interface RegionElementLike {
   readonly parentElement: RegionElementLike | null;
-  readonly getAttribute: (name: string) => string | null;
+  readonly getAttribute: (name: RegionElementAttribute) => string | null;
 }
 
 export interface RegionTargetElement extends RegionElementLike {
-  readonly removeAttribute: (name: string) => void;
-  readonly setAttribute: (name: string, value: string) => void;
+  readonly removeAttribute: (name: RegionElementAttribute) => void;
+  readonly setAttribute: (name: RegionElementAttribute, value: string) => void;
 }
 
 export interface RegionPreferenceChannel {
@@ -167,7 +170,7 @@ const writeRegionAttributes = (
   inheritedTheme: boolean
 ): void => {
   let changed = false;
-  const entries: readonly (readonly [string, string])[] = [
+  const entries: readonly (readonly [MarkerAttributeName, string])[] = [
     [regionAttributes.scheme, resolved.scheme],
     [regionAttributes.contrast, resolved.contrast],
     [regionAttributes.motion, resolved.motion],

@@ -1,3 +1,5 @@
+import { markerAttributeName } from "../../theme/brands.js";
+import type { MarkerAttributeName } from "../../theme/brands.js";
 import type { ComponentOptionScalar } from "../schema.js";
 
 export const buttonSizes = [
@@ -18,13 +20,13 @@ export const optionAttribute = <
   values: readonly Value[]
 ): {
   readonly option: Name;
-  readonly attribute: `data-${Name}`;
+  readonly attribute: MarkerAttributeName & `data-${Name}`;
   readonly values: readonly {
     readonly value: Value;
     readonly attribute: string;
   }[];
 } => ({
-  attribute: `data-${option}`,
+  attribute: markerAttributeName(`data-${option}`),
   option,
   values: values.map((value) => ({ attribute: String(value), value })),
 });

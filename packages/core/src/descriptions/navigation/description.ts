@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
 import { defineComponentDescription } from "../define.js";
 import type { AdapterOptionsFor } from "../parity.js";
 import type { ComponentDescription, ComponentForms } from "../schema.js";
@@ -46,32 +47,32 @@ const options = [
 const attributes = [
   {
     option: "layout",
-    attribute: "data-ui-m3e-layout",
+    attribute: markerAttributeName("data-ui-m3e-layout"),
     values: options[0].values.map((value) => ({ value, attribute: value })),
   },
   {
     option: "mediumForm",
-    attribute: "data-ui-m3e-medium-form",
+    attribute: markerAttributeName("data-ui-m3e-medium-form"),
     values: options[1].values.map((value) => ({ value, attribute: value })),
   },
   {
     option: "railWidth",
-    attribute: "data-ui-m3e-rail-width",
+    attribute: markerAttributeName("data-ui-m3e-rail-width"),
     values: options[2].values.map((value) => ({ value, attribute: value })),
   },
   {
     option: "indicatorWidth",
-    attribute: "data-ui-m3e-indicator-width",
+    attribute: markerAttributeName("data-ui-m3e-indicator-width"),
     values: options[3].values.map((value) => ({ value, attribute: value })),
   },
   {
     option: "railAlignment",
-    attribute: "data-ui-m3e-rail-alignment",
+    attribute: markerAttributeName("data-ui-m3e-rail-alignment"),
     values: options[4].values.map((value) => ({ value, attribute: value })),
   },
   {
     option: "barHeight",
-    attribute: "data-ui-m3e-bar-height",
+    attribute: markerAttributeName("data-ui-m3e-bar-height"),
     values: options[5].values.map((value) => ({ value, attribute: value })),
   },
 ] as const;

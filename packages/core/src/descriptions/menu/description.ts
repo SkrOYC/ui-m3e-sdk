@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
 import { defineComponentDescription } from "../define.js";
 import type { ComponentDescription } from "../schema.js";
 
@@ -78,7 +79,7 @@ interface MenuDescription extends ComponentDescription {
 export const menuDescription: MenuDescription = defineComponentDescription({
   agent,
   attributes: options.map(({ name, values }) => ({
-    attribute: `data-${name}`,
+    attribute: markerAttributeName(`data-${name}`),
     option: name,
     values: values.map((value) => ({ attribute: value, value })),
   })),

@@ -25,6 +25,8 @@ import { createChange, definePrimitive, elements } from "@ui-sdk/core";
 import { componentPartAttributes } from "../../descriptions/adapter.js";
 import type { NavigationAppearance } from "../../descriptions/navigation/description.js";
 import { navigationDescription } from "../../descriptions/navigation/description.js";
+import { uiM3eAttributePrefix } from "../../diagnostics/prefix.js";
+import { markerAttributeName } from "../../theme/brands.js";
 
 export interface NavigationDestination {
   readonly value: string;
@@ -68,6 +70,15 @@ interface NavigationApi {
 
 const { forms } = navigationDescription;
 
+const compactFormAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-compact-form`
+);
+const expandedFormAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-expanded-form`
+);
+const secondaryAttribute = markerAttributeName(
+  `${uiM3eAttributePrefix}-secondary`
+);
 const item = componentPartAttributes(navigationDescription, "item");
 
 // The Foundation Library requires a Record of named slots.
@@ -103,8 +114,8 @@ const navigationSlots = (
   root: slot({
     attrs: (state) => ({
       ...componentPartAttributes(navigationDescription, "root", state),
-      "data-ui-m3e-compact-form": forms.compact,
-      "data-ui-m3e-expanded-form": forms.expanded,
+      [compactFormAttribute]: forms.compact,
+      [expandedFormAttribute]: forms.expanded,
     }),
   }),
   item: slot<NavigationItemProps>({
@@ -122,7 +133,7 @@ const navigationSlots = (
         props.badgeLabel === undefined
           ? undefined
           : `${props.label}, ${props.badgeLabel}`,
-      "data-ui-m3e-secondary": props.secondary === true ? "" : undefined,
+      [secondaryAttribute]: props.secondary === true ? "" : undefined,
     }),
     press: ({ api, props }, event) => {
       api.activate(props.value, event);

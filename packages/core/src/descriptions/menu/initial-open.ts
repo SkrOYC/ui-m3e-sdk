@@ -14,6 +14,10 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
+
+const closedAttribute = markerAttributeName("data-closed");
+
 export const observeMenuInitialClose = (
   root: HTMLElement,
   onClose: () => void
@@ -44,7 +48,7 @@ export const observeMenuInitialClose = (
   observer.observe(root, {
     attributes: true,
     attributeOldValue: true,
-    attributeFilter: ["data-closed"],
+    attributeFilter: [closedAttribute],
     childList: true,
     subtree: true,
   });

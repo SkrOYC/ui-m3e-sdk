@@ -1,3 +1,5 @@
+export { markerAttributeName } from "../theme/brands.js";
+export type { MarkerAttributeName } from "../theme/brands.js";
 export { regionAttributes } from "./attributes.js";
 export type { RegionAttribute } from "./attributes.js";
 export {

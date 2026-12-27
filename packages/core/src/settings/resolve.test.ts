@@ -1,5 +1,6 @@
 import {
   prepareRegionAttributes,
+  regionAttributes,
   resolveRegionSettings,
 } from "@ui-m3e-sdk/core/settings";
 import type {
@@ -245,7 +246,7 @@ describe("region attribute preparation", () => {
     });
 
     expect("data-ui-m3e-theme" in withoutTheme).toBeFalsy();
-    expect(withTheme["data-ui-m3e-theme"]).toBe("brand");
+    expect(withTheme[regionAttributes.theme]).toBe("brand");
   });
 
   it("serializes an inherited theme marker without marking an explicit theme", () => {

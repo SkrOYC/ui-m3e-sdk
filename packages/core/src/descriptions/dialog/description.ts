@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
 import { defineComponentDescription } from "../define.js";
 import type { ComponentDescription, ComponentOption } from "../schema.js";
 
@@ -66,7 +67,7 @@ export const dialogDescription: DialogDescription = defineComponentDescription({
   agent,
   attributes: [
     {
-      attribute: "data-form",
+      attribute: markerAttributeName("data-form"),
       option: "form",
       values: [
         { attribute: "basic", value: "basic" },

@@ -1,3 +1,5 @@
+export { markerAttributeName } from "../theme/brands.js";
+export type { MarkerAttributeName } from "../theme/brands.js";
 export { componentPartAttributes } from "./adapter.js";
 export { defineComponentDescription } from "./define.js";
 export type {

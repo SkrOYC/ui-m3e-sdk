@@ -1,4 +1,6 @@
 export { baselineReferenceProvenance } from "./baseline.generated.js";
+export { cssCustomPropertyName, markerAttributeName } from "./brands.js";
+export type { CssCustomPropertyName, MarkerAttributeName } from "./brands.js";
 export type {
   ThemeContrastFailure,
   ThemeContrastPair,

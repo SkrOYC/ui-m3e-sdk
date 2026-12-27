@@ -1,5 +1,5 @@
 import { themeInheritedAttribute } from "../theme/boundary.js";
-import type { RegionAttribute } from "./attributes.js";
+import type { MarkerAttributeName } from "../theme/brands.js";
 import {
   asRegionContrast,
   asRegionDensity,
@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 export type RegionAttributeMap = Readonly<
-  Partial<Record<RegionAttribute | typeof themeInheritedAttribute, string>>
+  Partial<Record<MarkerAttributeName, string>>
 >;
 
 const pickScheme = (
@@ -109,9 +109,7 @@ export const prepareRegionAttributes = (
   input: ResolveRegionSettingsInput = {}
 ): RegionAttributeMap => {
   const resolved = resolveRegionSettings(input);
-  const attributes: Partial<
-    Record<RegionAttribute | typeof themeInheritedAttribute, string>
-  > = {
+  const attributes: Partial<Record<MarkerAttributeName, string>> = {
     [regionAttributes.contrast]: resolved.contrast,
     [regionAttributes.density]: resolved.density,
     [regionAttributes.motion]: resolved.motion,

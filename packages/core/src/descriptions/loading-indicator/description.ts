@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import { markerAttributeName } from "../../theme/brands.js";
 import { defineComponentDescription } from "../define.js";
 import type { AdapterOptionsFor } from "../parity.js";
 import type { ComponentDescription, ComponentOption } from "../schema.js";
@@ -37,7 +38,7 @@ export const loadingIndicatorDescription: LoadingIndicatorDescription =
     agent: [],
     attributes: [
       {
-        attribute: "data-ui-m3e-contained",
+        attribute: markerAttributeName("data-ui-m3e-contained"),
         option: "contained",
         values: [
           { attribute: "false", value: false },

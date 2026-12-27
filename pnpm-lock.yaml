@@ -430,6 +430,9 @@ importers:
       '@ui-m3e-sdk/core':
         specifier: workspace:*
         version: link:../core
+      '@ui-m3e-sdk/web':
+        specifier: workspace:*
+        version: link:../web
       '@ui-sdk/core':
         specifier: 'catalog:'
         version: 0.1.0-beta.17

@@ -12,6 +12,7 @@ scope:
     - pnpm-workspace.yaml
     - pnpm-lock.yaml
     - tsconfig.json
+    - vitest.config.ts
     - knip.json
     - tools/generators
     - tools/lint
@@ -54,7 +55,7 @@ tickets:
     description: "Move the nine Node-only generator scripts (theme/generate-base-css.ts, theme/generate-baseline.ts, blocks/shapes/generate-precomputed-morphs.ts, and the six descriptions/*/generate-css.ts scripts) out of packages/core/src/ into tools/generators/, update package scripts and TypeScript project references, and add an oxlint rule banning node:* imports across non-test source in browser-shipped packages (F-02)."
     acceptance:
       mode: contract_test
-      evidence: "All nine Node generator scripts live under tools/generators/ with zero node:* imports remaining in non-test source under packages/*/src/. Running oxlint fails on any node:* import in shipped package source, and pnpm verify:packages confirms packed core tarballs ship no Node generator scripts."
+      evidence: "All nine Node generator scripts live under tools/generators/ with zero node:* imports remaining in non-test source under packages/{core,react,svelte,web}/src/ (packages/symbols/src/ remains explicitly exempt as a Node-only build tool). Running oxlint fails on any node:* import in browser/server-shipped package source, and pnpm verify:packages confirms packed core tarballs ship no Node generator scripts."
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
     status: planned
@@ -96,16 +97,17 @@ tickets:
         - packages/web/src/dialog/fill.ts
         - packages/web/src/menu/fill.ts
         - packages/web/src/switch/index.ts
+        - packages/core/src/blocks/spring.ts
         - oxlint.config.ts
     verification:
       command: pnpm lint
       expected: "oxlint rejects raw setTimeout, setInterval, and Date.now calls in shipped package source outside vetted platform helpers, and pnpm test passes with the shared fill-scheduler helper."
     stop_conditions:
       - "If extracting the shared helper alters observable web component fill scheduling or teardown behavior, stop and preserve the existing contract."
-    description: "Extract the five repeated setTimeout fill schedulers in packages/web/src/ (button/control.ts, card/index.ts, dialog/fill.ts, menu/fill.ts, switch/index.ts) into one vetted helper under packages/web/src/internal/, and configure oxlint to ban raw setTimeout, setInterval, and Date.now calls in shipped package source outside vetted platform helper paths (F-04)."
+    description: "Extract the five repeated setTimeout fill schedulers in packages/web/src/ (button/control.ts, card/index.ts, dialog/fill.ts, menu/fill.ts, switch/index.ts) into one vetted helper under packages/web/src/internal/, and configure oxlint to ban raw setTimeout, setInterval, and Date.now calls in shipped package source outside vetted platform helpers (packages/web/src/internal/ and the injectable nowMilliseconds default clock in packages/core/src/blocks/spring.ts) (F-04)."
     acceptance:
       mode: contract_test
-      evidence: "All five web fill schedulers delegate to one vetted helper under packages/web/src/internal/. oxlint fails on raw setTimeout, setInterval, or Date.now calls in shipped package source outside vetted helper paths while pnpm test confirms unchanged web component fill behavior."
+      evidence: "All five web fill schedulers delegate to one vetted helper under packages/web/src/internal/, and packages/core/src/blocks/spring.ts preserves its injectable nowMilliseconds default clock as an explicitly vetted helper. oxlint fails on raw setTimeout, setInterval, or Date.now calls in shipped package source outside vetted helper paths while pnpm test confirms unchanged web component fill and spring behavior."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: planned
@@ -197,6 +199,7 @@ tickets:
         - tools/evals
         - package.json
         - tsconfig.json
+        - vitest.config.ts
     verification:
       command: pnpm test
       expected: "Unit tests for tools/evals/ verify task fixture loading, blinded prompt assembly, and deterministic scoring through typecheck, lint, and test without requiring a live LLM call."

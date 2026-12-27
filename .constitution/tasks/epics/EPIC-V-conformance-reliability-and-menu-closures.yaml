@@ -83,9 +83,9 @@ tickets:
         - packages/core/css/components/menu.css
     verification:
       command: pnpm conformance
-      expected: "A standalone minimal HTML/CSS reproduction isolates the Chromium renderer crash on activated popover Menus with position-try-fallbacks: flip-y, and reference/reviews/menu.md records the reproduction and trade-off for the owner's OD-11 ruling."
+      expected: "pnpm conformance confirms the Menu suite stays green with the interim reset (and after applying any owner ruling); separately, opening reference/reviews/od-11-chromium-repro/ in the recorded Chromium build reproduces the renderer crash (or documents the fixed version) and reference/reviews/menu.md links the reproduction and issue draft."
     stop_conditions:
-      - "Do not remove the interim position-try: none !important reset in packages/core/css/components/menu.css until the owner rules on OD-11."
+      - "Keep the interim position-try: none !important reset in packages/core/css/components/menu.css unchanged until the owner rules on OD-11; once ruled, apply the ruled option to packages/core/css/components/menu.css (if departing from the interim) or record the kept interim in reference/reviews/menu.md before starting EPIC-R."
     description: "Build a self-contained minimal HTML/CSS reproduction under reference/reviews/od-11-chromium-repro/ isolating the Chromium 156+ renderer crash when a fixed anchored element with an active position-try fallback becomes a popover and receives inline position-try-fallbacks: flip-y (or document the exact Chromium version where the crash no longer reproduces). Record the upstream bug-report draft and reduced-motion trade-off in reference/reviews/menu.md ahead of the owner's OD-11 ruling and EPIC-R (N6)."
     acceptance:
       mode: runbook_probe
@@ -105,11 +105,12 @@ tickets:
       in:
         - reference/reviews/od-12-threshold-review.md
         - reference/reviews/menu.md
+        - packages/core/css/components/menu.css
     verification:
       command: pnpm conformance
-      expected: "reference/reviews/od-12-threshold-review.md evaluates the 173-line PR #15 threshold diff across viewport heights, popup heights, inline directions, and zoom levels, giving the owner the evidence to rule on OD-12 before EPIC-R."
+      expected: "pnpm conformance confirms Menu behavior stays green under the interim c454c6a try lists (and after applying any owner ruling); separately, reference/reviews/od-12-threshold-review.md records independent measurements of the 173-line PR #15 threshold diff across viewport heights, popup heights, inline directions, and zoom levels."
     stop_conditions:
-      - "Do not adopt the set-aside threshold diff into packages/core/css/components/menu.css until the owner rules on OD-12."
+      - "Do not adopt the set-aside threshold diff into packages/core/css/components/menu.css until the owner rules on OD-12; once ruled, apply the ruled option to packages/core/css/components/menu.css (if adopting) or record the kept interim in reference/reviews/menu.md before starting EPIC-R."
     description: "Independently review the 173-line set-aside threshold diff from PR #15 (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) against c454c6a across multiple popup heights, viewport heights, inline directions, and zoom levels. Record measured outcomes, regressions, and a clear recommendation in reference/reviews/od-12-threshold-review.md, link it from reference/reviews/menu.md, and carry forward the archived MEW-K001 Menu placement obligation chain so the owner can rule on OD-12 before EPIC-R (N4, N7)."
     acceptance:
       mode: runbook_probe
@@ -132,7 +133,7 @@ tickets:
         - reference/reviews/menu.md
     verification:
       command: pnpm lint
-      expected: "reference/reviews/first-tier-gap-summary.md is either reconciled with reference/readiness/coverage.md or retired with an explicit pointer, leaving zero contradictions or broken repository links."
+      expected: "pnpm lint stays green and, separately, inspecting reference/reviews/first-tier-gap-summary.md and grepping inbound references confirms it matches reference/readiness/coverage.md (or is retired with a pointer) with zero broken links."
     stop_conditions:
       - "If any downstream review or doc still depends on a table unique to reference/reviews/first-tier-gap-summary.md, preserve or migrate that table into reference/readiness/coverage.md before retiring the file."
     description: "Reconcile reference/reviews/first-tier-gap-summary.md with the current MENU-06, LOADING-INDICATOR-03, and post-EPIC-K/EPIC-P dispositions in reference/readiness/coverage.md, or retire it with a clear pointer to reference/readiness/coverage.md so no stale gap summary contradicts the readiness package (N4)."

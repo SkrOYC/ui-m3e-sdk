@@ -11,7 +11,7 @@ import {
   generatePrecomputedMorphSequences,
   precomputedMorphFrameCount,
   serializePrecomputedMorphs,
-} from "./shapes/generate-precomputed-morphs.js";
+} from "../../../../tools/generators/blocks/shapes/generate-precomputed-morphs.js";
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion
 const { sequences: goldenSequences } = JSON.parse(

@@ -1,7 +1,7 @@
 // Regeneration mechanism for precomputed-morphs.generated.ts. Run with plain
 // Node after building the core package:
 //
-//   node packages/core/src/blocks/shapes/generate-precomputed-morphs.ts
+//   node tools/generators/blocks/shapes/generate-precomputed-morphs.ts
 //
 // The drift test in ../precomputed-morphs.test.ts compares the checked-in
 // artifact against this module byte for byte and verifies the frames against
@@ -14,11 +14,11 @@ import {
   createMorph,
   materialShapes,
   sampleCubicsAsPolygon,
-} from "../../../dist/blocks/index.js";
+} from "../../../../packages/core/dist/blocks/index.js";
 import type {
   MaterialShapeName,
   RoundedPolygon,
-} from "../../../dist/blocks/index.js";
+} from "../../../../packages/core/dist/blocks/index.js";
 
 export interface EndpointSpec {
   readonly shape: MaterialShapeName;
@@ -168,7 +168,7 @@ export const serializePrecomputedMorphs = (): string =>
   `${moduleHeader}${JSON.stringify(generatePrecomputedMorphSequences())};\n`;
 
 const generatedFileUrl = new URL(
-  "precomputed-morphs.generated.ts",
+  "../../../../packages/core/src/blocks/shapes/precomputed-morphs.generated.ts",
   import.meta.url
 );
 

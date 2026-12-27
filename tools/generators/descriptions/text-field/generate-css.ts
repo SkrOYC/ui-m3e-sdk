@@ -21,14 +21,14 @@ import process from "node:process";
 const read = (path: string): string =>
   readFileSync(new URL(path, import.meta.url), "utf-8");
 const output = new URL(
-  "../../../css/components/text-field.generated.css",
+  "../../../../packages/core/css/components/text-field.generated.css",
   import.meta.url
 );
 const pinnedCommit = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const pinnedAggregate =
   "bed17f8c03a13a8eb5533b3a740aeafebed23904eda34721e482ff5c042da381";
 const index: unknown = JSON.parse(
-  read("../../../../../reference/values/generated/index.json")
+  read("../../../../reference/values/generated/index.json")
 );
 if (
   typeof index !== "object" ||
@@ -49,7 +49,11 @@ interface ComposeSource {
   readonly sha256: string;
   readonly declarations: readonly string[];
 }
-const rawLayout: unknown = JSON.parse(read("./compose-layout.json"));
+const rawLayout: unknown = JSON.parse(
+  read(
+    "../../../../packages/core/src/descriptions/text-field/compose-layout.json"
+  )
+);
 if (!Array.isArray(rawLayout)) {
   throw new TypeError("Missing Compose layout extraction.");
 }
@@ -128,7 +132,7 @@ const verticalPadding = dimension(
 );
 
 const data: unknown = JSON.parse(
-  read("../../../../../reference/values/generated/comp-tokens.json")
+  read("../../../../reference/values/generated/comp-tokens.json")
 );
 if (
   typeof data !== "object" ||
@@ -190,7 +194,9 @@ const variants = Object.entries(values).map(([variant, mapping]) => {
   return `[data-ui-m3e="text-field"]:where([data-variant="${variant}"]) {\n${declarations.join("\n")}\n}`;
 });
 const defaultHeight = getToken("--md-outlined-text-field-container-height");
-const [header] = read("./generate-css.ts").split("\n\n");
+const [header] = read(
+  "../../../../tools/generators/descriptions/text-field/generate-css.ts"
+).split("\n\n");
 
 const css = `${header}
 

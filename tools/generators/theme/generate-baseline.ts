@@ -7,7 +7,7 @@ import type {
   ReferenceIndex,
   ReferenceToken,
   SystemToken,
-} from "./reference-artifacts.js";
+} from "../../../packages/core/src/theme/reference-artifacts.js";
 
 const isObjectRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -91,8 +91,14 @@ const requireColorSystemTokens = (
   );
 };
 
-const themeDirectory = import.meta.dirname;
-const repositoryRoot = path.resolve(themeDirectory, "../../../..");
+const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
+const themeDirectory = path.join(
+  repositoryRoot,
+  "packages",
+  "core",
+  "src",
+  "theme"
+);
 const generatedDirectory = path.join(
   repositoryRoot,
   "reference",

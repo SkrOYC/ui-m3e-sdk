@@ -3,7 +3,7 @@ name: First Tier supported-browser verification
 kind: tooling
 priority: 9
 capabilities: []
-depends_on: [L, N, O, P]
+depends_on: [L, N, O, P, V]
 estimated_diff_lines: 3500
 scope:
   paths:

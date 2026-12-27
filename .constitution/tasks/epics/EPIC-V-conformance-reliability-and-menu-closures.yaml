@@ -1,0 +1,147 @@
+id: V
+name: Conformance reliability, OD-11 and OD-12 Menu closures, and orphaned obligation routing
+kind: product
+priority: 2
+capabilities: [CAP-017, CAP-018, CAP-031, CAP-049, CAP-067]
+depends_on: [U]
+estimated_diff_lines: 2800
+scope:
+  paths:
+    - conformance/cases/menu
+    - conformance/cases/dialog
+    - conformance/cases/text-field
+    - packages/core/css/components/menu.css
+    - packages/web/src/menu
+    - packages/svelte/src/menu
+    - packages/react/src/menu
+    - reference/reviews/menu.md
+    - reference/reviews/first-tier-gap-summary.md
+    - reference/reviews/od-11-chromium-repro
+    - reference/reviews/od-12-threshold-review.md
+  tech_spec_patchable: []
+tickets:
+  - id: MEW-V001
+    title: Eliminate the timing-sensitive Menu activation screenshot flake
+    type: Feature
+    category: Correctness
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - conformance/cases/menu
+        - packages/svelte/src/menu
+        - packages/react/src/menu
+        - packages/web/src/menu
+    verification:
+      command: pnpm conformance
+      expected: "conformance/cases/menu/menu.test.ts passes across Chromium, Firefox, and WebKit for Svelte, React, and web components with zero pixel diffs at activation."
+    stop_conditions:
+      - "Do not mask the flake by loosening screenshot pixel tolerances or skipping the activation check."
+    description: "Investigate and fix the timing-sensitive pixel diff in conformance/cases/menu/menu.test.ts (initially open Menu activation preservation, observed on Svelte in hosted run #49786195277 and React in hosted run #49712044663) so activation layout and visual state settle deterministically before capture across all Launch Frameworks (F-01)."
+    acceptance:
+      mode: visual_regression
+      evidence: "The Menu activation preservation check in conformance/cases/menu/menu.test.ts passes consecutively on Chromium, Firefox, and WebKit across Svelte, React, and web components with zero pixel diffs and unchanged visual tolerances."
+      constraints: [NFC-01]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+  - id: MEW-V002
+    title: Stabilize WebKit Dialog touch gate and Text Field density / Firefox web-fill flakes
+    type: Feature
+    category: Correctness
+    effort: 3
+    depends_on: []
+    scope:
+      in:
+        - conformance/cases/dialog
+        - conformance/cases/text-field
+    verification:
+      command: pnpm conformance
+      expected: "conformance/cases/dialog/release-gates.test.ts and conformance/cases/text-field/family-pictures.test.ts pass reliably across Chromium, Firefox, and WebKit under full-suite concurrency."
+    stop_conditions:
+      - "Do not weaken assertions or relax pixel tolerances to hide host-load timing races."
+    description: "Root-cause and fix the WebKit React Dialog touch-gate flake under host load (conformance/cases/dialog/release-gates.test.ts) and the Chromium Text Field density picture drift and Firefox web-fill timeout failures (conformance/cases/text-field/family-pictures.test.ts) so the full conformance suite passes deterministically (N4)."
+    acceptance:
+      mode: visual_regression
+      evidence: "Full pnpm conformance runs pass cleanly across Chromium, Firefox, and WebKit with zero failures in conformance/cases/dialog/release-gates.test.ts and conformance/cases/text-field/family-pictures.test.ts under full-suite concurrency."
+      constraints: [NFC-01]
+    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "EPIC-P#follow-up:2a8f24015962"
+      - "EPIC-K#follow-up:d1f5d3b5b9ec"
+  - id: MEW-V003
+    title: Produce minimal Chromium renderer-crash reproduction for OD-11
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews/od-11-chromium-repro
+        - reference/reviews/menu.md
+        - packages/core/css/components/menu.css
+    verification:
+      command: pnpm conformance
+      expected: "A standalone minimal HTML/CSS reproduction isolates the Chromium renderer crash on activated popover Menus with position-try-fallbacks: flip-y, and reference/reviews/menu.md records the reproduction and trade-off for the owner's OD-11 ruling."
+    stop_conditions:
+      - "Do not remove the interim position-try: none !important reset in packages/core/css/components/menu.css until the owner rules on OD-11."
+    description: "Build a self-contained minimal HTML/CSS reproduction under reference/reviews/od-11-chromium-repro/ isolating the Chromium 156+ renderer crash when a fixed anchored element with an active position-try fallback becomes a popover and receives inline position-try-fallbacks: flip-y (or document the exact Chromium version where the crash no longer reproduces). Record the upstream bug-report draft and reduced-motion trade-off in reference/reviews/menu.md ahead of the owner's OD-11 ruling and EPIC-R (N6)."
+    acceptance:
+      mode: runbook_probe
+      evidence: "reference/reviews/od-11-chromium-repro/ contains a standalone reproduction with exact browser version and observed crash/pass results, and reference/reviews/menu.md links the reproduction and upstream bug-report draft so the owner can rule on OD-11 before EPIC-R."
+      constraints: [NFC-05]
+    flows: [operate-by-any-means, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "EPIC-K#follow-up:72d311cd00c4"
+  - id: MEW-V004
+    title: "Independently review the PR #15 threshold diff for OD-12 and carry Menu placement ownership"
+    type: Chore
+    effort: 2
+    depends_on: []
+    scope:
+      in:
+        - reference/reviews/od-12-threshold-review.md
+        - reference/reviews/menu.md
+    verification:
+      command: pnpm conformance
+      expected: "reference/reviews/od-12-threshold-review.md evaluates the 173-line PR #15 threshold diff across viewport heights, popup heights, inline directions, and zoom levels, giving the owner the evidence to rule on OD-12 before EPIC-R."
+    stop_conditions:
+      - "Do not adopt the set-aside threshold diff into packages/core/css/components/menu.css until the owner rules on OD-12."
+    description: "Independently review the 173-line set-aside threshold diff from PR #15 (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) against c454c6a across multiple popup heights, viewport heights, inline directions, and zoom levels. Record measured outcomes, regressions, and a clear recommendation in reference/reviews/od-12-threshold-review.md, link it from reference/reviews/menu.md, and carry forward the archived MEW-K001 Menu placement obligation chain so the owner can rule on OD-12 before EPIC-R (N4, N7)."
+    acceptance:
+      mode: runbook_probe
+      evidence: "reference/reviews/od-12-threshold-review.md records independent measurements of the PR #15 threshold diff across viewport heights, popup heights, inline directions, and zoom levels with a concrete adopt-or-keep recommendation linked from reference/reviews/menu.md, giving the owner the evidence needed to rule on OD-12 and close the carried MEW-K001 Menu placement obligations before EPIC-R."
+      constraints: [NFC-01]
+    flows: [one-design-language, judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "MEW-K001"
+      - "EPIC-K#follow-up:f70cdde52b38"
+  - id: MEW-V005
+    title: Reconcile or retire stale reference/reviews/first-tier-gap-summary.md
+    type: Chore
+    effort: 1
+    depends_on: [MEW-V001, MEW-V002, MEW-V003, MEW-V004]
+    scope:
+      in:
+        - reference/reviews/first-tier-gap-summary.md
+        - reference/reviews/menu.md
+    verification:
+      command: pnpm lint
+      expected: "reference/reviews/first-tier-gap-summary.md is either reconciled with reference/readiness/coverage.md or retired with an explicit pointer, leaving zero contradictions or broken repository links."
+    stop_conditions:
+      - "If any downstream review or doc still depends on a table unique to reference/reviews/first-tier-gap-summary.md, preserve or migrate that table into reference/readiness/coverage.md before retiring the file."
+    description: "Reconcile reference/reviews/first-tier-gap-summary.md with the current MENU-06, LOADING-INDICATOR-03, and post-EPIC-K/EPIC-P dispositions in reference/readiness/coverage.md, or retire it with a clear pointer to reference/readiness/coverage.md so no stale gap summary contradicts the readiness package (N4)."
+    acceptance:
+      mode: runbook_probe
+      evidence: "reference/reviews/first-tier-gap-summary.md no longer contradicts reference/readiness/coverage.md on MENU-06, LOADING-INDICATOR-03, or First Tier dispositions (either updated in place or retired with a pointer), and all inbound links in the repository resolve cleanly."
+    flows: [judge-and-upgrade]
+    certainty: assumed
+    status: planned
+    replaces:
+      - "EPIC-K#follow-up:31c453ad0972"
+      - "EPIC-P#follow-up:f14bd4f01cd6"

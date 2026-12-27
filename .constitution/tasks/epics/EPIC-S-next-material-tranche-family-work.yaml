@@ -3,7 +3,7 @@ name: Next Material tranche family implementation
 kind: product
 priority: 7
 capabilities: [CAP-017, CAP-018, CAP-020, CAP-025, CAP-031, CAP-049]
-depends_on: [P]
+depends_on: [P, U]
 estimated_diff_lines: 14500
 scope:
   paths:

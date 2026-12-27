@@ -329,7 +329,7 @@ decisions:
     recommendation: Generated compact fallback
     closure: ruling
     ruler: owner
-    waiting_on: MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x
+    waiting_on: MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x, which the owner reviews before ruling (promoted to open on 2026-12-27)
     interim:
       assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:
@@ -339,14 +339,14 @@ decisions:
         - conformance/cases/menu/no-anchor.test.ts
         - conformance/cases/menu/edge-placement.test.ts
         - reference/reviews/menu.md
-    status: proposed
+    status: open
     asked:
-      date: 2026-12-03
-      in: EPIC-K
+      date: 2026-12-27
+      in: reports/2026-12-27-interview-tasks.md
     proposed_by: EPIC-K @ d19c2b0
   - id: OD-11
     question: "Should activated Menus in anchor-capable browsers give up the Foundation Library's inline CSS flip fallback (position-try-fallbacks: flip-y, used when no transition runs, for example under reduced motion) to avoid a Chromium 156 renderer crash after a pre-activation try fallback?"
-    blocks: [MEW-K001]
+    blocks: [MEW-K001, EPIC-R]
     options:
       - name: Keep the reset on popover content
         pros:
@@ -366,20 +366,20 @@ decisions:
     recommendation: Keep the reset on popover content
     closure: ruling
     ruler: owner
-    waiting_on: "A Chromium bug report with a minimal reproduction, and the owner's judgment of the reduced-motion flip loss"
+    waiting_on: "A minimal Chromium reproduction of the renderer crash (scheduled in EPIC-V) and the owner's ruling on the reduced-motion flip loss, both required before the Release in EPIC-R"
     interim:
       assumption: "position-try: none !important applies to [data-ui-m3e=\"menu-content\"]:where([popover]) inside the anchor @supports block; the crash matrix is recorded in reference/reviews/menu.md."
       applied_by:
         - packages/core/css/components/menu.css
         - reference/reviews/menu.md
-    status: proposed
+    status: open
     asked:
-      date: 2026-12-03
-      in: EPIC-K
+      date: 2026-12-27
+      in: reports/2026-12-27-interview-tasks.md
     proposed_by: EPIC-K @ d19c2b0
   - id: OD-12
     question: "When an initially open Menu fits on neither side of its invoker before activation, should its scripts-blocked placement match the Foundation Library's roomier-side choice, at the cost of a measured but heuristic threshold in the try list?"
-    blocks: [MEW-K001]
+    blocks: [MEW-K001, EPIC-R]
     options:
       - name: Keep the reviewed try lists and record the limit
         pros:
@@ -401,14 +401,14 @@ decisions:
     recommendation: Threshold on the scrolling tries below
     closure: ruling
     ruler: owner
-    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix."
+    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix. The 2026-12-27 Tasks interview schedules that independent review as an EPIC-V ticket, ahead of the owner ruling and the Release in EPIC-R."
     interim:
       assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
       applied_by:
         - packages/core/css/components/menu.css
         - reference/reviews/menu.md
-    status: proposed
+    status: open
     asked:
-      date: 2026-12-03
-      in: EPIC-K
+      date: 2026-12-27
+      in: reports/2026-12-27-interview-tasks.md
     proposed_by: EPIC-K @ d19c2b0

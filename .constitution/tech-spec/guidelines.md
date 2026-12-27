@@ -52,6 +52,11 @@ verification_commands:
   - name: docs
     command: "pnpm site:build"
     exists: true
+  - name: other
+    label: prose-evals
+    command: "pnpm eval:prose"
+    exists: false
+    owner: MEW-U007
 layout:
   - path: devenv.nix
     purpose: Toolchain and test browsers
@@ -130,17 +135,17 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 
 ## Coding standards
 
-Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`, K12 in `reports/2026-11-30-interview-tasks.md`, and N1 to N11 in `reports/2026-12-27-interview-tasks.md`.
+Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`, K12 in `reports/2026-11-30-interview-tasks.md`, and N1 to N11 in `reports/2026-12-27-interview-tasks.md`. Rules tagged with F-02 through F-09 below are planned targets implemented across EPIC-U (`MEW-U001`–`MEW-U007`) and take effect as each ticket merges.
 
-- ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`. Node-only generator scripts live under `tools/generators/` rather than `packages/core/src/`, and `oxlint` bans `node:*` imports in shipped package source (`packages/*/src/**` outside test files) (F-02).
-- Packages import siblings only through declared package entrypoints, never via relative paths across package boundaries (including tests). Cross-package import boundaries are enforced by `oxlint` rules plus a zero-dependency boundary checker under `tools/lint/` (`tools/lint/check-boundaries.ts`), without `dependency-cruiser` (F-03, N9).
-- `oxlint` bans raw `setTimeout`, `setInterval`, and `Date.now` in shipped package source outside vetted platform helpers (such as the shared fill-scheduler helper under `packages/web/src/internal/`) (F-04).
-- Use branded string types for critical string domains (CSS custom property names and marker attributes) and `satisfies never` exhaustiveness checks on discriminated switches in shared logic (F-07).
+- ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`. Planned (F-02, `MEW-U001`): Node-only generator scripts live under `tools/generators/` rather than `packages/core/src/`, and `oxlint` bans `node:*` imports in browser/server-shipped package source (`packages/{core,react,svelte,web}/src/**` outside test files; `packages/symbols/src/**` is a Node-only build tool and is explicitly exempt).
+- Planned (F-03, N9, `MEW-U002`): packages import siblings only through declared package entrypoints, never via relative paths across package boundaries (including tests). Cross-package import boundaries are enforced by `oxlint` rules plus a zero-dependency boundary checker under `tools/lint/` (`tools/lint/check-boundaries.ts`), without `dependency-cruiser`.
+- Planned (F-04, `MEW-U003`): `oxlint` bans raw `setTimeout`, `setInterval`, and `Date.now` in shipped package source outside vetted platform helpers (the shared fill-scheduler helper under `packages/web/src/internal/` and the injectable `nowMilliseconds` default clock in `packages/core/src/blocks/spring.ts`).
+- Planned (F-07, `MEW-U005`): use branded string types for critical string domains (CSS custom property names and marker attributes) and `satisfies never` exhaustiveness checks on discriminated switches in shared logic.
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
 - Core's `sideEffects` list in `packages/core/package.json` covers the shipped stylesheets and JavaScript outside the Theme and vendored color modules. This lets bundlers omit unused modules in those two areas while retaining development initialization through public imports. Keep the patterns aligned with the packed paths when adding modules with initialization. [Packed consumer measurements](../evidence/MEW-M001/observations.md#package-metadata)
 - No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
-- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`, plus the `node:*`, cross-package boundary, and raw timer/clock bans), the repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, unlayered rules, and literal design values in ADR-0003 with teaching remediation messages naming the compliant pattern or contract, the zero-dependency cross-package boundary check (`tools/lint/check-boundaries.ts`), and `knip` for unused exports and unused files (F-02, F-03, F-04, F-06); `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
+- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) and the repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, unlayered rules, and literal design values in ADR-0003; as EPIC-U merges (`MEW-U001`–`MEW-U004`), `pnpm lint` additionally enforces the `node:*`, cross-package boundary, and raw timer/clock `oxlint` rules, teaching remediation messages in `tools/lint/css-checker.ts`, the zero-dependency boundary check (`tools/lint/check-boundaries.ts`), and `knip` for unused exports and unused files (F-02, F-03, F-04, F-06). `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification

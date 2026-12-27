@@ -62,7 +62,16 @@ layout:
     purpose: "Pins, checksums, saved design values, Deviations, and shape vectors (BND-01)"
     exists: true
   - path: tools
-    purpose: "Reference intake, generators, and documentation generation (BND-01, BND-10)"
+    purpose: "Reference intake, generators, linters, evals, and documentation generation (BND-01, BND-10)"
+  - path: tools/generators
+    purpose: "Node-only CSS, baseline, and shape-morph generators moved out of packages/core/src (F-02)"
+    exists: false
+  - path: tools/lint
+    purpose: "Repository CSS and cross-package import boundary checks (ADR-0003, F-03)"
+    exists: true
+  - path: tools/evals
+    purpose: "Repository-internal blinded prose evaluation harness for CLAUDE.md, guidelines.md, and skills/ (F-08, N11)"
+    exists: false
   - path: tools/review-motion
     purpose: Official video and SDK recording contact sheets for Component Family review (BND-08)
   - path: packages/core/src/theme
@@ -121,12 +130,17 @@ Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.
 
 ## Coding standards
 
-- ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`.
+Source: rulings T3 to T6, T8, and T18 in `reports/2026-11-29-interview-techspec.md`, K12 in `reports/2026-11-30-interview-tasks.md`, and N1 to N11 in `reports/2026-12-27-interview-tasks.md`.
+
+- ESM only. TypeScript in strict mode. Code that ships to a browser or a server imports nothing from `node:`. Node-only generator scripts live under `tools/generators/` rather than `packages/core/src/`, and `oxlint` bans `node:*` imports in shipped package source (`packages/*/src/**` outside test files) (F-02).
+- Packages import siblings only through declared package entrypoints, never via relative paths across package boundaries (including tests). Cross-package import boundaries are enforced by `oxlint` rules plus a zero-dependency boundary checker under `tools/lint/` (`tools/lint/check-boundaries.ts`), without `dependency-cruiser` (F-03, N9).
+- `oxlint` bans raw `setTimeout`, `setInterval`, and `Date.now` in shipped package source outside vetted platform helpers (such as the shared fill-scheduler helper under `packages/web/src/internal/`) (F-04).
+- Use branded string types for critical string domains (CSS custom property names and marker attributes) and `satisfies never` exhaustiveness checks on discriminated switches in shared logic (F-07).
 - Comments are rare: a browser quirk, an accessibility rule, or a trade-off, in one or two lines.
 - Tests assert behavior through public surfaces. No coverage quota and no test per ticket.
 - Core's `sideEffects` list in `packages/core/package.json` covers the shipped stylesheets and JavaScript outside the Theme and vendored color modules. This lets bundlers omit unused modules in those two areas while retaining development initialization through public imports. Keep the patterns aligned with the packed paths when adding modules with initialization. [Packed consumer measurements](../evidence/MEW-M001/observations.md#package-metadata)
 - No literal design value appears in a stylesheet outside generated files. ADR-0003 holds the selector rules.
-- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`) plus a repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, and unlayered rules in ADR-0003, which also bans literal design values outside generated files; `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
+- `pnpm lint` runs `oxlint` directly (extending `ultracite/oxlint/core`, `react`, and `vitest` with `options.typeAware: true` via `oxlint-tsgolint`, plus the `node:*`, cross-package boundary, and raw timer/clock bans), the repository CSS check (`tools/lint/check-css.ts`) for the selector start, `:where()` qualifiers, unlayered rules, and literal design values in ADR-0003 with teaching remediation messages naming the compliant pattern or contract, the zero-dependency cross-package boundary check (`tools/lint/check-boundaries.ts`), and `knip` for unused exports and unused files (F-02, F-03, F-04, F-06); `pnpm format:check` runs `oxfmt --check` with the `ultracite/oxfmt` preset. Never invoke the `ultracite` CLI.
 - Never guess a tool's configuration. Check its public reference, and verify nixpkgs names with `devenv search`.
 
 ## Verification
@@ -139,6 +153,8 @@ Choose local checks in proportion to the change. Cover the behavior, packages, a
 
 ADR-0008 holds the browser strategy. What each command covers:
 
+- `pnpm test` runs Vitest suites that need no browser, including `fast-check` property-based tests for pure color, shape, settings, and token invariants (F-05) and `fast-check` `fc.commands` / `fc.modelRun` state-machine model tests proving Dialog, Menu, and Navigation invariants with no JVM or Nix runtime addition (F-09, N10).
+- Repository-internal blinded prose evaluations live under `tools/evals/` (`pnpm eval:prose`), respecting `product/out-of-scope/live-tool-server.md`. The harness runs on demand or when `CLAUDE.md`, `guidelines.md`, or `skills/` change, and scores outputs deterministically with `pnpm typecheck`, `pnpm lint`, and `pnpm test`; it is not a mandatory live-LLM pull-request gate (F-08, N11).
 - `pnpm conformance` drives real fixture pages for each Launch Framework, including a fixture application built with the symbols tool, so it covers the component surface, the server markup step, and the symbols tool without a separate recipe.
 - `pnpm verify:packages` packs the SDK, rejects `workspace:` and `catalog:` in packed manifests, and checks that each tarball includes its documentation. It installs the tarballs with npm, pnpm, Yarn, and Bun and verifies one copy of Core and the Foundation Library per install. The packed Vite browser fixture checks stylesheet loading, duplicate Core registration in development, and structured Theme contrast results in both modes. The command also checks production diagnostic stripping in Vite and Bun.
 - Package verification also checks that each tarball contains `LICENSE` and declares `Apache-2.0` in its manifest. The core tarball must also include its third-party `NOTICE`.

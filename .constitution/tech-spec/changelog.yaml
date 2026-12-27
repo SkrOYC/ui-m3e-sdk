@@ -1,4 +1,15 @@
 entries:
+  - version: v0.0.24
+    date: 2026-12-27
+    added:
+      - "guidelines.md: layout entries for tools/generators (Node-only generators moved out of packages/core/src, F-02), tools/lint (CSS and cross-package import boundary checks, F-03), and tools/evals (repository-internal blinded prose eval harness, F-08, N11)."
+      - "guidelines.md: coding standards for banning node:* imports in shipped package source (F-02), cross-package import boundary enforcement via oxlint and zero-dependency tools/lint/check-boundaries.ts without dependency-cruiser (F-03, N9), banning raw setTimeout/setInterval/Date.now outside vetted platform helpers (F-04), teaching remediation in custom linters and knip unused-export checks inside pnpm lint (F-06), and branded token/marker string types with satisfies never switch exhaustiveness (F-07)."
+      - "guidelines.md: verification notes for fast-check property-based tests (F-05) and fc.commands state-machine model tests inside pnpm test (F-09, N10), and the on-demand / doc-change-triggered tools/evals/ blinded prose eval harness scored deterministically by typecheck, lint, and test (F-08, N11)."
+      - "stack.yaml: added fast-check 5.0.1 (testing; F-05 property tests and F-09 fc.commands state-machine models) and knip 6.59.0 (tooling; F-06 unused-export checks in pnpm lint)."
+    by: stage
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
   - version: v0.0.23
     date: 2026-12-15
     changed:

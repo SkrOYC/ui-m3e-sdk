@@ -18,13 +18,13 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
-import { widthRanges } from "../../../dist/settings/index.js";
+import { widthRanges } from "../../../../packages/core/dist/settings/index.js";
 
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const source = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/AlertDialog.kt`;
 const checksum =
   "4b5d670bc94af8f80ea9886d571437d5226ff99661ee251b8135274a6e78ff13";
-const root = new URL("../../../../../", import.meta.url);
+const root = new URL("../../../../", import.meta.url);
 const styles = new URL("packages/core/css/components/", root);
 const output = new URL("dialog.generated.css", styles);
 const stylesheet = await readFile(new URL("dialog.css", styles), "utf-8");

@@ -1,7 +1,7 @@
 // Regeneration mechanism for css/base.generated.css. Run with plain Node
 // after building the core package:
 //
-//   node packages/core/src/theme/generate-base-css.ts
+//   node tools/generators/theme/generate-base-css.ts
 //
 // The drift test in ./base-css.test.ts compares the checked-in artifact
 // against this module byte for byte and probes the cascade structure.
@@ -13,14 +13,14 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
-import { sampleSpringLinear } from "../../dist/blocks/spring.js";
-import { uiM3eAttributePrefix } from "../../dist/diagnostics/prefix.js";
-import { themeColorRoles } from "../../dist/theme/baseline.generated.js";
-import { themeInheritedAttribute } from "../../dist/theme/boundary.js";
-import { baselineTheme } from "../../dist/theme/index.js";
+import { sampleSpringLinear } from "../../../packages/core/dist/blocks/spring.js";
+import { uiM3eAttributePrefix } from "../../../packages/core/dist/diagnostics/prefix.js";
+import { themeColorRoles } from "../../../packages/core/dist/theme/baseline.generated.js";
+import { themeInheritedAttribute } from "../../../packages/core/dist/theme/boundary.js";
+import { baselineTheme } from "../../../packages/core/dist/theme/index.js";
 
 const themeDirectory = import.meta.dirname;
-const repositoryRoot = path.resolve(themeDirectory, "../../../..");
+const repositoryRoot = path.resolve(themeDirectory, "../../..");
 const generatedDirectory = path.join(
   repositoryRoot,
   "reference",

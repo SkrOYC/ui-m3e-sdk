@@ -12,19 +12,19 @@ aggregate=$(jq -er '.source.aggregateSha256' reference/values/generated/index.js
 sed -i "s/$pinned/$candidate/g" \
   tools/intake/pinned-source.ts \
   tools/intake/generate-buttons-css.ts \
-  packages/core/src/descriptions/{dialog,loading-indicator,menu,text-field}/generate-css.ts
+  tools/generators/descriptions/{dialog,loading-indicator,menu,text-field}/generate-css.ts
 
 pnpm intake
 candidate_aggregate=$(jq -er '.source.aggregateSha256' reference/values/generated/index.json)
-sed -i "s/$aggregate/$candidate_aggregate/g" packages/core/src/descriptions/text-field/generate-css.ts
+sed -i "s/$aggregate/$candidate_aggregate/g" tools/generators/descriptions/text-field/generate-css.ts
 
 node tools/intake/generate-buttons-css.ts
-node packages/core/src/theme/generate-baseline.ts
+node tools/generators/theme/generate-baseline.ts
 pnpm --filter @ui-m3e-sdk/core build
-node packages/core/src/theme/generate-base-css.ts
-node packages/core/src/descriptions/switch/generate-css.ts
-node packages/core/src/descriptions/navigation/generate-css.ts
-node packages/core/src/descriptions/text-field/generate-css.ts --verify-compose
-node packages/core/src/descriptions/dialog/generate-css.ts
-node packages/core/src/descriptions/menu/generate-css.ts
-bun run --no-env-file packages/core/src/descriptions/loading-indicator/generate-css.ts
+node tools/generators/theme/generate-base-css.ts
+node tools/generators/descriptions/switch/generate-css.ts
+node tools/generators/descriptions/navigation/generate-css.ts
+node tools/generators/descriptions/text-field/generate-css.ts --verify-compose
+node tools/generators/descriptions/dialog/generate-css.ts
+node tools/generators/descriptions/menu/generate-css.ts
+bun run --no-env-file tools/generators/descriptions/loading-indicator/generate-css.ts

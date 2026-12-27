@@ -18,18 +18,21 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
-import shapeReference from "../../../../../reference/shapes/generated/index.json" with { type: "json" };
-import tokens from "../../../../../reference/values/generated/comp-tokens.json" with { type: "json" };
-import type { ShapeCubic, ShapePoint } from "../../blocks/shapes/core.js";
-import { materialShapes } from "../../blocks/shapes/material.js";
-import { createMorph } from "../../blocks/shapes/morph.js";
+import type {
+  ShapeCubic,
+  ShapePoint,
+} from "../../../../packages/core/src/blocks/shapes/core.js";
+import { materialShapes } from "../../../../packages/core/src/blocks/shapes/material.js";
+import { createMorph } from "../../../../packages/core/src/blocks/shapes/morph.js";
 import {
   polygonCss,
   sampleCubicsAsPolygon,
-} from "../../blocks/shapes/polygon.js";
-import type { RoundedPolygon } from "../../blocks/shapes/rounded-polygon.js";
-import { createSpring } from "../../blocks/spring.js";
-import { determinateFrameCount } from "./description.js";
+} from "../../../../packages/core/src/blocks/shapes/polygon.js";
+import type { RoundedPolygon } from "../../../../packages/core/src/blocks/shapes/rounded-polygon.js";
+import { createSpring } from "../../../../packages/core/src/blocks/spring.js";
+import { determinateFrameCount } from "../../../../packages/core/src/descriptions/loading-indicator/description.js";
+import shapeReference from "../../../../reference/shapes/generated/index.json" with { type: "json" };
+import tokens from "../../../../reference/values/generated/comp-tokens.json" with { type: "json" };
 
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const checksum =
@@ -182,7 +185,10 @@ const determinateShapes = [
   shapeByName(determinateNames[1] ?? ""),
 ];
 
-const cssDirectory = new URL("../../../css/components/", import.meta.url);
+const cssDirectory = new URL(
+  "../../../../packages/core/css/components/",
+  import.meta.url
+);
 const source = new URL("loading-indicator.css", cssDirectory);
 const output = new URL("loading-indicator.generated.css", cssDirectory);
 const root = '[data-ui-m3e="loading-indicator"]';

@@ -19,10 +19,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const input = new URL(
-  "../../../../../reference/values/generated/comp-tokens.json",
+  "../../../../reference/values/generated/comp-tokens.json",
   import.meta.url
 );
-const cssDirectory = new URL("../../../css/components/", import.meta.url);
+const cssDirectory = new URL(
+  "../../../../packages/core/css/components/",
+  import.meta.url
+);
 const [license] = readFileSync(new URL(import.meta.url), "utf-8").split(
   "*/",
   1

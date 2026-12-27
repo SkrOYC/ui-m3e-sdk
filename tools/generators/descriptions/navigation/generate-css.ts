@@ -17,16 +17,19 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
-import { widthRanges } from "../../../dist/settings/index.js";
+import { widthRanges } from "../../../../packages/core/dist/settings/index.js";
 
-const repository = new URL("../../../../../", import.meta.url);
+const repository = new URL("../../../../", import.meta.url);
 const componentCss = new URL("packages/core/css/components/", repository);
 const stylesheet = readFileSync(
   new URL("navigation.css", componentCss),
   "utf-8"
 );
 const responsive = readFileSync(
-  new URL("responsive.css", import.meta.url),
+  new URL(
+    "../../../../packages/core/src/descriptions/navigation/responsive.css",
+    import.meta.url
+  ),
   "utf-8"
 );
 const output = new URL("navigation.generated.css", componentCss);

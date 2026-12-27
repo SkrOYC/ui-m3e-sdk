@@ -20,7 +20,7 @@ import { readFileSync } from "node:fs";
 import { baselineTheme } from "@ui-m3e-sdk/core/theme";
 import { describe, expect, it } from "vitest";
 
-import { serializeBaseCss } from "./generate-base-css.js";
+import { serializeBaseCss } from "../../../../tools/generators/theme/generate-base-css.js";
 
 const generatedCss = readFileSync(
   "packages/core/css/base.generated.css",

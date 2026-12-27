@@ -18,13 +18,13 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
-import { widthRangeMediaFeature } from "../../../dist/settings/index.js";
+import { widthRangeMediaFeature } from "../../../../packages/core/dist/settings/index.js";
 
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const source = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt`;
 const checksum =
   "f6fe29552c15e79a2a102d65fc450bb60c34816cbda0580e98c8539588ce2938";
-const root = new URL("../../../../../", import.meta.url);
+const root = new URL("../../../../", import.meta.url);
 const styles = new URL("packages/core/css/components/", root);
 const output = new URL("menu.generated.css", styles);
 const stylesheet = await readFile(new URL("menu.css", styles), "utf-8");

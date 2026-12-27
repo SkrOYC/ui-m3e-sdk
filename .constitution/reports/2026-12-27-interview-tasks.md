@@ -5,7 +5,7 @@ The owner asked for a Tasks interview to judge the repository against the agent-
 - Date and channel. December 27, 2026, in the owner chat. The request came from the phone, and the Phase A and Phase B answers came from the desktop.
 - Target and mode. Tasks, Evolution.
 - Basis. `4315daa` on `master` (clean tree), with `product/` v0.3.1, `architecture/` v0.0.7, `tech-spec/` v0.0.23, and `tasks/` v0.3.6.
-- Audit source. The agent-readiness rubric at [SkrOYC gist aa9710e](https://gist.github.com/SkrOYC/aa9710e61029e633f1ab9376cd871e82), applied in [Agent-Readiness Audit: SkrOYC/ui-m3e-sdk](https://cursor.com/canvas/store-a42ad9f6-dfa1-4ef7-9c58-6427277078e3/bf0a8368-824b-4ade-ad21-a11883bf7f90), which scored the repository 7.5 / 10 at `4315daa` and listed findings F-01 through F-09.
+- Audit source. The agent-readiness rubric at [SkrOYC gist aa9710e](https://gist.github.com/SkrOYC/aa9710e61029e633f1ab9376cd871e82), applied in [Agent-readiness audit](audit-2026-12-27-190143-agent-readiness.md), which scored the repository 7.5 / 10 at `4315daa` and listed findings F-01 through F-09.
 - Calibration. Full pass: the whole Tasks surface, up to 4 parallel read-only reconnaissance assignments, and up to 3 spikes by agreement. No spike ran. `validate` passed with 0 errors and 0 warnings. `INFO-CAL` is 1.55 over 15 completed epics, with EPIC-A excluded. The next free epic IDs are U and V.
 - Evidence. Read-only reconnaissance covered the failing hosted conformance gate, the Stage 3 boundary and the overlaps with active epics, the open and proposed decisions, and the outstanding obligations. [Prior Tasks rulings](2026-12-03-interview-tasks.md) · [Decision register](open-decisions.yaml) · [Critical path](../tasks/critical-path.md) · [Guidelines](../tech-spec/guidelines.md)
 
@@ -84,7 +84,7 @@ For OD-10 through OD-12, `asked` now records this interview (`2026-12-27`, `repo
 
 ## Sources checked
 
-- The agent-readiness rubric and the Canvas audit report named above, checked on December 27, 2026.
+- The agent-readiness rubric and [the in-repo agent-readiness audit report](audit-2026-12-27-190143-agent-readiness.md), checked on December 27, 2026.
 - Hosted conformance runs `#49786195277` and `#49712044663`, as read during reconnaissance.
 - The repository at `4315daa`: the 9 Node generator scripts under `packages/core/src/` that import `node:*`, `packages/react/src/dialog/dialog.test.tsx:24`, the repeated `setTimeout` fill schedulers in `packages/web/src/`, `tools/lint/check-css.ts`, and the `lint` script, which runs `oxlint` and `node tools/lint/check-css.ts`.
 - [Live tool server out of scope](../product/out-of-scope/live-tool-server.md), which keeps Coding Assistant support to what ships in each package.

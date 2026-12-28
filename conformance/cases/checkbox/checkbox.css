@@ -1,0 +1,690 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Checkbox preview styles using pinned Compose Material3 1.5.0 values.
+   Values trace to reference/values/generated/comp-tokens.json and
+   packages/core/css/base.generated.css. The focus ring geometry borrows the
+   shared Button geometry because CheckboxTokens pins only its color. */
+
+[data-ui-m3e="checkbox-host"] {
+  display: contents;
+}
+
+[data-ui-m3e="checkbox-field"] {
+  --ui-m3e-checkbox-container-size: var(--md-checkbox-container-size, 18px);
+  --ui-m3e-checkbox-container-shape: var(--md-checkbox-container-shape, 2px);
+  --ui-m3e-checkbox-icon-size: var(--md-checkbox-icon-size, 18px);
+  --ui-m3e-checkbox-state-layer-size: var(--md-checkbox-state-layer-size, 40px);
+  --ui-m3e-checkbox-state-layer-shape: var(
+    --md-checkbox-state-layer-shape,
+    var(--md-sys-shape-corner-full, 50%)
+  );
+  --ui-m3e-checkbox-target-size: var(--md-sys-touch-target-minimum, 48px);
+  --ui-m3e-checkbox-focus-gap: 2px;
+  --ui-m3e-checkbox-focus-thickness: 3px;
+  --ui-m3e-checkbox-focus-color: var(
+    --md-checkbox-focus-indicator-color,
+    var(--md-sys-color-secondary, Highlight)
+  );
+  --ui-m3e-checkbox-motion-scale: var(
+    --ui-m3e-motion-effects-scale,
+    var(--ui-m3e-checkbox-device-motion-scale, 1)
+  );
+  --ui-m3e-checkbox-spatial-duration: calc(
+    var(--md-sys-motion-spring-default-spatial-duration, 487.5ms) *
+      var(--ui-m3e-checkbox-motion-scale)
+  );
+  --ui-m3e-checkbox-spatial-easing: var(
+    --md-sys-motion-spring-default-spatial,
+    var(--md-sys-motion-easing-emphasized, ease-out)
+  );
+  --ui-m3e-checkbox-color-duration: calc(
+    var(--md-sys-motion-spring-fast-effects-duration, 183.33333ms) *
+      var(--ui-m3e-checkbox-motion-scale)
+  );
+  --ui-m3e-checkbox-color-easing: var(
+    --md-sys-motion-spring-fast-effects,
+    ease-out
+  );
+  --ui-m3e-checkbox-checked-color-duration: calc(
+    var(--md-sys-motion-spring-default-effects-duration, 266.66667ms) *
+      var(--ui-m3e-checkbox-motion-scale)
+  );
+  --ui-m3e-checkbox-checked-color-easing: var(
+    --md-sys-motion-spring-default-effects,
+    ease-out
+  );
+  --ui-m3e-checkbox-state-fade: var(
+      --md-sys-motion-spring-fast-effects-duration,
+      183.33333ms
+    )
+    var(--md-sys-motion-spring-fast-effects, ease-out);
+  --ui-m3e-checkbox-uncheck-delay: calc(
+    100ms * var(--ui-m3e-checkbox-motion-scale)
+  );
+  --ui-m3e-checkbox-container-color: transparent;
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-outline-color,
+    var(--md-sys-color-on-surface-variant)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-unselected-outline-width,
+    2px
+  );
+  --ui-m3e-checkbox-icon-color: transparent;
+  --ui-m3e-checkbox-state-opacity: 0;
+
+  align-items: center;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  display: inline-flex;
+  font: var(--md-sys-typescale-body-large, 16px/24px sans-serif);
+  gap: 8px;
+  max-inline-size: 100%;
+  position: relative;
+  vertical-align: middle;
+}
+
+[data-ui-m3e="checkbox-field"]:has([data-ui-m3e="checkbox-input"]:disabled) {
+  cursor: default;
+}
+
+[data-ui-m3e="checkbox-control"] {
+  block-size: var(--ui-m3e-checkbox-target-size);
+  display: inline-grid;
+  flex: none;
+  inline-size: var(--ui-m3e-checkbox-target-size);
+  place-items: center;
+  position: relative;
+}
+
+[data-ui-m3e="checkbox-input"] {
+  appearance: none;
+  block-size: var(--ui-m3e-checkbox-target-size);
+  cursor: inherit;
+  inline-size: var(--ui-m3e-checkbox-target-size);
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  z-index: 2;
+}
+
+[data-ui-m3e="checkbox-input"]:focus {
+  outline: none;
+}
+
+[data-ui-m3e="checkbox-state-layer"] {
+  block-size: var(--ui-m3e-checkbox-state-layer-size);
+  border-radius: var(--ui-m3e-checkbox-state-layer-shape);
+  inline-size: var(--ui-m3e-checkbox-state-layer-size);
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+[data-ui-m3e="checkbox-state-layer"]::before {
+  background-color: var(
+    --md-checkbox-unselected-hover-outline-color,
+    var(--md-sys-color-on-surface)
+  );
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  opacity: var(--ui-m3e-checkbox-state-opacity);
+  position: absolute;
+  transition:
+    opacity var(--ui-m3e-checkbox-state-fade),
+    background-color var(--ui-m3e-checkbox-color-duration)
+      var(--ui-m3e-checkbox-color-easing);
+}
+
+[data-ui-m3e="checkbox-container"] {
+  align-items: center;
+  background-color: var(--ui-m3e-checkbox-container-color);
+  block-size: var(--ui-m3e-checkbox-container-size);
+  border-radius: var(--ui-m3e-checkbox-container-shape);
+  box-shadow: inset 0 0 0 var(--ui-m3e-checkbox-outline-width)
+    var(--ui-m3e-checkbox-outline-color);
+  box-sizing: border-box;
+  color: var(--ui-m3e-checkbox-icon-color);
+  display: grid;
+  inline-size: var(--ui-m3e-checkbox-container-size);
+  place-items: center;
+  pointer-events: none;
+  position: relative;
+  transition:
+    background-color var(--ui-m3e-checkbox-color-duration)
+      var(--ui-m3e-checkbox-color-easing),
+    box-shadow var(--ui-m3e-checkbox-color-duration)
+      var(--ui-m3e-checkbox-color-easing),
+    color var(--ui-m3e-checkbox-color-duration)
+      var(--ui-m3e-checkbox-color-easing);
+  z-index: 1;
+}
+
+[data-ui-m3e="checkbox-icon"] {
+  block-size: var(--ui-m3e-checkbox-icon-size);
+  display: block;
+  inline-size: var(--ui-m3e-checkbox-icon-size);
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-ui-m3e="checkbox-icon"] path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 2;
+  transition: stroke-dashoffset 0s var(--ui-m3e-checkbox-uncheck-delay);
+}
+
+[data-ui-m3e="checkbox-label"] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-ui-m3e="checkbox-input"]:checked ~ [data-ui-m3e="checkbox-container"],
+[data-ui-m3e="checkbox-input"]:is(
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-container-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-selected-container-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-selected-outline-width,
+    0px
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-icon-color,
+    var(--md-sys-color-on-primary)
+  );
+  --ui-m3e-checkbox-color-duration: var(
+    --ui-m3e-checkbox-checked-color-duration
+  );
+  --ui-m3e-checkbox-color-easing: var(--ui-m3e-checkbox-checked-color-easing);
+}
+
+[data-ui-m3e="checkbox-input"]:checked
+  ~ [data-ui-m3e="checkbox-state-layer"]::before,
+[data-ui-m3e="checkbox-input"]:is(
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-state-layer"]::before {
+  background-color: var(
+    --md-checkbox-selected-hover-container-color,
+    var(--md-sys-color-primary)
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:checked
+  ~ [data-ui-m3e="checkbox-container"]
+  [data-checkbox-glyph="check"],
+[data-ui-m3e="checkbox-input"]:is(
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"]
+  [data-checkbox-glyph="dash"] {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--ui-m3e-checkbox-spatial-duration)
+    var(--ui-m3e-checkbox-spatial-easing) 0s;
+}
+
+/* Only the snap into Off keeps the 100 ms delay; On <-> Indeterminate
+   makes the outgoing glyph snap while the incoming glyph draws over the
+   spatial duration. */
+[data-ui-m3e="checkbox-input"]:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"]
+  [data-ui-m3e="checkbox-icon"]
+  path {
+  transition-delay: 0s;
+}
+
+@media (any-hover: hover) {
+  [data-ui-m3e="checkbox-input"]:not(:disabled):hover
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-outline-color: var(
+      --md-checkbox-unselected-hover-outline-color,
+      var(--md-sys-color-on-surface)
+    );
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-unselected-hover-outline-width,
+      2px
+    );
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled):hover
+    ~ [data-ui-m3e="checkbox-state-layer"] {
+    --ui-m3e-checkbox-state-opacity: var(
+      --md-sys-state-hover-state-layer-opacity,
+      0.08
+    );
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled):hover:is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate]:not(:checked)
+    )
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: var(
+      --md-checkbox-selected-hover-container-color,
+      var(--md-sys-color-primary)
+    );
+    --ui-m3e-checkbox-icon-color: var(
+      --md-checkbox-selected-hover-icon-color,
+      var(--md-sys-color-on-primary)
+    );
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-selected-hover-outline-width,
+      0px
+    );
+  }
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):focus-visible
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-focus-outline-color,
+    var(--md-sys-color-on-surface)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-unselected-focus-outline-width,
+    2px
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):focus-visible
+  ~ [data-ui-m3e="checkbox-state-layer"] {
+  --ui-m3e-checkbox-state-opacity: var(
+    --md-sys-state-focus-state-layer-opacity,
+    0.1
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):focus-visible:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-focus-container-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-focus-icon-color,
+    var(--md-sys-color-on-primary)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-selected-focus-outline-width,
+    0px
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):focus-visible
+  ~ [data-ui-m3e="checkbox-state-layer"]::after {
+  border: var(--ui-m3e-checkbox-focus-thickness) solid
+    var(--ui-m3e-checkbox-focus-color);
+  border-radius: calc(
+    var(--ui-m3e-checkbox-state-layer-size) / 2 +
+      var(--ui-m3e-checkbox-focus-gap) + var(--ui-m3e-checkbox-focus-thickness)
+  );
+  box-sizing: border-box;
+  content: "";
+  inset: calc(
+    0px - var(--ui-m3e-checkbox-focus-gap) -
+      var(--ui-m3e-checkbox-focus-thickness)
+  );
+  position: absolute;
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):is(:active, [data-ui-m3e-pressed])
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-pressed-outline-color,
+    var(--md-sys-color-on-surface)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-unselected-pressed-outline-width,
+    2px
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):is(:active, [data-ui-m3e-pressed])
+  ~ [data-ui-m3e="checkbox-state-layer"] {
+  --ui-m3e-checkbox-state-opacity: var(
+    --md-sys-state-pressed-state-layer-opacity,
+    0.1
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:not(:disabled):is(
+    :active,
+    [data-ui-m3e-pressed]
+  ):is(:checked, :indeterminate, [data-indeterminate]:not(:checked))
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-pressed-container-color,
+    var(--md-sys-color-primary)
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-pressed-icon-color,
+    var(--md-sys-color-on-primary)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-selected-pressed-outline-width,
+    0px
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-error-outline-color,
+    var(--md-sys-color-error)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-unselected-outline-width,
+    2px
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]
+  ~ [data-ui-m3e="checkbox-state-layer"]::before {
+  background-color: var(
+    --md-checkbox-unselected-error-hover-outline-color,
+    var(--md-sys-color-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-error-container-color,
+    var(--md-sys-color-error)
+  );
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-selected-error-container-color,
+    var(--md-sys-color-error)
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-selected-outline-width,
+    0px
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-error-icon-color,
+    var(--md-sys-color-on-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-state-layer"]::before {
+  background-color: var(
+    --md-checkbox-selected-error-hover-container-color,
+    var(--md-sys-color-error)
+  );
+}
+
+@media (any-hover: hover) {
+  [data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(:disabled):hover
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-outline-color: var(
+      --md-checkbox-unselected-error-hover-outline-color,
+      var(--md-sys-color-error)
+    );
+  }
+
+  [data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(:disabled):hover:is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate]:not(:checked)
+    )
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: var(
+      --md-checkbox-selected-error-hover-container-color,
+      var(--md-sys-color-error)
+    );
+    --ui-m3e-checkbox-icon-color: var(
+      --md-checkbox-selected-error-hover-icon-color,
+      var(--md-sys-color-on-error)
+    );
+  }
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(:disabled):focus-visible
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-error-focus-outline-color,
+    var(--md-sys-color-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(
+    :disabled
+  ):focus-visible:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-error-focus-container-color,
+    var(--md-sys-color-error)
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-error-focus-icon-color,
+    var(--md-sys-color-on-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(:disabled):is(
+    :active,
+    [data-ui-m3e-pressed]
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-outline-color: var(
+    --md-checkbox-unselected-error-pressed-outline-color,
+    var(--md-sys-color-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"][aria-invalid="true"]:not(:disabled):is(
+    :active,
+    [data-ui-m3e-pressed]
+  ):is(:checked, :indeterminate, [data-indeterminate]:not(:checked))
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: var(
+    --md-checkbox-selected-error-pressed-container-color,
+    var(--md-sys-color-error)
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-error-pressed-icon-color,
+    var(--md-sys-color-on-error)
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:disabled ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: transparent;
+  --ui-m3e-checkbox-outline-color: color-mix(
+    in srgb,
+    var(
+        --md-checkbox-unselected-disabled-outline-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(
+        var(--md-checkbox-unselected-disabled-container-opacity, 0.38) * 100%
+      ),
+    transparent
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-unselected-disabled-outline-width,
+    2px
+  );
+  --ui-m3e-checkbox-icon-color: transparent;
+}
+
+[data-ui-m3e="checkbox-input"]:disabled:is(
+    :checked,
+    :indeterminate,
+    [data-indeterminate]:not(:checked)
+  )
+  ~ [data-ui-m3e="checkbox-container"] {
+  --ui-m3e-checkbox-container-color: color-mix(
+    in srgb,
+    var(
+        --md-checkbox-selected-disabled-container-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(var(--md-checkbox-selected-disabled-container-opacity, 0.38) * 100%),
+    transparent
+  );
+  --ui-m3e-checkbox-outline-color: color-mix(
+    in srgb,
+    var(
+        --md-checkbox-selected-disabled-container-color,
+        var(--md-sys-color-on-surface)
+      )
+      calc(var(--md-checkbox-selected-disabled-container-opacity, 0.38) * 100%),
+    transparent
+  );
+  --ui-m3e-checkbox-outline-width: var(
+    --md-checkbox-selected-disabled-container-outline-width,
+    0px
+  );
+  --ui-m3e-checkbox-icon-color: var(
+    --md-checkbox-selected-disabled-icon-color,
+    var(--md-sys-color-surface)
+  );
+}
+
+[data-ui-m3e="checkbox-input"]:disabled ~ [data-ui-m3e="checkbox-state-layer"] {
+  --ui-m3e-checkbox-state-opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-m3e="checkbox-field"] {
+    --ui-m3e-checkbox-device-motion-scale: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-ui-m3e="checkbox-field"] {
+    color: CanvasText;
+  }
+
+  [data-ui-m3e="checkbox-state-layer"],
+  [data-ui-m3e="checkbox-container"],
+  [data-ui-m3e="checkbox-icon"] {
+    forced-color-adjust: none;
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled)
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: ButtonFace;
+    --ui-m3e-checkbox-outline-color: ButtonText;
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-unselected-outline-width,
+      2px
+    );
+    --ui-m3e-checkbox-icon-color: transparent;
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled):is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate]:not(:checked)
+    )
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: Highlight;
+    --ui-m3e-checkbox-outline-color: Highlight;
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-selected-outline-width,
+      0px
+    );
+    --ui-m3e-checkbox-icon-color: HighlightText;
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled)
+    ~ [data-ui-m3e="checkbox-state-layer"]::before {
+    background-color: ButtonText;
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled):is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate]:not(:checked)
+    )
+    ~ [data-ui-m3e="checkbox-state-layer"]::before {
+    background-color: Highlight;
+  }
+
+  [data-ui-m3e="checkbox-input"]:not(:disabled):focus-visible
+    ~ [data-ui-m3e="checkbox-state-layer"]::after {
+    border-color: Highlight;
+  }
+
+  [data-ui-m3e="checkbox-input"]:disabled ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: Canvas;
+    --ui-m3e-checkbox-outline-color: GrayText;
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-unselected-disabled-outline-width,
+      2px
+    );
+    --ui-m3e-checkbox-icon-color: transparent;
+  }
+
+  [data-ui-m3e="checkbox-input"]:disabled:is(
+      :checked,
+      :indeterminate,
+      [data-indeterminate]:not(:checked)
+    )
+    ~ [data-ui-m3e="checkbox-container"] {
+    --ui-m3e-checkbox-container-color: GrayText;
+    --ui-m3e-checkbox-outline-color: GrayText;
+    --ui-m3e-checkbox-outline-width: var(
+      --md-checkbox-selected-disabled-container-outline-width,
+      0px
+    );
+    --ui-m3e-checkbox-icon-color: Canvas;
+  }
+}

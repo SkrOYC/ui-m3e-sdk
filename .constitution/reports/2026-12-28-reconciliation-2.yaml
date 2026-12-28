@@ -1,0 +1,32 @@
+date: 2026-12-28
+commit: 453071c
+epics: [S, V]
+commit_mappings:
+  - record: ".constitution/tasks/epics/EPIC-S-next-material-tranche-family-work.yaml closeout.code_decisions[0].commit"
+    from: 939413d1f419f4676fc43cb25e215bf6dd68b5b4
+    to: 27525c76110fa3e10ea872286459496ad16f8fb4
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-V-conformance-reliability-and-menu-closures.yaml closeout.code_decisions[0].commit"
+    from: eeea77747f93451c061c7c856864470afdd4e979
+    to: 64fc277194dc2df5d483f837505f836bbd67a8e7
+    method: patch-id
+routed:
+  - stage: tech-spec
+    item: "code decision (pattern): New Expressive family implementations, adapter source, styles, fixtures, and tests stay under conformance/cases/<family>/, outside npm packlists, with server.ts and client.ts so the existing fixture routes resolve, until MEW-T001 moves them into package destinations. [conformance/cases/fab, conformance/cases/button-group, conformance/cases/checkbox, conformance/cases/list, conformance/cases/progress-indicator] at 27525c76110fa3e10ea872286459496ad16f8fb4"
+    from: S
+  - stage: tech-spec
+    item: "code decision (pattern): Conformance screenshot and touch-gate checks wait for presentation animations to settle by polling from Node with synchronous page evaluation, so the wait also works when page JavaScript is disabled. Exact comparisons and touch sampling are unchanged. [conformance/cases/menu/menu.test.ts, conformance/cases/dialog/release-gates.test.ts] at 64fc277194dc2df5d483f837505f836bbd67a8e7"
+    from: V
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-V004/manifest.yaml: MEW-V004"
+  - ".constitution/evidence/MEW-S002/manifest.yaml: MEW-S002"
+  - ".constitution/evidence/MEW-S004/manifest.yaml: MEW-S004"
+  - ".constitution/evidence/MEW-V002/manifest.yaml: MEW-V002"
+  - ".constitution/evidence/MEW-V001/manifest.yaml: MEW-V001"
+  - ".constitution/evidence/MEW-S003/manifest.yaml: MEW-S003"
+  - ".constitution/evidence/MEW-S005/manifest.yaml: MEW-S005"
+  - ".constitution/evidence/MEW-V003/manifest.yaml: MEW-V003"
+  - ".constitution/evidence/MEW-V005/manifest.yaml: MEW-V005"
+  - ".constitution/evidence/MEW-S001/manifest.yaml: MEW-S001"

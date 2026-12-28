@@ -25,9 +25,7 @@ tickets:
     effort: 5
     depends_on: []
     scope:
-      in:
-        - conformance/cases/fab
-        - reference/reviews/fab.md
+      in: [conformance/cases/fab, reference/reviews/fab.md]
     verification:
       command: pnpm conformance
       expected: The FAB family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
@@ -47,9 +45,7 @@ tickets:
     effort: 5
     depends_on: []
     scope:
-      in:
-        - conformance/cases/button-group
-        - reference/reviews/button-group.md
+      in: [conformance/cases/button-group, reference/reviews/button-group.md]
     verification:
       command: pnpm conformance
       expected: The Button Group family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
@@ -69,9 +65,7 @@ tickets:
     effort: 5
     depends_on: []
     scope:
-      in:
-        - conformance/cases/checkbox
-        - reference/reviews/checkbox.md
+      in: [conformance/cases/checkbox, reference/reviews/checkbox.md]
     verification:
       command: pnpm conformance
       expected: The Checkbox family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
@@ -91,9 +85,7 @@ tickets:
     effort: 5
     depends_on: []
     scope:
-      in:
-        - conformance/cases/list
-        - reference/reviews/list.md
+      in: [conformance/cases/list, reference/reviews/list.md]
     verification:
       command: pnpm conformance
       expected: The Lists family fixtures demonstrate its applicable Expressive scope and Parity across the Launch Frameworks.
@@ -129,7 +121,6 @@ tickets:
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
-
 closeout:
   tickets_completed: [MEW-S001, MEW-S002, MEW-S003, MEW-S004, MEW-S005]
   tickets_deferred: []
@@ -166,6 +157,34 @@ closeout:
   code_decisions:
     - summary: "New Expressive family implementations, adapter source, styles, fixtures, and tests stay under conformance/cases/<family>/, outside npm packlists, with server.ts and client.ts so the existing fixture routes resolve, until MEW-T001 moves them into package destinations."
       kind: pattern
-      paths: [conformance/cases/fab, conformance/cases/button-group, conformance/cases/checkbox, conformance/cases/list, conformance/cases/progress-indicator]
-      commit: 939413d
+      paths:
+        - conformance/cases/fab
+        - conformance/cases/button-group
+        - conformance/cases/checkbox
+        - conformance/cases/list
+        - conformance/cases/progress-indicator
+      commit: 27525c76110fa3e10ea872286459496ad16f8fb4
   settled: []
+  actuals:
+    diff_lines: 24215
+    files_touched: 83
+    milestones: 6
+    review_rounds: 6
+    per_ticket:
+      - id: MEW-S001
+        diff_lines: 2526
+        review_rounds: 2
+      - id: MEW-S002
+        diff_lines: 4261
+        review_rounds: 1
+      - id: MEW-S003
+        diff_lines: 4438
+        review_rounds: 1
+      - id: MEW-S004
+        diff_lines: 6892
+        review_rounds: 1
+      - id: MEW-S005
+        diff_lines: 6098
+        review_rounds: 1
+    merged_commit: 453071c
+    measured_at: 2026-12-28

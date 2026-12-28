@@ -1,5 +1,5 @@
 id: V
-name: Conformance reliability, OD-11 and OD-12 Menu closures, and orphaned obligation routing
+name: "Conformance reliability, OD-11 and OD-12 Menu closures, and orphaned obligation routing"
 kind: product
 priority: 2
 capabilities: [CAP-017, CAP-018, CAP-031, CAP-049, CAP-067]
@@ -36,7 +36,7 @@ tickets:
       command: pnpm conformance
       expected: "conformance/cases/menu/menu.test.ts passes across Chromium, Firefox, and WebKit for Svelte, React, and web components with zero pixel diffs at activation."
     stop_conditions:
-      - "Do not mask the flake by loosening screenshot pixel tolerances or skipping the activation check."
+      - Do not mask the flake by loosening screenshot pixel tolerances or skipping the activation check.
     description: "Investigate and fix the timing-sensitive pixel diff in conformance/cases/menu/menu.test.ts (initially open Menu activation preservation, observed on Svelte in hosted run #49786195277 and React in hosted run #49712044663) so activation layout and visual state settle deterministically before capture across all Launch Frameworks (F-01)."
     acceptance:
       mode: visual_regression
@@ -52,15 +52,13 @@ tickets:
     effort: 3
     depends_on: []
     scope:
-      in:
-        - conformance/cases/dialog
-        - conformance/cases/text-field
+      in: [conformance/cases/dialog, conformance/cases/text-field]
     verification:
       command: pnpm conformance
       expected: "conformance/cases/dialog/release-gates.test.ts and conformance/cases/text-field/family-pictures.test.ts pass reliably across Chromium, Firefox, and WebKit under full-suite concurrency."
     stop_conditions:
-      - "Do not weaken assertions or relax pixel tolerances to hide host-load timing races."
-    description: "Root-cause and fix the WebKit React Dialog touch-gate flake under host load (conformance/cases/dialog/release-gates.test.ts) and the Chromium Text Field density picture drift and Firefox web-fill timeout failures (conformance/cases/text-field/family-pictures.test.ts) so the full conformance suite passes deterministically (N4)."
+      - Do not weaken assertions or relax pixel tolerances to hide host-load timing races.
+    description: Root-cause and fix the WebKit React Dialog touch-gate flake under host load (conformance/cases/dialog/release-gates.test.ts) and the Chromium Text Field density picture drift and Firefox web-fill timeout failures (conformance/cases/text-field/family-pictures.test.ts) so the full conformance suite passes deterministically (N4).
     acceptance:
       mode: visual_regression
       evidence: "Full pnpm conformance runs pass cleanly across Chromium, Firefox, and WebKit with zero failures in conformance/cases/dialog/release-gates.test.ts and conformance/cases/text-field/family-pictures.test.ts under full-suite concurrency."
@@ -68,9 +66,7 @@ tickets:
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "EPIC-P#follow-up:2a8f24015962"
-      - "EPIC-K#follow-up:d1f5d3b5b9ec"
+    replaces: ["EPIC-P#follow-up:2a8f24015962", "EPIC-K#follow-up:d1f5d3b5b9ec"]
   - id: MEW-V003
     title: Produce minimal Chromium renderer-crash reproduction for OD-11
     type: Chore
@@ -94,8 +90,7 @@ tickets:
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "EPIC-K#follow-up:72d311cd00c4"
+    replaces: ["EPIC-K#follow-up:72d311cd00c4"]
   - id: MEW-V004
     title: "Independently review the PR #15 threshold diff for OD-12 and carry Menu placement ownership"
     type: Chore
@@ -119,9 +114,7 @@ tickets:
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "MEW-K001"
-      - "EPIC-K#follow-up:f70cdde52b38"
+    replaces: [MEW-K001, "EPIC-K#follow-up:f70cdde52b38"]
   - id: MEW-V005
     title: Reconcile or retire stale reference/reviews/first-tier-gap-summary.md
     type: Chore
@@ -143,10 +136,7 @@ tickets:
     flows: [judge-and-upgrade]
     certainty: assumed
     status: done
-    replaces:
-      - "EPIC-K#follow-up:31c453ad0972"
-      - "EPIC-P#follow-up:f14bd4f01cd6"
-
+    replaces: ["EPIC-K#follow-up:31c453ad0972", "EPIC-P#follow-up:f14bd4f01cd6"]
 closeout:
   tickets_completed: [MEW-V001, MEW-V002, MEW-V003, MEW-V004, MEW-V005]
   tickets_deferred: []
@@ -180,6 +170,31 @@ closeout:
   code_decisions:
     - summary: "Conformance screenshot and touch-gate checks wait for presentation animations to settle by polling from Node with synchronous page evaluation, so the wait also works when page JavaScript is disabled. Exact comparisons and touch sampling are unchanged."
       kind: pattern
-      paths: [conformance/cases/menu/menu.test.ts, conformance/cases/dialog/release-gates.test.ts]
-      commit: eeea777
+      paths:
+        - conformance/cases/menu/menu.test.ts
+        - conformance/cases/dialog/release-gates.test.ts
+      commit: 64fc277194dc2df5d483f837505f836bbd67a8e7
   settled: []
+  actuals:
+    diff_lines: 805
+    files_touched: 10
+    milestones: 2
+    review_rounds: 3
+    per_ticket:
+      - id: MEW-V001
+        diff_lines: 28
+        review_rounds: 0
+      - id: MEW-V002
+        diff_lines: 27
+        review_rounds: 0
+      - id: MEW-V003
+        diff_lines: 531
+        review_rounds: 1
+      - id: MEW-V004
+        diff_lines: 105
+        review_rounds: 1
+      - id: MEW-V005
+        diff_lines: 114
+        review_rounds: 1
+    merged_commit: 453071c
+    measured_at: 2026-12-28

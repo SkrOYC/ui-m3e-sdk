@@ -2,19 +2,19 @@ owner: MEW-S005
 mode: visual_regression
 produced:
   date: "2026-12-28"
-  commit: 939413d
+  commit: 38265b0
   command: "From conformance/, run pnpm exec playwright test cases/progress-indicator across the chromium, firefox, webkit, and oldest-chromium projects, under the shared build lock."
   host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and oldest-chromium on Google Chrome 157.0.8103.78."
 result: pass
 pass_criteria: "The Progress Indicator family fixtures demonstrate the applicable Expressive scope recorded in reference/reviews/progress-indicator.md and parity across Svelte, React, and web components, and conformance/cases/progress-indicator passes in Chromium, Firefox, WebKit, and oldest Chromium."
 files:
   - path: summary.md
-    sha256: 262576edac15e34443d247029837aa79f7604bd1e0e210e96327f8eef753c958
-    bytes: 1492
+    sha256: c096fbb67edcaec7855a1373532ef43735ac4be832e15a986359e42a6460e780
+    bytes: 2157
     role: summary
   - path: ../../../conformance/cases/progress-indicator/progress-indicator.test.ts
-    sha256: a47aed40351c512aa379b81357234ab7488c682c1ef7b9aa7ee86bc7cd2a18e5
-    bytes: 92581
+    sha256: 751e4eebaab8a4c4c5412b51544537750ecaef12210517f42f63f0e8b8e4a5f2
+    bytes: 93385
     role: measurement
   - path: ../../../reference/reviews/progress-indicator.md
     sha256: ec6a9d050b949fcbb396dda318a60c73ed4bb29cba817d5af7d4f1841adf013b

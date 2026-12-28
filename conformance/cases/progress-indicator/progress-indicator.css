@@ -1,0 +1,817 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Progress Indicator preview styles using pinned Compose Material3 1.5.0
+   values. Linear, circular, stop, and color values trace to
+   reference/values/generated/comp-tokens.json; motion values trace to the
+   pinned ProgressIndicator.kt, WavyProgressIndicator.kt, and system motion
+   tokens in packages/core/css/base.generated.css. Thick linear and circular
+   sample measurements trace to the dated Specs measurement artwork. */
+
+@property --pi-h1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pi-h2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pi-sweep {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.35;
+}
+
+@property --pi-t1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pi-t2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pi-value {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+ui-m3e-progress-indicator {
+  display: contents;
+}
+
+[data-ui-m3e="progress-indicator"] {
+  --pi-active-color: var(
+    --md-progress-indicator-active-indicator-color,
+    var(--md-sys-color-primary)
+  );
+  --pi-stop-color: var(
+    --md-progress-indicator-stop-color,
+    var(--md-sys-color-primary)
+  );
+  --pi-track-color: var(
+    --md-progress-indicator-track-color,
+    var(--md-sys-color-secondary-container)
+  );
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"] {
+  --pi-active-thickness: var(
+    --md-linear-progress-indicator-active-thickness,
+    var(--pi-thickness)
+  );
+  --pi-track-thickness: var(
+    --md-linear-progress-indicator-track-thickness,
+    var(--pi-thickness)
+  );
+  block-size: var(--pi-height);
+  inline-size: var(--pi-width);
+  padding-inline: 4px;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"] {
+  --pi-active-thickness: var(
+    --md-circular-progress-indicator-active-thickness,
+    var(--pi-thickness)
+  );
+  --pi-track-thickness: var(
+    --md-circular-progress-indicator-track-thickness,
+    var(--pi-thickness)
+  );
+  block-size: var(--pi-size);
+  inline-size: var(--pi-size);
+}
+
+[data-ui-m3e="progress-indicator"] svg {
+  block-size: 100%;
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+[dir="rtl"] [data-ui-m3e="progress-indicator"][data-kind="linear"] svg {
+  transform: scaleX(-1);
+}
+
+[data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-active"] {
+  fill: none;
+  stroke: var(--pi-active-color);
+  stroke-linecap: round;
+  stroke-width: var(--pi-active-thickness, var(--pi-thickness));
+}
+
+[data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-track"] {
+  fill: none;
+  stroke: var(--pi-track-color);
+  stroke-linecap: round;
+  stroke-width: var(--pi-track-thickness);
+}
+
+[data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-stop"] {
+  fill: var(--pi-stop-color);
+  r: calc(var(--md-linear-progress-indicator-stop-size, 4px) * 0.5);
+  stroke: none;
+  transform: translateX(
+    calc(-1 * var(--md-linear-progress-indicator-stop-trailing-space, 0px))
+  );
+}
+
+[data-ui-m3e="progress-indicator"][data-value="0"] {
+  --pi-value: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="1"] {
+  --pi-value: 0.01;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="25"] {
+  --pi-value: 0.25;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="40"] {
+  --pi-value: 0.4;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="50"] {
+  --pi-value: 0.5;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="60"] {
+  --pi-value: 0.6;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="75"] {
+  --pi-value: 0.75;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="80"] {
+  --pi-value: 0.8;
+}
+
+[data-ui-m3e="progress-indicator"][data-value="100"] {
+  --pi-value: 1;
+}
+
+/* Linear indicator chords: the active and track paths are full-width
+   centerlines, and the Compose fraction clamp maps to dash offsets. */
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"]
+  :is([data-ui-m3e="progress-active"], [data-ui-m3e="progress-track"]) {
+  --pi-e-px: clamp(
+    0px,
+    calc(var(--pi-ef) * var(--pi-wt) - var(--pi-cap)),
+    var(--pi-line)
+  );
+  --pi-s-px: clamp(
+    0px,
+    calc(var(--pi-sf) * var(--pi-wt) - var(--pi-cap)),
+    var(--pi-line)
+  );
+  stroke-dasharray: max(
+      0px,
+      calc((var(--pi-e-px) - var(--pi-s-px)) * var(--pi-scale))
+    )
+    var(--pi-dash-gap);
+  stroke-dashoffset: calc(var(--pi-s-px) * var(--pi-scale) * -1);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"]
+  [data-ui-m3e="progress-active"] {
+  --pi-dash-gap: calc(var(--pi-active-len) * 2 + 100px);
+  --pi-scale: var(--pi-arc, 1);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"]
+  [data-ui-m3e="progress-track"] {
+  --pi-dash-gap: calc(var(--pi-line) * 2 + 100px);
+  --pi-scale: 1;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="determinate"]
+  [data-ui-m3e="progress-active"][data-progress-piece="a"] {
+  --pi-ef: var(--pi-value);
+  --pi-sf: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="determinate"]
+  [data-ui-m3e="progress-track"][data-progress-piece="a"] {
+  --pi-ef: 1;
+  --pi-sf: calc(var(--pi-value) + min(var(--pi-value), var(--pi-gap-frac)));
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="determinate"]
+  :is(
+    [data-ui-m3e="progress-active"][data-progress-piece="b"],
+    [data-ui-m3e="progress-track"][data-progress-piece="b"],
+    [data-ui-m3e="progress-track"][data-progress-piece="c"]
+  ) {
+  display: none;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-complete="true"]
+  [data-ui-m3e="progress-track"] {
+  opacity: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"] {
+  --pi-h1-on: min(1, max(0, var(--pi-h1) * 100000));
+  --pi-h2-on: min(1, max(0, var(--pi-h2) * 100000));
+  --pi-t1-off: min(1, max(0, (1 - var(--pi-t1)) * 100000));
+  --pi-t2-off: min(1, max(0, (1 - var(--pi-t2)) * 100000));
+  animation:
+    pi-linear-h1 1750ms cubic-bezier(0.3, 0, 0.8, 0.15) infinite,
+    pi-linear-t1 1750ms cubic-bezier(0.3, 0, 0.8, 0.15) infinite,
+    pi-linear-h2 1750ms cubic-bezier(0.3, 0, 0.8, 0.15) infinite,
+    pi-linear-t2 1750ms cubic-bezier(0.3, 0, 0.8, 0.15) infinite;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-active"][data-progress-piece="a"] {
+  --pi-ef: var(--pi-h1);
+  --pi-sf: var(--pi-t1);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-active"][data-progress-piece="b"] {
+  --pi-ef: var(--pi-h2);
+  --pi-sf: var(--pi-t2);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-track"][data-progress-piece="a"] {
+  --pi-ef: 1;
+  --pi-sf: calc(var(--pi-h1) + var(--pi-gap-frac) * var(--pi-h1-on));
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-track"][data-progress-piece="b"] {
+  --pi-ef: calc(var(--pi-t1) - var(--pi-gap-frac) * var(--pi-t1-off));
+  --pi-sf: calc(var(--pi-h2) + var(--pi-gap-frac) * var(--pi-h2-on));
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-track"][data-progress-piece="c"] {
+  --pi-ef: calc(var(--pi-t2) - var(--pi-gap-frac) * var(--pi-t2-off));
+  --pi-sf: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-active"],
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-track"] {
+  opacity: clamp(0, calc((var(--pi-ef) - var(--pi-sf)) * 100000), 1);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"]
+  [data-ui-m3e="progress-stop"] {
+  display: none;
+}
+
+@keyframes pi-linear-h1 {
+  0% {
+    --pi-h1: 0;
+  }
+
+  57.142857%,
+  100% {
+    --pi-h1: 1;
+  }
+}
+
+@keyframes pi-linear-t1 {
+  0%,
+  14.285714% {
+    --pi-t1: 0;
+  }
+
+  71.428571%,
+  100% {
+    --pi-t1: 1;
+  }
+}
+
+@keyframes pi-linear-h2 {
+  0%,
+  37.142857% {
+    --pi-h2: 0;
+  }
+
+  85.714286%,
+  100% {
+    --pi-h2: 1;
+  }
+}
+
+@keyframes pi-linear-t2 {
+  0%,
+  51.428571% {
+    --pi-t2: 0;
+  }
+
+  100% {
+    --pi-t2: 1;
+  }
+}
+
+/* Circular indicator arcs: active and track share full-circle paths with
+   round caps, and the sweep and gaps derive from the pinned sweep curve. */
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"] {
+  --pi-sweep: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="determinate"] {
+  --pi-sweep: var(--pi-value);
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"]
+  [data-ui-m3e="progress-active"] {
+  stroke-dasharray: max(0px, calc(var(--pi-sweep) * var(--pi-active-len)))
+    calc(var(--pi-active-len) * 2 + 100px);
+  stroke-dashoffset: 0;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"]
+  [data-ui-m3e="progress-track"] {
+  stroke-dasharray: max(
+      0px,
+      calc(
+        (1 - var(--pi-sweep) - 2 * min(var(--pi-sweep), var(--pi-gap-frac))) *
+          var(--pi-track-len)
+      )
+    )
+    calc(var(--pi-track-len) * 2 + 100px);
+  stroke-dashoffset: calc(
+    -1 * (var(--pi-sweep) + min(var(--pi-sweep), var(--pi-gap-frac))) *
+      var(--pi-track-len)
+  );
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"][data-complete="true"]
+  [data-ui-m3e="progress-track"] {
+  opacity: 0;
+}
+
+[data-ui-m3e="progress-indicator"] [data-progress-rotation] {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="indeterminate"] {
+  animation: pi-circ-sweep 6000ms cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="indeterminate"]
+  [data-progress-rotation="global"] {
+  animation: pi-circ-global 6000ms linear infinite;
+}
+
+[data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="indeterminate"]
+  [data-progress-rotation="extra"] {
+  animation: pi-circ-extra 6000ms linear infinite;
+}
+
+@keyframes pi-circ-sweep {
+  0% {
+    --pi-sweep: 0.1;
+  }
+
+  50% {
+    --pi-sweep: 0.87;
+  }
+
+  100% {
+    --pi-sweep: 0.1;
+  }
+}
+
+@keyframes pi-circ-global {
+  from {
+    transform: rotate(90deg);
+  }
+
+  to {
+    transform: rotate(1170deg);
+  }
+}
+
+@keyframes pi-circ-extra {
+  0% {
+    animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+    transform: rotate(0deg);
+  }
+
+  5% {
+    transform: rotate(90deg);
+  }
+
+  25% {
+    animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+    transform: rotate(90deg);
+  }
+
+  30% {
+    transform: rotate(180deg);
+  }
+
+  50% {
+    animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+    transform: rotate(180deg);
+  }
+
+  55% {
+    transform: rotate(270deg);
+  }
+
+  75% {
+    animation-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);
+    transform: rotate(270deg);
+  }
+
+  80% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Determinate value transitions use the pinned WavyProgressIndicatorDefaults
+   ProgressAnimationSpec tween: DurationLong2 (500 ms) with linear easing. */
+
+[data-ui-m3e="progress-indicator"][data-state="determinate"]
+  [data-ui-m3e="progress-active"],
+[data-ui-m3e="progress-indicator"][data-state="determinate"]
+  [data-ui-m3e="progress-track"] {
+  transition:
+    stroke-dasharray calc(500ms * var(--ui-m3e-motion-effects-scale, 1)) linear,
+    stroke-dashoffset calc(500ms * var(--ui-m3e-motion-effects-scale, 1)) linear,
+    opacity calc(500ms * var(--ui-m3e-motion-effects-scale, 1)) linear;
+}
+
+/* Reduced motion removes spatial animation and keeps a static indicator pose. */
+
+[data-ui-m3e-motion="reduced"] [data-ui-m3e="progress-indicator"],
+[data-ui-m3e-motion="reduced"] [data-ui-m3e="progress-indicator"] * {
+  animation: none !important;
+}
+
+[data-ui-m3e-motion="reduced"]
+  [data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"] {
+  --pi-h1: 0.35;
+  --pi-h2: 0;
+  --pi-t1: 0.15;
+  --pi-t2: 0;
+}
+
+[data-ui-m3e-motion="reduced"]
+  [data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="indeterminate"] {
+  --pi-sweep: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-m3e-motion="auto"] [data-ui-m3e="progress-indicator"],
+  [data-ui-m3e-motion="auto"] [data-ui-m3e="progress-indicator"] * {
+    animation: none !important;
+  }
+
+  [data-ui-m3e-motion="auto"]
+    [data-ui-m3e="progress-indicator"][data-kind="linear"][data-state="indeterminate"] {
+    --pi-h1: 0.35;
+    --pi-h2: 0;
+    --pi-t1: 0.15;
+    --pi-t2: 0;
+  }
+
+  [data-ui-m3e-motion="auto"]
+    [data-ui-m3e="progress-indicator"][data-kind="circular"][data-state="indeterminate"] {
+    --pi-sweep: 0.35;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-ui-m3e="progress-indicator"] {
+    --pi-active-color: Highlight;
+    --pi-stop-color: Highlight;
+    --pi-track-color: GrayText;
+  }
+
+  [data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-active"],
+  [data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-stop"],
+  [data-ui-m3e="progress-indicator"] [data-ui-m3e="progress-track"] {
+    forced-color-adjust: none;
+  }
+}
+
+/* Circular indicator in a button: the active color follows the button label
+   and icon, and the track is removed. */
+
+[data-progress-button] {
+  align-items: center;
+  appearance: none;
+  background-color: var(--md-sys-color-primary);
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  box-sizing: border-box;
+  color: var(--md-sys-color-on-primary);
+  cursor: pointer;
+  display: inline-flex;
+  font: var(--md-sys-typescale-label-large);
+  gap: 8px;
+  min-block-size: 48px;
+  padding-inline: 20px;
+  position: relative;
+}
+
+[data-progress-button] [data-progress-context="button"] {
+  --pi-active-color: var(--md-sys-color-on-primary);
+}
+
+[data-progress-button] [data-progress-button-icon] {
+  display: inline-flex;
+  forced-color-adjust: none;
+}
+
+[data-progress-button] [data-progress-button-icon] svg {
+  block-size: 18px;
+  display: block;
+  fill: currentColor;
+  inline-size: 18px;
+}
+
+[data-progress-button]:focus-visible {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+
+[data-progress-button]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--md-sys-color-primary) 90%,
+    var(--md-sys-color-on-primary)
+  );
+}
+
+@media (forced-colors: active) {
+  [data-progress-button] {
+    background-color: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  [data-progress-button] [data-progress-context="button"] {
+    --pi-active-color: Highlight;
+  }
+
+  [data-progress-button] [data-progress-button-icon] {
+    color: ButtonText;
+  }
+
+  [data-progress-button] [data-progress-button-label] {
+    color: ButtonText;
+  }
+
+  [data-progress-button]:focus-visible {
+    outline-color: Highlight;
+  }
+
+  [data-progress-button]:hover {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+}
+
+/** Pinned geometry variables per specimen configuration. */
+
+[data-progress-geometry="linear-flat-t4-w240-l0-a0"] {
+  --pi-active-len: 228px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.03448276;
+  --pi-height: 4px;
+  --pi-line: 228px;
+  --pi-thickness: 4px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="linear-wavy-t4-w240-l40-a0"] {
+  --pi-active-len: 228px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.03448276;
+  --pi-height: 10px;
+  --pi-line: 228px;
+  --pi-thickness: 4px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="linear-wavy-t4-w240-l40-a1"] {
+  --pi-active-len: 239.8311px;
+  --pi-arc: 1.05189069;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.03448276;
+  --pi-height: 10px;
+  --pi-line: 228px;
+  --pi-thickness: 4px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="circular-flat-s40-t4-a0"] {
+  --pi-active-len: 113.0973px;
+  --pi-gap-frac: 0.07073553;
+  --pi-radius: 18px;
+  --pi-size: 40px;
+  --pi-thickness: 4px;
+  --pi-track-len: 113.0973px;
+}
+[data-progress-geometry="circular-wavy-s48-t4-a0"] {
+  --pi-active-len: 128.177px;
+  --pi-gap-frac: 0.0624137;
+  --pi-radius: 20.4px;
+  --pi-size: 48px;
+  --pi-thickness: 4px;
+  --pi-track-len: 128.177px;
+}
+[data-progress-geometry="circular-wavy-s48-t4-a1"] {
+  --pi-active-len: 142.213px;
+  --pi-gap-frac: 0.0624137;
+  --pi-radius: 20.4px;
+  --pi-size: 48px;
+  --pi-thickness: 4px;
+  --pi-track-len: 128.177px;
+}
+[data-progress-geometry="linear-wavy-t4-w240-l20-a1"] {
+  --pi-active-len: 270.3429px;
+  --pi-arc: 1.18571449;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.03448276;
+  --pi-height: 10px;
+  --pi-line: 228px;
+  --pi-thickness: 4px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="linear-flat-t4-w40-l0-a0"] {
+  --pi-active-len: 28px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.25;
+  --pi-height: 4px;
+  --pi-line: 28px;
+  --pi-thickness: 4px;
+  --pi-width: 40px;
+  --pi-wt: 32px;
+}
+[data-progress-geometry="linear-flat-t4-w480-l0-a0"] {
+  --pi-active-len: 468px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.01694915;
+  --pi-height: 4px;
+  --pi-line: 468px;
+  --pi-thickness: 4px;
+  --pi-width: 480px;
+  --pi-wt: 472px;
+}
+[data-progress-geometry="linear-flat-t8-w240-l0-a0"] {
+  --pi-active-len: 224px;
+  --pi-arc: 1;
+  --pi-cap: 4px;
+  --pi-gap-frac: 0.05172414;
+  --pi-height: 8px;
+  --pi-line: 224px;
+  --pi-thickness: 8px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="linear-wavy-t8-w240-l40-a1"] {
+  --pi-active-len: 235.6257px;
+  --pi-arc: 1.05190054;
+  --pi-cap: 4px;
+  --pi-gap-frac: 0.05172414;
+  --pi-height: 14px;
+  --pi-line: 224px;
+  --pi-thickness: 8px;
+  --pi-width: 240px;
+  --pi-wt: 232px;
+}
+[data-progress-geometry="circular-flat-s24-t2.4-a0"] {
+  --pi-active-len: 67.8584px;
+  --pi-gap-frac: 0.07073553;
+  --pi-radius: 10.8px;
+  --pi-size: 24px;
+  --pi-thickness: 2.4px;
+  --pi-track-len: 67.8584px;
+}
+[data-progress-geometry="circular-flat-s240-t24-a0"] {
+  --pi-active-len: 678.584px;
+  --pi-gap-frac: 0.07073553;
+  --pi-radius: 108px;
+  --pi-size: 240px;
+  --pi-thickness: 24px;
+  --pi-track-len: 678.584px;
+}
+[data-progress-geometry="circular-flat-s44-t8-a0"] {
+  --pi-active-len: 113.0973px;
+  --pi-gap-frac: 0.1061033;
+  --pi-radius: 18px;
+  --pi-size: 44px;
+  --pi-thickness: 8px;
+  --pi-track-len: 113.0973px;
+}
+[data-progress-geometry="circular-wavy-s24-t2-a1"] {
+  --pi-active-len: 71.1065px;
+  --pi-gap-frac: 0.0624137;
+  --pi-radius: 10.2px;
+  --pi-size: 24px;
+  --pi-thickness: 2px;
+  --pi-track-len: 64.0885px;
+}
+[data-progress-geometry="circular-wavy-s52-t8-a1"] {
+  --pi-active-len: 142.213px;
+  --pi-gap-frac: 0.09362055;
+  --pi-radius: 20.4px;
+  --pi-size: 52px;
+  --pi-thickness: 8px;
+  --pi-track-len: 128.177px;
+}
+[data-progress-geometry="linear-flat-t4-w320-l0-a0"] {
+  --pi-active-len: 308px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.02564103;
+  --pi-height: 4px;
+  --pi-line: 308px;
+  --pi-thickness: 4px;
+  --pi-width: 320px;
+  --pi-wt: 312px;
+}
+[data-progress-geometry="linear-wavy-t4-w320-l20-a1"] {
+  --pi-active-len: 365.2576px;
+  --pi-arc: 1.18590116;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.02564103;
+  --pi-height: 10px;
+  --pi-line: 308px;
+  --pi-thickness: 4px;
+  --pi-width: 320px;
+  --pi-wt: 312px;
+}
+[data-progress-geometry="linear-flat-t4-w608-l0-a0"] {
+  --pi-active-len: 596px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.01333333;
+  --pi-height: 4px;
+  --pi-line: 596px;
+  --pi-thickness: 4px;
+  --pi-width: 608px;
+  --pi-wt: 600px;
+}
+[data-progress-geometry="linear-wavy-t4-w608-l40-a1"] {
+  --pi-active-len: 626.2664px;
+  --pi-arc: 1.05078254;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.01333333;
+  --pi-height: 10px;
+  --pi-line: 596px;
+  --pi-thickness: 4px;
+  --pi-width: 608px;
+  --pi-wt: 600px;
+}
+[data-progress-geometry="linear-flat-t4-w720-l0-a0"] {
+  --pi-active-len: 708px;
+  --pi-arc: 1;
+  --pi-cap: 2px;
+  --pi-gap-frac: 0.01123596;
+  --pi-height: 4px;
+  --pi-line: 708px;
+  --pi-thickness: 4px;
+  --pi-width: 720px;
+  --pi-wt: 712px;
+}

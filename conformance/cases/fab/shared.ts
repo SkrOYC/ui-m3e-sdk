@@ -210,7 +210,7 @@ export const pinnedExtendedMetrics = {
   }
 >;
 
-export const pinnedFabElevation = { hover: 8, rest: 6 } as const;
+export const pinnedFabElevation = { focus: 6, hover: 8, rest: 6 } as const;
 
 export const pinnedStateLayerOpacity = {
   focus: 0.1,

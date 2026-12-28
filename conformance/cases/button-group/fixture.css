@@ -1,0 +1,95 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@import "../../../packages/core/css/base.css";
+@import "../../../packages/core/css/components/button.css";
+@import "../../../packages/core/css/components/icon-button.css";
+@import "./button-group.css";
+
+body {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: 16px system-ui;
+  margin: 0;
+}
+
+[data-button-group-fixture] {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+}
+
+[data-button-group-fixture] > section {
+  background-color: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-corner-large);
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+[data-button-group-fixture] > section[data-button-group-layout="stack"] {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-button-group-fixture] h2 {
+  font: var(--md-sys-typescale-title-medium);
+  margin: 0;
+}
+
+[data-button-group-fixture] > section > h2 {
+  flex-basis: 100%;
+}
+
+[data-button-group-section] > h2 {
+  grid-column: 1 / -1;
+}
+
+[data-group-pane] {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+}
+
+[data-group-pane="default"] {
+  min-inline-size: 0;
+}
+
+[data-group-pane="compact"] {
+  background-color: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-corner-medium);
+  inline-size: 360px;
+  max-inline-size: 100%;
+  padding: 16px;
+}
+
+[data-group-pane="expanded"] {
+  background-color: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-corner-medium);
+  inline-size: min(100%, 640px);
+  padding: 16px;
+}
+
+[data-group-pane="fluid"] {
+  background-color: var(--md-sys-color-surface);
+  border-radius: var(--md-sys-shape-corner-medium);
+  inline-size: min(100%, 640px);
+  padding: 16px;
+}
+
+[data-group-pane="fluid"] > [data-ui-m3e="button-group"] {
+  max-inline-size: 480px;
+}

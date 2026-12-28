@@ -18,6 +18,7 @@
 
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { PNG } from "pngjs";
 
 import { frameworks } from "../../fixtures/shared.js";
 import type { Framework } from "../../fixtures/shared.js";
@@ -327,6 +328,69 @@ const dropShadow = (computed: string): ParsedShadow => {
     throw new TypeError("Missing drop box-shadow.");
   }
   return shadow;
+};
+
+const parseRgb = (value: string): readonly number[] => {
+  const match = /^rgba?\((?<red>\d+),\s*(?<green>\d+),\s*(?<blue>\d+)/u.exec(
+    value
+  );
+  if (match?.groups === undefined) {
+    throw new TypeError(`Unparsed color: ${value}`);
+  }
+  return [
+    Number(match.groups.red),
+    Number(match.groups.green),
+    Number(match.groups.blue),
+  ];
+};
+
+const colorDistance = (
+  pixel: readonly number[],
+  expected: readonly number[]
+): number =>
+  Math.hypot(
+    (pixel[0] ?? 0) - (expected[0] ?? 0),
+    (pixel[1] ?? 0) - (expected[1] ?? 0),
+    (pixel[2] ?? 0) - (expected[2] ?? 0)
+  );
+
+interface LabelPixels {
+  readonly surfaceFraction: number;
+  readonly textPixels: number;
+}
+
+const labelPixels = async (
+  label: Locator,
+  surfaceColor: string,
+  textColor: string
+): Promise<LabelPixels> => {
+  await label.scrollIntoViewIfNeeded();
+  const image = PNG.sync.read(
+    await label.screenshot({ animations: "disabled" })
+  );
+  const surface = parseRgb(surfaceColor);
+  const text = parseRgb(textColor);
+  let surfacePixels = 0;
+  let textPixels = 0;
+  let total = 0;
+  for (let y = 2; y < image.height - 2; y += 1) {
+    for (let x = 2; x < image.width - 2; x += 1) {
+      const offset = (y * image.width + x) * 4;
+      const pixel = [
+        image.data[offset] ?? 0,
+        image.data[offset + 1] ?? 0,
+        image.data[offset + 2] ?? 0,
+      ];
+      if (colorDistance(pixel, surface) <= 32) {
+        surfacePixels += 1;
+      }
+      if (colorDistance(pixel, text) <= 32) {
+        textPixels += 1;
+      }
+      total += 1;
+    }
+  }
+  return { surfaceFraction: surfacePixels / total, textPixels };
 };
 
 const totalButtons = allSpecimens.reduce(
@@ -1319,6 +1383,45 @@ for (const framework of frameworks) {
     );
     expect(forced.failures).toEqual([]);
     expect(forced.pass).toBe(true);
+  });
+
+  test(`${framework} paints selected Button Group labels in forced colors`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await visit(page, framework);
+    await page.evaluate(async () => await document.fonts.ready);
+    const surfaceColor = await systemColor(page, "CanvasText");
+    const textColor = await systemColor(page, "Canvas");
+    const cases = [
+      { buttonName: "Shared", groupId: "connected-size-small-round" },
+      { buttonName: "Shared", groupId: "connected-size-x-large-square" },
+      { buttonName: "Shared", groupId: "connected-single" },
+      { buttonName: "Files", groupId: "connected-multi" },
+      { buttonName: "Recent", groupId: "connected-multi" },
+      { buttonName: "Files", groupId: "connected-required" },
+      { buttonName: "Files", groupId: "adaptive-connected-compact" },
+    ] as const;
+    for (const entry of cases) {
+      const button = group(page, entry.groupId).getByRole("button", {
+        exact: true,
+        name: entry.buttonName,
+      });
+      const pixels = await labelPixels(
+        button.locator('[data-ui-m3e="button-label"]'),
+        surfaceColor,
+        textColor
+      );
+      expect(
+        pixels.surfaceFraction,
+        `${entry.groupId} ${entry.buttonName} surface coverage`
+      ).toBeGreaterThan(0.5);
+      expect(
+        pixels.textPixels,
+        `${entry.groupId} ${entry.buttonName} text pixels`
+      ).toBeGreaterThanOrEqual(20);
+    }
+    await page.emulateMedia({ forcedColors: "none" });
   });
 
   test(`${framework} animates spatial press motion and snaps it under reduced motion`, async ({

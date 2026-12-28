@@ -21,6 +21,9 @@ import {
 import type { UiAlertDialogElement } from "@ui-sdk/web/alert-dialog";
 import type { UiDialogElement } from "@ui-sdk/web/dialog";
 
+import { createFillScheduler } from "../internal/fill-scheduler.js";
+import type { FillScheduler } from "../internal/fill-scheduler.js";
+
 const rootTags = "ui-dialog, ui-alert-dialog";
 const rootSelector = `:scope > :is(${rootTags})`;
 const owners = `${rootTags}, ui-m3e-dialog`;
@@ -92,7 +95,7 @@ export const registerDialogFill = (): void => {
     static readonly observedAttributes = ["open", "dismissible"];
 
     #pendingOpen: boolean | undefined;
-    #timer: ReturnType<typeof setTimeout> | undefined;
+    #fillScheduler: FillScheduler | undefined;
     #observer: MutationObserver | undefined;
 
     get open(): boolean {
@@ -144,34 +147,22 @@ export const registerDialogFill = (): void => {
     }
 
     connectedCallback(): void {
-      if (this.ownerDocument.readyState === "loading") {
-        this.ownerDocument.addEventListener(
-          "DOMContentLoaded",
-          this.#schedule,
-          {
-            once: true,
-          }
-        );
-      } else {
-        this.#watch();
-      }
+      this.#fillScheduler = createFillScheduler(
+        this.ownerDocument,
+        () => {
+          this.#watch();
+        },
+        { deferWhenReady: false }
+      );
+      this.#fillScheduler.schedule();
     }
 
     disconnectedCallback(): void {
-      this.ownerDocument.removeEventListener(
-        "DOMContentLoaded",
-        this.#schedule
-      );
-      clearTimeout(this.#timer);
+      this.#fillScheduler?.cancel();
+      this.#fillScheduler = undefined;
       this.#observer?.disconnect();
       this.#observer = undefined;
     }
-
-    readonly #schedule = (): void => {
-      this.#timer = setTimeout(() => {
-        this.#watch();
-      }, 0);
-    };
 
     #watch(): void {
       this.#fill();

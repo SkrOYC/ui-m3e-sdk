@@ -18,6 +18,7 @@ import { attachSwitchInteractions } from "@ui-m3e-sdk/core/descriptions/switch";
 import { switchPrimitive } from "@ui-sdk/core/switch";
 import { createParts } from "@ui-sdk/web";
 
+import { createFillScheduler } from "../internal/fill-scheduler.js";
 import type { MarkupNode } from "../server/markup.js";
 import { switchMarkup } from "./server.js";
 
@@ -156,7 +157,6 @@ createParts(switchPrimitive, {
     render: (host, instance): (() => void) => {
       let control: HTMLElement | null = null;
       let unbind: (() => void) | undefined;
-      let timer: ReturnType<typeof setTimeout> | undefined;
       const bind = (): void => {
         const next = controlOf(host);
         if (next === control) {
@@ -172,24 +172,15 @@ createParts(switchPrimitive, {
       const observer = new MutationObserver(bind);
       observer.observe(host, { childList: true });
       bind();
-      const schedule = (): void => {
-        timer = setTimeout(() => {
-          if (host.isConnected && controlOf(host) === null) {
-            fill(host);
-          }
-        }, 0);
-      };
-      if (host.ownerDocument.readyState === "loading") {
-        host.ownerDocument.addEventListener("DOMContentLoaded", schedule, {
-          once: true,
-        });
-      } else {
-        schedule();
-      }
+      const scheduler = createFillScheduler(host.ownerDocument, () => {
+        if (host.isConnected && controlOf(host) === null) {
+          fill(host);
+        }
+      });
+      scheduler.schedule();
       return () => {
         observer.disconnect();
-        host.ownerDocument.removeEventListener("DOMContentLoaded", schedule);
-        clearTimeout(timer);
+        scheduler.cancel();
         unbind?.();
       };
     },

@@ -17,6 +17,7 @@
 import { cardBehavior, cardTag } from "@ui-m3e-sdk/core/behaviors/card";
 import { createParts } from "@ui-sdk/web";
 
+import { createFillScheduler } from "../internal/fill-scheduler.js";
 import { cardMarkup } from "./server.js";
 
 export { cardMarkup, renderCard } from "./server.js";
@@ -101,7 +102,6 @@ createParts(cardBehavior, {
   root: {
     api: ["activate"],
     render: (host): (() => void) => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
       const observer = new MutationObserver(() => {
         updateControl(host);
       });
@@ -109,28 +109,19 @@ createParts(cardBehavior, {
         attributes: true,
         attributeFilter: ["clickable", "href"],
       });
-      const schedule = (): void => {
-        timer = setTimeout(() => {
-          if (!host.isConnected) {
-            return;
-          }
-          if (controlOf(host) === null) {
-            fill(host);
-          }
-          updateControl(host);
-        }, 0);
-      };
-      if (host.ownerDocument.readyState === "loading") {
-        host.ownerDocument.addEventListener("DOMContentLoaded", schedule, {
-          once: true,
-        });
-      } else {
-        schedule();
-      }
+      const scheduler = createFillScheduler(host.ownerDocument, () => {
+        if (!host.isConnected) {
+          return;
+        }
+        if (controlOf(host) === null) {
+          fill(host);
+        }
+        updateControl(host);
+      });
+      scheduler.schedule();
       return () => {
         observer.disconnect();
-        host.ownerDocument.removeEventListener("DOMContentLoaded", schedule);
-        clearTimeout(timer);
+        scheduler.cancel();
       };
     },
     tag: "ui-m3e-card",

@@ -21,6 +21,9 @@ import {
 } from "@ui-m3e-sdk/core/descriptions/menu";
 import type { UiMenuElement } from "@ui-sdk/web/menu";
 
+import { createFillScheduler } from "../internal/fill-scheduler.js";
+import type { FillScheduler } from "../internal/fill-scheduler.js";
+
 const mark = (
   element: Element,
   attributes: Readonly<Record<string, string | undefined>>
@@ -65,7 +68,7 @@ export const registerMenuFill = (): void => {
     static readonly observedAttributes = ["open", "variant", "motion"];
 
     #pendingOpen: boolean | undefined;
-    #timer: ReturnType<typeof setTimeout> | undefined;
+    #fillScheduler: FillScheduler | undefined;
     #observer: MutationObserver | undefined;
 
     get open(): boolean {
@@ -105,34 +108,22 @@ export const registerMenuFill = (): void => {
     }
 
     connectedCallback(): void {
-      if (this.ownerDocument.readyState === "loading") {
-        this.ownerDocument.addEventListener(
-          "DOMContentLoaded",
-          this.#schedule,
-          {
-            once: true,
-          }
-        );
-      } else {
-        this.#watch();
-      }
+      this.#fillScheduler = createFillScheduler(
+        this.ownerDocument,
+        () => {
+          this.#watch();
+        },
+        { deferWhenReady: false }
+      );
+      this.#fillScheduler.schedule();
     }
 
     disconnectedCallback(): void {
-      this.ownerDocument.removeEventListener(
-        "DOMContentLoaded",
-        this.#schedule
-      );
-      clearTimeout(this.#timer);
+      this.#fillScheduler?.cancel();
+      this.#fillScheduler = undefined;
       this.#observer?.disconnect();
       this.#observer = undefined;
     }
-
-    readonly #schedule = (): void => {
-      this.#timer = setTimeout(() => {
-        this.#watch();
-      }, 0);
-    };
 
     #watch(): void {
       this.#fill();

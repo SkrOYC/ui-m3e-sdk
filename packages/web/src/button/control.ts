@@ -3,6 +3,8 @@ import "@ui-sdk/web/button";
 import "@ui-sdk/web/toggle";
 import type { ToggleEvents, UiToggleElement } from "@ui-sdk/web/toggle";
 
+import { createFillScheduler } from "../internal/fill-scheduler.js";
+import type { FillScheduler } from "../internal/fill-scheduler.js";
 import { fillButton } from "./fill.js";
 import { preparedAttribute } from "./prepared.js";
 
@@ -15,7 +17,7 @@ export abstract class ButtonControl extends HTMLElement {
 
   #unbind: (() => void) | undefined;
   #observer: MutationObserver | undefined;
-  #fillTimer: ReturnType<typeof setTimeout> | undefined;
+  #fillScheduler: FillScheduler | undefined;
   #foundation: HTMLElement | null = null;
   #control: HTMLButtonElement | null = null;
   #controlType: HTMLButtonElement["type"] | undefined;
@@ -40,20 +42,7 @@ export abstract class ButtonControl extends HTMLElement {
       }
     });
     this.#observer.observe(this, { childList: true, subtree: true });
-    if (this.ownerDocument.readyState === "loading") {
-      this.ownerDocument.addEventListener(
-        "DOMContentLoaded",
-        this.#scheduleFill,
-        { once: true }
-      );
-    } else {
-      this.#scheduleFill();
-    }
-  }
-
-  readonly #scheduleFill = (): void => {
-    this.#fillTimer = setTimeout(() => {
-      this.#fillTimer = undefined;
+    this.#fillScheduler = createFillScheduler(this.ownerDocument, () => {
       if (
         !this.isConnected ||
         this.querySelector(":scope > :is(ui-button, ui-toggle)") !== null
@@ -66,17 +55,13 @@ export abstract class ButtonControl extends HTMLElement {
           : "button-wrapper";
       this.dataset.uiM3eWrapper = "";
       fillButton(this, this.localName === "ui-m3e-icon-button");
-    }, 0);
-  };
+    });
+    this.#fillScheduler.schedule();
+  }
 
   disconnectedCallback(): void {
     this.#observer?.disconnect();
-    this.ownerDocument.removeEventListener(
-      "DOMContentLoaded",
-      this.#scheduleFill
-    );
-    clearTimeout(this.#fillTimer);
-    this.#fillTimer = undefined;
+    this.#cancelFill();
     this.#observer = undefined;
     this.#unbind?.();
     this.#unbind = undefined;
@@ -138,6 +123,11 @@ export abstract class ButtonControl extends HTMLElement {
   #requestedPressed(): boolean | undefined {
     const value = this.getAttribute("pressed");
     return value === null ? undefined : value !== "false";
+  }
+
+  #cancelFill(): void {
+    this.#fillScheduler?.cancel();
+    this.#fillScheduler = undefined;
   }
 
   readonly #onPressedChange = (event: ToggleEvents["pressedchange"]): void => {
@@ -212,12 +202,7 @@ export abstract class ButtonControl extends HTMLElement {
     }
     this.#pendingOptions.clear();
     this.#syncDisabled();
-    this.ownerDocument.removeEventListener(
-      "DOMContentLoaded",
-      this.#scheduleFill
-    );
-    clearTimeout(this.#fillTimer);
-    this.#fillTimer = undefined;
+    this.#cancelFill();
     this.checkControl(control);
     const unbind = attachButtonPress(control);
     const toggle = this.querySelector<UiToggleElement>(":scope > ui-toggle");

@@ -1,0 +1,18 @@
+owner: MEW-V004
+mode: runbook_probe
+produced:
+  date: "2026-12-28"
+  commit: d0a2e30
+  command: "Extract the PR #15 set-aside threshold diff, confirm sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d, and measure it on scratch copies of c454c6a and HEAD across viewport heights, popup heights, inline directions, and zoom levels."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, and WebKit 27.2 where browsers were used."
+result: pass
+pass_criteria: "reference/reviews/od-12-threshold-review.md records independent measurements of the PR #15 threshold diff across viewport heights, popup heights, inline directions, and zoom levels with a concrete adopt-or-keep recommendation linked from reference/reviews/menu.md."
+files:
+  - path: summary.md
+    sha256: fedbbc943e68b3294ce301b280631caa85e6fb960309b9a55fe0907ec3063f49
+    bytes: 1446
+    role: summary
+  - path: ../../../reference/reviews/od-12-threshold-review.md
+    sha256: 72a512001c671347a67286da986ca054c886a324d9468bcc27e48929fc237d45
+    bytes: 15568
+    role: measurement

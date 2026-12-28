@@ -329,7 +329,7 @@ decisions:
     recommendation: Generated compact fallback
     closure: ruling
     ruler: owner
-    waiting_on: MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x, which the owner reviews before ruling (promoted to open on 2026-12-27)
+    waiting_on: "MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x, which the owner reviews before ruling (promoted to open on 2026-12-27)"
     interim:
       assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:

@@ -55,8 +55,7 @@ verification_commands:
   - name: other
     label: prose-evals
     command: "pnpm eval:prose"
-    exists: false
-    owner: MEW-U007
+    exists: true
 layout:
   - path: devenv.nix
     purpose: Toolchain and test browsers

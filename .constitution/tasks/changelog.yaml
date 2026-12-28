@@ -1,4 +1,31 @@
 entries:
+  - version: v0.3.8
+    date: 2026-12-28
+    changed:
+      - "Moved the nine Node-only generator scripts out of packages/core/src into tools/generators, and added an oxlint rule that bans node:* imports in non-test source of the browser-shipped packages. Checked-in generated CSS and artifacts stay byte-identical (MEW-U001, F-02)."
+      - "The five web fill schedulers delegate to one helper, packages/web/src/internal/fill-scheduler.ts, and oxlint bans raw setTimeout, setInterval, and Date.now in shipped package source outside the vetted helpers (MEW-U003, F-04)."
+      - "EPIC-U Agent-readiness tooling, static lint, property, model, and eval hardening archived: 7 tickets, 22 points, 6098 diff lines, 0 review rounds"
+    added:
+      - "The CSS checker reports literal design values with remediation that names the generated token custom property and ADR-0003, and knip 6.59.0 runs inside pnpm lint to flag unused exports and files (MEW-U004, F-06)."
+      - "Branded CssCustomPropertyName and MarkerAttributeName string types guard CSS custom property names and marker attributes in packages/core, and discriminated switches over shared unions assert exhaustiveness with satisfies never. The package exports maps are unchanged; the new names are additive exports of existing entries (MEW-U005, F-07)."
+      - "pnpm test runs fast-check 5.0.1 property-based tests for color, shape, settings, and token invariants and fc.commands state-machine model tests for Dialog, Menu, and Navigation with reproducible seeds, with no Nix runtime addition (MEW-U006, F-05, F-09)."
+      - "Added a repository-internal blinded prose evaluation harness under tools/evals, wired as pnpm eval:prose for on-demand offline runs. Its deterministic scorer runs typecheck, lint, and test, and offline unit tests run in pnpm test. It is not a live-LLM pull-request gate (MEW-U007, F-08)."
+      - "Follow-up from EPIC-U: R1: the moved generators still emit legacy header comments naming their old packages/core/src paths, and the checked-in generated files keep those headers, so the artifacts stay byte-identical. Refresh the generator and generated-file headers together in a dedicated follow-up."
+      - "Follow-up from EPIC-U: R4: pre-existing relative imports into packages/ from conformance/ and tools/ are outside the boundary check, which covers packages/* source and tests only. The PR body counts 61 in conformance/ and 5 in tools/. Rule on whether the boundary check should extend to them."
+      - "Follow-up from EPIC-U: MEW-U005: pressAttribute in packages/core/src/blocks/press.ts, ComponentOptionAttribute attribute in packages/core/src/descriptions/schema.ts, and the ThemeSystemOverrides and ThemeComponentOverrides keys are still unbranded strings. Runtime validation exists; decide whether to brand them."
+      - "Follow-up from EPIC-U: MEW-U005: branded return types make literal key indexing such as attributes[\"data-ui-m3e-theme\"] fail typecheck for TypeScript consumers. The exports maps are unchanged and the new exports are additive, but consumer-facing type changes deserve a note in release documentation."
+      - "Follow-up from EPIC-U: MEW-U006: the Dialog and Menu model suites import only @ui-sdk/core primitives, so a regression in m3e's own dialog or menu description and adapter wiring would not fail them. Consider adapter-aware model checks."
+      - "Follow-up from EPIC-U: tools/lint/check-boundaries.ts is a hand-rolled scanner with known edges: regex literals containing import-like strings, dynamic template-literal imports, .mts/.cts/.jsx/.cjs files, and Svelte script tags whose attributes contain >."
+      - "Follow-up from EPIC-U: PR review round 2: tools/generators/theme/generate-base-css.ts repeats the marker string from packages/core/src/theme/boundary.ts because that module is not a public entry; the base CSS drift test guards against divergence."
+      - "Follow-up from EPIC-U: The epic bookkeeping (ticket statuses and this closeout) was not committed on the lane before PR #29 merged, so it is recorded on master after the merge."
+    by: reconcile
+    fixed:
+      - "The React dialog test now imports server markup through the declared @ui-m3e-sdk/web entrypoint, and pnpm lint runs a zero-dependency boundary check (tools/lint/check-boundaries.ts) that rejects cross-package relative imports in packages/* source and tests with a message naming the allowed entrypoint (MEW-U002, F-03)."
+    fast_lane_through: 32588dc0362b256ba147f8aaac6698ab7eafdf3e
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.25
   - version: v0.3.7
     date: 2026-12-27
     added:

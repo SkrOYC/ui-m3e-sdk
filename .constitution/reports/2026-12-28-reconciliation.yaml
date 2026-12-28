@@ -1,0 +1,34 @@
+date: 2026-12-28
+commit: 32588dc
+epics: [U]
+routed:
+  - stage: tech-spec
+    item: ".constitution/tech-spec/adrs/ADR-0006-descriptions-and-adapters.md line 25 links to packages/core/src/descriptions/menu/generate-css.ts, which MEW-U001 moved to tools/generators/descriptions/menu/generate-css.ts. EPIC-U could not patch tech-spec (tech_spec_patchable is empty)."
+    from: U
+  - stage: tech-spec
+    item: "The pnpm-workspace.yaml catalog no longer lists @axe-core/playwright 4.14.1 or @vitejs/plugin-react 6.3.0 after EPIC-U. No package.json referenced either entry through catalog: before the change. Confirm the removal was intended or restore the pins."
+    from: U
+  - stage: tech-spec
+    item: "code decision (convention): Node-only generators live under tools/generators with their own tsconfig, and oxlint bans node:* imports in non-test source of browser-shipped packages, with packages/symbols exempt as a Node-only build tool. [tools/generators, oxlint.config.ts] at 874c87b42fc6afa5f4bce7b8a6912067d75581e6"
+    from: U
+  - stage: tech-spec
+    item: "code decision (convention): Cross-package import boundaries are enforced by a zero-dependency script, tools/lint/check-boundaries.ts, run from pnpm lint and scoped to packages/* source and tests, instead of dependency-cruiser. [tools/lint/check-boundaries.ts, package.json] at 7a389f52a95384a26e90bce067a95cd136edd27b"
+    from: U
+  - stage: tech-spec
+    item: "code decision (pattern): Web fill scheduling goes through one shared helper, createFillScheduler in packages/web/src/internal/fill-scheduler.ts, and raw timers and clocks are banned elsewhere in shipped source. [packages/web/src/internal/fill-scheduler.ts] at 2a28f646e243358437dbe657b7b5ed4f177fc3f1"
+    from: U
+  - stage: tech-spec
+    item: "code decision (contract_shape): CSS custom property names and marker attribute names are branded string types built by cssCustomPropertyName and markerAttributeName, exported additively from the existing core entries. [packages/core/src/theme/brands.ts, packages/core/src/theme/index.ts] at a66bce26e4036869408b57d1ac14f89972cf3096"
+    from: U
+  - stage: tech-spec
+    item: "code decision (dependency): knip 6.59.0 is a dev dependency pinned in the pnpm catalog and runs inside pnpm lint, configured by knip.json. [knip.json, package.json, pnpm-workspace.yaml] at f0968651135279b6658a8fcc9113242ea89600d7"
+    from: U
+  - stage: tech-spec
+    item: "code decision (dependency): fast-check 5.0.1 is a packages/core dev dependency pinned in the pnpm catalog, used for property and fc.commands model tests inside pnpm test. [packages/core/package.json, pnpm-workspace.yaml] at 7365f730071cfcb9a32eea766e58c22261836e4d"
+    from: U
+  - stage: tech-spec
+    item: "code decision (convention): The blinded prose evaluation harness lives in tools/evals, runs on demand through pnpm eval:prose, scores deterministically with typecheck, lint, and test, and stays outside published packages and pull-request gates. [tools/evals, vitest.config.ts] at 16b5b75b4480f81510fe47268a06d7ad9622db12"
+    from: U
+proposed_decisions: []
+candidate_terms: []
+stale_owners: [".constitution/tech-spec/changelog.yaml: MEW-U007"]

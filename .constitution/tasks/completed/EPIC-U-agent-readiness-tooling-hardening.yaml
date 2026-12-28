@@ -1,5 +1,5 @@
 id: U
-name: Agent-readiness tooling, static lint, property, model, and eval hardening
+name: "Agent-readiness tooling, static lint, property, model, and eval hardening"
 kind: tooling
 priority: 1
 capabilities: []
@@ -33,7 +33,7 @@ scope:
   tech_spec_patchable: []
 tickets:
   - id: MEW-U001
-    title: Move Node generator scripts out of packages/core/src and ban node:* in browser packages
+    title: "Move Node generator scripts out of packages/core/src and ban node:* in browser packages"
     type: Chore
     category: Tech-Debt
     effort: 3
@@ -62,7 +62,6 @@ tickets:
     deviations:
       - files: [tools/release/prepare-material-candidate.sh]
         justification: "Wave ruling R2 (approved by Oscar): EPIC-U updates only the moved generator path strings in the release script, which EPIC-R owns, so the upstream-watch workflow keeps finding the generators after the move."
-
   - id: MEW-U002
     title: Fix cross-package relative import and enforce package import boundaries
     type: Chore
@@ -77,20 +76,19 @@ tickets:
         - package.json
     verification:
       command: pnpm lint
-      expected: "oxlint and tools/lint/check-boundaries.ts pass with zero cross-package relative imports and fail with a teaching message when any package or test imports a sibling via a relative path."
+      expected: oxlint and tools/lint/check-boundaries.ts pass with zero cross-package relative imports and fail with a teaching message when any package or test imports a sibling via a relative path.
     stop_conditions:
       - "If a test relies on an unexported internal helper from a sibling package, expose only the intended public server or testing entrypoint rather than punching a hole in the boundary rule."
     description: "Replace the cross-package relative import at packages/react/src/dialog/dialog.test.tsx with the declared @ui-m3e-sdk/web package entrypoint, add oxlint import restriction rules, and implement the zero-dependency tools/lint/check-boundaries.ts checker wired into pnpm lint without dependency-cruiser (F-03, N9)."
     acceptance:
       mode: contract_test
-      evidence: "packages/react/src/dialog/dialog.test.tsx imports server markup only through the declared @ui-m3e-sdk/web package entrypoint. Both oxlint and tools/lint/check-boundaries.ts (wired into pnpm lint with zero external dependencies) reject cross-package relative imports across all workspace packages and tests and emit a teaching message naming the allowed package entrypoint."
+      evidence: packages/react/src/dialog/dialog.test.tsx imports server markup only through the declared @ui-m3e-sdk/web package entrypoint. Both oxlint and tools/lint/check-boundaries.ts (wired into pnpm lint with zero external dependencies) reject cross-package relative imports across all workspace packages and tests and emit a teaching message naming the allowed package entrypoint.
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
     status: done
     deviations:
       - files: [packages/react/package.json, pnpm-lock.yaml]
         justification: "Wave ruling R3 (approved by Oscar): add @ui-m3e-sdk/web as a devDependency of packages/react, which EPIC-R owns, so the React dialog test resolves @ui-m3e-sdk/web/server under pnpm's strict layout."
-
   - id: MEW-U003
     title: Extract shared web fill-scheduler timer and ban raw timers outside platform helpers
     type: Chore
@@ -159,7 +157,7 @@ tickets:
         - packages/core/package.json
     verification:
       command: pnpm typecheck
-      expected: "pnpm typecheck passes across all workspace packages and rejects unbranded strings passed into branded CSS custom property or marker attribute surfaces."
+      expected: pnpm typecheck passes across all workspace packages and rejects unbranded strings passed into branded CSS custom property or marker attribute surfaces.
     stop_conditions:
       - "If a branded type breaks documented consumer call sites in adapters or packed declarations, keep the public boundary ergonomic with narrow constructors or overloads rather than weakening strictness."
     description: "Introduce branded string types for critical string domains (CSS custom property names and marker attributes) across packages/core/src/ and enforce satisfies never exhaustiveness checks on discriminated switches in shared token, settings, description, and behavior logic (F-07)."
@@ -203,16 +201,12 @@ tickets:
     effort: 3
     depends_on: [MEW-U004]
     scope:
-      in:
-        - tools/evals
-        - package.json
-        - tsconfig.json
-        - vitest.config.ts
+      in: [tools/evals, package.json, tsconfig.json, vitest.config.ts]
     verification:
       command: pnpm test
       expected: "Unit tests for tools/evals/ verify task fixture loading, blinded prompt assembly, and deterministic scoring through typecheck, lint, and test without requiring a live LLM call."
     stop_conditions:
-      - "Keep the eval harness strictly outside published npm packages and never introduce a live-tool-server surface (product/out-of-scope/live-tool-server.md) or a mandatory live-LLM pull-request gate."
+      - Keep the eval harness strictly outside published npm packages and never introduce a live-tool-server surface (product/out-of-scope/live-tool-server.md) or a mandatory live-LLM pull-request gate.
     description: "Build a repository-internal blinded prose evaluation harness under tools/evals/ wired as pnpm eval:prose for on-demand runs or changes to CLAUDE.md, guidelines.md, and skills/. Score generated candidate solutions deterministically with pnpm typecheck, pnpm lint, and pnpm test, and include offline unit tests covering fixture parsing and scoring (F-08, N11)."
     acceptance:
       mode: contract_test
@@ -221,7 +215,14 @@ tickets:
     certainty: assumed
     status: done
 closeout:
-  tickets_completed: [MEW-U001, MEW-U002, MEW-U003, MEW-U004, MEW-U005, MEW-U006, MEW-U007]
+  tickets_completed:
+    - MEW-U001
+    - MEW-U002
+    - MEW-U003
+    - MEW-U004
+    - MEW-U005
+    - MEW-U006
+    - MEW-U007
   tickets_deferred: []
   points_completed: 22
   spec_patches: []
@@ -266,29 +267,65 @@ closeout:
     - summary: "Node-only generators live under tools/generators with their own tsconfig, and oxlint bans node:* imports in non-test source of browser-shipped packages, with packages/symbols exempt as a Node-only build tool."
       kind: convention
       paths: [tools/generators, oxlint.config.ts]
-      commit: 874c87b
+      commit: 874c87b42fc6afa5f4bce7b8a6912067d75581e6
     - summary: "Cross-package import boundaries are enforced by a zero-dependency script, tools/lint/check-boundaries.ts, run from pnpm lint and scoped to packages/* source and tests, instead of dependency-cruiser."
       kind: convention
       paths: [tools/lint/check-boundaries.ts, package.json]
-      commit: 7a389f5
+      commit: 7a389f52a95384a26e90bce067a95cd136edd27b
     - summary: "Web fill scheduling goes through one shared helper, createFillScheduler in packages/web/src/internal/fill-scheduler.ts, and raw timers and clocks are banned elsewhere in shipped source."
       kind: pattern
       paths: [packages/web/src/internal/fill-scheduler.ts]
-      commit: 2a28f64
+      commit: 2a28f646e243358437dbe657b7b5ed4f177fc3f1
     - summary: "CSS custom property names and marker attribute names are branded string types built by cssCustomPropertyName and markerAttributeName, exported additively from the existing core entries."
       kind: contract_shape
-      paths: [packages/core/src/theme/brands.ts, packages/core/src/theme/index.ts]
-      commit: a66bce2
+      paths:
+        - packages/core/src/theme/brands.ts
+        - packages/core/src/theme/index.ts
+      commit: a66bce26e4036869408b57d1ac14f89972cf3096
     - summary: "knip 6.59.0 is a dev dependency pinned in the pnpm catalog and runs inside pnpm lint, configured by knip.json."
       kind: dependency
       paths: [knip.json, package.json, pnpm-workspace.yaml]
-      commit: f096865
+      commit: f0968651135279b6658a8fcc9113242ea89600d7
     - summary: "fast-check 5.0.1 is a packages/core dev dependency pinned in the pnpm catalog, used for property and fc.commands model tests inside pnpm test."
       kind: dependency
       paths: [packages/core/package.json, pnpm-workspace.yaml]
-      commit: 7365f73
+      commit: 7365f730071cfcb9a32eea766e58c22261836e4d
     - summary: "The blinded prose evaluation harness lives in tools/evals, runs on demand through pnpm eval:prose, scores deterministically with typecheck, lint, and test, and stays outside published packages and pull-request gates."
       kind: convention
       paths: [tools/evals, vitest.config.ts]
-      commit: 16b5b75
+      commit: 16b5b75b4480f81510fe47268a06d7ad9622db12
   settled: []
+  actuals:
+    diff_lines: 6098
+    files_touched: 84
+    milestones: 8
+    review_rounds: 0
+    per_ticket:
+      - id: MEW-U001
+        diff_lines: 161
+        review_rounds: 0
+      - id: MEW-U002
+        diff_lines: 550
+        review_rounds: 0
+      - id: MEW-U003
+        diff_lines: 400
+        review_rounds: 0
+      - id: MEW-U004
+        diff_lines: 66
+        review_rounds: 0
+      - id: MEW-U005
+        diff_lines: 580
+        review_rounds: 0
+      - id: MEW-U006
+        diff_lines: 2990
+        review_rounds: 0
+      - id: MEW-U007
+        diff_lines: 1346
+        review_rounds: 0
+    shared_commits:
+      - commit: 27f98def2e18b669888ac8863556576dc5f67aab
+        tickets: [MEW-U001, MEW-U005]
+        diff_lines: 5
+        review: false
+    merged_commit: 32588dc
+    measured_at: 2026-12-28

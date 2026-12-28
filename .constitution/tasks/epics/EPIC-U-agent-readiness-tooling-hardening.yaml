@@ -58,7 +58,11 @@ tickets:
       evidence: "All nine Node generator scripts live under tools/generators/ with zero node:* imports remaining in non-test source under packages/{core,react,svelte,web}/src/ (packages/symbols/src/ remains explicitly exempt as a Node-only build tool). Running oxlint fails on any node:* import in browser/server-shipped package source, and pnpm verify:packages confirms packed core tarballs ship no Node generator scripts."
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [tools/release/prepare-material-candidate.sh]
+        justification: "Wave ruling R2 (approved by Oscar): EPIC-U updates only the moved generator path strings in the release script, which EPIC-R owns, so the upstream-watch workflow keeps finding the generators after the move."
+
   - id: MEW-U002
     title: Fix cross-package relative import and enforce package import boundaries
     type: Chore
@@ -82,7 +86,11 @@ tickets:
       evidence: "packages/react/src/dialog/dialog.test.tsx imports server markup only through the declared @ui-m3e-sdk/web package entrypoint. Both oxlint and tools/lint/check-boundaries.ts (wired into pnpm lint with zero external dependencies) reject cross-package relative imports across all workspace packages and tests and emit a teaching message naming the allowed package entrypoint."
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+    deviations:
+      - files: [packages/react/package.json, pnpm-lock.yaml]
+        justification: "Wave ruling R3 (approved by Oscar): add @ui-m3e-sdk/web as a devDependency of packages/react, which EPIC-R owns, so the React dialog test resolves @ui-m3e-sdk/web/server under pnpm's strict layout."
+
   - id: MEW-U003
     title: Extract shared web fill-scheduler timer and ban raw timers outside platform helpers
     type: Chore
@@ -110,7 +118,7 @@ tickets:
       evidence: "All five web fill schedulers delegate to one vetted helper under packages/web/src/internal/, and packages/core/src/blocks/spring.ts preserves its injectable nowMilliseconds default clock as an explicitly vetted helper. oxlint fails on raw setTimeout, setInterval, or Date.now calls in shipped package source outside vetted helper paths while pnpm test confirms unchanged web component fill and spring behavior."
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-U004
     title: Add teaching remediation to CSS checker and wire knip into pnpm lint
     type: Chore
@@ -135,7 +143,7 @@ tickets:
       evidence: "tools/lint/css-checker.ts reports literal design value violations with actionable remediation naming the generated token custom property pattern and ADR-0003. knip 6.59.0 is pinned in pnpm-workspace.yaml, configured in knip.json, and runs inside pnpm lint with zero false positives and zero unconfigured unused exports or files."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-U005
     title: Add branded token and marker string types with satisfies never exhaustiveness
     type: Chore
@@ -160,7 +168,7 @@ tickets:
       evidence: "Branded string types guard CSS custom property names and marker attributes across packages/core/src/ with clean declaration emission verified by pnpm typecheck and pnpm verify:packages. Discriminated switches over shared unions assert exhaustiveness with satisfies never."
     flows: [one-design-language, apply-a-brand]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-U006
     title: Add fast-check property-based tests and fc.commands state-machine model tests
     type: Feature
@@ -187,7 +195,7 @@ tickets:
       evidence: "fast-check 5.0.1 is pinned in pnpm-workspace.yaml with no devenv.nix runtime addition. pnpm test executes property-based tests for color, shape, settings, and token invariants and fc.commands state-machine model tests for Dialog, Menu, and Navigation against reference models with reproducible seeds and zero failures."
     flows: [apply-a-brand, one-design-language, operate-by-any-means]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-U007
     title: Add repository-internal blinded prose evaluation harness under tools/evals
     type: Feature
@@ -211,4 +219,76 @@ tickets:
       evidence: "tools/evals/ implements blinded prose evaluation fixtures and a deterministic scorer running pnpm typecheck, pnpm lint, and pnpm test, wired as pnpm eval:prose. Offline unit tests in pnpm test verify fixture loading and scoring without live LLM calls, and pnpm verify:packages confirms tools/evals/ never ships in any published tarball."
     flows: [adopt-gradually, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+closeout:
+  tickets_completed: [MEW-U001, MEW-U002, MEW-U003, MEW-U004, MEW-U005, MEW-U006, MEW-U007]
+  tickets_deferred: []
+  points_completed: 22
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: changed
+      text: "Moved the nine Node-only generator scripts out of packages/core/src into tools/generators, and added an oxlint rule that bans node:* imports in non-test source of the browser-shipped packages. Checked-in generated CSS and artifacts stay byte-identical (MEW-U001, F-02)."
+    - directory: tasks
+      type: fixed
+      text: "The React dialog test now imports server markup through the declared @ui-m3e-sdk/web entrypoint, and pnpm lint runs a zero-dependency boundary check (tools/lint/check-boundaries.ts) that rejects cross-package relative imports in packages/* source and tests with a message naming the allowed entrypoint (MEW-U002, F-03)."
+    - directory: tasks
+      type: changed
+      text: "The five web fill schedulers delegate to one helper, packages/web/src/internal/fill-scheduler.ts, and oxlint bans raw setTimeout, setInterval, and Date.now in shipped package source outside the vetted helpers (MEW-U003, F-04)."
+    - directory: tasks
+      type: added
+      text: "The CSS checker reports literal design values with remediation that names the generated token custom property and ADR-0003, and knip 6.59.0 runs inside pnpm lint to flag unused exports and files (MEW-U004, F-06)."
+    - directory: tasks
+      type: added
+      text: "Branded CssCustomPropertyName and MarkerAttributeName string types guard CSS custom property names and marker attributes in packages/core, and discriminated switches over shared unions assert exhaustiveness with satisfies never. The package exports maps are unchanged; the new names are additive exports of existing entries (MEW-U005, F-07)."
+    - directory: tasks
+      type: added
+      text: "pnpm test runs fast-check 5.0.1 property-based tests for color, shape, settings, and token invariants and fc.commands state-machine model tests for Dialog, Menu, and Navigation with reproducible seeds, with no Nix runtime addition (MEW-U006, F-05, F-09)."
+    - directory: tasks
+      type: added
+      text: "Added a repository-internal blinded prose evaluation harness under tools/evals, wired as pnpm eval:prose for on-demand offline runs. Its deterministic scorer runs typecheck, lint, and test, and offline unit tests run in pnpm test. It is not a live-LLM pull-request gate (MEW-U007, F-08)."
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: ".constitution/tech-spec/adrs/ADR-0006-descriptions-and-adapters.md line 25 links to packages/core/src/descriptions/menu/generate-css.ts, which MEW-U001 moved to tools/generators/descriptions/menu/generate-css.ts. EPIC-U could not patch tech-spec (tech_spec_patchable is empty)."
+    - stage: tech-spec
+      item: "The pnpm-workspace.yaml catalog no longer lists @axe-core/playwright 4.14.1 or @vitejs/plugin-react 6.3.0 after EPIC-U. No package.json referenced either entry through catalog: before the change. Confirm the removal was intended or restore the pins."
+  follow_ups:
+    - "R1: the moved generators still emit legacy header comments naming their old packages/core/src paths, and the checked-in generated files keep those headers, so the artifacts stay byte-identical. Refresh the generator and generated-file headers together in a dedicated follow-up."
+    - "R4: pre-existing relative imports into packages/ from conformance/ and tools/ are outside the boundary check, which covers packages/* source and tests only. The PR body counts 61 in conformance/ and 5 in tools/. Rule on whether the boundary check should extend to them."
+    - "MEW-U005: pressAttribute in packages/core/src/blocks/press.ts, ComponentOptionAttribute attribute in packages/core/src/descriptions/schema.ts, and the ThemeSystemOverrides and ThemeComponentOverrides keys are still unbranded strings. Runtime validation exists; decide whether to brand them."
+    - "MEW-U005: branded return types make literal key indexing such as attributes[\"data-ui-m3e-theme\"] fail typecheck for TypeScript consumers. The exports maps are unchanged and the new exports are additive, but consumer-facing type changes deserve a note in release documentation."
+    - "MEW-U006: the Dialog and Menu model suites import only @ui-sdk/core primitives, so a regression in m3e's own dialog or menu description and adapter wiring would not fail them. Consider adapter-aware model checks."
+    - "tools/lint/check-boundaries.ts is a hand-rolled scanner with known edges: regex literals containing import-like strings, dynamic template-literal imports, .mts/.cts/.jsx/.cjs files, and Svelte script tags whose attributes contain >."
+    - "PR review round 2: tools/generators/theme/generate-base-css.ts repeats the marker string from packages/core/src/theme/boundary.ts because that module is not a public entry; the base CSS drift test guards against divergence."
+    - "The epic bookkeeping (ticket statuses and this closeout) was not committed on the lane before PR #29 merged, so it is recorded on master after the merge."
+  code_decisions:
+    - summary: "Node-only generators live under tools/generators with their own tsconfig, and oxlint bans node:* imports in non-test source of browser-shipped packages, with packages/symbols exempt as a Node-only build tool."
+      kind: convention
+      paths: [tools/generators, oxlint.config.ts]
+      commit: 874c87b
+    - summary: "Cross-package import boundaries are enforced by a zero-dependency script, tools/lint/check-boundaries.ts, run from pnpm lint and scoped to packages/* source and tests, instead of dependency-cruiser."
+      kind: convention
+      paths: [tools/lint/check-boundaries.ts, package.json]
+      commit: 7a389f5
+    - summary: "Web fill scheduling goes through one shared helper, createFillScheduler in packages/web/src/internal/fill-scheduler.ts, and raw timers and clocks are banned elsewhere in shipped source."
+      kind: pattern
+      paths: [packages/web/src/internal/fill-scheduler.ts]
+      commit: 2a28f64
+    - summary: "CSS custom property names and marker attribute names are branded string types built by cssCustomPropertyName and markerAttributeName, exported additively from the existing core entries."
+      kind: contract_shape
+      paths: [packages/core/src/theme/brands.ts, packages/core/src/theme/index.ts]
+      commit: a66bce2
+    - summary: "knip 6.59.0 is a dev dependency pinned in the pnpm catalog and runs inside pnpm lint, configured by knip.json."
+      kind: dependency
+      paths: [knip.json, package.json, pnpm-workspace.yaml]
+      commit: f096865
+    - summary: "fast-check 5.0.1 is a packages/core dev dependency pinned in the pnpm catalog, used for property and fc.commands model tests inside pnpm test."
+      kind: dependency
+      paths: [packages/core/package.json, pnpm-workspace.yaml]
+      commit: 7365f73
+    - summary: "The blinded prose evaluation harness lives in tools/evals, runs on demand through pnpm eval:prose, scores deterministically with typecheck, lint, and test, and stays outside published packages and pull-request gates."
+      kind: convention
+      paths: [tools/evals, vitest.config.ts]
+      commit: 16b5b75
+  settled: []

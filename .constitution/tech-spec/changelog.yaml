@@ -1,4 +1,18 @@
 entries:
+  - version: v0.0.27
+    date: 2026-12-28
+    changed:
+      - "guidelines.md: the EPIC-U rules for F-02 through F-07 are recorded as implemented in pull request #29 instead of planned: Node-only generators under tools/generators with their own tsconfig and the oxlint node:* ban, the zero-dependency tools/lint/check-boundaries.ts boundary check scoped to packages/* source and tests, the shared createFillScheduler helper with the raw timer and clock ban, and the branded CssCustomPropertyName and MarkerAttributeName types with satisfies never exhaustiveness. pnpm lint now runs the boundary check, the teaching CSS remediation, and knip."
+      - "guidelines.md: the pnpm test and pnpm eval:prose notes already described the fast-check property and fc.commands model suites and the tools/evals blinded prose harness as built; the alignment pass adopts them unchanged."
+      - "stack.yaml: fast-check 5.0.1 and knip 6.59.0 are settled by repository evidence, since pnpm-lock.yaml resolves both pins."
+      - "ADR-0006: the OD-10 Menu generator link points at tools/generators/descriptions/menu/generate-css.ts, where MEW-U001 moved it."
+      - "The stale MEW-U007 owner reported by reports/2026-12-28-reconciliation.yaml is the historical v0.0.24 changelog wording (exists: false, owner: MEW-U007). Changelog history is kept as written, and guidelines.md no longer names MEW-U007 as an owner."
+    removed:
+      - "stack.yaml: @vitejs/plugin-react 6.3.0 and @axe-core/playwright 4.14.1, whose unused catalog pins MEW-U004 removed from pnpm-workspace.yaml after knip's catalog check flagged them. No package.json declared either package; @vitejs/plugin-react 6.3.1 remains only as a transitive dependency of @astrojs/react."
+    by: stage
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
   - version: v0.0.26
     date: 2026-12-28
     changed:

@@ -1,0 +1,388 @@
+/**
+ * Copyright 2026 the @ui-m3e-sdk contributors (gh:SkrOYC/ui-m3e-sdk)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/* Button Group preview styles using pinned Compose Material3 1.5.0 values.
+   Small tokens trace to reference/values/generated/comp-tokens.json. Other
+   size paddings and connected corners use the dated Material Specs page
+   measurements until their token sets are pinned. */
+
+[data-ui-m3e="button-group"] {
+  --ui-m3e-group-face-height: var(--md-button-small-container-height, 40px);
+  --ui-m3e-group-standard-gap: var(--md-button-group-small-between-space, 12px);
+  --ui-m3e-group-connected-gap: var(
+    --md-connected-button-group-small-between-space,
+    2px
+  );
+  --ui-m3e-group-size-inner: var(
+    --md-connected-button-group-small-inner-corner-corner-size,
+    var(--md-sys-shape-corner-value-small)
+  );
+  --ui-m3e-group-size-outer-square: var(
+    --md-connected-button-group-small-inner-corner-corner-size,
+    var(--md-sys-shape-corner-value-small)
+  );
+  --ui-m3e-group-pressed-inner: var(
+    --md-connected-button-group-small-pressed-inner-corner-corner-size,
+    var(--md-sys-shape-corner-value-extra-small)
+  );
+  --ui-m3e-group-selected-percent: var(
+    --md-connected-button-group-small-selected-inner-corner-corner-size-percent,
+    50
+  );
+  /* --md-connected-button-group-small-container-shape resolves to corner-full;
+     CSS border-radius uses half the face height as its pixel equivalent so
+     wide buttons stay pill-shaped instead of elliptical. */
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-medium);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-small);
+  --ui-m3e-group-radius-limit: calc(
+    (var(--ui-m3e-group-face-height) + var(--ui-m3e-density-adjustment, 0px)) /
+      2
+  );
+  --ui-m3e-group-outer-full: var(--ui-m3e-group-radius-limit);
+  --ui-m3e-group-selected-corner: calc(
+    var(--ui-m3e-group-selected-percent) / 100 *
+      (var(--ui-m3e-group-face-height) + var(--ui-m3e-density-adjustment, 0px))
+  );
+  --ui-m3e-group-pressed-inner-clamped: min(
+    var(--ui-m3e-group-pressed-inner),
+    var(--ui-m3e-group-radius-limit)
+  );
+
+  align-items: center;
+  box-sizing: border-box;
+}
+
+[data-ui-m3e="button-group"][data-size="x-small"] {
+  --ui-m3e-group-face-height: var(--md-button-x-small-container-height, 32px);
+  --ui-m3e-group-standard-gap: 18px;
+  --ui-m3e-group-connected-gap: 2px;
+  --ui-m3e-group-size-inner: var(--md-sys-shape-corner-value-extra-small);
+  --ui-m3e-group-size-outer-square: var(
+    --md-sys-shape-corner-value-extra-small
+  );
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-medium);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-small);
+}
+
+[data-ui-m3e="button-group"][data-size="small"] {
+  --ui-m3e-group-face-height: var(
+    --md-button-small-container-height,
+    var(--md-button-group-small-container-height, 40px)
+  );
+  --ui-m3e-group-standard-gap: var(--md-button-group-small-between-space, 12px);
+  --ui-m3e-group-connected-gap: var(
+    --md-connected-button-group-small-between-space,
+    2px
+  );
+  --ui-m3e-group-size-inner: var(
+    --md-connected-button-group-small-inner-corner-corner-size,
+    var(--md-sys-shape-corner-value-small)
+  );
+  --ui-m3e-group-size-outer-square: var(
+    --md-connected-button-group-small-inner-corner-corner-size,
+    var(--md-sys-shape-corner-value-small)
+  );
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-medium);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-small);
+}
+
+[data-ui-m3e="button-group"][data-size="medium"] {
+  --ui-m3e-group-face-height: var(--md-button-medium-container-height, 56px);
+  --ui-m3e-group-standard-gap: 8px;
+  --ui-m3e-group-connected-gap: 2px;
+  --ui-m3e-group-size-inner: var(--md-sys-shape-corner-value-small);
+  --ui-m3e-group-size-outer-square: var(--md-sys-shape-corner-value-small);
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-large);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-medium);
+}
+
+[data-ui-m3e="button-group"][data-size="large"] {
+  --ui-m3e-group-face-height: var(--md-button-large-container-height, 96px);
+  --ui-m3e-group-standard-gap: 8px;
+  --ui-m3e-group-connected-gap: 2px;
+  --ui-m3e-group-size-inner: var(--md-sys-shape-corner-value-large);
+  --ui-m3e-group-size-outer-square: var(--md-sys-shape-corner-value-large);
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-extra-large);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-large);
+}
+
+[data-ui-m3e="button-group"][data-size="x-large"] {
+  --ui-m3e-group-face-height: var(--md-button-x-large-container-height, 136px);
+  --ui-m3e-group-standard-gap: 8px;
+  --ui-m3e-group-connected-gap: 2px;
+  --ui-m3e-group-size-inner: var(--md-sys-shape-corner-value-large-increased);
+  --ui-m3e-group-size-outer-square: var(
+    --md-sys-shape-corner-value-large-increased
+  );
+  --ui-m3e-group-standard-square: var(--md-sys-shape-corner-extra-large);
+  --ui-m3e-group-standard-pressed: var(--md-sys-shape-corner-large);
+}
+
+[data-ui-m3e="button-group"][data-variant="standard"] {
+  column-gap: var(--ui-m3e-group-standard-gap);
+  display: inline-flex;
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"] {
+  column-gap: var(--ui-m3e-group-connected-gap);
+  display: flex;
+  inline-size: 100%;
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"][data-shape="round"] {
+  --ui-m3e-group-outer: var(--ui-m3e-group-outer-full);
+  --ui-m3e-group-inner: min(
+    var(--ui-m3e-group-size-inner),
+    var(--ui-m3e-group-radius-limit)
+  );
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"][data-shape="square"] {
+  --ui-m3e-group-outer: min(
+    var(--ui-m3e-group-size-outer-square),
+    var(--ui-m3e-group-radius-limit)
+  );
+  --ui-m3e-group-inner: 0px;
+}
+
+[data-ui-m3e="button-group"][data-variant="standard"][data-shape="round"] {
+  --ui-m3e-group-standard-rest: var(--ui-m3e-group-radius-limit);
+  --ui-m3e-group-standard-selected: min(
+    var(--ui-m3e-group-standard-square),
+    var(--ui-m3e-group-radius-limit)
+  );
+}
+
+[data-ui-m3e="button-group"][data-variant="standard"][data-shape="square"] {
+  --ui-m3e-group-standard-rest: min(
+    var(--ui-m3e-group-standard-square),
+    var(--ui-m3e-group-radius-limit)
+  );
+  --ui-m3e-group-standard-selected: var(--ui-m3e-group-radius-limit);
+}
+
+[data-ui-m3e="button-group"] > button {
+  box-sizing: border-box;
+  flex: none;
+}
+
+[data-ui-m3e="button-group"][data-variant="standard"]
+  > button[data-ui-m3e="icon-button"] {
+  margin-inline: min(
+    0px,
+    calc(
+      (
+          var(--ui-m3e-group-face-height) -
+            var(--md-sys-touch-target-minimum, 48px)
+        ) /
+        2
+    )
+  );
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"] > button {
+  flex: 1 1 0;
+  min-inline-size: var(--md-sys-touch-target-minimum, 48px);
+}
+
+[data-ui-m3e="button-group"] > button > [data-ui-m3e="button-label"] {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button
+  > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]) {
+  inline-size: 100%;
+}
+
+[data-ui-m3e="button-group"]
+  > button
+  > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]) {
+  transition:
+    border-radius var(--ui-m3e-button-motion-duration, 0s)
+      var(--ui-m3e-button-easing, linear),
+    inline-size var(--ui-m3e-motion-duration-fast-spatial, 0s)
+      var(--ui-m3e-motion-easing-fast-spatial, linear);
+}
+
+[data-ui-m3e="button-group"][data-variant="standard"]
+  > button
+  > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]) {
+  --ui-m3e-group-standard-press: var(
+    --ui-m3e-button-press-progress,
+    var(--ui-m3e-button-press-position, 0)
+  );
+  --ui-m3e-group-standard-base: calc(
+    var(--ui-m3e-group-standard-rest) +
+      (
+        var(--ui-m3e-group-standard-selected) -
+          var(--ui-m3e-group-standard-rest)
+      ) *
+      var(--ui-m3e-button-selection, 0)
+  );
+  --ui-m3e-group-standard-corner: calc(
+    var(--ui-m3e-group-standard-base) *
+      (1 - var(--ui-m3e-group-standard-press)) +
+      min(
+        var(--ui-m3e-group-standard-pressed),
+        var(--ui-m3e-group-radius-limit)
+      ) *
+      var(--ui-m3e-group-standard-press)
+  );
+
+  --ui-m3e-button-radius: var(--ui-m3e-group-standard-corner);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button:first-child:not(:last-child) {
+  --ui-m3e-group-rest-ss: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-se: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-es: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-ee: var(--ui-m3e-group-inner);
+  --ui-m3e-group-press-ss: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-se: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-es: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-ee: var(--ui-m3e-group-pressed-inner-clamped);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button:not(:first-child):not(:last-child) {
+  --ui-m3e-group-rest-ss: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-se: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-es: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-ee: var(--ui-m3e-group-inner);
+  --ui-m3e-group-press-ss: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-se: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-es: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-ee: var(--ui-m3e-group-pressed-inner-clamped);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button:last-child:not(:first-child) {
+  --ui-m3e-group-rest-ss: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-se: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-es: var(--ui-m3e-group-inner);
+  --ui-m3e-group-rest-ee: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-ss: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-se: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-es: var(--ui-m3e-group-pressed-inner-clamped);
+  --ui-m3e-group-press-ee: var(--ui-m3e-group-outer);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"] > button:only-child {
+  --ui-m3e-group-rest-ss: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-se: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-es: var(--ui-m3e-group-outer);
+  --ui-m3e-group-rest-ee: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-ss: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-se: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-es: var(--ui-m3e-group-outer);
+  --ui-m3e-group-press-ee: var(--ui-m3e-group-outer);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button
+  > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]) {
+  --ui-m3e-group-press: var(
+    --ui-m3e-button-press-progress,
+    var(--ui-m3e-button-press-position)
+  );
+  --ui-m3e-group-selection: var(--ui-m3e-button-selection);
+  --ui-m3e-group-corner-ss: calc(
+    (
+        var(--ui-m3e-group-rest-ss) +
+          (var(--ui-m3e-group-selected-corner) - var(--ui-m3e-group-rest-ss)) *
+          var(--ui-m3e-group-selection)
+      ) *
+      (1 - var(--ui-m3e-group-press)) + var(--ui-m3e-group-press-ss) *
+      var(--ui-m3e-group-press)
+  );
+  --ui-m3e-group-corner-se: calc(
+    (
+        var(--ui-m3e-group-rest-se) +
+          (var(--ui-m3e-group-selected-corner) - var(--ui-m3e-group-rest-se)) *
+          var(--ui-m3e-group-selection)
+      ) *
+      (1 - var(--ui-m3e-group-press)) + var(--ui-m3e-group-press-se) *
+      var(--ui-m3e-group-press)
+  );
+  --ui-m3e-group-corner-es: calc(
+    (
+        var(--ui-m3e-group-rest-es) +
+          (var(--ui-m3e-group-selected-corner) - var(--ui-m3e-group-rest-es)) *
+          var(--ui-m3e-group-selection)
+      ) *
+      (1 - var(--ui-m3e-group-press)) + var(--ui-m3e-group-press-es) *
+      var(--ui-m3e-group-press)
+  );
+  --ui-m3e-group-corner-ee: calc(
+    (
+        var(--ui-m3e-group-rest-ee) +
+          (var(--ui-m3e-group-selected-corner) - var(--ui-m3e-group-rest-ee)) *
+          var(--ui-m3e-group-selection)
+      ) *
+      (1 - var(--ui-m3e-group-press)) + var(--ui-m3e-group-press-ee) *
+      var(--ui-m3e-group-press)
+  );
+
+  border-start-start-radius: var(--ui-m3e-group-corner-ss);
+  border-start-end-radius: var(--ui-m3e-group-corner-se);
+  border-end-start-radius: var(--ui-m3e-group-corner-es);
+  border-end-end-radius: var(--ui-m3e-group-corner-ee);
+  transition:
+    border-start-start-radius var(--ui-m3e-button-motion-duration, 0s)
+      var(--ui-m3e-button-easing, linear),
+    border-start-end-radius var(--ui-m3e-button-motion-duration, 0s)
+      var(--ui-m3e-button-easing, linear),
+    border-end-start-radius var(--ui-m3e-button-motion-duration, 0s)
+      var(--ui-m3e-button-easing, linear),
+    border-end-end-radius var(--ui-m3e-button-motion-duration, 0s)
+      var(--ui-m3e-button-easing, linear),
+    inline-size var(--ui-m3e-motion-duration-fast-spatial, 0s)
+      var(--ui-m3e-motion-easing-fast-spatial, linear);
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"] > button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+[data-ui-m3e="button-group"][data-variant="connected"]
+  > button:focus-visible
+  > :is(
+    [data-ui-m3e="button-surface"],
+    [data-ui-m3e="icon-button-surface"]
+  )::after {
+  border-start-start-radius: calc(
+    var(--ui-m3e-group-corner-ss) + var(--ui-m3e-button-focus-gap, 2px) +
+      var(--ui-m3e-button-focus-thickness, 3px)
+  );
+  border-start-end-radius: calc(
+    var(--ui-m3e-group-corner-se) + var(--ui-m3e-button-focus-gap, 2px) +
+      var(--ui-m3e-button-focus-thickness, 3px)
+  );
+  border-end-start-radius: calc(
+    var(--ui-m3e-group-corner-es) + var(--ui-m3e-button-focus-gap, 2px) +
+      var(--ui-m3e-button-focus-thickness, 3px)
+  );
+  border-end-end-radius: calc(
+    var(--ui-m3e-group-corner-ee) + var(--ui-m3e-button-focus-gap, 2px) +
+      var(--ui-m3e-button-focus-thickness, 3px)
+  );
+}

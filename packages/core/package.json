@@ -123,6 +123,7 @@
   "devDependencies": {
     "@material/material-color-utilities": "catalog:",
     "@ui-sdk/core": "catalog:",
+    "fast-check": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
   },

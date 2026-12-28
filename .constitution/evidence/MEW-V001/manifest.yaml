@@ -1,0 +1,18 @@
+owner: MEW-V001
+mode: visual_regression
+produced:
+  date: "2026-12-28"
+  commit: eeea777
+  command: "Local pw-local.sh cases/menu/menu.test.ts -g 'activation preserves initially open Menu markup' across chromium, firefox, and webkit for Svelte, React, and web, with repeat-each 20 and repeat-each 15."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, and WebKit 27.2 where browsers were used."
+result: pass
+pass_criteria: "The Menu activation preservation check passes consecutively on Chromium, Firefox, and WebKit across Svelte, React, and web components with zero pixel diffs and unchanged visual tolerances."
+files:
+  - path: summary.md
+    sha256: 4b1a87ddf74c4b1b1f3c9d86a5719bc8d419db2a3354556950305db80171282b
+    bytes: 1143
+    role: summary
+  - path: ../../../conformance/cases/menu/menu.test.ts
+    sha256: 06e86c8c82c74eec0288b9d7ad443b4f731f26431d833111cb7423d9046a5e3d
+    bytes: 25910
+    role: measurement

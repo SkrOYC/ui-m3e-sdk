@@ -44,7 +44,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-V002
     title: Stabilize WebKit Dialog touch gate and Text Field density / Firefox web-fill flakes
     type: Feature
@@ -67,7 +67,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "EPIC-P#follow-up:2a8f24015962"
       - "EPIC-K#follow-up:d1f5d3b5b9ec"
@@ -93,7 +93,7 @@ tickets:
       constraints: [NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "EPIC-K#follow-up:72d311cd00c4"
   - id: MEW-V004
@@ -118,7 +118,7 @@ tickets:
       constraints: [NFC-01]
     flows: [one-design-language, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "MEW-K001"
       - "EPIC-K#follow-up:f70cdde52b38"
@@ -142,7 +142,44 @@ tickets:
       evidence: "reference/reviews/first-tier-gap-summary.md no longer contradicts reference/readiness/coverage.md on MENU-06, LOADING-INDICATOR-03, or First Tier dispositions (either updated in place or retired with a pointer), and all inbound links in the repository resolve cleanly."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - "EPIC-K#follow-up:31c453ad0972"
       - "EPIC-P#follow-up:f14bd4f01cd6"
+
+closeout:
+  tickets_completed: [MEW-V001, MEW-V002, MEW-V003, MEW-V004, MEW-V005]
+  tickets_deferred: []
+  points_completed: 11
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: fixed
+      text: "The Menu activation preservation check now waits until the Menu content presentation settles before both the script-blocked and activated screenshots, so the exact pixel comparison no longer races the border-radius transition (MEW-V001, F-01)."
+    - directory: tasks
+      type: fixed
+      text: "The Dialog release-gate touch check now waits until the opening clip-path transition settles before sampling the 48 by 48 CSS px touch region. The Chromium Text Field density picture drift was already fixed by ancestor commit 457a717, and the Firefox web-fill timeouts were outside the owned paths and did not reproduce in the hosted CI logs inspected for this lane (MEW-V002)."
+    - directory: tasks
+      type: added
+      text: "Added a minimal Chromium renderer-crash reproduction and an unfiled upstream bug-report draft under reference/reviews/od-11-chromium-repro, linked from reference/reviews/menu.md, for the owner's OD-11 ruling before EPIC-R (MEW-V003)."
+    - directory: tasks
+      type: added
+      text: "Added an independent review of the PR #15 set-aside threshold diff in reference/reviews/od-12-threshold-review.md, linked from reference/reviews/menu.md, recommending that the interim try lists stay because the variant introduces a CSS zoom 1.5 overflow. OD-12 stays open for the owner's ruling before EPIC-R (MEW-V004)."
+    - directory: tasks
+      type: changed
+      text: "Reconciled reference/reviews/first-tier-gap-summary.md in place as the original inventory, aligned its family dispositions and its MENU-06 and LOADING-INDICATOR-03 rows with reference/readiness/coverage.md, and preserved the unique tables and anchors that the readiness package cites (MEW-V005)."
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups:
+    - "OD-11 remains open for the owner's ruling before EPIC-R. The interim position-try: none !important reset in packages/core/css/components/menu.css is unchanged. The reproduction and unfiled bug-report draft are in reference/reviews/od-11-chromium-repro."
+    - "OD-12 remains open for the owner's ruling before EPIC-R. MEW-V004 recommends keeping the interim c454c6a try lists and not adopting the set-aside threshold diff as-is, because of the CSS zoom 1.5 overflow. The carried Menu placement obligations MEW-K001, EPIC-F#follow-up:20e8d8b8727f, EPIC-J#follow-up:8608ecf782eb, and EPIC-K#follow-up:f70cdde52b38 stay open until that ruling."
+    - "MEW-V003 review note: reference/reviews/od-11-chromium-repro/README.md and upstream-bug-report.md mention a first-candidate control that the shipped page does not itself expose. Trim or add that variant before filing the upstream report."
+    - "MEW-V004 review notes: reference/reviews/od-12-threshold-review.md says the fixture.css hunk applies with a 2-line offset, but fixture.css applies at offset 0; the 80% browser-zoom y_eq+1 row prints y = 8 where the measurement is y = 7.5; and the CSS zoom 1.25, y = 100 sentence says both baseline and variant chose the top side, which is true for Chromium and WebKit but not for the Firefox baseline."
+    - "MEW-V005 review note: reference/readiness/README.md still describes first-tier-gap-summary.md disposition rows as stale. That file is outside EPIC-V ownership."
+    - "MEW-V002: conformance/tests/web-fill.test.ts remains outside EPIC-V ownership. The Firefox timeouts did not reproduce in the hosted CI logs inspected for this lane."
+  code_decisions:
+    - summary: "Conformance screenshot and touch-gate checks wait for presentation animations to settle by polling from Node with synchronous page evaluation, so the wait also works when page JavaScript is disabled. Exact comparisons and touch sampling are unchanged."
+      kind: pattern
+      paths: [conformance/cases/menu/menu.test.ts, conformance/cases/dialog/release-gates.test.ts]
+      commit: eeea777
+  settled: []

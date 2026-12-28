@@ -1,0 +1,22 @@
+owner: MEW-V003
+mode: runbook_probe
+produced:
+  date: "2026-12-28"
+  commit: 8f0b951
+  command: "Run reference/reviews/od-11-chromium-repro/probe.mjs against Chrome for Testing 156.0.8078.4, Google Chrome 157.0.8103.78, and Google Chrome 158.0.8127.88, with and without the position-try none reset."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, and WebKit 27.2 where browsers were used."
+result: pass
+pass_criteria: "reference/reviews/od-11-chromium-repro/ contains a standalone reproduction with exact browser version and observed crash or pass results, and reference/reviews/menu.md links the reproduction and upstream bug-report draft."
+files:
+  - path: summary.md
+    sha256: f7d95c13bd04b13f1645dc65903b1ffda19987208681e6306ece1ceb1209a35b
+    bytes: 987
+    role: summary
+  - path: ../../../reference/reviews/od-11-chromium-repro/results.json
+    sha256: cd272ec8974df57c1e752410cb7dea977d7603f327e62f04add875e1488e90a1
+    bytes: 3275
+    role: measurement
+  - path: ../../../reference/reviews/od-11-chromium-repro/README.md
+    sha256: 47b5b6d79f3ba8406d5282f996256d513bb60aa3e9daf61817ffdce15ecb62c9
+    bytes: 6684
+    role: summary

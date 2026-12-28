@@ -1,0 +1,22 @@
+owner: MEW-S001
+mode: visual_regression
+produced:
+  date: "2026-12-28"
+  commit: fb9160f
+  command: "From conformance/, run pnpm exec playwright test cases/fab across the chromium, firefox, webkit, and oldest-chromium projects, under the shared build lock."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and oldest-chromium on Google Chrome 157.0.8103.78."
+result: pass
+pass_criteria: "The FAB family fixtures demonstrate the applicable Expressive scope recorded in reference/reviews/fab.md and parity across Svelte, React, and web components, and conformance/cases/fab passes in Chromium, Firefox, WebKit, and oldest Chromium."
+files:
+  - path: summary.md
+    sha256: d287100b4d6d9b9d4a66935d38807d534b74e877d821b11697d7ebb8a346f15b
+    bytes: 1414
+    role: summary
+  - path: ../../../conformance/cases/fab/fab.test.ts
+    sha256: 06b990dd2833095a989bf766a93a1628beec3f2ab2d57ced09f66743c0b21942
+    bytes: 31293
+    role: measurement
+  - path: ../../../reference/reviews/fab.md
+    sha256: 03a389f89348f495d5067583f4017a326b04ca5e2ec53cc9b9050da4b9c6b932
+    bytes: 17533
+    role: summary

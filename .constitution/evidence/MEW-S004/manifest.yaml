@@ -1,0 +1,22 @@
+owner: MEW-S004
+mode: visual_regression
+produced:
+  date: "2026-12-28"
+  commit: fd747d6
+  command: "From conformance/, run pnpm exec playwright test cases/list across the chromium, firefox, webkit, and oldest-chromium projects, under the shared build lock."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and oldest-chromium on Google Chrome 157.0.8103.78."
+result: pass
+pass_criteria: "The Lists family fixtures demonstrate the applicable Expressive scope recorded in reference/reviews/list.md and parity across Svelte, React, and web components, and conformance/cases/list passes in Chromium, Firefox, WebKit, and oldest Chromium."
+files:
+  - path: summary.md
+    sha256: 8b33dd0e44fff64a6e3ac483883bcd6b8eb1eb9d5b1d0cd1c0f8d268c64e7e15
+    bytes: 1254
+    role: summary
+  - path: ../../../conformance/cases/list/list.test.ts
+    sha256: 976749e99f0758cc9c0273d7e7e9377b859b292476d292c1addcd78aa56006ca
+    bytes: 94936
+    role: measurement
+  - path: ../../../reference/reviews/list.md
+    sha256: e15976caa198f18a461f79c5acaf70277fb1495a7861da456805c9bb41cee9cf
+    bytes: 29169
+    role: summary

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "ignore": ["!!.grok-bot/**"],
+  "ignoreIssues": {
+    "tools/intake/emit-values.ts": ["types"]
+  },
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/generators/**/*.ts",
+        "tools/verify-packages/fixtures/{diagnostics,smoke}.ts"
+      ],
+      "project": ["*.{js,mjs,cjs,ts}", "tools/**/*.ts"],
+      "ignoreDependencies": [
+        "@arethetypeswrong/cli",
+        "@ui-sdk/web",
+        "pnpapi",
+        "publint",
+        "skills"
+      ]
+    },
+    "packages/*": {},
+    "conformance": {
+      "entry": [
+        "cases/*/client.ts",
+        "cases/*/*-client.ts",
+        "cases/*/server.ts",
+        "cases/text-field/public-types.ts",
+        "cases/*/family-pictures.capture.ts",
+        "cases/*/picture-capture.config.ts",
+        "cases/*/playwright.family-capture.config.ts",
+        "fixtures/client.ts",
+        "fixtures/*-client.ts",
+        "fixtures/server.ts",
+        "mixed/app/client.ts",
+        "mixed/app/server.ts",
+        "symbols/app/controls.tsx",
+        "pictures/*.capture.ts",
+        "tests/b9/playwright.b9.config.ts",
+        "tests/b9/publish-reporter.ts",
+        "tests/b9/readiness.b9.ts",
+        "playwright.capture.config.ts"
+      ],
+      "playwright": { "config": [] }
+    },
+    "site": {
+      "entry": [
+        "src/components/**/*.astro",
+        "src/examples/**/*.{tsx,svelte,astro}"
+      ],
+      "ignoreDependencies": ["@astrojs/check"]
+    }
+  }
+}

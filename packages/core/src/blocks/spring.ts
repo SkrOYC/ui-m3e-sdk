@@ -258,6 +258,7 @@ export interface VelocitySpringOptions {
 export const createVelocitySpring = (
   options: VelocitySpringOptions
 ): VelocitySpring => {
+  // Vetted default clock for the raw Date.now lint ban; callers inject nowMilliseconds.
   const now = options.nowMilliseconds ?? ((): number => Date.now());
   let target = options.initialTarget ?? options.initialValue;
   let epoch = now();

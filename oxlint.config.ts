@@ -96,6 +96,45 @@ const config: OxlintConfig = defineConfig({
         ],
       },
     },
+    {
+      files: ["packages/*/src/**/*.{ts,tsx,svelte}"],
+      excludeFiles: [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.test.svelte",
+        "packages/web/src/internal/**",
+        "packages/core/src/blocks/spring.ts",
+      ],
+      rules: {
+        "no-restricted-globals": [
+          "error",
+          {
+            checkGlobalObject: true,
+            globals: [
+              {
+                message:
+                  "Raw setTimeout is not allowed in shipped package source. Use the vetted fill scheduler under packages/web/src/internal/ for fill scheduling, or accept an injectable clock parameter instead.",
+                name: "setTimeout",
+              },
+              {
+                message:
+                  "Raw setInterval is not allowed in shipped package source. Use the vetted fill scheduler under packages/web/src/internal/ for fill scheduling, or accept an injectable clock parameter instead.",
+                name: "setInterval",
+              },
+            ],
+          },
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            message:
+              "Raw Date.now is not allowed in shipped package source. Accept an injectable nowMilliseconds clock parameter, or use the vetted helper under packages/web/src/internal/ for fill scheduling.",
+            object: "Date",
+            property: "now",
+          },
+        ],
+      },
+    },
   ],
 });
 

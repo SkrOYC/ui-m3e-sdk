@@ -1,0 +1,139 @@
+{
+  "recorded": "2026-12-28",
+  "page": "index.html",
+  "runner": "probe.mjs",
+  "viewport": { "width": 280, "height": 280 },
+  "reducedMotion": "reduce",
+  "builds": [
+    {
+      "name": "Chrome for Testing 156.0.8078.4 (full Chrome)",
+      "version": "156.0.8078.4",
+      "executable": "/workspace/ui-m3e-sdk/.grok-bot/pig-scratch/EPIC-V/pw-browsers/chromium-1248/chrome-linux64/chrome",
+      "runs": [
+        {
+          "query": "",
+          "iterations": 20,
+          "crashes": 20,
+          "passes": 0,
+          "errors": 0,
+          "observed": "page.waitForFunction: Target crashed "
+        },
+        {
+          "query": "reset=1",
+          "iterations": 20,
+          "crashes": 0,
+          "passes": 20,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "name": "Chrome for Testing 156.0.8078.4 (headless shell)",
+      "version": "156.0.8078.4",
+      "executable": "/workspace/ui-m3e-sdk/.grok-bot/pig-scratch/EPIC-V/pw-browsers/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell",
+      "runs": [
+        {
+          "query": "",
+          "iterations": 10,
+          "crashes": 10,
+          "passes": 0,
+          "errors": 0,
+          "observed": "page.waitForFunction: Target crashed "
+        },
+        {
+          "query": "reset=1",
+          "iterations": 10,
+          "crashes": 0,
+          "passes": 10,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "name": "Google Chrome 157.0.8103.78",
+      "version": "157.0.8103.78",
+      "executable": "/opt/google/chrome-157/chrome",
+      "runs": [
+        {
+          "query": "",
+          "iterations": 20,
+          "crashes": 20,
+          "passes": 0,
+          "errors": 0,
+          "observed": "page.waitForFunction: Target crashed "
+        },
+        {
+          "query": "reset=1",
+          "iterations": 20,
+          "crashes": 0,
+          "passes": 20,
+          "errors": 0
+        }
+      ]
+    },
+    {
+      "name": "Google Chrome 158.0.8127.88",
+      "version": "158.0.8127.88",
+      "executable": "/opt/google/chrome-next/chrome",
+      "runs": [
+        {
+          "query": "",
+          "iterations": 20,
+          "crashes": 20,
+          "passes": 0,
+          "errors": 0,
+          "observed": "page.waitForFunction: Target crashed "
+        },
+        {
+          "query": "reset=1",
+          "iterations": 20,
+          "crashes": 0,
+          "passes": 20,
+          "errors": 0
+        }
+      ]
+    }
+  ],
+  "ablations": [
+    {
+      "version": "156.0.8078.4",
+      "query": "single=1",
+      "iterations": 10,
+      "crashes": 0,
+      "passes": 10,
+      "errors": 0
+    },
+    {
+      "version": "156.0.8078.4",
+      "query": "none=1",
+      "iterations": 10,
+      "crashes": 0,
+      "passes": 10,
+      "errors": 0
+    },
+    {
+      "version": "156.0.8078.4",
+      "query": "sync=1",
+      "iterations": 10,
+      "crashes": 0,
+      "passes": 10,
+      "errors": 0
+    },
+    {
+      "version": "157.0.8103.78",
+      "query": "single=1",
+      "iterations": 10,
+      "crashes": 0,
+      "passes": 10,
+      "errors": 0
+    },
+    {
+      "version": "157.0.8103.78",
+      "query": "sync=1",
+      "iterations": 10,
+      "crashes": 0,
+      "passes": 10,
+      "errors": 0
+    }
+  ]
+}

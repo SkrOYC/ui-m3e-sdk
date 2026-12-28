@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OD-11 Chromium position-try popover crash</title>
+    <style>
+      :where(*) {
+        box-sizing: border-box;
+      }
+      /* Foundation Library popover reset. */
+      :where(#popup[popover]) {
+        inset: auto;
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        overflow: visible;
+        color: inherit;
+        background: none;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      #frame {
+        position: relative;
+        block-size: 100%;
+        anchor-scope: --trigger;
+      }
+      #trigger {
+        position: absolute;
+        inset-block: auto 12px;
+        inset-inline: 24px auto;
+        inline-size: 120px;
+        block-size: 48px;
+        anchor-name: --trigger;
+      }
+      #popup {
+        margin: 0;
+        border: 0;
+        background: #ddd;
+        inline-size: 150px;
+        block-size: 208px;
+      }
+      @supports (inset-block-start: anchor(self-end)) and (anchor-scope: all) {
+        #popup:not([popover]) {
+          position: fixed;
+          position-anchor: --trigger;
+          inset-block-start: anchor(self-end);
+          inset-inline-start: max(8px, anchor(self-start));
+          margin-block-start: 8px;
+          position-try: --shift-end, --flip-above;
+        }
+        @position-try --shift-end {
+          inset-inline: auto 8px;
+          margin-inline-end: 0;
+        }
+        @position-try --flip-above {
+          inset-block-start: auto;
+          inset-block-end: anchor(self-start);
+          margin-block-end: 8px;
+          margin-block-start: 0;
+        }
+      }
+      body[data-reset] #popup[popover] {
+        position-try: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="frame">
+      <button id="trigger" type="button">Trigger</button>
+      <div id="popup" role="menu" aria-label="Actions">Popup</div>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      if (params.has("reset")) document.body.dataset.reset = "";
+      const popup = document.getElementById("popup");
+      if (params.has("single")) popup.style.positionTry = "--flip-above";
+      if (params.has("none")) popup.style.positionTry = "none";
+
+      // The trigger anchors near the bottom edge, so the first try candidate still
+      // overflows below and the second one (--flip-above) is the active fallback.
+      const before = popup.getBoundingClientRect();
+      window.__before = {
+        x: before.x,
+        y: before.y,
+        width: before.width,
+        height: before.height,
+      };
+
+      function activate() {
+        // Foundation Library popup attach: promote to a manual popover.
+        popup.setAttribute("popover", "manual");
+        popup.showPopover();
+        popup.setAttribute("data-side", "top");
+
+        // Foundation Library position(): reset inline box properties, then write
+        // anchorStyles() with inline position-try-fallbacks: flip-y.
+        Object.assign(popup.style, {
+          position: "fixed",
+          inset: "auto",
+          margin: "0",
+          left: "0",
+          top: "0",
+        });
+        const length = popup.offsetWidth;
+        const style = popup.style;
+        style.setProperty("inset-block-end", "round(anchor(top), 1px)");
+        style.setProperty("inset-block-start", "auto");
+        style.setProperty("margin-block-end", "8px");
+        style.setProperty("margin-block-start", "8px");
+        style.setProperty(
+          "inset-inline-start",
+          `round(min(max(anchor(left), min(8px, anchor(right))), max(100% - ${length + 8}px, anchor(left) - ${length}px)), 1px)`
+        );
+        style.setProperty("inset-inline-end", "auto");
+        style.setProperty("position-anchor", "--trigger");
+        style.setProperty("position-try-fallbacks", "flip-y");
+        style.setProperty("position-visibility", "always");
+
+        window.__after = null;
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const box = popup.getBoundingClientRect();
+            window.__after = {
+              x: box.x,
+              y: box.y,
+              width: box.width,
+              height: box.height,
+            };
+            window.__done = true;
+          });
+        });
+      }
+
+      if (params.has("sync")) {
+        activate();
+      } else {
+        // One painted frame of the active fallback precedes activation.
+        requestAnimationFrame(() => requestAnimationFrame(activate));
+      }
+    </script>
+  </body>
+</html>

@@ -62,6 +62,63 @@ const expectFill = async (button: Locator, expected: string): Promise<void> => {
   await expect.poll(async () => await surfaceFill(button)).toBe(expected);
 };
 
+interface GlyphPaint {
+  readonly buttonColor: string;
+  readonly fill: string;
+  readonly surfaceColor: string;
+  readonly wrapperColor: string;
+}
+
+const glyphPaint = async (button: Locator): Promise<GlyphPaint> =>
+  await button.evaluate((element) => {
+    const surface = element.querySelector(
+      '[data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]'
+    );
+    const wrapper = element.querySelector(
+      '[data-ui-m3e="button-leading-icon"], [data-ui-m3e="icon-button-icon"]'
+    );
+    if (
+      !(surface instanceof HTMLElement) ||
+      !(wrapper instanceof HTMLElement)
+    ) {
+      throw new TypeError("Missing Button Group glyph wrapper.");
+    }
+    const path = wrapper.querySelector("svg path");
+    if (!(path instanceof SVGPathElement)) {
+      throw new TypeError("Missing Button Group glyph path.");
+    }
+    return {
+      buttonColor: getComputedStyle(element).color,
+      fill: getComputedStyle(path).fill,
+      surfaceColor: getComputedStyle(surface).color,
+      wrapperColor: getComputedStyle(wrapper).color,
+    };
+  });
+
+const expectGlyphFill = async (
+  button: Locator,
+  matchButton = true
+): Promise<GlyphPaint> => {
+  const paint = await glyphPaint(button);
+  expect(paint.wrapperColor).toBe(paint.surfaceColor);
+  expect(paint.fill).toBe(paint.wrapperColor);
+  if (matchButton) {
+    expect(paint.buttonColor).toBe(paint.surfaceColor);
+  }
+  return paint;
+};
+
+const systemColor = async (page: Page, keyword: string): Promise<string> =>
+  await page.evaluate((value) => {
+    const probe = document.createElement("span");
+    probe.style.forcedColorAdjust = "none";
+    probe.style.color = value;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, keyword);
+
 const expectNear = (
   actual: number | undefined,
   expected: number,
@@ -572,6 +629,125 @@ for (const framework of frameworks) {
     expectNear(darkElevatedDrop.offsetY, 1);
     expectNear(darkElevatedDrop.blur, 2);
     expect(darkElevated.boxShadow).not.toBe(darkFilled.boxShadow);
+  });
+
+  test(`${framework} binds icon glyph fills to the button content color`, async ({
+    page,
+  }) => {
+    const cases = [
+      {
+        button: group(page, "standard-size-small").getByRole("button", {
+          exact: true,
+          name: "Edit",
+        }),
+        forced: "button",
+      },
+      {
+        button: group(page, "standard-layout-label-icon").getByRole("button", {
+          exact: true,
+          name: "Share",
+        }),
+        forced: "disabled",
+      },
+      {
+        button: group(page, "connected-size-small-round").getByRole("button", {
+          exact: true,
+          name: "Files",
+        }),
+        forced: "button",
+      },
+      {
+        button: group(page, "connected-icons-x-small").getByRole("button", {
+          exact: true,
+          name: "Pause",
+        }),
+        forced: "button",
+      },
+      {
+        button: group(page, "standard-toggle-single").getByRole("button", {
+          exact: true,
+          name: "Camera",
+        }),
+        forced: "selected",
+      },
+      {
+        button: group(page, "standard-toggle-multi").getByRole("button", {
+          exact: true,
+          name: "Camera",
+        }),
+        forced: "disabled",
+      },
+      {
+        button: group(page, "standard-toggle-multi").getByRole("button", {
+          exact: true,
+          name: "Microphone",
+        }),
+        forced: "selected",
+      },
+    ] as const;
+
+    await visit(page, framework);
+    for (const entry of cases) {
+      await expectGlyphFill(entry.button);
+    }
+    const lightFilled = await glyphPaint(cases[0].button);
+    expect(lightFilled.fill).toBe(await tokenColor(page, "on-primary"));
+    const lightTonal = await glyphPaint(cases[2].button);
+    expect(lightTonal.fill).toBe(
+      await tokenColor(page, "on-secondary-container")
+    );
+    const lightOutlined = await glyphPaint(cases[3].button);
+    expect(lightOutlined.fill).toBe(
+      await tokenColor(page, "on-surface-variant")
+    );
+    const lightSelectedFilled = await glyphPaint(cases[4].button);
+    expect(lightSelectedFilled.fill).toBe(await tokenColor(page, "on-primary"));
+    const lightSelectedTonal = await glyphPaint(cases[6].button);
+    expect(lightSelectedTonal.fill).toBe(
+      await tokenColor(page, "on-secondary")
+    );
+
+    await page.locator("html").evaluate((element) => {
+      element.dataset.uiM3eScheme = "dark";
+    });
+    for (const entry of cases) {
+      await expectGlyphFill(entry.button);
+    }
+    const darkFilled = await glyphPaint(cases[0].button);
+    expect(darkFilled.fill).toBe(await tokenColor(page, "on-primary"));
+    expect(darkFilled.fill).not.toBe(lightFilled.fill);
+    const darkTonal = await glyphPaint(cases[2].button);
+    expect(darkTonal.fill).toBe(
+      await tokenColor(page, "on-secondary-container")
+    );
+    expect(darkTonal.fill).not.toBe(lightTonal.fill);
+    const darkOutlined = await glyphPaint(cases[3].button);
+    expect(darkOutlined.fill).toBe(
+      await tokenColor(page, "on-surface-variant")
+    );
+    const darkSelectedFilled = await glyphPaint(cases[4].button);
+    expect(darkSelectedFilled.fill).toBe(await tokenColor(page, "on-primary"));
+    const darkSelectedTonal = await glyphPaint(cases[6].button);
+    expect(darkSelectedTonal.fill).toBe(await tokenColor(page, "on-secondary"));
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await visit(page, framework);
+    const buttonText = await systemColor(page, "ButtonText");
+    const canvas = await systemColor(page, "Canvas");
+    const grayText = await systemColor(page, "GrayText");
+    const forcedColors = {
+      button: buttonText,
+      disabled: grayText,
+      selected: canvas,
+    } as const;
+    for (const entry of cases) {
+      const selected = entry.forced === "selected";
+      const paint = await expectGlyphFill(entry.button, !selected);
+      const expected = forcedColors[entry.forced];
+      expect(paint.fill).toBe(expected);
+      expect(paint.wrapperColor).toBe(expected);
+    }
+    await page.emulateMedia({ forcedColors: "none" });
   });
 
   test(`${framework} renders connected sizes, shapes and pinned small corners`, async ({

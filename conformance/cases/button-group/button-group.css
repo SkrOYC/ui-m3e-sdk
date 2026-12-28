@@ -205,6 +205,14 @@
   white-space: nowrap;
 }
 
+[data-ui-m3e="button-leading-icon"] > svg,
+[data-ui-m3e="icon-button-icon"] > svg {
+  block-size: 100%;
+  display: block;
+  fill: currentColor;
+  inline-size: 100%;
+}
+
 [data-ui-m3e="button-group"][data-variant="connected"]
   > button
   > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"]) {

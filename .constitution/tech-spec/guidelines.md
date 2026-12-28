@@ -69,13 +69,11 @@ layout:
     purpose: "Reference intake, generators, linters, evals, and documentation generation (BND-01, BND-10)"
   - path: tools/generators
     purpose: "Node-only CSS, baseline, and shape-morph generators moved out of packages/core/src (F-02)"
-    exists: false
   - path: tools/lint
     purpose: "Repository CSS and cross-package import boundary checks (ADR-0003, F-03)"
     exists: true
   - path: tools/evals
     purpose: "Repository-internal blinded prose evaluation harness for CLAUDE.md, guidelines.md, and skills/ (F-08, N11)"
-    exists: false
   - path: tools/review-motion
     purpose: Official video and SDK recording contact sheets for Component Family review (BND-08)
   - path: packages/core/src/theme

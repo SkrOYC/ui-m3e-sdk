@@ -284,7 +284,7 @@ const literalDiagnostics = (
           source,
           path,
           valueStart + match.index,
-          `literal design value "${literal}" is forbidden outside generated stylesheets`
+          `literal design value "${literal}" is forbidden outside generated stylesheets; replace it with a generated token custom property such as var(--ui-m3e-*) (ADR-0003)`
         )
       );
     }

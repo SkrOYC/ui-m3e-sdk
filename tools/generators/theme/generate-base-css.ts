@@ -16,8 +16,10 @@ import { pathToFileURL } from "node:url";
 import { sampleSpringLinear } from "../../../packages/core/dist/blocks/spring.js";
 import { uiM3eAttributePrefix } from "../../../packages/core/dist/diagnostics/prefix.js";
 import { themeColorRoles } from "../../../packages/core/dist/theme/baseline.generated.js";
-import { themeInheritedAttribute } from "../../../packages/core/dist/theme/boundary.js";
 import { baselineTheme } from "../../../packages/core/dist/theme/index.js";
+
+// Mirrors packages/core/src/theme/boundary.ts, which is not a public entry.
+const themeInheritedAttribute = `${uiM3eAttributePrefix}-theme-inherited`;
 
 const themeDirectory = import.meta.dirname;
 const repositoryRoot = path.resolve(themeDirectory, "../../..");

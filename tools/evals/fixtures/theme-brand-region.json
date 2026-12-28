@@ -1,0 +1,20 @@
+{
+  "id": "theme-brand-region",
+  "title": "Create a branded theme region",
+  "category": "theming",
+  "provenance": "MEW-U007 fixture covering theming guidance from CLAUDE.md, guidelines.md, and skills/references/theming.md",
+  "proseFiles": [
+    "CLAUDE.md",
+    ".constitution/tech-spec/guidelines.md",
+    "skills/SKILL.md",
+    "skills/references/theming.md"
+  ],
+  "prompt": "Add a branded theme to the header region of an application that uses @ui-m3e-sdk. Load the base styles, mark the region to follow the user's scheme and motion preferences, create a theme from the brand primary color, apply it in browser code and emit the initial theme CSS for server-rendered HTML. Add a branded font after it loads without leaking styles outside the region.",
+  "acceptanceCriteria": [
+    "Imports styles and theme APIs only through published @ui-m3e-sdk entrypoints.",
+    "Sets data-ui-m3e-scheme and data-ui-m3e-motion on the themed region and uses the public settings APIs where settings are read or saved.",
+    "Creates the theme with createTheme, applies it with applyTheme, and emits initial HTML with prepareThemeCss followed by the region theme attribute.",
+    "Scopes custom properties to the region and overrides typeface tokens in the region stylesheet without literal design values.",
+    "Runs reportThemeContrast and verifies visible focus, reduced motion, light and dark schemes, and density settings."
+  ]
+}

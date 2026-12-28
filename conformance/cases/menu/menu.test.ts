@@ -32,6 +32,32 @@ declare global {
 const fixtureAt = (page: Page) => page.locator("[data-menu-fixture]");
 const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
 const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
+const settlePresentation = async (page: Page) => {
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() => {
+          const popup = document.querySelector<HTMLElement>(
+            '[data-ui-m3e="menu-content"]'
+          );
+          if (popup === null) {
+            throw new Error("Missing Menu content.");
+          }
+          const style = getComputedStyle(popup);
+          return {
+            animations: popup
+              .getAnimations({ subtree: true })
+              .filter(
+                (animation) =>
+                  animation.pending || animation.playState === "running"
+              ).length,
+            fonts: document.fonts.status,
+            radius: style.borderRadius,
+          };
+        })
+    )
+    .toEqual({ animations: 0, fonts: "loaded", radius: "16px" });
+};
 const presentationState = async (page: Page) =>
   await page.evaluate(() => {
     const popup = document.querySelector<HTMLElement>(
@@ -363,6 +389,7 @@ for (const framework of frameworks) {
       const path = `/cases/menu/${framework}?open=true`;
       await served.goto(path);
       await expect(popupAt(served)).toBeVisible();
+      await settlePresentation(served);
       const beforeState = await presentationState(served);
       const before = await served.screenshot();
       const tree = await popupAt(served).ariaSnapshot();
@@ -385,6 +412,7 @@ for (const framework of frameworks) {
       await page.goto(path);
       await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
       await expect(popupAt(page)).toHaveCSS("opacity", "1");
+      await settlePresentation(page);
       const afterState = await presentationState(page);
       const after = await page.screenshot();
       if (!after.equals(before)) {

@@ -1381,8 +1381,10 @@ for (const framework of frameworks) {
     const linear = indicator(page, "linear-flat-indeterminate");
     const linearAnimations = await linear.evaluate((element) =>
       element.getAnimations({ subtree: true }).map((animation) => ({
+        currentTime: Number(animation.currentTime),
         duration: animation.effect?.getComputedTiming().duration,
         iterations: animation.effect?.getComputedTiming().iterations,
+        playState: animation.playState,
       }))
     );
     expect(linearAnimations).toHaveLength(4);
@@ -1392,17 +1394,39 @@ for (const framework of frameworks) {
         0
       );
       expect(animation.iterations).toBe(Number.POSITIVE_INFINITY);
+      expect(animation.playState).toBe("running");
     }
-    const liveH1 = await linear.evaluate((element) =>
-      getComputedStyle(element).getPropertyValue("--pi-h1")
+    const initialH1 = Number(
+      await linear.evaluate((element) =>
+        getComputedStyle(element).getPropertyValue("--pi-h1")
+      )
     );
-    await page.waitForTimeout(160);
-    const liveH1Later = await linear.evaluate((element) =>
-      getComputedStyle(element).getPropertyValue("--pi-h1")
+    await expect
+      .poll(
+        async () =>
+          Math.abs(
+            Number(
+              await linear.evaluate((element) =>
+                getComputedStyle(element).getPropertyValue("--pi-h1")
+              )
+            ) - initialH1
+          ),
+        { timeout: 4000 }
+      )
+      .toBeGreaterThan(0.02);
+    const laterLinearAnimations = await linear.evaluate((element) =>
+      element.getAnimations({ subtree: true }).map((animation) => ({
+        currentTime: Number(animation.currentTime),
+        playState: animation.playState,
+      }))
     );
-    expect(Math.abs(Number(liveH1Later) - Number(liveH1))).toBeGreaterThan(
-      0.02
-    );
+    expect(laterLinearAnimations).toHaveLength(4);
+    for (const [index, animation] of laterLinearAnimations.entries()) {
+      expect(animation.playState).toBe("running");
+      expect(animation.currentTime).toBeGreaterThan(
+        linearAnimations[index]?.currentTime ?? Number.POSITIVE_INFINITY
+      );
+    }
 
     const linearMotion = pinnedProgressMotion.linear;
     const expectations = (time: number) => ({

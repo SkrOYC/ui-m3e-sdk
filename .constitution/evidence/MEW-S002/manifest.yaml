@@ -2,21 +2,21 @@ owner: MEW-S002
 mode: visual_regression
 produced:
   date: "2026-12-28"
-  commit: cfc4691
+  commit: 745d1f4
   command: "From conformance/, run pnpm exec playwright test cases/button-group across the chromium, firefox, webkit, and oldest-chromium projects, under the shared build lock."
   host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and oldest-chromium on Google Chrome 157.0.8103.78."
 result: pass
 pass_criteria: "The Button Group family fixtures demonstrate the applicable Expressive scope recorded in reference/reviews/button-group.md and parity across Svelte, React, and web components, and conformance/cases/button-group passes in Chromium, Firefox, WebKit, and oldest Chromium."
 files:
   - path: summary.md
-    sha256: 98437185b4f2e287b3e241c9d6af381e6ef967c8d09efd3b0c75952b456215ac
-    bytes: 1786
+    sha256: 8a7b3dba585f329baf26dabc983230c837c4b381ba9fcc5af838402e224a6267
+    bytes: 2611
     role: summary
   - path: ../../../conformance/cases/button-group/button-group.test.ts
-    sha256: 645ab000039c06d03806e9dea5d106bca53cbda49e97ec456290e0498b78f3a0
-    bytes: 66383
+    sha256: 97b7d93f1a37901a4c835db4582c1c360ed82e427f2cfe38057c46b67d0c55d5
+    bytes: 69573
     role: measurement
   - path: ../../../reference/reviews/button-group.md
-    sha256: 032f047be3c9e7633ad7a037d75c6581dc033b6ddcd3e8db14e02bdd2df8f725
-    bytes: 22870
+    sha256: 120c3f78ce749c4cd920f9b51bee1d738e73b1a9e5c28afdbc9d06913bd0045b
+    bytes: 24393
     role: summary

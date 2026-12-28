@@ -63,6 +63,13 @@ const expectNear = (
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance);
 };
 
+const shadowElevation = (boxShadow: string): number => {
+  const lengths = [...boxShadow.matchAll(/(?<length>-?\d*\.?\d+)px/gu)].map(
+    (match) => Number(match[1])
+  );
+  return lengths.length >= 2 ? lengths[1] : Number.NaN;
+};
+
 const tokenColor = async (page: Page, role: string): Promise<string> =>
   await page.evaluate((name) => {
     const probe = document.createElement("span");
@@ -131,8 +138,8 @@ const readGeometry = async (fab: Locator) =>
     };
   });
 
-const containerState = async (fab: Locator) =>
-  await fab.evaluate((button) => {
+const containerState = async (fab: Locator) => {
+  const state = await fab.evaluate((button) => {
     const container = button.querySelector('[data-ui-m3e="fab-container"]');
     if (!(container instanceof HTMLElement)) {
       throw new TypeError("Missing FAB container.");
@@ -141,13 +148,14 @@ const containerState = async (fab: Locator) =>
     const pseudo = getComputedStyle(container, "::before");
     return {
       boxShadow: style.boxShadow,
-      elevation: Number(
-        style.getPropertyValue("--ui-m3e-fab-elevation").replace(/px$/u, "")
+      opacity: Number(
+        style.getPropertyValue("--ui-m3e-fab-state-opacity").trim()
       ),
-      opacity: Number(style.getPropertyValue("--ui-m3e-fab-state-opacity")),
       pseudoOpacity: Number(pseudo.opacity),
     };
   });
+  return { ...state, elevation: shadowElevation(state.boxShadow) };
+};
 
 type ContainerState = Awaited<ReturnType<typeof containerState>>;
 
@@ -568,7 +576,7 @@ for (const framework of frameworks) {
     await page.keyboard.press("Tab");
     const first = fabByName(page, "Add small note");
     await expect(first).toBeFocused();
-    const firstRing = await first.evaluate((button) => {
+    const firstRingState = await first.evaluate((button) => {
       const container = button.querySelector('[data-ui-m3e="fab-container"]');
       if (!(container instanceof HTMLElement)) {
         throw new TypeError("Missing FAB container.");
@@ -578,15 +586,28 @@ for (const framework of frameworks) {
         borderRadius: Number(style.borderTopLeftRadius.replace(/px$/u, "")),
         borderStyle: style.borderTopStyle,
         borderWidth: Number(style.borderTopWidth.replace(/px$/u, "")),
+        boxShadow: getComputedStyle(container).boxShadow,
         color: style.borderTopColor,
+        focusElevation: Number(
+          getComputedStyle(button)
+            .getPropertyValue("--ui-m3e-fab-focus-elevation")
+            .trim()
+            .replace(/px$/u, "")
+        ),
         focusVisible: button.matches(":focus-visible"),
       };
     });
+    const firstRing = {
+      ...firstRingState,
+      elevation: shadowElevation(firstRingState.boxShadow),
+    };
     expect(firstRing.focusVisible).toBe(true);
     expect(firstRing.borderStyle).toBe("solid");
     expect(firstRing.borderWidth).toBe(3);
     expect(firstRing.color).toBe(await tokenColor(page, fabFocusRole));
     expectNear(firstRing.borderRadius, pinnedSquareMetrics.small.shape + 5);
+    expectNear(firstRing.focusElevation, pinnedFabElevation.focus);
+    expectNear(firstRing.elevation, firstRing.focusElevation);
 
     await page.keyboard.press("Tab");
     await expect(fabByName(page, "Compose message")).toBeFocused();
@@ -669,10 +690,9 @@ for (const framework of frameworks) {
     );
     await page.mouse.down();
     await expect(scan).toHaveAttribute("data-ui-m3e-pressed", "");
-    expect(await stateValue(scan, "elevation")).toBeCloseTo(
-      pinnedFabElevation.rest,
-      0
-    );
+    await expect
+      .poll(async () => await stateValue(scan, "elevation"))
+      .toBeCloseTo(pinnedFabElevation.rest, 0);
     expect(await stateValue(scan, "opacity")).toBeCloseTo(
       pinnedStateLayerOpacity.pressed,
       2
@@ -827,6 +847,18 @@ for (const framework of frameworks) {
     page,
   }) => {
     await visit(page, framework);
+    // checkTouchTargets samples elementFromPoint; fit the whole fixture in view.
+    const viewport = page.viewportSize();
+    const documentHeight = await page.evaluate(() =>
+      Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight
+      )
+    );
+    await page.setViewportSize({
+      height: Math.max(documentHeight + 1, viewport?.height ?? 0),
+      width: viewport?.width ?? 1000,
+    });
     const result = await page.evaluate(async () => {
       const bridge = window.fabFixture;
       return {

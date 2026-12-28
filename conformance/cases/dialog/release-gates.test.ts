@@ -15,6 +15,7 @@
  */
 
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 import { frameworks } from "../../fixtures/shared.js";
 import {
@@ -39,6 +40,31 @@ const family = {
   ariaRoot: content,
 } as const;
 
+const settleDialog = async (page: Page) => {
+  await expect
+    .poll(
+      async () =>
+        await page.evaluate(() => {
+          const panel = document.querySelector<HTMLElement>(
+            '[data-ui-m3e="dialog-content"]'
+          );
+          if (panel === null) {
+            throw new Error("Missing Dialog content.");
+          }
+          return {
+            animations: panel
+              .getAnimations({ subtree: true })
+              .filter(
+                (animation) =>
+                  animation.pending || animation.playState === "running"
+              ).length,
+            starting: Object.hasOwn(panel.dataset, "startingStyle"),
+          };
+        })
+    )
+    .toEqual({ animations: 0, starting: false });
+};
+
 registerCommonGates(family);
 
 for (const framework of frameworks) {
@@ -62,6 +88,7 @@ for (const framework of frameworks) {
       ],
     ]);
     await share.click({ trial: true });
+    await settleDialog(page);
     await expectTouch(page, actions, 2);
   });
 

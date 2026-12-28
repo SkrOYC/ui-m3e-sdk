@@ -10,7 +10,6 @@ const config: UserConfig = defineConfig({
     "diagnostics/report-development": "src/diagnostics/report-development.ts",
     "diagnostics/report-noop": "src/diagnostics/report-noop.ts",
     "theme/index": "src/theme/index.ts",
-    "theme/boundary": "src/theme/boundary.ts",
     "settings/index": "src/settings/index.ts",
     "blocks/index": "src/blocks/index.ts",
     "descriptions/index": "src/descriptions/index.ts",

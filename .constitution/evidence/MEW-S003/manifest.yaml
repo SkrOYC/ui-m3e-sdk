@@ -1,0 +1,22 @@
+owner: MEW-S003
+mode: visual_regression
+produced:
+  date: "2026-12-28"
+  commit: 632b807
+  command: "From conformance/, run pnpm exec playwright test cases/checkbox across the chromium, firefox, webkit, and oldest-chromium projects, under the shared build lock."
+  host: "Shared Linux box without devenv; Playwright 1.64.1 with Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2, and oldest-chromium on Google Chrome 157.0.8103.78."
+result: pass
+pass_criteria: "The Checkbox family fixtures demonstrate the applicable Expressive scope recorded in reference/reviews/checkbox.md and parity across Svelte, React, and web components, and conformance/cases/checkbox passes in Chromium, Firefox, WebKit, and oldest Chromium."
+files:
+  - path: summary.md
+    sha256: fed867c4a43c3470f380d14c88ce8518fb276f4993580286c53d56e6e822019d
+    bytes: 1280
+    role: summary
+  - path: ../../../conformance/cases/checkbox/checkbox.test.ts
+    sha256: f8b20b615c5a34b567758b015f6329a3aebb5ad99a181aad069e417c3110bf00
+    bytes: 76092
+    role: measurement
+  - path: ../../../reference/reviews/checkbox.md
+    sha256: b4d63c4fc9d83934c0109dd51f075c8cf308797fd4fd4019b4d1c5ba5f6b7a09
+    bytes: 25322
+    role: summary

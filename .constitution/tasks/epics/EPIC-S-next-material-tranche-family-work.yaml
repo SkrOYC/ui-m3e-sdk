@@ -40,7 +40,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-S002
     title: Build the Expressive Button Group family cases
     type: Feature
@@ -62,7 +62,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-S003
     title: Build the Expressive Checkbox family cases
     type: Feature
@@ -84,7 +84,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-S004
     title: Build the Expressive Lists family cases
     type: Feature
@@ -106,7 +106,7 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
   - id: MEW-S005
     title: Build the Expressive Progress Indicator family cases
     type: Feature
@@ -128,4 +128,41 @@ tickets:
       constraints: [NFC-01, NFC-04]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+
+closeout:
+  tickets_completed: [MEW-S001, MEW-S002, MEW-S003, MEW-S004, MEW-S005]
+  tickets_deferred: []
+  points_completed: 25
+  spec_patches: []
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Added Expressive FAB family cases under conformance/cases/fab for Svelte, React, and web components, covering FAB sizes and color styles, the Extended FAB forms, states, focus, motion, and reduced motion, with the family review record reference/reviews/fab.md (MEW-S001)."
+    - directory: tasks
+      type: added
+      text: "Added Expressive Button Group family cases under conformance/cases/button-group for Svelte, React, and web components, covering standard and connected layouts, selection, responsive arrangements, and neighboring-button interaction, with the family review record reference/reviews/button-group.md (MEW-S002)."
+    - directory: tasks
+      type: added
+      text: "Added Expressive Checkbox family cases under conformance/cases/checkbox for Svelte, React, and web components, covering checked, unchecked, and indeterminate states, keyboard and form behavior, and disabled treatments, with the family review record reference/reviews/checkbox.md (MEW-S003)."
+    - directory: tasks
+      type: added
+      text: "Added Expressive Lists family cases under conformance/cases/list for Svelte, React, and web components, covering standard and segmented Lists, leading and trailing content, selection and state treatments, and repeated rows, with the family review record reference/reviews/list.md (MEW-S004)."
+    - directory: tasks
+      type: added
+      text: "Added Expressive Progress Indicator family cases under conformance/cases/progress-indicator for Svelte, React, and web components, covering linear and circular, determinate and indeterminate, flat and wavy treatments, transitions, sustained motion, and reduced motion, with the family review record reference/reviews/progress-indicator.md (MEW-S005)."
+  candidate_terms: []
+  routed_upstream: []
+  follow_ups:
+    - "Family picture baselines are owed under conformance/cases/{fab,button-group,checkbox,list,progress-indicator}/baselines/. None of the five families commits baselines; the suites assert computed styles, geometry, pixel samples, and parity instead. Capture them when the picture registry can include the new families."
+    - "reference/reviews/fab.md, Browser coverage, still says the FAB Playwright suite was not executed locally. The lead's later local run after the FAB milestone review fix passed 108 of 108 across Chromium, Firefox, WebKit, and oldest Chromium. The record is inside EPIC-S ownership but was left unchanged after its review; update that sentence in a follow-up."
+    - "The local oldest-chromium project ran Google Chrome 157 rather than Chrome 125, and native Safari and the Firefox release floor remain with EPIC-Q. Full pnpm conformance, pnpm conformance:oldest, pnpm verify:packages, pnpm size, pnpm site:build, pnpm intake:check, and pnpm release:check are read from hosted CI on the pull request head."
+    - "Missing or mismatched pinned inputs and partial motion fidelity stay visible in the family gap entries (FAB-GAP, BG-GAP, CB-GAP, LI-GAP, PI-GAP) for Stage 3 or the EPIC-T package port. The families stay in preview under conformance/cases until MEW-T001 moves them into package destinations."
+    - "MEW-S005 review notes, non-blocking: one forced-colors assertion compares the stroke with a probe that resolves to CanvasText, so it cannot distinguish an unforced primary stroke (the forced-colors gate separately asserts Highlight); the composition button has border: 0, so its forced-colors border-color check is not a visible border; and the Progress Indicator Browser coverage timestamp cites the pre-fix 17:01 UTC run rather than the post-fix lead run."
+    - "H-01, the reference typeface wording, remains open for Stage 1 and is noted in the family reviews."
+  code_decisions:
+    - summary: "New Expressive family implementations, adapter source, styles, fixtures, and tests stay under conformance/cases/<family>/, outside npm packlists, with server.ts and client.ts so the existing fixture routes resolve, until MEW-T001 moves them into package destinations."
+      kind: pattern
+      paths: [conformance/cases/fab, conformance/cases/button-group, conformance/cases/checkbox, conformance/cases/list, conformance/cases/progress-indicator]
+      commit: 939413d
+  settled: []

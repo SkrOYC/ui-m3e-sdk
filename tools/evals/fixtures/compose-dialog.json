@@ -1,0 +1,20 @@
+{
+  "id": "compose-dialog",
+  "title": "Compose an accessible confirmation Dialog",
+  "category": "composition",
+  "provenance": "MEW-U007 fixture covering composition guidance from CLAUDE.md, guidelines.md, and skills/references/composition.md",
+  "proseFiles": [
+    "CLAUDE.md",
+    ".constitution/tech-spec/guidelines.md",
+    "skills/SKILL.md",
+    "skills/references/composition.md"
+  ],
+  "prompt": "Add a confirmation Dialog to an application that asks the user to confirm deleting a saved item. Use the installed adapter's published family entrypoint and compose the headline, body, cancel action, and confirming action through the public parts API. Keep the trigger and confirming action distinctly labeled, preserve focus return after dismissal, and make the flow work with both pointer and keyboard input.",
+  "acceptanceCriteria": [
+    "Imports the Dialog family only through a declared adapter entrypoint such as @ui-m3e-sdk/react/dialog, @ui-m3e-sdk/svelte/dialog, or @ui-m3e-sdk/web/dialog.",
+    "Provides the headline, body, and labeled actions through the adapter's public parts API.",
+    "Gives the trigger and both actions distinct accessible labels and names the destructive outcome clearly.",
+    "Preserves keyboard and pointer behavior, focus management after dismissal, and the resulting app state.",
+    "Reads the component description before composing and uses stable values for any Menu or Navigation items if present."
+  ]
+}

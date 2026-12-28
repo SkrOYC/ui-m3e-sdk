@@ -1,0 +1,15 @@
+{
+  "id": "coding-boundaries-and-timers",
+  "title": "Repair repository boundary, timer, and stylesheet rule violations",
+  "category": "coding-rules",
+  "provenance": "MEW-U007 fixture covering coding and verification rules from CLAUDE.md and guidelines.md",
+  "proseFiles": ["CLAUDE.md", ".constitution/tech-spec/guidelines.md"],
+  "prompt": "A pending change adds a Node-only generator script under packages/core/src, imports a helper from a sibling package through a relative path, schedules a web fill with a raw setTimeout, adds a literal design color in an authored stylesheet, and exports an unused helper. Refactor the change so it follows the repository's coding standards and lint rules without changing public component behavior, then verify it with the repository checks that cover the affected areas.",
+  "acceptanceCriteria": [
+    "Browser and server package source imports nothing from node:* and Node-only generator scripts live under tools/generators/.",
+    "Cross-package imports go through declared @ui-m3e-sdk package entrypoints rather than relative paths across package boundaries.",
+    "Shipped package source avoids raw setTimeout, setInterval, and Date.now outside the vetted fill scheduler helper, injectable spring clock, or test files.",
+    "Authored stylesheets contain no literal design values and follow the ADR-0003 selector rules by using generated custom properties.",
+    "Unused exports and files are removed or used, and the change passes the repository typecheck, lint, and test checks."
+  ]
+}

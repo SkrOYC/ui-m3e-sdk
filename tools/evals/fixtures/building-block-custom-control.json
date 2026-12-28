@@ -1,0 +1,20 @@
+{
+  "id": "building-block-custom-control",
+  "title": "Design a custom control with Building Blocks",
+  "category": "building-blocks",
+  "provenance": "MEW-U007 fixture covering building-blocks guidance from CLAUDE.md, guidelines.md, and skills/references/building-blocks.md",
+  "proseFiles": [
+    "CLAUDE.md",
+    ".constitution/tech-spec/guidelines.md",
+    "skills/SKILL.md",
+    "skills/references/building-blocks.md"
+  ],
+  "prompt": "No existing component family covers a segmented priority picker, so build one in an application from the public Building Blocks primitives. Define the keyboard behavior, focus transitions, shared state, and accessible names first. Use the Foundation Library press feedback, Material motion spring, and shape primitives where they fit, expose initial server markup, and keep the component usable in right-to-left layouts and with reduced motion.",
+  "acceptanceCriteria": [
+    "Starts from interaction and accessibility requirements and records shared options, named parts, responsive forms, and any Operating Agent actions.",
+    "Uses public @ui-m3e-sdk/core/blocks primitives such as interactionFeedback, bindPress, motionSprings or createSpring, and materialShapes or createMorph where appropriate.",
+    "Attaches a stable data-ui-m3e marker to every owned part and scopes authored styles to those markers using region design properties.",
+    "Keeps native semantics, a visible focus indicator, keyboard and right-to-left support, and a clear final state when motion is reduced.",
+    "Provides initial server markup and checks contrast and accessible naming."
+  ]
+}

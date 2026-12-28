@@ -46,6 +46,12 @@ const config: ViteUserConfig = defineConfig({
           include: ["packages/testing/src/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "evals",
+          include: ["tools/evals/**/*.test.ts"],
+        },
+      },
     ],
   },
 });

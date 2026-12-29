@@ -1,0 +1,12 @@
+owner: MEW-Q002
+mode: runbook_probe
+produced:
+  date: "2026-12-28"
+  commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+  command: "git ls-files .github/workflows && grep -l conformance:cloud .github/workflows/*.yml && bun run constitution-tooling validate --root ."
+  host: "Linux sandbox worktree on feat/epic-q-first-tier-supported-browser-verification"
+result: pass
+pass_criteria: "git ls-files .github/workflows omits browser-coverage-probe.yml, grep -l conformance:cloud .github/workflows/*.yml lists only browser-verification.yml, conformance/cloud/README.md links to .constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml, ADR-0008, guidelines.md, and stack.yaml cite browser-verification.yml and run 52419641608, historical records remain untouched, and constitution validate reports 0 errors and 0 warnings."
+files:
+  - path: observations.md
+    role: summary

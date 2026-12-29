@@ -371,7 +371,7 @@ const runMenuChecks = async (
         // oxlint-disable-next-line eslint/no-await-in-loop
         const start = await session.evaluate(
           measureMenu,
-          compactViewport,
+          { ...compactViewport, touch },
           null
         );
         if (
@@ -383,18 +383,21 @@ const runMenuChecks = async (
           throw new Error("Invalid initial Menu bounds.");
         }
         const { popup, trigger, scrollTop } = start;
+        const started = performance.now();
         if (touch) {
-          console.info("Sending a touch swipe at the measured Menu center.");
+          console.info("Sending a WebDriver mouse drag for iOS touch input.");
         }
         // oxlint-disable-next-line eslint/no-await-in-loop
         await session.scroll(
           Math.round(popup.left + popup.width / 2),
-          Math.round(popup.top + popup.height / 2),
+          Math.round(popup.top + popup.height * (touch ? 0.9 : 0.5)),
           compactViewport.height,
           touch
         );
         if (touch) {
-          console.info("Touch command completed. Checking Menu reachability.");
+          console.info(
+            `Drag command completed in ${Math.round(performance.now() - started)} ms. Checking trusted touch and Menu reachability.`
+          );
         }
         // oxlint-disable-next-line eslint/no-await-in-loop
         const menu = await session.evaluate(
@@ -404,6 +407,7 @@ const runMenuChecks = async (
             start: { popup, trigger, scrollTop },
             expectedViewport: compactViewport,
             requireNoAnchor,
+            touch,
           },
           null
         );

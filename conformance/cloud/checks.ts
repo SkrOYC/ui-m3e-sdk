@@ -154,11 +154,48 @@ export const preparePicture = async (selector: string): Promise<boolean> => {
 export const measureMenu = async (
   expected: ViewportSize
 ): Promise<MenuStart> => {
-  const frame = document.querySelector("iframe");
-  const child = frame?.contentDocument;
-  if (!frame || !child) {
-    throw new Error("Missing same-origin Menu frame.");
-  }
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- WebDriver serializes this function alone.
+  const loadFixture = async () => {
+    const src = new URL(location.href).searchParams.get("src");
+    if (src === null || src === "") {
+      throw new Error("Missing requested Menu fixture URL.");
+    }
+    const target = new URL(src, location.href).href;
+    // The initial about:blank document can already be complete. Host load waits for the eager iframe.
+    if (document.readyState !== "complete") {
+      // oxlint-disable-next-line promise/avoid-new
+      await new Promise<void>((resolve, reject) => {
+        const timer = window.setTimeout(() => {
+          reject(new Error(`Timed out loading Menu fixture ${target}.`));
+        }, 10_000);
+        window.addEventListener(
+          "load",
+          () => {
+            window.clearTimeout(timer);
+            resolve();
+          },
+          { once: true }
+        );
+      });
+    }
+    const frame = document.querySelector("iframe");
+    const child = frame?.contentDocument;
+    if (!frame || child?.URL !== target || child.readyState !== "complete") {
+      throw new Error(
+        `Expected a loaded same-origin Menu frame at ${target}. Observed ${child?.URL ?? "no accessible document"} (${child?.readyState ?? "unknown"}).`
+      );
+    }
+    const popup = child.querySelector('[role="menu"]');
+    const trigger = child.querySelector('[data-ui-m3e="menu-trigger"]');
+    const fixture = child.querySelector("[data-menu-fixture]");
+    if (!fixture || !popup || !trigger) {
+      throw new Error(
+        `Incomplete Menu markup at ${target}. Found fixture=${Boolean(fixture)}, popup=${Boolean(popup)}, trigger=${Boolean(trigger)}.`
+      );
+    }
+    return { frame, child, popup, trigger, target };
+  };
+  const { frame, child, popup, trigger, target } = await loadFixture();
   await child.fonts.ready;
   // Let the frame and its scrollable layer reach the compositor before input.
   // oxlint-disable-next-line promise/avoid-new
@@ -182,10 +219,8 @@ export const measureMenu = async (
       `Expected an unscaled Menu frame at the viewport origin. Observed ${rect.left}, ${rect.top}, ${rect.width}x${rect.height} at scale ${window.visualViewport?.scale}.`
     );
   }
-  const popup = child.querySelector('[role="menu"]');
-  const trigger = child.querySelector('[data-ui-m3e="menu-trigger"]');
-  if (popup === null || trigger === null) {
-    throw new Error("Missing Menu popup or trigger.");
+  if (frame.contentDocument !== child) {
+    throw new Error(`Menu document changed while measuring ${target}.`);
   }
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- WebDriver serializes this function alone.
   const bounds = (element: Element): Bounds => {

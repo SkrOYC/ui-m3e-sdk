@@ -41,7 +41,7 @@ describe("diagnostics catalog", () => {
   it("resolves every entry to a severity and actionable message", () => {
     silenceConsole();
 
-    expect(diagnosticsCatalog).toHaveLength(6);
+    expect(diagnosticsCatalog).toHaveLength(7);
 
     for (const entry of diagnosticsCatalog) {
       expect(lookupDiagnostic(entry.id)).toBe(entry);
@@ -57,6 +57,7 @@ describe("diagnostics catalog", () => {
 
   it("lists component, dependency, and symbol reports", () => {
     expect(diagnosticsCatalog.map((entry) => entry.id)).toStrictEqual([
+      "component.unknown-option-value",
       "button.text-toggle",
       "icon-button.missing-accessible-name",
       "library-core.duplicate-copy",

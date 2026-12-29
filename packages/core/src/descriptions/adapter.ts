@@ -1,4 +1,7 @@
-import { uiM3eAttributePrefix } from "../diagnostics/prefix.js";
+import {
+  reportDiagnostic,
+  uiM3eAttributePrefix,
+} from "../diagnostics/index.js";
 import { markerAttributeName } from "../theme/brands.js";
 import type { MarkerAttributeName } from "../theme/brands.js";
 import type { AdapterOptionsFor } from "./parity.js";
@@ -45,8 +48,15 @@ export const componentPartAttributes = <
     );
     const findValue = (value: unknown) =>
       attribute.values.find((entry) => Object.is(entry.value, value));
-    const serialized =
-      findValue(provided.get(attribute.option)) ?? findValue(option?.default);
+    const value = provided.get(attribute.option);
+    const match = findValue(value);
+    if (value !== undefined && match === undefined && option !== undefined) {
+      reportDiagnostic("component.unknown-option-value", {
+        component: description.name,
+        option: option.name,
+      });
+    }
+    const serialized = match ?? findValue(option?.default);
 
     if (serialized === undefined) {
       throw new TypeError(

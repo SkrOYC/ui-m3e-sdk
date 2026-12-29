@@ -240,7 +240,11 @@ const smokeTest = async (
       assert.deepEqual(
         diagnostics.toSorted(),
         mode === "development"
-          ? ["library-core.duplicate-copy", "symbol.load-failure"]
+          ? [
+              "component.unknown-option-value",
+              "library-core.duplicate-copy",
+              "symbol.load-failure",
+            ]
           : []
       );
       const scheme = await page

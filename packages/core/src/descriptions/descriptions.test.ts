@@ -1,12 +1,13 @@
 import {
   componentPartAttributes,
   defineComponentDescription,
+  loadingIndicatorDescription,
 } from "@ui-m3e-sdk/core/descriptions";
 import type {
   AdapterOptionsFor,
   AdapterOptionsHaveParity,
 } from "@ui-m3e-sdk/core/descriptions";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const validInput = () =>
   ({
@@ -82,6 +83,44 @@ const validInput = () =>
 const exampleDescription = defineComponentDescription(validInput());
 
 describe("adapter part attributes", () => {
+  it("warns once without converting the unsupported value to text", () => {
+    using warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+    const attributes = componentPartAttributes(exampleDescription, "root", {
+      // @ts-expect-error JavaScript consumers can supply values outside the union.
+      variant: {
+        toString: () => {
+          throw new Error("Unexpected conversion");
+        },
+      },
+    });
+
+    expect(attributes).toStrictEqual(
+      componentPartAttributes(exampleDescription, "root")
+    );
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      "[component.unknown-option-value] The supplied option value is unsupported. The default was used. Use a declared value for this option or omit it. Details: component: example-control, option: variant"
+    );
+  });
+
+  it("accepts omitted, undefined, valid, false and unrelated options silently", () => {
+    using warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+    const options = { contained: false, unrelated: "unknown" };
+    expect(
+      componentPartAttributes(loadingIndicatorDescription, "root", options)
+    ).toHaveProperty("data-ui-m3e-contained", "false");
+    expect(
+      componentPartAttributes(exampleDescription, "root", {
+        variant: "outlined",
+        size: undefined,
+      })
+    ).toStrictEqual(
+      componentPartAttributes(exampleDescription, "root", {
+        variant: "outlined",
+      })
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it("serializes root options and their defaults using the description's mapping", () => {
     const input = validInput();
     const description = defineComponentDescription({

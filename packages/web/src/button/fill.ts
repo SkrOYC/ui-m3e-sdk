@@ -1,10 +1,9 @@
+import { buttonDescription } from "@ui-m3e-sdk/core/descriptions/button";
+import { iconButtonDescription } from "@ui-m3e-sdk/core/descriptions/icon-button";
+
+import { readChoice } from "../internal/read-choice.js";
 import { buttonMarkup, iconButtonMarkup } from "../server/buttons.js";
 import type { MarkupNode } from "../server/markup.js";
-
-const choice = <T extends string>(
-  value: string | null,
-  choices: readonly T[]
-): T | undefined => choices.find((candidate) => candidate === value);
 
 const elementFromMarkup = (document: Document, node: MarkupNode): Node => {
   if (typeof node === "string") {
@@ -42,6 +41,7 @@ export const fillButton = (host: HTMLElement, iconOnly: boolean): void => {
       .filter(({ name }) => !excluded.has(name) && !name.startsWith("on"))
       .map(({ name, value }) => [name, value])
   );
+  const description = iconOnly ? iconButtonDescription : buttonDescription;
   const common = {
     attributes,
     defaultPressed: host.hasAttribute("default-pressed")
@@ -56,21 +56,13 @@ export const fillButton = (host: HTMLElement, iconOnly: boolean): void => {
     pressed: host.hasAttribute("pressed")
       ? host.getAttribute("pressed") !== "false"
       : undefined,
-    shape: choice(host.getAttribute("shape"), ["round", "square"] as const),
-    size: choice(host.getAttribute("size"), [
-      "x-small",
-      "small",
-      "medium",
-      "large",
-      "x-large",
-    ] as const),
+    shape: readChoice(host, description, "shape"),
+    size: readChoice(host, description, "size"),
     toggle:
       host.hasAttribute("toggle") && host.getAttribute("toggle") !== "false",
-    type: choice(host.getAttribute("type"), [
-      "button",
-      "reset",
-      "submit",
-    ] as const),
+    type: (["button", "reset", "submit"] as const).find(
+      (type) => type === host.getAttribute("type")
+    ),
   };
   const children = [...host.childNodes];
   const leading = children.filter(
@@ -88,30 +80,15 @@ export const fillButton = (host: HTMLElement, iconOnly: boolean): void => {
     ? iconButtonMarkup({
         ...common,
         icon: [],
-        variant: choice(host.getAttribute("variant"), [
-          "standard",
-          "filled",
-          "tonal",
-          "outlined",
-        ] as const),
-        width: choice(host.getAttribute("width"), [
-          "uniform",
-          "narrow",
-          "wide",
-        ] as const),
+        variant: readChoice(host, iconButtonDescription, "variant"),
+        width: readChoice(host, iconButtonDescription, "width"),
       })
     : buttonMarkup({
         ...common,
         label: [],
         leadingIcon: leading.length > 0 ? [] : undefined,
         trailingIcon: trailing.length > 0 ? [] : undefined,
-        variant: choice(host.getAttribute("variant"), [
-          "elevated",
-          "filled",
-          "tonal",
-          "outlined",
-          "text",
-        ] as const),
+        variant: readChoice(host, buttonDescription, "variant"),
       });
   const wrapper = markup.children?.[0];
   if (wrapper === undefined) {

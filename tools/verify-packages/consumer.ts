@@ -204,11 +204,19 @@ const smokeTest = async (
       const page = await browser.newPage();
       const errors: string[] = [];
       const diagnostics: string[] = [];
+      const choices: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
+        if (message.text().includes("rejected-")) {
+          errors.push("A rejected attribute value was logged.");
+        }
         const id = /^\[(?<id>[\w.-]+)\]/u.exec(message.text())?.groups?.id;
         if (id !== undefined) {
-          diagnostics.push(id);
+          if (id === "component.unknown-option-value") {
+            choices.push(message.text().split("Details: ").at(-1) ?? "");
+          } else {
+            diagnostics.push(id);
+          }
         }
       });
       const response = await page.goto(`http://127.0.0.1:${address.port}/`);
@@ -228,6 +236,54 @@ const smokeTest = async (
       const encoded = await html.getAttribute("data-results");
       assert.ok(encoded !== null);
       const results: unknown = JSON.parse(encoded);
+      const selectors = [
+        "ui-menu[data-variant=vibrant][data-motion=animated]",
+        "ui-m3e-button button[disabled][type=button][data-variant=filled][data-shape=round][data-size=large]",
+        "ui-m3e-icon-button button[data-width=uniform][data-size=small][data-variant=standard]",
+        "ui-m3e-card [data-variant=filled]",
+        "ui-m3e-switch[icons] button[data-icons=none]",
+        "ui-m3e-text-field [data-variant=filled]",
+        "ui-dialog[data-form=basic]",
+      ];
+      await Promise.all(
+        selectors.map(async (selector) => {
+          await page
+            .locator(selector)
+            .waitFor({ state: "attached", timeout: 5000 });
+        })
+      );
+      const card = page.locator("ui-m3e-card");
+      await card.evaluate((host) => {
+        host.setAttribute("variant", "outlined");
+      });
+      await card
+        .locator("[data-variant=outlined]")
+        .waitFor({ state: "attached", timeout: 5000 });
+      await card.evaluate((host) => {
+        host.setAttribute("variant", "rejected-variant");
+      });
+      await card
+        .locator("[data-variant=filled]")
+        .waitFor({ state: "attached", timeout: 5000 });
+      assert.deepEqual(
+        choices.toSorted(),
+        mode === "development"
+          ? [
+              "component: button, option: shape",
+              "component: button, option: variant",
+              "component: card, option: variant",
+              "component: card, option: variant",
+              "component: dialog, option: form",
+              "component: icon-button, option: size",
+              "component: icon-button, option: width",
+              "component: menu, option: motion",
+              "component: menu, option: variant",
+              "component: menu, option: variant",
+              "component: switch, option: icons",
+              "component: text-field, option: variant",
+            ]
+          : []
+      );
       assert.ok(Array.isArray(results));
       assert.deepEqual(
         results.map((result) => object(result).name),
@@ -240,11 +296,7 @@ const smokeTest = async (
       assert.deepEqual(
         diagnostics.toSorted(),
         mode === "development"
-          ? [
-              "component.unknown-option-value",
-              "library-core.duplicate-copy",
-              "symbol.load-failure",
-            ]
+          ? ["library-core.duplicate-copy", "symbol.load-failure"]
           : []
       );
       const scheme = await page

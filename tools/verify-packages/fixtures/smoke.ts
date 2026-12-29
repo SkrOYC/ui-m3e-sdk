@@ -1,5 +1,11 @@
 import "@ui-m3e-sdk/core/css/index.css";
 import "@ui-m3e-sdk/web/css/buttons.css";
+import "@ui-m3e-sdk/web/button";
+import "@ui-m3e-sdk/web/card";
+import "@ui-m3e-sdk/web/dialog";
+import "@ui-m3e-sdk/web/icon-button";
+import "@ui-m3e-sdk/web/menu";
+import "@ui-m3e-sdk/web/text-field";
 import "@ui-m3e-sdk/web/switch";
 import {
   baselineTheme,
@@ -20,7 +26,7 @@ const menu = { id: "actions", items: [], label: "Actions" };
 const fallback = renderMenu({
   ...menu,
   // @ts-expect-error Exercise an unsupported value from a JavaScript consumer.
-  variant: "unknown-variant",
+  variant: "rejected-variant",
 });
 if (fallback !== renderMenu({ ...menu, variant: "standard" })) {
   throw new Error("An unsupported Menu variant must render the standard Menu.");
@@ -54,7 +60,6 @@ const results = [
     state: { key: "checked", value: false },
   }),
 ];
-document.documentElement.dataset.results = JSON.stringify(results);
 
 const failingTheme = createTheme({
   colorRoles: {
@@ -80,3 +85,33 @@ document.documentElement.dataset.failingTheme = JSON.stringify({
     failingTheme.colors.standard.light.primary,
   ],
 });
+
+main.insertAdjacentHTML(
+  "beforeend",
+  `
+  <ui-m3e-menu variant="rejected-variant" motion="instant">
+    <template><button>Actions</button><ui-menu-content><ui-menu-item>Save</ui-menu-item></ui-menu-content></template>
+  </ui-m3e-menu>
+  <ui-m3e-button variant="rejected-variant" shape="rejected-shape" size="large" type="rejected-type" disabled>Save</ui-m3e-button>
+  <ui-m3e-icon-button width="rejected-width" size="rejected-size" variant="standard" aria-label="Add">+</ui-m3e-icon-button>
+  <ui-m3e-card variant="rejected-variant">Card</ui-m3e-card>
+  <ui-m3e-switch icons="rejected-icons" aria-label="Mute"></ui-m3e-switch>
+  <ui-m3e-text-field variant="rejected-variant" label="Name"></ui-m3e-text-field>
+  <ui-m3e-dialog form="rejected-form"><template><ui-dialog-trigger>Confirm</ui-dialog-trigger></template></ui-m3e-dialog>
+`
+);
+const bare = main.querySelector("ui-m3e-menu");
+if (
+  !bare?.querySelector("ui-menu[data-variant=standard][data-motion=instant]")
+) {
+  throw new Error("Expected the bare Menu to fall back to standard.");
+}
+bare.setAttribute("motion", "rejected-motion");
+if (
+  !bare.querySelector("ui-menu[data-variant=standard][data-motion=animated]")
+) {
+  throw new Error("Expected the updated Menu to use animated motion.");
+}
+bare.setAttribute("variant", "vibrant");
+bare.removeAttribute("motion");
+document.documentElement.dataset.results = JSON.stringify(results);

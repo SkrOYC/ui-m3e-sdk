@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
-import { attachSwitchInteractions } from "@ui-m3e-sdk/core/descriptions/switch";
+import {
+  attachSwitchInteractions,
+  switchDescription,
+} from "@ui-m3e-sdk/core/descriptions/switch";
 import { switchPrimitive } from "@ui-sdk/core/switch";
 import { createParts } from "@ui-sdk/web";
 
 import { createFillScheduler } from "../internal/fill-scheduler.js";
+import { readChoice } from "../internal/read-choice.js";
 import type { MarkupNode } from "../server/markup.js";
 import { switchMarkup } from "./server.js";
 
@@ -49,7 +53,6 @@ const fill = (host: HTMLElement): void => {
     host.getAttribute(name) ?? undefined;
   const enabled = (name: string): boolean =>
     host.hasAttribute(name) && host.getAttribute(name) !== "false";
-  const icons = ["none", "selected", "unselected", "both"] as const;
   const selected = [
     ...host.querySelectorAll(':scope > [slot="selected-icon"]'),
   ];
@@ -83,7 +86,7 @@ const fill = (host: HTMLElement): void => {
     defaultChecked: enabled("default-checked"),
     disabled: host.hasAttribute("disabled"),
     form: attribute("form"),
-    icons: icons.find((value) => value === attribute("icons")),
+    icons: readChoice(host, switchDescription, "icons"),
     name: attribute("name"),
     readOnly: enabled("read-only"),
     required: host.hasAttribute("required"),

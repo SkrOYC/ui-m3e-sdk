@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.31
+    date: 2026-12-29
+    fixed:
+      - Clarify in ADR-0008 that EPIC-R can gather independent preview evidence while browser and owner decisions still block promotion and publishing.
+    by: stage
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
   - version: v0.0.30
     date: 2026-12-29
     changed:

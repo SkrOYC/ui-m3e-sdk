@@ -88,7 +88,6 @@ case "$browser" in
       device=$(xcrun simctl list devices available -j | jq -er '
         [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-18-")) |
           .value[] | select(.name == "iPhone 16") | .udid][0]')
-      xcrun simctl bootstatus "$device" -b
       WEBDRIVER_IOS_CAPABILITIES=$(jq -cn --arg id "$device" '{"safari:deviceUDID": $id}')
       export WEBDRIVER_IOS_CAPABILITIES
     else
@@ -108,20 +107,25 @@ if [[ "$RUNNER_OS" == Linux ]]; then
 fi
 "${driver[0]}" --version
 cd "$workspace"
-"${driver[@]}" >"$logs/driver.log" 2>&1 &
 pnpm --filter @ui-m3e-sdk/conformance exec vite --strictPort >"$logs/fixture.log" 2>&1 &
 
-if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
-  printf 'WebDriver did not respond at %sstatus\n' "$WEBDRIVER_URL"
-  cat "$logs/driver.log"
-  exit 1
-fi
 # The readiness request waits for both Vite optimizers on cold starts.
-if ! ready=$(curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
-  --retry-max-time 30 --max-time 120 "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready") || [[ "$ready" != ready ]]; then
+if ! ready=$(curl --fail --silent --retry 120 --retry-connrefused --retry-delay 1 \
+  --retry-max-time 120 --max-time 120 "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready") || [[ "$ready" != ready ]]; then
   printf 'Fixture harness did not become ready.\n'
   cat "$logs/fixture.log"
   exit 1
 fi
 printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
+
+if [[ "$browser" == ios ]]; then
+  # Keep simulator boot from competing with Vite's cold dependency scan.
+  xcrun simctl bootstatus "$device" -b
+fi
+"${driver[@]}" >"$logs/driver.log" 2>&1 &
+if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
+  printf 'WebDriver did not respond at %sstatus\n' "$WEBDRIVER_URL"
+  cat "$logs/driver.log"
+  exit 1
+fi
 pnpm conformance:cloud "$browser"

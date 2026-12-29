@@ -1,4 +1,13 @@
 entries:
+  - version: v0.3.12
+    date: 2026-12-29
+    fixed:
+      - Schedule independent local and native preview evidence in MEW-R003 and MEW-R004 before blocked promotion in MEW-R001. Preserve both EPIC-Q obligations and the publishing dependency. Estimate 11,500 diff lines for EPIC-R. Across 19 completed epics with attributed changes, actuals averaged 517 diff lines and 0.10 review rounds per point and totaled 1.53 times estimated lines.
+    by: stage
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
+      tech-spec: v0.0.31
   - version: v0.3.11
     date: 2026-12-29
     fixed:

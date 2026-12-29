@@ -39,7 +39,7 @@ tickets:
       constraints: [NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
     replaces:
       - MEW-H003
       - "EPIC-H#follow-up:19ed830b32b0"
@@ -67,4 +67,100 @@ tickets:
       evidence: "git ls-files .github/workflows no longer lists browser-coverage-probe.yml. ADR-0008, guidelines.md, stack.yaml, and conformance/cloud/README.md cite browser-verification.yml and the MEW-Q001 run instead, the README link to the EPIC-L ticket list resolves to the archived file, and the constitution validator reports no decayed evidence. If browser-verification.yml doesn't use oven-sh/setup-bun or geckodriver, the stack.yaml entries for them may be removed instead of re-cited. The retained MEW-Q001 run still covers native desktop Safari and the Firefox floor."
     flows: [judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: done
+closeout:
+  tickets_completed: [MEW-Q001, MEW-Q002]
+  tickets_deferred: []
+  points_completed: 6
+  spec_patches:
+    - path: tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+      summary: Replaced retired browser-coverage-probe.yml citations with browser-verification.yml, recorded MEW-Q001 run 52419641608 (Safari 27.2, Firefox 128.0 floor, Edge 158.0.4370.45), and kept OD-06, OD-10, and uncovered NFC-05 gaps open.
+      commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    - path: tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+      summary: Aligned the documented browser-verification.yml trigger list with workflow_dispatch, pull_request, and path-filtered push to master.
+      commit: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
+    - path: tech-spec/guidelines.md
+      summary: Updated the hosted browser-verification tool-provisioning, conformance:cloud, and log/artifact bullets to cite browser-verification.yml and run 52419641608.
+      commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    - path: tech-spec/stack.yaml
+      summary: Repointed oven-sh/setup-bun, geckodriver, and shared workflow action evidence refs and notes from browser-coverage-probe.yml to browser-verification.yml and run 52419641608.
+      commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: Added .github/workflows/browser-verification.yml, the script-blocked 280 x 280 Menu compact-fallback WebDriver check via a same-origin iframe viewport host, and desktop Microsoft Edge coverage; recorded run 52419641608 (12/12 pass on Safari 27.2, Firefox 128.0 floor, and Edge 158.0.4370.45) in reference/reviews/browser-verification.md.
+    - directory: tasks
+      type: removed
+      text: Retired .github/workflows/browser-coverage-probe.yml after browser-verification.yml superseded it, updated conformance/cloud/README.md (including repointing the EPIC-L link to .constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml), and aligned ADR-0008, guidelines.md, and stack.yaml.
+  candidate_terms: []
+  routed_upstream:
+    - stage: tech-spec
+      item: "OD-06 and OD-10 remain open and hold EPIC-R (Release). GitHub Actions run 52419641608 verified Safari 27.2, Firefox 128.0 floor (with CSS @scope and anchor-scope unavailable), and Microsoft Edge 158.0.4370.45 on the 12-check WebDriver subset, but these NFC-05 matrix entries remain uncovered: oldest desktop Safari (17.6–18.x, lacking anchor-scope; OD-10), oldest desktop Chrome and Edge (126–130; local conformance:oldest covers Chromium 125 only), current desktop Chrome and current desktop Firefox (162.0.2) on hosted runners, all mobile browsers (Chrome, Edge, Firefox, Safari on Android/iOS/iPadOS), and hosted picture comparisons plus full First Tier Release Gate suites."
+    - stage: product
+      item: "NFC-05 Firefox ESR applicability (115.47.0esr / 153.9.0esr vs mainline 128.0) remains open for Stage 1 and the owner."
+  follow_ups:
+    - "Obtain owner rulings on OD-06 and OD-10 (including whether Safari 17.6–18.x, oldest desktop Chrome/Edge, mobile browsers, and hosted picture comparisons require an external route or an approved limitation) before promoting EPIC-R (Release)."
+  obligation_resolutions:
+    - source: MEW-H003
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/browser-verification.md
+        date: "2026-12-28"
+        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+        note: "GitHub Actions run 52419641608 passed 12/12 WebDriver checks on native desktop Safari 27.2, Firefox 128.0 floor, and Microsoft Edge 158.0.4370.45."
+    - source: "EPIC-H#follow-up:19ed830b32b0"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/browser-verification.md
+        date: "2026-12-28"
+        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+        note: "Run 52419641608 completed native desktop Safari 27.2 and Firefox 128.0 floor checks, including Loading Indicator nearest-region reduced motion without CSS @scope."
+    - source: "EPIC-J#follow-up:b7ed0f3ee40d"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/browser-verification.md
+        date: "2026-12-28"
+        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+        note: "Firefox 128.0 floor run 52419641608 verified Loading Indicator nearest-region reduced motion with CSS @scope unavailable across svelte, react, and web."
+    - source: "EPIC-K#follow-up:aa9612b96c26"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/browser-verification.md
+        date: "2026-12-28"
+        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+        note: "Firefox 128.0 floor run 52419641608 proved both Loading Indicator no-@scope and script-blocked 280x280 Menu compact fallback in ltr and rtl across svelte, react, and web. Safari 17.6–18.x remains unavailable on GitHub-hosted runners and is routed open under OD-06 and OD-10."
+    - source: "EPIC-L#follow-up:acdb8e3e8b43"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/browser-verification.md
+        date: "2026-12-28"
+        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+        note: "Recomputed the NFC-05 Firefox floor for 2026-12-28 as 128.0 (released 2024-07-09) and verified Loading Indicator reduced motion passing with CSS @scope unavailable in run 52419641608."
+    - source: "EPIC-L#follow-up:525bede7464c"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: .constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+        date: "2026-12-28"
+        version: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
+        note: "Retained the Safari lost-session runner-result rule in ADR-0008; run 52419641608 Safari 27.2 job 162152008941 completed 12/12 without losing its WebDriver session."
+  code_decisions:
+    - summary: "Host the script-blocked 280x280 Menu fallback fixture inside a same-origin /__viewport__ iframe on conformance/cloud/script-block-proxy.ts and switch WebDriver to frame 0 so browser minimum window-width policies (450px in Firefox 128.0, 336px in Safari 27.2) cannot clamp the compact viewport."
+      kind: pattern
+      paths:
+        - conformance/cloud/script-block-proxy.ts
+        - conformance/cloud/run.ts
+        - conformance/cloud/webdriver.ts
+      commit: 296c4e8
+    - summary: "Added desktop Microsoft Edge (ubuntu-24.04 preinstalled Edge and msedgedriver) as a third hosted job in .github/workflows/browser-verification.yml alongside Safari and the Firefox floor."
+      kind: pattern
+      paths:
+        - .github/workflows/browser-verification.yml
+        - conformance/cloud/run.ts
+      commit: e7a6149
+  settled: []

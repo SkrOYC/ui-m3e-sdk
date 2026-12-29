@@ -329,7 +329,7 @@ decisions:
     recommendation: Generated compact fallback
     closure: ruling
     ruler: owner
-    waiting_on: "MEW-Q001 verified script-blocked 280 × 280 scrolling and hit targets in Chrome for Testing 126, Edge 126 and Firefox 128.0 (reference/reviews/browser-verification.md). Older Safari and mobile evidence remain due before owner review (promoted to open on 2026-12-27)."
+    waiting_on: "MEW-Q001 verified script-blocked 280 × 280 scrolling and hit targets in Chrome for Testing 126, Edge 126 and Firefox 128.0 (reference/reviews/browser-verification.md). Refer uncovered cases to the owner now. Before ruling, the owner must review native Menu fallback evidence for Firefox 127–146 and Safari 17.6–18.x within the supported window. Intermediate versions without anchor-scope remain unmeasured, and desktop Safari 17.6–18.x still lacks native fallback evidence. Mobile coverage remains required before promotion. OD-10 was promoted to open on 2026-12-27."
     interim:
       assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:

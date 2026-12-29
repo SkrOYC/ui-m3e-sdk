@@ -104,14 +104,16 @@ tickets:
           - conformance/cases/menu/fixture.svelte
           - conformance/cases/menu/menu.test.ts
           - conformance/cases/menu/overlay-picture.css
+          - conformance/cases/menu/server.ts
           - conformance/cases/menu/shared.ts
           - conformance/cases/menu/web-fill.test.ts
           - conformance/cases/navigation/pictures.ts
+          - conformance/fixtures/pilot-face.ts
           - reference/readiness/owner-checklists.md
           - site/src/examples/menu/react.tsx
           - site/src/examples/menu/svelte.svelte
           - site/src/examples/menu/web.astro
-        justification: "Use the live icons and default shadow in the Menu picture checks. Compare 20 active images across the four projects, retain exact equality and preserve the historical pictures. Exercise the full scroll target, lifecycle, touch and reduced motion. Align the three examples and the current readiness notes with the observed cases."
+        justification: "Use the live icons and default shadow in the Menu picture checks. Compare 20 active images across the four projects, retain exact equality and preserve the historical pictures. Exercise long submenu labels, painted forced-color glyph contrast, the full scroll target, lifecycle, touch and reduced motion. Align the three examples and the current readiness notes with the observed cases."
       - files:
           - packages/core/src/descriptions/adapter.ts
           - packages/core/src/descriptions/descriptions.test.ts
@@ -128,6 +130,21 @@ tickets:
           - tools/verify-packages/fixtures/smoke.ts
           - tools/verify-packages/tsconfig.json
         justification: "The public Menu renderer silently accepted an unsupported option value in development. Restore the CAP-068 diagnostic in the serializer and the Web readers that normalize declared choices. Check the safe defaults and production silence in a packed consumer. EPIC-T later extends the same verification tool for additional families."
+      - files:
+          - packages/core/src/behaviors/card/behavior.ts
+          - packages/core/src/behaviors/loading-indicator/loading-indicator.ts
+          - packages/core/src/descriptions/button/toggle.ts
+          - packages/react/src/card/index.tsx
+          - packages/react/src/loading-indicator/index.tsx
+          - packages/react/src/navigation/index.tsx
+          - packages/svelte/src/card/card.svelte
+          - packages/svelte/src/loading-indicator/loading-indicator.svelte
+          - packages/svelte/src/navigation/navigation.svelte
+          - packages/web/src/card/server.ts
+          - packages/web/src/navigation/server.ts
+          - packages/web/src/server/buttons.ts
+          - packages/web/src/server/index.test.ts
+        justification: "An invalid value could reach an outer server attribute after the inner control fell back, and a non-string variant could throw. Share option handling before choosing control behavior, producing wrapper markup or rendering a Part. Exercise the public server entries in both modes."
       - files:
           - .constitution/evidence/MEW-S001/manifest.yaml
           - .constitution/evidence/MEW-S002/manifest.yaml
@@ -467,6 +484,24 @@ closeout:
         - packages/core/css/components/menu.css
         - conformance/cases/menu/expressive.test.ts
       commit: f5ce692f20432394e8dadbc746e835783a648ea2
+    - summary: "Use the Core description to check declared string and boolean choices before an adapter forwards them or selects behavior. Keep repeated DOM reads in the Web adapter and emit one development diagnostic for each rejected choice."
+      kind: pattern
+      paths:
+        - packages/core/src/descriptions/adapter.ts
+        - packages/web/src/internal/read-choice.ts
+        - packages/web/src/server/buttons.ts
+        - packages/web/src/card/server.ts
+        - packages/web/src/navigation/server.ts
+        - packages/web/src/server/index.test.ts
+      commit: d8d10a7c186c0d58a6a3ba98199ba46a45937187
+    - summary: "Constrain nested Menu content to the available width from Foundation, leaving a group inset for anchor rounding. Use system text ink on the checkmark and arrow in forced colors where the preserved parent color could otherwise hide them."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+        - conformance/cases/menu/expressive.test.ts
+        - conformance/cases/menu/shared.ts
+        - conformance/fixtures/pilot-face.ts
+      commit: d447da6f4a65823c2bc92435d2f62ba02b71d97e
   settled:
     - record: tech-spec/contracts/diagnostics-catalog.meta.yaml
       evidence:

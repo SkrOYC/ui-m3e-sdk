@@ -28,6 +28,12 @@ The [late Theme case](../../../conformance/cases/menu/expressive.test.ts) change
 
 ![Before and after the initial scroll correction in Svelte, React and Web Components](menu-wheel.png)
 
+### Longer labels and forced colors
+
+At `ac15054`, “Portable document format” extended about 102 CSS pixels beyond the edge of a 280-pixel viewport. The [revised submenu](menu-long-labels.png) wraps the label within the available width. At `d447da6`, 64 Web Components comparisons covered short and long labels at widths of 280, 324, 390 and 640 CSS pixels in both directions and all four browser projects. The parent and child remained reachable. In the Chromium 125 frame samples, the parent stayed fixed and each visible frame contained the complete child panel. The [conformance cases](../../../conformance/cases/menu/expressive.test.ts) also check all three adapters and keyboard return.
+
+Chromium 125 painted the vibrant checkmark white on white in a light forced-color scheme. In the dark scheme the strongest contrast was 1.59:1. The [corrected checkmark](menu-forced.png) and submenu arrow reached 21:1 in both simulated schemes. The comparison used decoded pixels at twice the CSS resolution. Actual platform palettes still require verification.
+
 ## Button
 
 The [Button states](https://m3.material.io/components/buttons/specs) and [press example](https://m3.material.io/components/buttons/guidelines) show the ring following the face and a corner change on press. The [three-adapter comparison](button-states.png) shows rest, keyboard focus, hover, press, selection, disabled, dark and forced-color states. A selected label and a text icon had disappeared under a solid backplate. The corrected surface keeps both visible and removes the extra rectangle around the touch target. A separate keyboard ring follows the face.

@@ -393,6 +393,9 @@ const runMenuChecks = async (
           compactViewport.height,
           touch
         );
+        if (touch) {
+          console.info("Touch command completed. Checking Menu reachability.");
+        }
         // oxlint-disable-next-line eslint/no-await-in-loop
         const menu = await session.evaluate(
           checkMenuFallback,

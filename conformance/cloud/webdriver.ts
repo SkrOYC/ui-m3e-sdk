@@ -22,7 +22,16 @@ const requestTimeout = 90_000;
 const sessionIdPath = /^session\/[^/]+/u;
 const loopbackIpv4 = /^127(?:\.\d{1,3}){3}$/u;
 
+const elementKey = "element-6066-11e4-a52e-4f735466cecf";
+
 export interface Session {
+  readonly screenshot: (selector: string) => Promise<Buffer>;
+  readonly scroll: (
+    x: number,
+    y: number,
+    distance: number,
+    touch: boolean
+  ) => Promise<void>;
   readonly capabilities: unknown;
   readonly evaluate: <Input>(
     check: (input: Input) => unknown,
@@ -51,7 +60,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
     throw new Error("WEBDRIVER_URL must use HTTPS outside loopback.");
   }
   const request = async (
-    method: "POST" | "DELETE",
+    method: "POST" | "DELETE" | "GET",
     path: string,
     body?: object
   ): Promise<unknown> => {
@@ -80,10 +89,25 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
         `WebDriver ${command} could not send the request or timed out.`
       );
     }
-    if (!response.ok) {
-      throw new Error(`WebDriver ${command} returned HTTP ${response.status}.`);
-    }
     const data: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const code =
+        isObject(data) && isObject(data.value) ? data.value.error : null;
+      if (code === "invalid session id") {
+        throw new Error(
+          `Runner failure: WebDriver lost its session during ${command} (invalid session id).`
+        );
+      }
+      const detail =
+        code === "unsupported operation" ||
+        code === "unknown command" ||
+        code === "invalid argument"
+          ? ` (${code})`
+          : "";
+      throw new Error(
+        `WebDriver ${command} returned HTTP ${response.status}${detail}.`
+      );
+    }
     if (!isObject(data) || !("value" in data)) {
       throw new Error(`WebDriver ${command} returned an invalid response.`);
     }
@@ -155,6 +179,68 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
         },
         navigate: async (url) => {
           await request("POST", `${path}/url`, { url: url.href });
+        },
+        screenshot: async (selector) => {
+          const element = await request("POST", `${path}/element`, {
+            using: "css selector",
+            value: selector,
+          });
+          if (!isObject(element) || typeof element[elementKey] !== "string") {
+            throw new Error("WebDriver did not return a Button element.");
+          }
+          const id = encodeURIComponent(element[elementKey]);
+          const encoded = await request(
+            "GET",
+            `${path}/element/${id}/screenshot`
+          );
+          if (typeof encoded !== "string") {
+            throw new TypeError(
+              "WebDriver did not return an element screenshot."
+            );
+          }
+          return Buffer.from(encoded, "base64");
+        },
+        scroll: async (x, y, distance, touch) => {
+          const source = touch
+            ? {
+                id: "finger",
+                type: "pointer",
+                parameters: { pointerType: "touch" },
+                actions: [
+                  {
+                    type: "pointerMove",
+                    origin: "viewport",
+                    x,
+                    y,
+                    duration: 0,
+                  },
+                  { type: "pointerDown", button: 0 },
+                  {
+                    type: "pointerMove",
+                    origin: "viewport",
+                    x,
+                    y: 5,
+                    duration: 120,
+                  },
+                  { type: "pointerUp", button: 0 },
+                ],
+              }
+            : {
+                id: "wheel",
+                type: "wheel",
+                actions: [
+                  {
+                    type: "scroll",
+                    origin: "viewport",
+                    x,
+                    y,
+                    deltaX: 0,
+                    deltaY: distance,
+                    duration: 0,
+                  },
+                ],
+              };
+          await request("POST", `${path}/actions`, { actions: [source] });
         },
         switchToFrame: async (index) => {
           await request("POST", `${path}/frame`, { id: index });

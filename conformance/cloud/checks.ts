@@ -29,7 +29,19 @@ export interface ViewportSize {
   readonly width: number;
 }
 
+export interface Bounds extends ViewportSize {
+  readonly left: number;
+  readonly top: number;
+}
+
+export interface MenuStart {
+  readonly popup: Bounds;
+  readonly trigger: Bounds;
+  readonly scrollTop: number;
+}
+
 export interface MenuCheckInput {
+  readonly start: MenuStart;
   readonly direction: "ltr" | "rtl";
   readonly expectedViewport: ViewportSize;
   readonly requireNoAnchor: boolean;
@@ -129,7 +141,40 @@ export const checkLoadingIndicator = (
   return { failures, gate, scopeSupported };
 };
 
-export const checkMenuFallback = (input: MenuCheckInput): MenuReport => {
+export const preparePicture = async (selector: string): Promise<boolean> => {
+  const button = document.querySelector(selector);
+  const faces = await document.fonts.load('500 16px "Pilot Roboto"');
+  await document.fonts.ready;
+  return (
+    button instanceof HTMLButtonElement &&
+    button.textContent.trim() === "Compose" &&
+    faces.length === 1 &&
+    getComputedStyle(button).fontFamily.replaceAll('"', "") === "Pilot Roboto"
+  );
+};
+
+export const measureMenu = async (): Promise<MenuStart> => {
+  await document.fonts.ready;
+  const popup = document.querySelector('[role="menu"]');
+  const trigger = document.querySelector('[data-ui-m3e="menu-trigger"]');
+  if (popup === null || trigger === null) {
+    throw new Error("Missing Menu popup or trigger.");
+  }
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- WebDriver serializes this function alone.
+  const bounds = (element: Element): Bounds => {
+    const { top, left, width, height } = element.getBoundingClientRect();
+    return { top, left, width, height };
+  };
+  return {
+    popup: bounds(popup),
+    trigger: bounds(trigger),
+    scrollTop: popup.scrollTop,
+  };
+};
+
+export const checkMenuFallback = async (
+  input: MenuCheckInput
+): Promise<MenuReport> => {
   const viewport: ViewportSize = {
     height: window.innerHeight,
     width: window.innerWidth,
@@ -156,9 +201,8 @@ export const checkMenuFallback = (input: MenuCheckInput): MenuReport => {
     "This browser supports CSS anchor positioning with anchor-scope. The Menu fallback case needs a browser without anchor-scope."
   );
   check(
-    !input.requireNoAnchor ||
-      (viewport.width === input.expectedViewport.width &&
-        viewport.height === input.expectedViewport.height),
+    viewport.width === input.expectedViewport.width &&
+      viewport.height === input.expectedViewport.height,
     `Expected ${input.expectedViewport.width} x ${input.expectedViewport.height} CSS viewport for the Menu fallback check. Observed ${viewport.width} x ${viewport.height}.`
   );
   check(
@@ -187,6 +231,34 @@ export const checkMenuFallback = (input: MenuCheckInput): MenuReport => {
     "The Menu popup received data-side even though scripts are blocked."
   );
 
+  const { start } = input;
+  const style = getComputedStyle(popup);
+  check(
+    (style.overflowY === "auto" || style.overflowY === "scroll") &&
+      popup.scrollHeight > popup.clientHeight,
+    `Expected vertical Menu overflow. Observed ${style.overflowY}, ${popup.scrollHeight}/${popup.clientHeight}px.`
+  );
+  check(
+    Object.hasOwn(popup.dataset, "open") && style.position === "fixed",
+    "Expected an initially open, fixed Menu at the compact viewport."
+  );
+  // Wheel and touch input may finish before the compositor commits the scroll.
+  const deadline = performance.now() + 3000;
+  while (
+    popup.scrollTop + popup.clientHeight < popup.scrollHeight - 1 &&
+    performance.now() < deadline
+  ) {
+    // oxlint-disable-next-line promise/avoid-new, eslint/no-await-in-loop
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  }
+  check(
+    popup.scrollTop > start.scrollTop,
+    `WebDriver input did not move the Menu from scrollTop ${start.scrollTop}.`
+  );
   const before = popup.getBoundingClientRect();
   const triggerBefore = trigger.getBoundingClientRect();
   check(
@@ -215,40 +287,49 @@ export const checkMenuFallback = (input: MenuCheckInput): MenuReport => {
     rect.left >= before.left - 1 &&
     rect.right <= before.right + 1;
 
+  const checkStable = (): void => {
+    for (const [first, second, label] of [
+      [start.popup, popup.getBoundingClientRect(), "Menu popup"],
+      [start.trigger, trigger.getBoundingClientRect(), "Menu trigger"],
+    ] as const) {
+      check(
+        [
+          first.left - second.left,
+          first.top - second.top,
+          first.width - second.width,
+          first.height - second.height,
+        ].every((delta) => Math.abs(delta) <= 0.5),
+        `${label} bounds shifted while scrolling Menu actions.`
+      );
+    }
+  };
+  checkStable();
   const lastAction = actions.at(-1);
-  if (lastAction !== undefined) {
-    popup.scrollTop = popup.scrollHeight;
-    const lastRect = lastAction.getBoundingClientRect();
-    check(
-      insidePopup(lastRect),
-      `Scrolling the Menu to its end left the last action unreachable (${lastRect.left}, ${lastRect.top}, ${lastRect.width}x${lastRect.height}).`
-    );
-  }
-
+  check(
+    lastAction !== undefined && insidePopup(lastAction.getBoundingClientRect()),
+    "WebDriver input did not reveal the last Menu action."
+  );
   for (const [index, action] of actions.entries()) {
-    action.scrollIntoView({ block: "nearest", inline: "nearest" });
+    action.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "instant",
+    });
     const rect = action.getBoundingClientRect();
-    check(
-      insidePopup(rect),
-      `Menu action ${index + 1} was unreachable after scrolling (${rect.left}, ${rect.top}, ${rect.width}x${rect.height}).`
+    const hit = document.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2
     );
-  }
-
-  const after = popup.getBoundingClientRect();
-  const triggerAfter = trigger.getBoundingClientRect();
-  for (const [first, second, label] of [
-    [before, after, "Menu popup"],
-    [triggerBefore, triggerAfter, "Menu trigger"],
-  ] as const) {
     check(
-      [
-        first.left - second.left,
-        first.top - second.top,
-        first.width - second.width,
-        first.height - second.height,
-      ].every((delta) => Math.abs(delta) <= 0.5),
-      `${label} bounds shifted while scrolling Menu actions.`
+      insidePopup(rect) &&
+        action.checkVisibility({
+          checkOpacity: true,
+          checkVisibilityCSS: true,
+        }) &&
+        action.contains(hit),
+      `Menu action ${index + 1} was clipped, hidden or covered (${rect.left}, ${rect.top}, ${rect.width}x${rect.height}).`
     );
+    checkStable();
   }
 
   return { anchorSupported, failures, viewport };

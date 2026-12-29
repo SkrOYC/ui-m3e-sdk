@@ -39,7 +39,7 @@ jobs:
       matrix:
         target: ${{ fromJSON(inputs.ios && '["ios"]' || '["safari","firefox","firefox-current","chrome-floor","chrome","edge-floor","edge"]') }}
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.target == 'safari' && 'macos-26' || matrix.target == 'ios' && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.target == 'safari' && 'macos-26' || matrix.target == 'ios' && 'macos-15-intel' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
       TARGET: ${{ matrix.target }}

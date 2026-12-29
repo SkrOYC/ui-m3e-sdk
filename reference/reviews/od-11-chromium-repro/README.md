@@ -22,17 +22,17 @@ Query flags select the control variants:
 
 Open `index.html` in an affected Chromium build at a viewport around 280 × 280 CSS px. The renderer tab crashes after the first painted frame. In a fixed build or with `?reset=1`, the popup stays rendered.
 
-The automated probe runs one fresh page context per iteration in headless Playwright Chromium and reports crashes, passes, errors, and the browser version:
+The automated probe runs one fresh page context per iteration in headless Playwright Chromium and reports crashes, passes, errors, and the browser version. Set `CHROME_PATH` to the browser executable before running these examples.
 
 ```bash
 node reference/reviews/od-11-chromium-repro/probe.mjs \
-  --browser=/opt/google/chrome-157/chrome --iterations=20
+  --browser="$CHROME_PATH" --iterations=20
 
 node reference/reviews/od-11-chromium-repro/probe.mjs \
-  --browser=/opt/google/chrome-157/chrome --iterations=20 --reset
+  --browser="$CHROME_PATH" --iterations=20 --reset
 
 node reference/reviews/od-11-chromium-repro/probe.mjs \
-  --browser=/opt/google/chrome-157/chrome --iterations=10 --single
+  --browser="$CHROME_PATH" --iterations=10 --single
 ```
 
 `probe.mjs` uses the repository's `@playwright/test` dependency and launches the executable passed with `--browser` (or `CHROME_PATH`) with `--headless`. A crash is counted from Playwright's `page.on("crash")` event or a `Target crashed` error from `page.waitForFunction`. All failing runs reported `page.waitForFunction: Target crashed` and `0` errors. `--none`, `--single`, `--sync`, and `--query=<text>` are also supported.
@@ -41,11 +41,9 @@ node reference/reviews/od-11-chromium-repro/probe.mjs \
 
 Versions were read from each binary's `--version` output on 2026-12-28 UTC:
 
-- Chrome for Testing 156.0.8078.4, Playwright bundled Chromium revision 1248 at `/workspace/ui-m3e-sdk/.grok-bot/pig-scratch/EPIC-V/pw-browsers/chromium-1248/chrome-linux64/chrome` (and its sibling `chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell`).
-- Google Chrome 157.0.8103.78 at `/opt/google/chrome-157/chrome`.
-- Google Chrome 158.0.8127.88 at `/opt/google/chrome-next/chrome`.
-
-No Chromium 156 build was previously expected on this box, but Playwright's bundled Chromium revision 1248 reports `Google Chrome for Testing 156.0.8078.4`.
+- Chrome for Testing 156.0.8078.4, Playwright bundled Chromium revision 1248 (full browser and headless shell).
+- Google Chrome 157.0.8103.78.
+- Google Chrome 158.0.8127.88.
 
 | Build | Viewport and motion | Without reset | With `position-try: none !important` |
 | --- | --- | --- | --- |
@@ -58,7 +56,7 @@ The crash still reproduces in 157 and 158, so none of the available builds conta
 
 ### Isolating conditions
 
-Probe runs on the same page, 10 iterations each:
+The [recorded counts](results.json) include ten iterations per control and twenty for the default full Chrome run.
 
 | Build | Variant | Crashes | Passes | Result |
 | --- | --- | --- | --- | --- |
@@ -69,7 +67,7 @@ Probe runs on the same page, 10 iterations each:
 | 157.0.8103.78 | `?single=1` | 0 | 10 | Pass |
 | 157.0.8103.78 | `?sync=1` | 0 | 10 | Pass |
 
-Additional scratch probes on the same 156 build showed the crash persisted after removing `align-self`, `will-change`, and the transitions, and after removing `max-block-size: stretch` and `min-block-size` from the try rules. Activation in the same task, after a single `requestAnimationFrame` before first paint, or in a `setTimeout(..., 0)` callback did not crash; activation after a painted frame (`setTimeout(..., 50)` or two `requestAnimationFrame` callbacks) did. A try list where the active fallback was the first candidate did not crash even with a second listed candidate. The observed conditions are therefore an active custom try fallback that follows at least one rejected candidate, a painted frame in that state, promotion to a popover, and an inline `position-try-fallbacks: flip-y` update.
+Additional scratch probes on the same 156 build showed the crash persisted after removing `align-self`, `will-change`, and the transitions, and after removing `max-block-size: stretch` and `min-block-size` from the try rules. Activation in the same task, after a single `requestAnimationFrame` before first paint, or in a `setTimeout(..., 0)` callback did not crash. Activation after a painted frame (`setTimeout(..., 50)` or two `requestAnimationFrame` callbacks) did. A separate scratch edit where the first of two entries won did not crash. The shipped page exposes only the single-entry control for a winning first candidate. The observed conditions are therefore an active custom try fallback that follows at least one rejected candidate, a painted frame in that state, promotion to a popover, and an inline `position-try-fallbacks: flip-y` update.
 
 ## Reduced-motion trade-off
 

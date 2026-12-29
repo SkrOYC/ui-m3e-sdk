@@ -17,6 +17,6 @@ files:
     bytes: 31293
     role: measurement
   - path: ../../../reference/reviews/fab.md
-    sha256: 03a389f89348f495d5067583f4017a326b04ca5e2ec53cc9b9050da4b9c6b932
-    bytes: 17533
+    sha256: 59d942e19a94f603814c78f49b1e52aa6dfdfb454af2e2c165404f74b89b7b78
+    bytes: 17516
     role: summary

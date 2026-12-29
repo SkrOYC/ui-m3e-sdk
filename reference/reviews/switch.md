@@ -37,8 +37,8 @@ The focused Switch suite passed 96 cases across Playwright Chromium 156.0.8078.4
 
 ## Gaps
 
-- **SWITCH-06 · Cold fixture startup.** The pilot missed the Chromium Web readiness marker before reaching the preconnection assertion. The M3 run reached and passed it. Cold startup reliability remains with EPIC-P. [Cold fixture investigation](../../.constitution/tasks/epics/EPIC-P-first-tier-readiness-and-b9.yaml)
+- **SWITCH-06 · Cold fixture startup.** The pilot missed the Chromium Web readiness marker before reaching the preconnection assertion. The M3 run reached and passed it. MEW-P001 closed the fixture-readiness gap. The original failure did not reproduce locally. [Cold-start findings](../readiness/README.md#cold-start-findings)
 - Native mobile touch, the Firefox release floor, and native Safari remain part of the browser gate in EPIC-Q. The inspected touch interactions use Chromium’s touch input emulation. [Browser decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
-- The official examples use rasterized adjacent text. The site uses Google Sans headings and loads Google Sans Text, but the examples provide no lettering metadata. Audit H-01 remains open for Stage 1. [Audit H-01](../../.constitution/reports/audit-2026-12-02-221742-material-3-expressive.md#h-01-the-reference-typeface-is-described-inconsistently)
+- The official examples use rasterized adjacent text. The site uses Google Sans headings and loads Google Sans Text, but the examples provide no lettering metadata. [M10 and CAP-050](first-tier-gap-summary.md#reference-typeface-decision-for-stage-1) distinguish fixture fonts from documented Material typefaces. [Audit H-01](../../.constitution/reports/audit-2026-12-02-221742-material-3-expressive.md#h-01-the-reference-typeface-is-described-inconsistently)
 
 The [Deviation registry](../deviations.json) contains no approved Switch entry. The M8 ruling supersedes the pilot’s Enter proposal.

@@ -17,6 +17,6 @@ files:
     bytes: 3275
     role: measurement
   - path: ../../../reference/reviews/od-11-chromium-repro/README.md
-    sha256: 47b5b6d79f3ba8406d5282f996256d513bb60aa3e9daf61817ffdce15ecb62c9
-    bytes: 6684
+    sha256: a88d5e16ad3735dbab658db491cf69c9271d133ea5fa6f7e2e835ef446d2d875
+    bytes: 6428
     role: summary

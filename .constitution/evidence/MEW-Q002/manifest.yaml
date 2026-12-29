@@ -2,7 +2,7 @@ owner: MEW-Q002
 mode: runbook_probe
 produced:
   date: "2026-12-28"
-  commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+  commit: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
   command: "git ls-files .github/workflows && grep -l conformance:cloud .github/workflows/*.yml && bun run constitution-tooling validate --root ."
   host: "Linux sandbox worktree on feat/epic-q-first-tier-supported-browser-verification"
 result: pass

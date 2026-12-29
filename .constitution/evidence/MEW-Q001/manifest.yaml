@@ -2,11 +2,65 @@ owner: MEW-Q001
 mode: runbook_probe
 produced:
   date: "2026-12-29"
-  commit: ad4cbb2be3e44f29c5124d2219aab65730db4005
-  command: "browser-verification.yml via workflow_dispatch, run 52513225528, pnpm conformance:cloud for each desktop target"
+  commit: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
+  command: "browser-verification.yml via workflow_dispatch, run 52537656220, pnpm conformance:cloud for each desktop target"
   host: "GitHub Actions macos-26 and ubuntu-24.04 with runner-local Vite fixtures"
 result: pass
 pass_criteria: "Verify actual desktop sessions, Button behavior and within-session picture parity, Loading Indicator region motion without CSS @scope on the Firefox floor, and the initially open 280 × 280 Menu before activation. Wheel input must expose the final action and all six rows must remain reachable in both directions in every adapter. Document uncovered NFC-05 cases and hold promotion until they are resolved."
 files:
   - path: observations.md
     role: summary
+    sha256: 5921b07f7587d92c44cb833be64ee7ce1c9cc1a6898bd8ab628b50a2c7c80fca
+    bytes: 13700
+  - path: visual-review.md
+    role: summary
+    sha256: 53d62f3b84176763568b37894bc15b360007aecfd0401eaa0cc2c34993e987a5
+    bytes: 6031
+  - path: menu-states.png
+    role: screenshot
+    sha256: 6af397241e3a55a01ab312094b9b3bf091c3a4915194f66b9b3105e01a512b55
+    bytes: 126817
+  - path: menu-adjacent.png
+    role: screenshot
+    sha256: 981bb1e406efe38b87f87197249ea66c11efbccf4c14943e0bdfa74a5bd161a2
+    bytes: 94124
+  - path: menu-compact.png
+    role: screenshot
+    sha256: f6da2bc4e34185ac9cd9df8c2e526f17edb869cb5ad29b8d483dcd20b5fae6e0
+    bytes: 89031
+  - path: menu-open.png
+    role: screenshot
+    sha256: 43b9763327991bb1a36b20c559c60f6771a23a5a901dc5e3224997b0bd57ddf6
+    bytes: 129306
+  - path: menu-reduced.png
+    role: screenshot
+    sha256: 77e93492c7a14d1ece988e15b87a6cbad43200aaa1fc01bff59b77435ed4a441
+    bytes: 108248
+  - path: menu-touch.png
+    role: screenshot
+    sha256: 1fdd15c426a539426773bc6648479e7a16ed88bba9ded28e92e4c31b675dcd26
+    bytes: 401627
+  - path: menu-scroll.png
+    role: screenshot
+    sha256: b31b1753a1eba43b5581de755a2023e74726493c01a1fc78f1474c85de8b3604
+    bytes: 114023
+  - path: button-states.png
+    role: screenshot
+    sha256: bdee5af61f6814c8e8c06567538a3b477ae1b26bfd53d4516633d9c5b527bcf7
+    bytes: 118939
+  - path: button-press.png
+    role: screenshot
+    sha256: f7e49672b0d883f9f80e772f360e6e9d5a3d774584eaac3f86f31f03d1533677
+    bytes: 161334
+  - path: loading-regions.png
+    role: screenshot
+    sha256: 3d4c3aaa6a904163e32950f31bb3731d6b51995137a6733fb1e484c1c9dcf0a1
+    bytes: 91408
+  - path: progress-phases.png
+    role: screenshot
+    sha256: dd061deddc451e1bab4238804fe7bd0de948e7ecfd3d561e5d95483ec9335f41
+    bytes: 101068
+  - path: progress-button.png
+    role: screenshot
+    sha256: 2333471eb0e55f39043baffedd8fe8ff72fbd1589cc1dae58c2456d4513e59b1
+    bytes: 68354

@@ -313,6 +313,56 @@ const exercise = async (family: Family) => {
   return await waitForPresentation();
 };
 
+// Hit testing skips covers with pointer-events: none. Each fixture is discarded after this capture.
+const suppressPaint = async (selector: string) => {
+  const target = document.querySelector<HTMLElement>(selector);
+  if (!target) {
+    throw new Error(`Missing picture target at ${selector}.`);
+  }
+  target.style.setProperty("transition", "none", "important");
+  target.style.setProperty("opacity", "0", "important");
+  // oxlint-disable-next-line promise/avoid-new
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
+  return getComputedStyle(target).opacity === "0";
+};
+
+const checkPicture = async (
+  session: Session,
+  selector: string,
+  picture: PNG,
+  framework: Framework,
+  family: Family
+) => {
+  const failures: string[] = [];
+  if (
+    picture.data.every((channel, index) => index % 4 !== 3 || channel === 0) ||
+    picture.data.every((channel, index) => channel === picture.data[index % 4])
+  ) {
+    failures.push(`${framework} returned a blank ${family} picture.`);
+  }
+  if ((await session.evaluate(suppressPaint, selector, null)) !== true) {
+    throw new Error(`Could not suppress paint for ${framework} ${family}.`);
+  }
+  const control = PNG.sync.read(await session.screenshot(selector));
+  if (control.width !== picture.width || control.height !== picture.height) {
+    failures.push(
+      `${framework} ${family} picture changed size with paint suppressed (${picture.width}x${picture.height} to ${control.width}x${control.height}).`
+    );
+  } else if (control.data.equals(picture.data)) {
+    failures.push(
+      `${framework} ${family} target contributed no visible pixels.`
+    );
+  }
+
+  return failures;
+};
+
 const difference = (first: PNG, picture: PNG): string => {
   const width = Math.max(first.width, picture.width);
   const height = Math.max(first.height, picture.height);
@@ -380,16 +430,15 @@ export const comparePictures = async (
       console.info(
         `PASS ${framework} ${name} (${viewport.width}x${viewport.height} CSS viewport, bounds ${bounds.left}, ${bounds.top}, ${bounds.width}x${bounds.height}, focus within ${focused}, hover ${hovered}, PNG ${picture.width}x${picture.height})`
       );
-      if (
-        picture.data.every(
-          (channel, index) => index % 4 !== 3 || channel === 0
-        ) ||
-        picture.data.every(
-          (channel, index) => channel === picture.data[index % 4]
-        )
-      ) {
-        failures.push(`${framework} returned a blank ${family} picture.`);
-      }
+      failures.push(
+        ...(await checkPicture(
+          session,
+          result.selector,
+          picture,
+          framework,
+          family
+        ))
+      );
       first ??= picture;
       if (
         picture.width !== first.width ||

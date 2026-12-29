@@ -405,6 +405,14 @@
   --ui-m3e-menu-reveal-size: calc(var(--ui-m3e-menu-closed-scale) * 100%);
 }
 
+/* Chromium can reset wheel scrolling on each frame of a pre-activation radius transition. */
+[data-ui-m3e="menu"]:where([data-ui-m3e-menu-initial-open])
+  [data-ui-m3e="menu-content"]:where(
+    [data-open]:not([data-nested], [data-side], [popover])
+  ) {
+  transition: none;
+}
+
 [data-ui-m3e="menu"]:where([data-ui-m3e-menu-initial-open])
   [data-ui-m3e="menu-content"]:where(:not([data-nested])[data-starting-style]) {
   --ui-m3e-menu-reveal-size: 100%;

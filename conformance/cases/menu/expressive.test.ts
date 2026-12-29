@@ -499,3 +499,31 @@ test("Web composes a searchable suggestion list with a combobox", async ({
   await expect(input).toBeFocused();
   await expect(list).toBeHidden();
 });
+
+test.describe("initially open Menu with a late Theme change", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 280, height: 540 } });
+
+  for (const framework of frameworks) {
+    test(`${framework} preserves wheel scrolling when the popup corners change`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/cases/menu/${framework}?case=expressive&open=true&dir=ltr&variant=vibrant`
+      );
+      const popup = popupAt(page);
+      await expect(popup).toHaveCSS("border-radius", "16px");
+      await page.evaluate(() => {
+        // In script-blocked Firefox, the anchored popup picks up changes to the loaded stylesheet.
+        document.styleSheets[0]?.insertRule(
+          "[role=menu] { --md-menu-container-shape: var(--md-sys-shape-corner-small) }"
+        );
+      });
+      await popup.hover();
+      await page.mouse.wheel(0, 320);
+      await expect(popup).toHaveCSS("border-radius", "8px");
+      await expect(
+        popup.getByRole("menuitemradio", { name: "Grid" })
+      ).toBeInViewport({ ratio: 1 });
+    });
+  }
+});

@@ -75,7 +75,7 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress
   - id: MEW-W002
     title: Extend native browser evidence across the First Tier
     type: Chore
@@ -117,4 +117,4 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: planned
+    status: in_progress

@@ -18,11 +18,21 @@ import process from "node:process";
 
 import { frameworks } from "../fixtures/shared.js";
 import type { Framework } from "../fixtures/shared.js";
-import { checkButton, checkLoadingIndicator } from "./checks.js";
-import { isObject, webdriver } from "./webdriver.js";
+import {
+  checkButton,
+  checkLoadingIndicator,
+  checkMenuFallback,
+  checkViewportSize,
+} from "./checks.js";
+import type { ViewportSize } from "./checks.js";
+import { startScriptBlockProxy } from "./script-block-proxy.js";
+import { isLoopbackUrl, isObject, webdriver } from "./webdriver.js";
 import type { Session } from "./webdriver.js";
 
-type Target = "local" | "safari" | "firefox";
+type Target = "local" | "safari" | "firefox" | "edge";
+
+const compactViewport: ViewportSize = { height: 280, width: 280 };
+const directions = ["ltr", "rtl"] as const;
 
 const rootUrl = (name: string, fallback?: string): URL => {
   const raw = process.env[name] ?? fallback;
@@ -76,6 +86,9 @@ const requestedCapabilities = (target: Target): Record<string, unknown> => {
   if (target === "safari") {
     return { ...options, browserName: "safari", platformName: "mac" };
   }
+  if (target === "edge") {
+    return { ...options, browserName: "MicrosoftEdge" };
+  }
   const version = process.env.WEBDRIVER_FIREFOX_VERSION;
   if (version === undefined || !firefoxVersion.test(version)) {
     throw new Error(
@@ -83,6 +96,18 @@ const requestedCapabilities = (target: Target): Record<string, unknown> => {
     );
   }
   return { ...options, browserName: "firefox", browserVersion: version };
+};
+
+const matchesBrowserName = (
+  target: Target,
+  requested: string,
+  actual: string
+): boolean => {
+  const normalized = actual.toLowerCase();
+  if (target === "edge") {
+    return normalized === "microsoftedge" || normalized === "msedge";
+  }
+  return normalized === requested.toLowerCase();
 };
 
 const sessionLabel = (
@@ -104,7 +129,7 @@ const sessionLabel = (
   const actual = `${browserName} ${browserVersion} on ${platformName}`;
   if (
     typeof requested.browserName !== "string" ||
-    browserName.toLowerCase() !== requested.browserName.toLowerCase()
+    !matchesBrowserName(target, requested.browserName, browserName)
   ) {
     throw new Error(
       `Expected browser ${String(requested.browserName)}. WebDriver selected ${actual}.`
@@ -130,6 +155,11 @@ const strings = (value: unknown): value is readonly string[] =>
 const gatePair = (value: unknown): value is readonly [unknown, unknown] =>
   Array.isArray(value) && value.length === 2;
 
+const isViewport = (value: unknown): value is ViewportSize =>
+  isObject(value) &&
+  typeof value.width === "number" &&
+  typeof value.height === "number";
+
 const gateFailures = (name: string, gate: unknown): readonly string[] => {
   if (
     !isObject(gate) ||
@@ -154,6 +184,34 @@ const logCheck = (name: string, failures: readonly string[]): void => {
   }
   console.error(`FAIL ${name}\n  ${failures.join("\n  ")}`);
   process.exitCode = 1;
+};
+
+const setViewportSize = async (
+  session: Session,
+  desired: ViewportSize
+): Promise<void> => {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const rect = await session.getWindowRect();
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    const viewport = await session.evaluate(checkViewportSize, undefined, null);
+    if (!isViewport(viewport)) {
+      throw new Error("Could not measure browser viewport size.");
+    }
+    if (
+      viewport.width === desired.width &&
+      viewport.height === desired.height
+    ) {
+      return;
+    }
+    const deltaWidth = rect.width - viewport.width;
+    const deltaHeight = rect.height - viewport.height;
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await session.setWindowRect({
+      height: desired.height + deltaHeight,
+      width: desired.width + deltaWidth,
+    });
+  }
 };
 
 const runFramework = async (
@@ -200,6 +258,64 @@ const runFramework = async (
   );
 };
 
+const runMenuChecks = async (
+  session: Session,
+  fixture: URL,
+  requireNoAnchor: boolean
+): Promise<void> => {
+  if (!isLoopbackUrl(fixture)) {
+    if (requireNoAnchor) {
+      logCheck("Menu script-blocked fallback", [
+        "WEBDRIVER_FIXTURE_URL must be a loopback URL to block page scripts for the Menu check.",
+      ]);
+    }
+    return;
+  }
+
+  const originalRect = await session.getWindowRect();
+  const proxy = await startScriptBlockProxy(fixture);
+  try {
+    await setViewportSize(session, compactViewport);
+    for (const framework of frameworks) {
+      for (const direction of directions) {
+        // One session has one active fixture document at a time.
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await session.navigate(
+          new URL(
+            `cases/menu/${framework}?case=edge&open=true&dir=${direction}`,
+            proxy.url
+          )
+        );
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        const menu = await session.evaluate(
+          checkMenuFallback,
+          {
+            direction,
+            expectedViewport: compactViewport,
+            requireNoAnchor,
+          },
+          null
+        );
+        if (
+          !isObject(menu) ||
+          typeof menu.anchorSupported !== "boolean" ||
+          !isViewport(menu.viewport) ||
+          !strings(menu.failures)
+        ) {
+          throw new Error("The Menu fixture returned an invalid result.");
+        }
+        logCheck(
+          `${framework} initially open edge Menu without scripts in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
+          menu.failures
+        );
+      }
+    }
+  } finally {
+    await proxy.close();
+    await session.setWindowRect(originalRect);
+  }
+};
+
 const run = async (): Promise<void> => {
   const [target, extra] = process.argv.slice(2);
   if (
@@ -207,9 +323,12 @@ const run = async (): Promise<void> => {
     (target !== undefined &&
       target !== "safari" &&
       target !== "firefox" &&
+      target !== "edge" &&
       target !== "local")
   ) {
-    throw new Error("Usage: pnpm conformance:cloud [local|safari|firefox]");
+    throw new Error(
+      "Usage: pnpm conformance:cloud [local|safari|firefox|edge]"
+    );
   }
   const targets: readonly Target[] =
     target === undefined ? ["safari", "firefox"] : [target];
@@ -242,6 +361,7 @@ const run = async (): Promise<void> => {
             browser === "firefox"
           );
         }
+        await runMenuChecks(session, fixture, browser === "firefox");
       });
     } catch (error: unknown) {
       console.error(

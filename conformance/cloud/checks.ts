@@ -24,6 +24,23 @@ interface LoadingReport {
   readonly failures: readonly string[];
 }
 
+export interface ViewportSize {
+  readonly height: number;
+  readonly width: number;
+}
+
+export interface MenuCheckInput {
+  readonly direction: "ltr" | "rtl";
+  readonly expectedViewport: ViewportSize;
+  readonly requireNoAnchor: boolean;
+}
+
+interface MenuReport {
+  readonly anchorSupported: boolean;
+  readonly failures: readonly string[];
+  readonly viewport: ViewportSize;
+}
+
 export const waitForFixture = async (selector: string): Promise<void> => {
   if (document.querySelector(selector) !== null) {
     return;
@@ -48,6 +65,11 @@ export const waitForFixture = async (selector: string): Promise<void> => {
     }, 10_000);
   });
 };
+
+export const checkViewportSize = (): ViewportSize => ({
+  height: window.innerHeight,
+  width: window.innerWidth,
+});
 
 export const checkButton = async (
   framework: Framework
@@ -110,4 +132,129 @@ export const checkLoadingIndicator = (
   }
 
   return { failures, gate, scopeSupported };
+};
+
+export const checkMenuFallback = (input: MenuCheckInput): MenuReport => {
+  const viewport: ViewportSize = {
+    height: window.innerHeight,
+    width: window.innerWidth,
+  };
+  const anchorSupported = CSS.supports(
+    "(inset-block-start: anchor(self-end)) and (anchor-scope: all)"
+  );
+  const failures: string[] = [];
+  const check = (ok: boolean, message: string): void => {
+    if (!ok) {
+      failures.push(message);
+    }
+  };
+  const inViewport = (rect: DOMRect): boolean =>
+    rect.width > 0 &&
+    rect.height > 0 &&
+    rect.left >= 0 &&
+    rect.top >= 0 &&
+    rect.right <= viewport.width &&
+    rect.bottom <= viewport.height;
+
+  check(
+    !(input.requireNoAnchor && anchorSupported),
+    "This browser supports CSS anchor positioning with anchor-scope. The Menu fallback case needs a browser without anchor-scope."
+  );
+  check(
+    !input.requireNoAnchor ||
+      (viewport.width === input.expectedViewport.width &&
+        viewport.height === input.expectedViewport.height),
+    `Expected ${input.expectedViewport.width} x ${input.expectedViewport.height} CSS viewport for the Menu fallback check. Observed ${viewport.width} x ${viewport.height}.`
+  );
+  check(
+    document.querySelectorAll("script").length === 0,
+    "Page scripts were present; the Menu check requires page scripts blocked."
+  );
+  check(
+    document.documentElement.dir === input.direction,
+    `Expected document direction ${input.direction}. Observed ${document.documentElement.dir}.`
+  );
+
+  const fixture = document.querySelector<HTMLElement>("[data-menu-fixture]");
+  const popup = document.querySelector<HTMLElement>('[role="menu"]');
+  const trigger = document.querySelector<HTMLElement>(
+    '[data-ui-m3e="menu-trigger"]'
+  );
+  if (fixture === null || popup === null || trigger === null) {
+    throw new Error("The Menu fixture markup did not render.");
+  }
+  check(
+    !Object.hasOwn(fixture.dataset, "ready"),
+    "The Menu fixture activated even though scripts are blocked."
+  );
+  check(
+    !Object.hasOwn(popup.dataset, "side"),
+    "The Menu popup received data-side even though scripts are blocked."
+  );
+
+  const before = popup.getBoundingClientRect();
+  const triggerBefore = trigger.getBoundingClientRect();
+  check(
+    inViewport(before),
+    `Menu popup bounds (${before.left}, ${before.top}, ${before.width}x${before.height}) fell outside viewport ${viewport.width}x${viewport.height}.`
+  );
+  check(
+    inViewport(triggerBefore),
+    `Menu trigger bounds (${triggerBefore.left}, ${triggerBefore.top}, ${triggerBefore.width}x${triggerBefore.height}) fell outside viewport ${viewport.width}x${viewport.height}.`
+  );
+
+  const actions = [
+    ...popup.querySelectorAll<HTMLElement>(
+      '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+    ),
+  ];
+  check(
+    actions.length === 6,
+    `Expected 6 Menu actions. Observed ${actions.length}.`
+  );
+
+  const insidePopup = (rect: DOMRect): boolean =>
+    inViewport(rect) &&
+    rect.top >= before.top - 1 &&
+    rect.bottom <= before.bottom + 1 &&
+    rect.left >= before.left - 1 &&
+    rect.right <= before.right + 1;
+
+  const lastAction = actions.at(-1);
+  if (lastAction !== undefined) {
+    popup.scrollTop = popup.scrollHeight;
+    const lastRect = lastAction.getBoundingClientRect();
+    check(
+      insidePopup(lastRect),
+      `Scrolling the Menu to its end left the last action unreachable (${lastRect.left}, ${lastRect.top}, ${lastRect.width}x${lastRect.height}).`
+    );
+  }
+
+  for (const [index, action] of actions.entries()) {
+    action.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const rect = action.getBoundingClientRect();
+    check(
+      insidePopup(rect),
+      `Menu action ${index + 1} was unreachable after scrolling (${rect.left}, ${rect.top}, ${rect.width}x${rect.height}).`
+    );
+  }
+
+  const after = popup.getBoundingClientRect();
+  const triggerAfter = trigger.getBoundingClientRect();
+  for (const [first, second, label] of [
+    [before, after, "Menu popup"],
+    [triggerBefore, triggerAfter, "Menu trigger"],
+  ] as const) {
+    check(
+      [
+        first.left - second.left,
+        first.top - second.top,
+        first.width - second.width,
+        first.height - second.height,
+      ].every((delta) => Math.abs(delta) <= 0.5),
+      `${label} bounds shifted while scrolling Menu actions.`
+    );
+  }
+
+  return { anchorSupported, failures, viewport };
 };

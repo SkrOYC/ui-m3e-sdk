@@ -1,4 +1,5 @@
 export { menuDescription } from "./description.js";
+export { attachMenuPress } from "./press.js";
 export { observeMenuInitialClose } from "./initial-open.js";
 export type {
   MenuEntry,

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */
+/* Generated from pinned Compose Menu.kt, comp-tokens.json, Material Symbols Outlined 0.51.0, and Foundation beta.17. */
 
 [data-ui-m3e="menu-content"] {
   --ui-m3e-menu-min-width: 112px;
@@ -24,20 +24,28 @@
   --ui-m3e-menu-row-height: 48px;
   --ui-m3e-menu-icon-gap: 8px;
   --ui-m3e-menu-group-label-height: 32px;
+  --ui-m3e-menu-vertical-margin: 48px;
   --ui-m3e-menu-viewport-margin: 8px;
   --ui-m3e-menu-closed-scale: 0.8;
   --ui-m3e-menu-foundation-gap: 4px;
   --ui-m3e-menu-group-padding: 4px;
   --ui-m3e-menu-icon-size: 20px;
+  --ui-m3e-menu-item-height: 44px;
   --ui-m3e-menu-item-padding: 8px;
   --ui-m3e-menu-active-corner: 24px;
   --ui-m3e-menu-badge-height: 16px;
   --ui-m3e-menu-divider-thickness: 1px;
   --ui-m3e-menu-disabled-opacity: 0.38;
+  --ui-m3e-menu-check: polygon(83.958% 30.833%, 39.792% 75%, 16.042% 51.25%, 21.979% 45.313%, 39.792% 63.125%, 78.021% 24.896%);
+  --ui-m3e-menu-arrow: polygon(62.5% 50%, 41.667% 70.833%, 41.667% 29.167%);
 }
 
 @supports not ((inset-block-start: anchor(self-end)) and (anchor-scope: all)) {
   [data-ui-m3e="menu-content"]:where([data-open]:not([data-side], [data-presentation="sheet"])) {
+    --ui-m3e-menu-unpositioned-block-limit: calc(
+      100dvb - 2 * var(--ui-m3e-menu-vertical-margin) + 2 * var(--ui-m3e-menu-content-padding)
+    );
+
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 0;

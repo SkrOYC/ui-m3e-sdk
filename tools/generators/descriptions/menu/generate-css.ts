@@ -19,6 +19,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 
 import { widthRangeMediaFeature } from "../../../../packages/core/dist/settings/index.js";
+import { polygonCss } from "../../../../packages/core/src/blocks/shapes/polygon.ts";
 
 const revision = "919e948eaa351c590e7e6fc89d4014fad7a6e78c";
 const source = `https://raw.githubusercontent.com/androidx/androidx/${revision}/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt`;
@@ -82,6 +83,7 @@ const dimensions = [
     "group-label-height",
     /DropdownMenuGroupDefaultMinHeight\s+get\(\) = (?<dimension>\d+)\.dp/u,
   ],
+  ["vertical-margin", /MenuVerticalMargin\s+get\(\) = (?<dimension>\d+)\.dp/u],
   [
     "viewport-margin",
     /MenuHorizontalMargin\s+get\(\) = (?<dimension>\d+)\.dp/u,
@@ -104,6 +106,7 @@ const tokens: readonly unknown[] = corpus.tokens;
 const numericTokens = [
   ["group-padding", "--md-segmented-menu-group-padding", "px"],
   ["icon-size", "--md-segmented-menu-item-leading-icon-size", "px"],
+  ["item-height", "--md-segmented-menu-item", "px"],
   ["item-padding", "--md-segmented-menu-item-top-space", "px"],
   ["active-corner", "--md-segmented-menu-active-container-shape", "px"],
   ["badge-height", "--md-badge-large-size", "px"],
@@ -146,10 +149,35 @@ for (const [name, key, unit] of numericTokens) {
   );
 }
 
+// Material Symbols Outlined 0.51.0 by Google (Apache-2.0), check and arrow_right.
+const iconPolygon = (points: readonly [number, number][]): string =>
+  polygonCss(points.map(([x, y]) => ({ x: x / 960, y: (y - 96) / 960 })));
+const check = iconPolygon([
+  [806, 392],
+  [382, 816],
+  [154, 588],
+  [211, 531],
+  [382, 702],
+  [749, 335],
+]);
+const arrow = iconPolygon([
+  [600, 576],
+  [400, 776],
+  [400, 376],
+]);
+declarations.push(
+  `  --ui-m3e-menu-check: ${check};`,
+  `  --ui-m3e-menu-arrow: ${arrow};`
+);
+
 const notice = stylesheet.slice(0, stylesheet.indexOf("@import"));
 const compactHeight = 320;
 const fallback = `@supports not ((inset-block-start: anchor(self-end)) and (anchor-scope: all)) {
   [data-ui-m3e="menu-content"]:where([data-open]:not([data-side], [data-presentation="sheet"])) {
+    --ui-m3e-menu-unpositioned-block-limit: calc(
+      100dvb - 2 * var(--ui-m3e-menu-vertical-margin) + 2 * var(--ui-m3e-menu-content-padding)
+    );
+
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 0;
@@ -174,7 +202,7 @@ const fallback = `@supports not ((inset-block-start: anchor(self-end)) and (anch
   }
 }
 `;
-const generated = `${notice}/* Generated from pinned Compose Menu.kt, comp-tokens.json, and Foundation beta.17. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n\n${fallback}`;
+const generated = `${notice}/* Generated from pinned Compose Menu.kt, comp-tokens.json, Material Symbols Outlined 0.51.0, and Foundation beta.17. */\n\n[data-ui-m3e="menu-content"] {\n${declarations.join("\n")}\n}\n\n${fallback}`;
 
 if (process.argv.includes("--check")) {
   if ((await readFile(output, "utf-8")) !== generated) {

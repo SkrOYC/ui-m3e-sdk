@@ -13,6 +13,6 @@ files:
     bytes: 1143
     role: summary
   - path: ../../../conformance/cases/menu/menu.test.ts
-    sha256: 06e86c8c82c74eec0288b9d7ad443b4f731f26431d833111cb7423d9046a5e3d
-    bytes: 25910
+    sha256: 4c7f833c4263ab6862f05500e32de8d51742ac16188d5fccdc6b1c43bb3ada82
+    bytes: 26725
     role: measurement

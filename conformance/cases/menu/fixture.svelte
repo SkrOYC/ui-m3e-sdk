@@ -19,7 +19,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { Menu } from "../../../packages/svelte/src/menu/index.js";
-  import { fixtureIcon, menuLabel } from "./shared.js";
+  import { iconAttributes, iconPath, menuLabel } from "./shared.js";
   import type { FixtureOptions } from "./shared.js";
 
   let { controlled, ...options }: FixtureOptions = $props();
@@ -41,6 +41,8 @@
 
 <Menu label={menuLabel} {...options} open={controlled ? open : undefined}>
   {#snippet icon(item, position)}
-    {fixtureIcon(item, position)}
+    <svg {...iconAttributes}>
+      <path d={iconPath(item, position)} />
+    </svg>
   {/snippet}
 </Menu>

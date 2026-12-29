@@ -15,6 +15,39 @@
  */
 
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+
+const checkPressLifecycle = async (item: Locator) => {
+  const clips = await item.evaluate((row) => {
+    const root = row.closest('[data-ui-m3e="menu"]');
+    const helper = root?.querySelector("ui-m3e-menu-press");
+    if (root === null || !helper) {
+      throw new Error("Missing local Menu press helper.");
+    }
+    const press = () => {
+      row.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          pointerType: "touch",
+          isPrimary: true,
+        })
+      );
+      return getComputedStyle(row, "::after").clipPath;
+    };
+    const connected = press();
+    helper.remove();
+    const disconnected = getComputedStyle(row, "::after").clipPath;
+    const detached = press();
+    root.append(helper);
+    const reconnected = press();
+    return { connected, disconnected, detached, reconnected };
+  });
+  expect(clips.connected).toMatch(/^circle\(/u);
+  expect(clips.disconnected).toBe("none");
+  expect(clips.detached).toBe("none");
+  expect(clips.reconnected).toMatch(/^circle\(/u);
+  await expect(item).not.toHaveAttribute("data-ui-m3e-menu-ripple");
+};
 
 test("server Menu clears its initial presentation guard in a shadow root", async ({
   page,
@@ -57,6 +90,7 @@ test("server Menu clears its initial presentation guard in a shadow root", async
     Reflect.set(element, "open", true);
   });
   await expect(menu.getByRole("menu", { name: "File actions" })).toBeVisible();
+  await checkPressLifecycle(menu.getByRole("menuitem", { name: "Rename" }));
 });
 
 test("declarative submenus fill their parts and retain authored content", async ({
@@ -125,10 +159,10 @@ test("declarative submenus fill their parts and retain authored content", async 
     .poll(
       async () =>
         await arrow.evaluate(
-          (element) => getComputedStyle(element, "::before").content
+          (element) => getComputedStyle(element, "::before").transform
         )
     )
-    .toBe('"▸"');
+    .toBe("none");
   await host.evaluate((element) => {
     element.setAttribute("dir", "rtl");
   });
@@ -136,10 +170,10 @@ test("declarative submenus fill their parts and retain authored content", async 
     .poll(
       async () =>
         await arrow.evaluate(
-          (element) => getComputedStyle(element, "::before").content
+          (element) => getComputedStyle(element, "::before").transform
         )
     )
-    .toBe('"◂"');
+    .toBe("matrix(-1, 0, 0, 1, 0, 0)");
   await trigger.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(
@@ -183,6 +217,10 @@ test("SDK menu fills and activates its authored parts without styling an unrelat
   const bounds = await item.boundingBox();
   expect(bounds?.height).toBeGreaterThanOrEqual(48);
   const host = page.locator("#bare-menu");
+  await checkPressLifecycle(item);
+  await expect(page.locator("#unrelated-menu ui-m3e-menu-press")).toHaveCount(
+    0
+  );
   await host.evaluate((element) => {
     element.setAttribute("variant", "vibrant");
     element.setAttribute("motion", "instant");

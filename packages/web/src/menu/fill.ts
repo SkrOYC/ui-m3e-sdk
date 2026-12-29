@@ -176,6 +176,9 @@ export const registerMenuFill = (): void => {
       }
       this.#transfer(root);
       this.#applyOptions(root);
+      const press = this.ownerDocument.createElement("ui-m3e-menu-press");
+      press.hidden = true;
+      root.append(press);
       const nativeTrigger = root.querySelector(":scope > button");
       if (
         nativeTrigger !== null &&

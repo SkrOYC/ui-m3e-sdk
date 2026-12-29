@@ -339,6 +339,7 @@ export const menuMarkup = ({
           defaultOpen === undefined ? undefined : String(defaultOpen),
       },
       children: [
+        { tag: "ui-m3e-menu-press", attributes: { hidden: "" } },
         ...((open ?? defaultOpen) === true
           ? [{ tag: "ui-m3e-menu-adoption", attributes: { hidden: "" } }]
           : []),

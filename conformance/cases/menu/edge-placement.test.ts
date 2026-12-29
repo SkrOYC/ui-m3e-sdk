@@ -74,7 +74,7 @@ const openPicture = async (page: Page, path: string) => {
     const body = await response.text();
     const html = body.replace(
       "</head>",
-      '<link rel="stylesheet" href="/cases/navigation/picture-fixture.css"><link rel="stylesheet" href="/cases/menu/overlay-picture.css"></head>'
+      '<link rel="stylesheet" href="/cases/navigation/picture-fixture.css"></head>'
     );
     await route.fulfill({ response, body: html });
   });

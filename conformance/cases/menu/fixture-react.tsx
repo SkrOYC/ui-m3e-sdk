@@ -18,8 +18,15 @@ import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Menu } from "../../../packages/react/src/menu/index.js";
-import { fixtureIcon, menuLabel } from "./shared.js";
+import type { MenuProps } from "../../../packages/react/src/menu/index.js";
+import { iconAttributes, iconPath, menuLabel } from "./shared.js";
 import type { FixtureOptions } from "./shared.js";
+
+const renderIcon: MenuProps["icon"] = (item, position) => (
+  <svg {...iconAttributes}>
+    <path d={iconPath(item, position)} />
+  </svg>
+);
 
 interface Props extends FixtureOptions {
   readonly onReady?: () => void;
@@ -52,7 +59,7 @@ export const MenuFixture = ({
   return (
     <Menu
       label={menuLabel}
-      icon={fixtureIcon}
+      icon={renderIcon}
       {...options}
       open={controlled === true ? open : undefined}
     />

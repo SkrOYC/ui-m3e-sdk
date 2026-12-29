@@ -10,4 +10,10 @@ This package bundles portions of Material Color Utilities 0.4.0.
 Copyright 2021-2025 Google LLC
 https://github.com/material-foundation/material-color-utilities
 
+The Menu check and arrow_right contours are adapted from Material Symbols Outlined, distributed in material-symbols 0.51.0.
+
+Copyright 2026 Google LLC
+https://github.com/google/material-design-icons
+https://github.com/marella/material-symbols
+
 These portions are licensed under the Apache License, Version 2.0. See LICENSE.

@@ -12,7 +12,7 @@ Pinned because the three adapters and the checks are built against it at the sam
 | `agent` | The actions an Operating Agent can perform |
 | `forms` | The form the component takes in each Width Range, when it adapts |
 | `status` | planned, preview, or released |
-| `cases` | Example uses that fixture pages, pictures, and documentation are generated from |
+| `cases` | Example uses documented in the generated reference and used to guide fixture and picture coverage |
 
 An adapter's option types are derived from `options`; an adapter can't add or rename one.
 

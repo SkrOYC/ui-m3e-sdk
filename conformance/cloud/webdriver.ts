@@ -51,6 +51,39 @@ export const isLoopbackUrl = (url: URL): boolean =>
   url.hostname === "[::1]" ||
   loopbackIpv4.test(url.hostname);
 
+const simulatorErrors = [
+  [/remote automation|allow automation/iu, "remote automation"],
+  [/RWISimulator|web inspector/iu, "simulator inspector discovery"],
+  [
+    /matching|capabilit|no .*device|no .*simulator/iu,
+    "simulator matching or capabilities",
+  ],
+  [/already|in use|busy/iu, "existing automation session"],
+  [/launch|start Safari/iu, "Safari launch"],
+  [/timed? out|timeout/iu, "driver timeout"],
+  [/connect|communicat/iu, "driver connection"],
+] as const;
+
+const simulatorDiagnostic = (data: unknown): string => {
+  if (!isObject(data) || !isObject(data.value)) {
+    return "invalid response";
+  }
+  const { error, message } = data.value;
+  const code =
+    error === "session not created" ||
+    error === "invalid argument" ||
+    error === "unknown error"
+      ? error
+      : "other error";
+  const topics =
+    typeof message === "string"
+      ? simulatorErrors
+          .filter(([pattern]) => pattern.test(message))
+          .map(([, topic]) => topic)
+      : [];
+  return `${code}, ${topics.length === 0 ? "unclassified simulator failure" : `driver mentioned ${topics.join(", ")}`}`;
+};
+
 export const webdriver = (endpoint: URL, authorization: string | undefined) => {
   const baseUrl = new URL(endpoint);
   if (
@@ -62,7 +95,8 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
   const request = async (
     method: "POST" | "DELETE" | "GET",
     path: string,
-    body?: object
+    body?: object,
+    simulator = false
   ): Promise<unknown> => {
     const command = `${method} ${path.replace(sessionIdPath, "session/{id}")}`;
     let response: Response;
@@ -98,6 +132,11 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           `Runner failure: WebDriver lost its ${code === "no such window" ? "window" : "session"} during ${command} (${code}).`
         );
       }
+      if (simulator && isLoopbackUrl(baseUrl)) {
+        throw new Error(
+          `WebDriver ${command} returned HTTP ${response.status} (${simulatorDiagnostic(data)}).`
+        );
+      }
       const detail =
         code === "unsupported operation" ||
         code === "unknown command" ||
@@ -118,15 +157,20 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
     capabilities: Record<string, unknown>,
     run: (session: Session) => Promise<void>
   ): Promise<void> => {
-    const value = await request("POST", "session", {
-      capabilities: {
-        alwaysMatch: {
-          ...capabilities,
-          timeouts: { pageLoad: pageLoadTimeout, script: scriptTimeout },
+    const value = await request(
+      "POST",
+      "session",
+      {
+        capabilities: {
+          alwaysMatch: {
+            ...capabilities,
+            timeouts: { pageLoad: pageLoadTimeout, script: scriptTimeout },
+          },
+          firstMatch: [{}],
         },
-        firstMatch: [{}],
       },
-    });
+      capabilities["safari:useSimulator"] === true
+    );
     if (
       !isObject(value) ||
       typeof value.sessionId !== "string" ||

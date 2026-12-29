@@ -79,7 +79,7 @@ const capabilitiesFrom = (target: Target): Record<string, unknown> => {
 };
 
 const exactVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
-const iosVersion = /^18(?:\.|$)/u;
+const iosVersion = /^18(?:\.\d+)*$/u;
 const macPlatform = /^mac(?:os| os x)?(?:\s|$)/iu;
 
 const requestedCapabilities = (target: Target): Record<string, unknown> => {
@@ -124,17 +124,27 @@ const matchesBrowserName = (
   return normalized === requested.toLowerCase();
 };
 
-const checkSimulator = (returned: Record<string, unknown>): void => {
+const checkSimulator = (
+  requested: Record<string, unknown>,
+  returned: Record<string, unknown>
+): void => {
   const version = returned["safari:platformVersion"];
+  const device = requested["safari:deviceUDID"];
+  const actual = returned["safari:deviceUDID"];
   if (
-    (typeof version === "string" && !iosVersion.test(version)) ||
-    returned["safari:useSimulator"] === false
+    typeof version !== "string" ||
+    !iosVersion.test(version) ||
+    returned["safari:useSimulator"] !== true ||
+    returned["safari:deviceType"] !== "iPhone" ||
+    (typeof device === "string" &&
+      (typeof actual !== "string" ||
+        actual.toLowerCase() !== device.toLowerCase()))
   ) {
-    throw new Error("Safari did not select the requested iOS 18 Simulator.");
+    throw new Error(
+      "Could not confirm the requested iOS 18 iPhone Simulator identity."
+    );
   }
-  console.info(
-    `iOS Simulator platform version: ${typeof version === "string" ? version : "unreported"}`
-  );
+  console.info(`Confirmed iPhone Simulator on iOS ${version}.`);
 };
 
 const sessionLabel = (
@@ -174,7 +184,7 @@ const sessionLabel = (
     throw new Error(`Expected iOS 18.x Safari. WebDriver selected ${actual}.`);
   }
   if (target === "ios") {
-    checkSimulator(returned);
+    checkSimulator(requested, returned);
   }
   if (
     requested.platformName === "linux" &&

@@ -1,8 +1,8 @@
-import { checkAgentOperability } from "@ui-m3e-sdk/testing";
 import type { ReleaseGateResult } from "@ui-m3e-sdk/testing";
 import { createAgent } from "@ui-sdk/web/agent";
 import { hydrate, tick } from "svelte";
 
+import { checkPilotToggle } from "./pilot-agent.js";
 import { mixedPilotCases } from "./pilot-cases.js";
 import MixedPilot from "./pilot-mixed.svelte";
 import { hydrateReactPilot } from "./pilot-react-client.js";
@@ -47,16 +47,7 @@ window.mixedPilotOperability = async (framework, id) => {
   if (label === undefined || !(control instanceof HTMLButtonElement)) {
     throw new Error(`Missing mixed ${framework} pilot toggle ${id}.`);
   }
-  return await checkAgentOperability({
-    action: "setPressed",
-    after: "true",
-    args: [true],
-    before: "false",
-    bridge,
-    label,
-    observe: () => control.getAttribute("aria-pressed"),
-    state: { key: "pressed", value: false },
-  });
+  return await checkPilotToggle(bridge, control, label);
 };
 
 const root = document.querySelector<HTMLElement>("[data-button-pilot='mixed']");

@@ -17,7 +17,7 @@ Preview Releases can break, always with an adaptation note (A36). Each names one
 - Before 1.0, a minor version carries breaking changes, appearance changes, another verified Foundation Library version, or another Material Reference. A patch carries fixes with no visible change.
 - Pack with `pnpm pack`, then `npm publish <tarball>` through trusted publishing. Never pack or publish with npm inside a package directory (`SPK-MEW-OD005`).
 - GitHub Actions workflows:
-  - one runs every check on every change;
+  - The [CI workflow](../../../.github/workflows/ci.yml) runs when a pull request diff or a push to `master` matches its path filters. Pushing a feature branch does not trigger a second CI run.
   - one builds, packs, and publishes a Release with provenance after the required browser verification passes. The first real Release also waits for First Tier promotion;
   - one deploys the documentation site to GitHub Pages (github.io), with Cloudflare kept as a future option (K8, amending T8);
   - one runs the gates on a schedule against newer upstream versions and opens an issue without adopting them.

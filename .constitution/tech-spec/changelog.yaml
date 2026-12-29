@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.30
+    date: 2026-12-29
+    changed:
+      - Limit automatic CI and desktop browser verification to pull requests and pushes to master that match each workflow's path filters. Keep manual browser verification available.
+    by: stage
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
   - version: v0.0.29
     date: 2026-12-29
     fixed:

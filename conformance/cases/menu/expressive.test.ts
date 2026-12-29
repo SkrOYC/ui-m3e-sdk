@@ -175,6 +175,27 @@ for (const framework of frameworks) {
   });
 
   for (const dir of ["ltr", "rtl"] as const) {
+    test.describe(`${framework} initially open Menu in ${dir}`, () => {
+      test.use({ javaScriptEnabled: false });
+
+      for (const [width, height] of [
+        [280, 600],
+        [324, 580],
+      ] as const) {
+        test(`keeps Grid fully visible at ${width} × ${height} before activation`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(
+            `/cases/menu/${framework}?case=expressive&open=true&dir=${dir}&variant=vibrant`
+          );
+          await expect(
+            popupAt(page).getByRole("menuitemradio", { name: "Grid" })
+          ).toBeInViewport({ ratio: 1 });
+        });
+      }
+    });
+
     for (const width of [280, 324, 390, 1000]) {
       test(`${framework} moves focus into the adjacent submenu in ${dir} at ${width}px`, async ({
         page,

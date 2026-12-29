@@ -201,9 +201,9 @@
   );
 }
 
-/* Reserve the next popup and its viewport margins before Foundation places it. */
+/* Reserve space for a submenu only once Foundation activates the parent. */
 [data-ui-m3e="menu-content"]:where(
-  [data-presentation="popover"]:not([data-nested]):has(
+  [popover][data-presentation="popover"]:not([data-nested]):has(
       [data-ui-m3e="menu-submenu-trigger"]
     )
 ) {

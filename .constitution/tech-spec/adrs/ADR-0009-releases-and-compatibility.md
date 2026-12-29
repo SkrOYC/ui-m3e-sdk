@@ -30,3 +30,5 @@ Preview Releases can break, always with an adaptation note (A36). Each names one
 ## Consequences
 
 The throwaway pnpm-packed npm probe published with provenance, and GitHub Pages deployed. The real SDK packages still need their publishing setup and a Release that passes the approved gates. Keep browser and promotion evidence bound to the Release revision and verified pins. [Hosted closeout evidence](../../tasks/completed/EPIC-H-release-readiness.yaml#L210)
+
+[EPIC-Q](../../reports/2026-12-29-reconciliation.yaml) leaves all nine families in preview. The [desktop results](../../evidence/MEW-Q001/observations.md) apply to the tested revisions. Recompute the supported versions for the candidate, resolve OD-06 and OD-10 through OD-12 and verify complete behavior and picture coverage, including older Safari and mobile devices. Promotion still requires [full applicable coverage](../../../reference/readiness/coverage.md), human keyboard and screen-reader results and owner approval of appearance and motion. The preview checks leave package versions and the stub workflow unchanged. Publishing requires separate authorization.

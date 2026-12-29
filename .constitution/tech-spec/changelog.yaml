@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.29
+    date: 2026-12-29
+    fixed:
+      - Align ADR-0006 and ADR-0008 through ADR-0010 with the preview implementations and verification limits recorded in reports/2026-12-28-reconciliation-2.yaml and reports/2026-12-29-reconciliation.yaml.
+    by: stage
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
   - version: v0.0.28
     date: 2026-12-29
     changed:

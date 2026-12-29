@@ -1,13 +1,15 @@
 entries:
-  - version: v0.3.12
+  - version: v0.4.0
     date: 2026-12-29
-    fixed:
-      - Schedule independent local and native preview evidence in MEW-R003 and MEW-R004 before blocked promotion in MEW-R001. Preserve both EPIC-Q obligations and the publishing dependency. Estimate 11,500 diff lines for EPIC-R. Across 19 completed epics with attributed changes, actuals averaged 517 diff lines and 0.10 review rounds per point and totaled 1.53 times estimated lines.
+    added:
+      - Schedule EPIC-W after EPIC-P and EPIC-Q for local First Tier preview checks and native browser verification. Estimate 7,250 diff lines for 13 points. Across 19 completed epics with attributed changes, actuals averaged 517 diff lines and 0.10 review rounds per completed point and totaled 1.53 times estimated lines.
+    changed:
+      - Make EPIC-W a prerequisite for EPIC-R. The entire promotion and Release epic remains on hold pending owner rulings and outstanding evidence. MEW-R001 retains both EPIC-Q follow-ups.
     by: stage
     upstream:
       product: v0.3.2
       architecture: v0.0.8
-      tech-spec: v0.0.31
+      tech-spec: v0.0.30
   - version: v0.3.11
     date: 2026-12-29
     fixed:

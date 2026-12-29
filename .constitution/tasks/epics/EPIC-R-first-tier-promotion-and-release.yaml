@@ -11,8 +11,8 @@ capabilities:
   - CAP-058
   - CAP-068
   - CAP-074
-depends_on: [P, Q, V]
-estimated_diff_lines: 11500
+depends_on: [P, Q, V, W]
+estimated_diff_lines: 4250
 scope:
   paths:
     - packages/core/src/descriptions/button/description.ts
@@ -33,117 +33,17 @@ scope:
     - packages/testing/package.json
     - packages/symbols/package.json
     - conformance/package.json
-    - conformance/cloud
-    - conformance/fixtures
-    - conformance/tests
-    - conformance/pictures
-    - conformance/baselines
-    - conformance/vite.config.ts
-    - conformance/cases/card
-    - conformance/cases/dialog
-    - conformance/cases/loading-indicator
-    - conformance/cases/menu
-    - conformance/cases/navigation
-    - conformance/cases/switch
-    - conformance/cases/text-field
-    - packages/testing/src
-    - packages/core/css/components
-    - packages/core/src/behaviors/navigation
-    - packages/react/src
-    - packages/svelte/src
-    - packages/web/src
-    - reference/reviews
-    - .github/workflows/browser-verification.yml
     - tools/release
     - .github/workflows/release.yml
     - .changeset
     - pnpm-lock.yaml
-  tech_spec_patchable:
-    - tech-spec/adrs/ADR-0009-releases-and-compatibility.md
-    - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
-    - tech-spec/guidelines.md
-    - tech-spec/stack.yaml
+  tech_spec_patchable: [tech-spec/adrs/ADR-0009-releases-and-compatibility.md]
 tickets:
-  - id: MEW-R003
-    title: Measure remaining local First Tier preview cases
-    type: Chore
-    effort: 5
-    depends_on: []
-    scope:
-      in:
-        - conformance/cases/navigation
-        - conformance/cases/menu
-        - conformance/fixtures
-        - conformance/tests
-        - conformance/pictures
-        - conformance/baselines
-        - reference/reviews/adaptive-navigation.md
-        - reference/reviews/button.md
-        - reference/reviews/menu.md
-        - reference/readiness/coverage.md
-    verification:
-      command: pnpm conformance
-      expected: The new local cases pass across the Launch Frameworks and preserve the reviewed pictures for unchanged states.
-    stop_conditions:
-      - Keep unsupported compositions, BUTTON-03 and owner applicability questions open. Route conflicts to the owner and limit fixes to demonstrated First Tier defects within existing contracts.
-      - Preserve the Menu reset and placement rules under OD-10, OD-11 and OD-12. Keep all families in preview and leave promotion and publishing blocked.
-    description: >-
-      Compare live fixtures with dated official examples from m3.material.io for each affected family in reference/readiness/coverage.md. Exercise NAV-01 through NAV-06 where observable, including long labels on narrow rails, expanded width up to 360 px, shared modal selection, dot badges and centered groups with headers, tall bars, four to six destinations and motion during layout changes. Distinguish shell behavior from component motion and leave disabled destination applicability to the owner.
-      Measure BUTTON-02 with actual browser text-only zoom. For MENU-06 vary ancestor transforms and containment, writing mode and available space. For MENU-08 compare scrollbar visibility at rest and during user scrolling with the official scrolling example.
-    acceptance:
-      mode: visual_regression
-      supplementary: [contract_test]
-      evidence: >-
-        Run pnpm conformance and pnpm conformance:oldest against reviewed local baselines with zero differing pixels for matched cases. Preserve prechange references for unaffected states. Review new states against the dated Material examples before accepting baselines. Use pnpm review:motion to inspect transitions at four or more frames per second and check reduced motion.
-        Verify selection through modal changes, Button label visibility and reachability with text-only zoom, and Menu action reachability in both inline directions. Record the zoom method and measured change, fixture inputs, pictures, discrepancies and unverified cases by coverage ID. Token scaling alone cannot establish browser zoom.
-      constraints: [NFC-01, NFC-05]
-    flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
-    certainty: assumed
-    status: planned
-  - id: MEW-R004
-    title: Extend native browser evidence across the First Tier
-    type: Chore
-    effort: 8
-    depends_on: []
-    scope:
-      in:
-        - .github/workflows/browser-verification.yml
-        - conformance/cloud
-        - conformance/fixtures
-        - conformance/cases/card
-        - conformance/cases/dialog
-        - conformance/cases/loading-indicator
-        - conformance/cases/menu
-        - conformance/cases/navigation
-        - conformance/cases/switch
-        - conformance/cases/text-field
-        - conformance/vite.config.ts
-        - packages/testing/src
-        - reference/reviews/browser-verification.md
-        - reference/readiness
-    verification:
-      command: "pnpm conformance:cloud"
-      expected: Each of the seven desktop jobs records behavior and picture comparisons for all nine First Tier families across the Launch Frameworks and exits nonzero on an assertion failure or lost session.
-    stop_conditions:
-      - Report unavailable versions, failed cases and device gaps to Stage 3 and the owner. Keep OD-06, OD-10, OD-11, OD-12 and Firefox ESR applicability open. Preserve the existing Menu reset and placement rules.
-      - Keep BrowserStack outside the schedule. Record simulator and emulator observations separately from physical device evidence. Leave human checks, appearance and motion approval, promotion and publishing to the existing gates.
-    description: >-
-      Extend the existing hosted checks for desktop Safari and the floor and current Chrome for Testing, Edge and mainline Firefox releases. Exercise each family's public behavior and visible states through the fixtures. Check desktop Safari 17.6–18.x and other fallback versions where available. Assess mobile routes for each browser and exercise available targets, including an isolated Android emulator where feasible. Compare native scrollbar behavior with the Material example for MENU-08. Limit fixes to verified First Tier defects within existing contracts.
-    acceptance:
-      mode: runbook_probe
-      supplementary: [contract_test]
-      evidence: >-
-        Run browser-verification.yml with pnpm conformance:cloud per desktop target. Retain the run, revision, pins, dated NFC-05 window, runner, OS, browser and driver versions, fixture inputs and outcomes by family and framework. Require a meaningful interaction or state change per family and nonblank pictures with equal dimensions and zero differing decoded pixels across adapters within the same session. Record reviewed appearance separately.
-        Preserve nearest-region motion checks and exercise the initially open, script-blocked Menu at 280 × 280 CSS px in both inline directions. Distinguish anchored and fallback placement. Verify real wheel scrolling, stable hit targets and final action reachability, and check touch scrolling and activation on available touch targets. Record unavailable or failed mobile and older browser cases explicitly. Keep the remaining behavior and picture matrix open for MEW-R001 and recompute the window at Release.
-      constraints: [NFC-01, NFC-05]
-    flows: [operate-by-any-means, judge-and-upgrade]
-    certainty: assumed
-    status: planned
   - id: MEW-R001
     title: Promote verified First Tier Component Families
     type: Chore
     effort: 3
-    depends_on: [MEW-R003, MEW-R004]
+    depends_on: []
     scope:
       in:
         - packages/core/src/descriptions/button/description.ts

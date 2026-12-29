@@ -19,7 +19,10 @@ import type {
   NavigationSelection,
 } from "@ui-m3e-sdk/core/behaviors/navigation";
 import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
-import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+import {
+  componentPartAttributes,
+  readComponentOptions,
+} from "@ui-m3e-sdk/core/descriptions/adapter";
 import type { NavigationAppearance } from "@ui-m3e-sdk/core/descriptions/navigation";
 import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
 
@@ -58,8 +61,9 @@ export const navigationMarkup = (props: NavigationProps): MarkupElement => {
     props.value === undefined
       ? (props.defaultValue ?? props.destinations[0]?.value)
       : undefined;
+  const appearance = readComponentOptions(navigationDescription, props);
   const instance = navigationPrimitive({
-    ...props,
+    ...appearance,
     defaultValue,
     id: "ui-m3e-navigation",
     value: props.value,
@@ -70,13 +74,13 @@ export const navigationMarkup = (props: NavigationProps): MarkupElement => {
       attributes: {
         "data-ui-m3e": "navigation-wrapper",
         "data-ui-m3e-wrapper": "",
-        "bar-height": props.barHeight,
+        "bar-height": appearance.barHeight,
         "default-value": defaultValue,
-        "indicator-width": props.indicatorWidth,
-        layout: props.layout,
-        "medium-form": props.mediumForm,
-        "rail-alignment": props.railAlignment,
-        "rail-width": props.railWidth,
+        "indicator-width": appearance.indicatorWidth,
+        layout: appearance.layout,
+        "medium-form": appearance.mediumForm,
+        "rail-alignment": appearance.railAlignment,
+        "rail-width": appearance.railWidth,
         value: props.value,
       },
       children: [

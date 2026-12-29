@@ -309,6 +309,44 @@ const smokeTest = async (
           : []
       );
       assert.ok(Array.isArray(results));
+      const beforePreparation = choices.length;
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event("prepare-controls"));
+      });
+      const preparedSelectors = [
+        "ui-button button[type=submit][name=action][value=save][data-variant=filled][data-toggle=false]",
+        "ui-m3e-card > div[data-variant=filled][data-clickable=false]",
+        'ui-m3e-card[variant=outlined] > a[href="/summary"][data-clickable=true]',
+        'ui-m3e-loading-indicator:not([contained])[data-ui-m3e-contained=false][aria-valuenow="0.5"]',
+        "ui-m3e-loading-indicator[contained][data-ui-m3e-contained=true]",
+        "nav[data-ui-m3e-layout=adaptive][data-ui-m3e-bar-height=standard][data-ui-m3e-medium-form=rail][data-ui-m3e-indicator-width=content][data-ui-m3e-rail-alignment=start][data-ui-m3e-rail-width=standard] button[aria-current=page]",
+      ];
+      await Promise.all(
+        preparedSelectors.map(async (selector) => {
+          await page
+            .locator("#prepared")
+            .locator(selector)
+            .waitFor({ state: "attached", timeout: 5000 });
+        })
+      );
+      assert.deepEqual(
+        choices.slice(beforePreparation).toSorted(),
+        mode === "development"
+          ? [
+              "component: button, option: toggle",
+              "component: button, option: variant",
+              "component: card, option: clickable",
+              "component: card, option: variant",
+              "component: loading-indicator, option: contained",
+              "component: navigation, option: barHeight",
+              "component: navigation, option: indicatorWidth",
+              "component: navigation, option: layout",
+              "component: navigation, option: mediumForm",
+              "component: navigation, option: railAlignment",
+              "component: navigation, option: railWidth",
+            ]
+          : []
+      );
       assert.deepEqual(
         results.map((result) => object(result).name),
         ["accessibility", "theme-contrast", "agent-operability"]

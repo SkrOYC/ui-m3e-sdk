@@ -17,7 +17,10 @@
 import type { BaseSlotProps, SlotDefinition, SlotFactory } from "@ui-sdk/core";
 import { definePrimitive } from "@ui-sdk/core";
 
-import { componentPartAttributes } from "../../descriptions/adapter.js";
+import {
+  componentPartAttributes,
+  readComponentOption,
+} from "../../descriptions/adapter.js";
 import type { LoadingIndicatorOptions } from "../../descriptions/loading-indicator/description.js";
 import {
   determinateFrameCount,
@@ -40,7 +43,12 @@ interface LoadingState {
 }
 
 const readState = (props: LoadingIndicatorProps): LoadingState => ({
-  contained: props.contained ?? false,
+  contained:
+    readComponentOption(
+      loadingIndicatorDescription,
+      "contained",
+      props.contained
+    ) ?? false,
   label: props.label,
   value:
     props.value === undefined || props.value === null
@@ -95,7 +103,7 @@ export const loadingIndicatorPrimitive: ReturnType<
 > = definePrimitive({
   name: loadingIndicatorDescription.name,
   options: { contained: "boolean", label: "string", value: "number" },
-  state: readState,
+  state: ({ label }: LoadingIndicatorProps) => readState({ label }),
   sync: readState,
   controlled: [],
   api: (): LoadingApi => ({}),

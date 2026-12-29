@@ -33,7 +33,7 @@
   import { createParts } from "@ui-sdk/svelte/primitive";
 
   import { navigationPrimitive } from "@ui-m3e-sdk/core/behaviors/navigation";
-  import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+  import { componentPartAttributes, readComponentOptions } from "@ui-m3e-sdk/core/descriptions/adapter";
   import { navigationDescription } from "@ui-m3e-sdk/core/descriptions/navigation";
 
   const { Root, Item } = createParts(navigationPrimitive, { root: "nav", item: "button" });
@@ -48,7 +48,7 @@
   let { destinations, label, header, secondaryLabel, defaultValue, value = $bindable(), value: ownerValue, onValueChange, "data-agent-confirm": confirmation, ...appearance }: NavigationProps = $props();
 </script>
 
-<Root {...appearance} aria-label={label} data-agent-confirm={confirmation} defaultValue={ownerValue === undefined ? defaultValue ?? destinations[0]?.value : undefined} bind:value={() => ownerValue, (next) => { value = next; }} {onValueChange}>
+<Root {...readComponentOptions(navigationDescription, appearance)} aria-label={label} data-agent-confirm={confirmation} defaultValue={ownerValue === undefined ? defaultValue ?? destinations[0]?.value : undefined} bind:value={() => ownerValue, (next) => { value = next; }} {onValueChange}>
   {#if header}<div {...headerPart}>{@render header()}</div>{/if}
   {#each destinations as destination, index (destination.value)}
     {#if destination.secondary && !destinations[index - 1]?.secondary && secondaryLabel !== undefined}<div {...heading}>{secondaryLabel}</div>{/if}

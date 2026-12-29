@@ -93,7 +93,55 @@ try {
 }
 `;
 
+const fallbackScript = `
+import assert from "node:assert/strict";
+import { renderButton, renderCard, renderLoadingIndicator, renderNavigation } from "@ui-m3e-sdk/web/server";
+
+const reports = [];
+console.warn = (...args) => reports.push(args);
+const development = process.execArgv.includes("--conditions=development");
+const rejected = { toString() { throw new Error("Unexpected conversion"); } };
+for (const [component, render, props, options] of [
+  ["button", renderButton, { label: ["Save"], type: "submit" }, ["variant", "toggle"]],
+  ["card", renderCard, { children: ["Summary"] }, ["variant", "clickable"]],
+  ["card", renderCard, { children: ["Details"], href: "/details" }, ["variant", "clickable"]],
+  ["loading-indicator", renderLoadingIndicator, { label: "Progress" }, ["contained"]],
+  ["navigation", renderNavigation, { destinations: [], label: "Links" }, ["layout", "barHeight", "indicatorWidth", "mediumForm", "railAlignment", "railWidth"]],
+]) {
+  const expected = render(props);
+  for (const name of options) {
+    assert.equal(render({ ...props, [name]: undefined }), expected);
+    assert.deepEqual(reports, []);
+    for (const value of ["rejected-option", 42, null, rejected]) {
+      assert.equal(render({ ...props, [name]: value }), expected);
+      assert.equal(reports.length, development ? 1 : 0);
+      if (development) {
+        const args = reports.pop();
+        assert.equal(args.length, 1);
+        assert.ok(args[0].endsWith("Details: component: " + component + ", option: " + name));
+        assert.ok(!args[0].includes("rejected-option"));
+      }
+    }
+  }
+}
+`;
+
 describe("built Web server entry", () => {
+  it.each(["development", "production"])("uses safe defaults in %s", (mode) => {
+    expect(
+      execFileSync(
+        process.execPath,
+        [
+          `--conditions=${mode}`,
+          "--input-type=module",
+          "--eval",
+          fallbackScript,
+        ],
+        { cwd: webPackage, encoding: "utf-8" }
+      )
+    ).toBe("");
+  });
+
   it.each([
     {
       args: ["--input-type=module", "--eval", smokeScript],

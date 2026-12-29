@@ -1,4 +1,7 @@
-import { componentPartAttributes } from "@ui-m3e-sdk/core/descriptions/adapter";
+import {
+  componentPartAttributes,
+  readComponentOption,
+} from "@ui-m3e-sdk/core/descriptions/adapter";
 import {
   buttonDescription,
   buttonUsesToggle,
@@ -135,10 +138,16 @@ const renderIcon = (
 });
 
 export const buttonMarkup = (props: ButtonProps): MarkupElement => {
+  const variant = readComponentOption(
+    buttonDescription,
+    "variant",
+    props.variant
+  );
   const usesToggle = buttonUsesToggle(props);
   const root = componentPartAttributes(buttonDescription, "root", {
     ...props,
     toggle: usesToggle,
+    variant,
   });
   const label: MarkupElement = {
     tag: "span",
@@ -177,7 +186,7 @@ export const buttonMarkup = (props: ButtonProps): MarkupElement => {
           ? String(props.pressed)
           : undefined,
       toggle: props.toggle === true ? "" : undefined,
-      variant: props.variant,
+      variant,
       type:
         props.disabled === true && props.focusableWhenDisabled === true
           ? props.type

@@ -4,13 +4,59 @@ import {
 } from "../diagnostics/index.js";
 import { markerAttributeName } from "../theme/brands.js";
 import type { MarkerAttributeName } from "../theme/brands.js";
-import type { AdapterOptionsFor } from "./parity.js";
+import type {
+  AdapterOptionsFor,
+  ComponentOptionNames,
+  ComponentOptionValueFor,
+} from "./parity.js";
 import type { ComponentDescription } from "./schema.js";
 
 interface PartAttributes {
   [name: MarkerAttributeName]: string | undefined;
   [uiM3eAttributePrefix]: string;
 }
+
+export const readComponentOption = <
+  Description extends Pick<ComponentDescription, "name" | "options">,
+  Name extends ComponentOptionNames<Description>,
+>(
+  description: Description,
+  name: Name,
+  value: unknown,
+  report = true
+): ComponentOptionValueFor<Description, Name> | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+  const option = description.options.find((entry) => entry.name === name);
+  const match = option?.values.find(
+    (candidate): candidate is ComponentOptionValueFor<Description, Name> =>
+      Object.is(candidate, value)
+  );
+  if (match === undefined && report && option !== undefined) {
+    reportDiagnostic("component.unknown-option-value", {
+      component: description.name,
+      option: option.name,
+    });
+  }
+  return match;
+};
+
+export const readComponentOptions = <
+  Description extends Pick<ComponentDescription, "name" | "options">,
+>(
+  description: Description,
+  props: AdapterOptionsFor<NoInfer<Description>>
+): AdapterOptionsFor<Description> => {
+  const options = { ...props };
+  const values: Record<string, unknown> = options;
+  for (const { name } of description.options) {
+    if (Object.hasOwn(values, name)) {
+      values[name] = readComponentOption(description, name, values[name]);
+    }
+  }
+  return options;
+};
 
 export const componentPartAttributes = <
   const Description extends Pick<
@@ -43,20 +89,19 @@ export const componentPartAttributes = <
       );
     }
 
-    const option = description.options.find(
-      (candidate) => candidate.name === attribute.option
+    let resolved: unknown = readComponentOption(
+      description,
+      attribute.option,
+      provided.get(attribute.option)
     );
-    const findValue = (value: unknown) =>
-      attribute.values.find((entry) => Object.is(entry.value, value));
-    const value = provided.get(attribute.option);
-    const match = findValue(value);
-    if (value !== undefined && match === undefined && option !== undefined) {
-      reportDiagnostic("component.unknown-option-value", {
-        component: description.name,
-        option: option.name,
-      });
+    if (resolved === undefined) {
+      resolved = description.options.find(
+        (option) => option.name === attribute.option
+      )?.default;
     }
-    const serialized = match ?? findValue(option?.default);
+    const serialized = attribute.values.find((entry) =>
+      Object.is(entry.value, resolved)
+    );
 
     if (serialized === undefined) {
       throw new TypeError(

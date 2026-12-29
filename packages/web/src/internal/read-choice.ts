@@ -3,7 +3,7 @@ import type {
   ComponentOptionNames,
   ComponentOptionValueFor,
 } from "@ui-m3e-sdk/core/descriptions";
-import { reportDiagnostic } from "@ui-m3e-sdk/core/diagnostics";
+import { readComponentOption } from "@ui-m3e-sdk/core/descriptions/adapter";
 
 export const readChoice = <
   Description extends ComponentDescription,
@@ -18,16 +18,5 @@ export const readChoice = <
   if (value === null) {
     return undefined;
   }
-  const option = description.options.find((entry) => entry.name === name);
-  const match = option?.values.find(
-    (candidate): candidate is ComponentOptionValueFor<Description, Name> =>
-      candidate === value
-  );
-  if (match === undefined && report) {
-    reportDiagnostic("component.unknown-option-value", {
-      component: description.name,
-      option: name,
-    });
-  }
-  return match;
+  return readComponentOption(description, name, value, report);
 };

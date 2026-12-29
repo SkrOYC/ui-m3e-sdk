@@ -1,26 +1,14 @@
-# MEW-Q002 Retirement Verification Observations
+# MEW-Q002 workflow retirement
 
-- **Commit:** `9adf14112557bf66b6ffa21c588ab00798b0ffbd`
-- **Date:** `2026-12-28`
-- **Prerequisite satisfied:** `MEW-Q001` hosted run `52419641608` (`ee483cc`) passed 12/12 on native desktop Safari `27.2`, Firefox `128.0` floor, and Microsoft Edge `158.0.4370.45`, covering all Button, Loading Indicator, and script-blocked `280 × 280` Menu checks.
+[Run 52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608) verified the two cases carried by the old workflow, Button and Loading Indicator, on native desktop Safari 27.2 and Firefox 128.0. All three adapters passed. The [MEW-Q001 record](../MEW-Q001/observations.md) distinguishes the original Menu geometry check from proof of reachability.
 
-## Verification Output
+## Original retirement at `9adf14112557bf66b6ffa21c588ab00798b0ffbd`
 
-1. `git ls-files .github/workflows`:
-   - `.github/workflows/browser-verification.yml`
-   - `.github/workflows/ci.yml`
-   - `.github/workflows/pages.yml`
-   - `.github/workflows/release.yml`
-   - `.github/workflows/upstream-watch.yml`
-   (`browser-coverage-probe.yml` deleted in `02ec78b`.)
-2. `grep -l conformance:cloud .github/workflows/*.yml`:
-   - `.github/workflows/browser-verification.yml` (sole match)
-3. Updated current records:
-   - `conformance/cloud/README.md` (commit `02ec78b`, EPIC-L link repointed to `../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml`)
-   - `.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md`, `.constitution/tech-spec/guidelines.md`, `.constitution/tech-spec/stack.yaml` (separate spec-patch commit `9adf141`)
-4. Historical records left untouched:
-   - `.constitution/spikes/SPK-MEW-L002.md`
-   - `.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml`
-   - `.constitution/reports/2026-12-03-reconciliation-3.yaml`
-   - `.constitution/tasks/changelog.yaml`
-5. `constitution-tooling validate --root .`: `0 error(s), 0 warning(s), 23 info`.
+| Check | Observation |
+| --- | --- |
+| `git ls-files .github/workflows` | The tracked workflows were browser verification, CI, Pages, Release and upstream watch. Commit `02ec78b` removed `browser-coverage-probe.yml`. |
+| `grep -l conformance:cloud .github/workflows/*.yml` | Only `.github/workflows/browser-verification.yml` matched. |
+| [Cloud README](../../../conformance/cloud/README.md) | Commit `02ec78b` linked the [archived EPIC-L tickets](../../tasks/completed/EPIC-L-actions-browser-probe.yaml). Commit `1a7ba52` corrected the triggers. |
+| Technical references | Commit `e2b0481` updated ADR-0008, the guidelines and the stack. Commit `9adf141` corrected the trigger list in ADR-0008 alone. |
+| Historical records | The spike, EPIC-L archive, earlier reconciliation reports and changelog history were unchanged. |
+| Constitution validation | Zero errors, zero warnings and 23 informational findings. |

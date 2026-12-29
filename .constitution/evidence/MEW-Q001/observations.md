@@ -1,38 +1,68 @@
-# MEW-Q001 Hosted Browser Verification Observations
+# MEW-Q001 hosted browser verification
 
-- **Run URL:** `https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608`
-- **Commit:** `ee483cc2a962b4876210993ec1d9518ff192f366`
-- **Date:** `2026-12-28` (`2026-12-29T00:46:40Z`–`00:48:01Z`)
-- **Full report:** `reference/reviews/browser-verification.md`
+The [browser verification report](../../../reference/reviews/browser-verification.md) identifies the measured targets and the remaining NFC-05 coverage. A passing probe establishes only the checks it ran.
 
-## Job Outcomes
+## Firefox before and after the motion repair
 
-### Safari (`162152008941`, `browser-verification-safari`)
+The retired probe reproduced the region-motion failure in Firefox 127.0 before MEW-K002 in [run 47082876252](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252). The [rebase push for PR #14](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379) tested `40b85fcfdb7632f2370ed043feae68c5bf47ee2c` on 2026-12-03. Its tree matches `d19c2b0` on the default branch. [Firefox job 144492962359](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379/job/144492962359) passed all six checks, including Loading Indicator server equivalence and nearest-region motion in Svelte, React and Web Components with CSS `@scope` unavailable. Firefox 127.0 was the mainline floor for that earlier window.
 
-- Runner: `macos26 / 20261215.0569.1`, macOS `26.7.3` (`25G342`)
-- Browser / Driver: `Safari 27.2` / `safaridriver` `Included with Safari 27.2 (21625.2.8.18.4)`
-- Fixture server: `VITE v8.4.3` at `http://127.0.0.1:4173/`
-- Result: 12/12 PASS (`CSS @scope supported`, `280x280, CSS anchor-scope supported` across `svelte`, `react`, `web` in `ltr` and `rtl`)
+## Initial replacement workflow
 
-### Firefox 128.0 Floor (`162152009297`, `browser-verification-firefox`)
+[Run 52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608) ran on `pull_request` on 2026-12-29 UTC. It checked out `00830c8e73f6cb0507b4040229270415f5775294`, the test merge of head `ee483cc2a962b4876210993ec1d9518ff192f366` into `7a547062dbd2dd824cda871f39e5de212cdd7eb0`. The merge and head share tree `83efb72e74b83fbc9a417141bd9db3096f6df5f5`. All jobs used Vite 8.4.3 at `http://127.0.0.1:4173/`.
 
-- Runner: `ubuntu24 / 20261129.29.1`, `Ubuntu 24.04.5 LTS`
-- Browser / Driver: `Mozilla Firefox 128.0` (`firefox-128.0.tar.bz2: OK`, SHA-256 `dce89cff7286c1bd4dd906fb9123e6136f1a1ecb7a6d674c53566c319cc85c4d`) / `geckodriver 0.37.1 (300705c65d1b 2026-07-17 09:25 +0000)` (`geckodriver-v0.37.1-linux64.tar.gz: OK`, SHA-256 `e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e`)
-- Fixture server: `VITE v8.4.3` at `http://127.0.0.1:4173/`
-- Result: 12/12 PASS (`CSS @scope unavailable`, `280x280, CSS anchor-scope unavailable` across `svelte`, `react`, `web` in `ltr` and `rtl`)
+| Job | Runner | Browser and driver | Result |
+| --- | --- | --- | --- |
+| [Safari](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152008941) | macos-26, image 20261215.0569.1, macOS 26.7.3 (25G342) | Safari 27.2, SafariDriver 21625.2.8.18.4 | 12 of 12 |
+| [Firefox](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009297) | ubuntu-24.04, image 20261129.29.1, Ubuntu 24.04.5 LTS | Firefox 128.0, geckodriver 0.37.1 (300705c65d1b) | 12 of 12 |
+| [Edge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009515) | ubuntu-24.04, image 20261129.29.1, Ubuntu 24.04.5 LTS | Edge and Edge WebDriver 158.0.4370.45 | 12 of 12 |
 
-### Microsoft Edge (`162152009515`, `browser-verification-edge`)
+[Run 52446051185](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051185) repeated all 36 checks on the push of `077e715d7ad2bb03c7999f43376d740d887dc08c` to `master`. Firefox 128.0 lacked CSS `@scope` and the combined anchor positioning and `anchor-scope` support the Menu requires. The three adapters passed the region-motion test, and both inline directions rendered the initial Menu in a 280 × 280 CSS pixel viewport before activation.
 
-- Runner: `ubuntu24 / 20261129.29.1`, `Ubuntu 24.04.5 LTS`
-- Browser / Driver: `Microsoft Edge 158.0.4370.45` / `Microsoft Edge WebDriver 158.0.4370.45 (b68f961247905cbca598f78f879145c09aacc1cf)`
-- Fixture server: `VITE v8.4.3` at `http://127.0.0.1:4173/`
-- Result: 12/12 PASS (`CSS @scope supported`, `280x280, CSS anchor-scope supported` across `svelte`, `react`, `web` in `ltr` and `rtl`)
+These jobs measured action geometry after programmatic scrolling. In a separate Chromium 125.0.6422.141 control at `077e715`, wheel input moved the popup 169 of 169 CSS pixels in every adapter and direction. Overriding only the popup's `overflow-y` to `hidden` prevented wheel movement in all six cases. The initial check still passed all six, so these runs alone cannot establish user reachability.
 
-## Remaining Open Gaps (Hold `EPIC-R`)
+## Desktop verification with native input
 
-- Safari `17.6`–`18.x` (no GitHub-hosted macOS image; routed under `OD-06` and `OD-10`)
-- Native desktop Chrome and Edge floor (`126`–`130`; routed under `OD-06` and `OD-10`)
-- Native desktop Chrome current and Firefox current (`162.0.2`) on `browser-verification.yml` (`OD-06`)
-- All mobile browsers (Chrome, Edge, Firefox, Safari on Android/iOS/iPadOS; `OD-06`)
-- Hosted picture comparisons and full First Tier Release Gate suites beyond Button, Loading Indicator, and initially open edge Menu (`OD-06`)
-- Firefox ESR applicability (`115.47.0esr` / `153.9.0esr`; Stage 1 & owner)
+[Run 52507616708](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708) used `workflow_dispatch` at `fa19546976630d3c4ce27f085b921b7a1674cf6a` on 2026-12-29. All seven jobs passed 13 checks each. The six Linux jobs ran on Ubuntu 24.04.5 LTS, image `ubuntu24/20261129.29.1`. Safari ran on macOS 26.7.3 (25G342), image `macos26/20261215.0569.1`. All used runner-local Vite 8.4.3 at `http://127.0.0.1:4173/` after `/fixtures/harness-ready` returned `ready`.
+
+| Browser | Driver | Job | Anchored placement available | Compose Button pixels |
+| --- | --- | --- | --- | --- |
+| Chrome for Testing 126.0.6478.182 | ChromeDriver 126.0.6478.182 | [chrome-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017692) | No | 93 × 48 |
+| Chrome for Testing 159.0.8154.112 | ChromeDriver 159.0.8154.112 | [chrome](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017849) | Yes | 93 × 48 |
+| Edge 126.0.2592.87 | Edge WebDriver 126.0.2592.87 | [edge-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017375) | No | 93 × 48 |
+| Edge 159.0.4402.72 | Edge WebDriver 159.0.4402.72 | [edge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017505) | Yes | 93 × 48 |
+| Firefox 128.0 | geckodriver 0.37.1 | [firefox](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017623) | No | 98 × 48 |
+| Firefox 162.0.2 | geckodriver 0.37.1 | [firefox-current](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017733) | Yes | 98 × 48 |
+| Safari 27.2 | SafariDriver 21625.2.8.18.4 | [safari](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708/job/162445017816) | Yes | 93 × 48 |
+
+For each browser, three Button checks covered accessibility and touch targets, three Loading Indicator checks covered server equivalence and region motion, and six Menu checks covered both inline directions for Svelte, React and Web Components. Firefox 128.0 lacked CSS `@scope`. All three adapters restored full motion after the nearest region switched to reduced motion. The three older Linux targets lacked the combined CSS anchor positioning and `anchor-scope` support. Their initially open, script-blocked Menus used the compact fallback.
+
+Each 280 × 280 CSS pixel Menu check required wheel movement and a visible last action before inspecting all six rows for clipping, visibility and hit testing. The trigger and popup stayed in place. Chromium 125 rejected the same six hidden-overflow controls that passed the original check. Separate local controls also rejected a transparent row and an overlay. Simulated WebDriver errors for a lost session or window produced unsuccessful runner results. A component assertion remained a check failure.
+
+Each job also compared the Compose Button across the three adapters. Every size and decoded RGBA pixel matched within its browser session using that browser's available fonts. The dimensions in the table are observations. The reviewed baselines and full Release Gate requirements remain unchanged.
+
+The [first expanded run](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52506502839) exposed missing fixture fonts, a wheel movement that stopped short in Firefox 128.0 and inconsistent scrolling across Safari documents. The passing run used the ordinary Button fixture, paced wheel input and a fresh input state for each document.
+
+After fixture startup moved ahead of driver startup, [run 52508654074](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52508654074) repeated the 91 desktop checks at `9ee80c01829282411c8b43f173cfb23b569f37f1`. All passed with the same browser and runner identities, picture dimensions and CSS support observations.
+
+[Run 52513225528](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528) at `ad4cbb2be3e44f29c5124d2219aab65730db4005` checked the frame from its parent document. It required the frame at the unscaled viewport origin and an unobstructed hit in both documents. All 91 checks passed. The seven runner identities, browser versions, dimensions and results matched the previous run. On Chromium 125 the revised path passed all six normal controls and rejected all six hidden-overflow controls.
+
+## Shared-region styles before activation
+
+At `fa19546976630d3c4ce27f085b921b7a1674cf6a`, Playwright 1.64.1 opened `/fixtures/buttons-mixed` with page JavaScript disabled, a 1000 × 800 CSS pixel viewport and light color scheme. All three adapters shared the same `data-ui-m3e-scheme="auto"` ancestor. The page had no `data-ready` marker. Each adapter rendered one small, round, filled Icon Button and its surface.
+
+For each element, collect every property name enumerated by `getComputedStyle` in any adapter and compare the corresponding `getPropertyValue` strings across all three adapters in that browser. The control measured 48 × 48 CSS pixels and its surface 40 × 40 with a background of `rgb(243, 237, 247)`. The [styles and settings contract](../../tech-spec/contracts/styles-and-settings.meta.yaml) requires matching styles in a single region with scripts blocked.
+
+| Browser | Control properties | Surface properties | Differences |
+| --- | ---: | ---: | ---: |
+| Chromium 156.0.8078.4 | 982 | 983 | 0 |
+| Firefox 157.0 | 885 | 886 | 0 |
+| WebKit 27.2 | 933 | 934 | 0 |
+| Chromium 125.0.6422.141 | 377 | 377 | 0 |
+
+## Verification of earlier browser records
+
+The [full CI run at the original merge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260) exercised all five later preview families on Chromium 125.0.6422.141. Its oldest-browser job passed 27 FAB, 42 Button Group, 30 Checkbox, 24 List and 24 Progress Indicator cases. The older local runs used Chrome 157 under the same project name. These Playwright checks and the native First Tier WebDriver checks cover different fixtures.
+
+For the [Progress Indicator repair](../../../conformance/cases/progress-indicator/progress-indicator.test.ts) at `74ec00d`, all 24 cases passed in each of Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2 and Chromium 125.0.6422.141 with Playwright 1.64.1. The forced-color check compared the circular stroke against the primary color measured before enabling forced colors. Pixel checks required the visible indicator, icon and label to match their respective system colors composited over the button background. The zero-width border contributes no visible pixels.
+
+After integration, `pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/progress-indicator/progress-indicator.test.ts --grep "renders light, dark, forced-color roles"` passed all 12 combinations of browser project and adapter.

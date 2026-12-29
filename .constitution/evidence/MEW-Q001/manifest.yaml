@@ -1,12 +1,12 @@
 owner: MEW-Q001
 mode: runbook_probe
 produced:
-  date: "2026-12-28"
-  commit: ee483cc2a962b4876210993ec1d9518ff192f366
-  command: "gh workflow run browser-verification.yml (run 52419641608: bun run --no-env-file conformance/cloud/run.ts safari|firefox|edge against VITE v8.4.3 at http://127.0.0.1:4173/)"
-  host: "GitHub Actions hosted runners: macos-26 (macos26 / 20261215.0569.1, macOS 26.7.3 25G342) and ubuntu-24.04 (ubuntu24 / 20261129.29.1, Ubuntu 24.04.5 LTS)"
+  date: "2026-12-29"
+  commit: ad4cbb2be3e44f29c5124d2219aab65730db4005
+  command: "browser-verification.yml via workflow_dispatch, run 52513225528, pnpm conformance:cloud for each desktop target"
+  host: "GitHub Actions macos-26 and ubuntu-24.04 with runner-local Vite fixtures"
 result: pass
-pass_criteria: "GitHub Actions run 52419641608 passes all 12 checks in Safari 27.2, Firefox 128.0, and Microsoft Edge 158.0.4370.45, proving nearest-region reduced motion without CSS @scope and script-blocked 280x280 Menu compact fallback in ltr and rtl without CSS anchor-scope on Firefox 128.0 across svelte, react, and web, while naming every uncovered NFC-05 matrix entry and routing OD-06 and OD-10 gaps to Stage 3 and the owner."
+pass_criteria: "Verify actual desktop sessions, Button behavior and within-session picture parity, Loading Indicator region motion without CSS @scope on the Firefox floor, and the initially open 280 × 280 Menu before activation. Wheel input must expose the final action and all six rows must remain reachable in both directions in every adapter. Document uncovered NFC-05 cases and hold promotion until they are resolved."
 files:
   - path: observations.md
     role: summary

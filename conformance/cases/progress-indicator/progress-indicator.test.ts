@@ -2072,6 +2072,19 @@ for (const framework of frameworks) {
       trackDash: 164,
       trackOffset: -64,
     });
+    // Pause in the page before a slow runner can miss the entire transition.
+    const transitions = await valueRoot.evaluateHandle((element) => {
+      const animations: Animation[] = [];
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        for (const animation of element.getAnimations({ subtree: true })) {
+          animation.pause();
+          animations.push(animation);
+        }
+      });
+      observer.observe(element, { attributeFilter: ["data-value"] });
+      return animations;
+    });
     await page
       .locator(
         '[data-progress-action="advance"][data-progress-target="transition-value"]'
@@ -2079,8 +2092,8 @@ for (const framework of frameworks) {
       .click();
     await expect(valueRoot).toHaveAttribute("aria-valuenow", "75");
     await expect(valueRoot).toHaveAttribute("data-value", "75");
-    const transitionInfo = await valueRoot.evaluate((element) =>
-      element.getAnimations({ subtree: true }).map((animation) => ({
+    const transitionInfo = await transitions.evaluate((animations) =>
+      animations.map((animation) => ({
         duration: animation.effect?.getComputedTiming().duration,
         property:
           animation instanceof CSSTransition
@@ -2098,21 +2111,20 @@ for (const framework of frameworks) {
         entry.property
       );
     }
-    await valueRoot.evaluate((element) => {
-      for (const animation of element.getAnimations({ subtree: true })) {
-        animation.pause();
-        animation.currentTime = 250;
-      }
-    });
+    const seek = async (time: number) => {
+      await transitions.evaluate((animations, currentTime) => {
+        for (const animation of animations) {
+          animation.currentTime = currentTime;
+        }
+      }, time);
+    };
+    await seek(250);
     const mid = await readValue();
     expectNear(mid.activeDash, 114, 1);
     expectNear(mid.trackDash, 106, 1);
     expectNear(mid.trackOffset, -122, 1);
-    await valueRoot.evaluate((element) => {
-      for (const animation of element.getAnimations({ subtree: true })) {
-        animation.currentTime = 500;
-      }
-    });
+    await seek(500);
+    await transitions.dispose();
     const settled = await readValue();
     expectNear(settled.activeDash, 172, 0.5);
     expectNear(settled.trackDash, 48, 0.5);

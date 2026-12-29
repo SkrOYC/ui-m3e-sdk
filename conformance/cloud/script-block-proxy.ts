@@ -19,7 +19,7 @@ import type { ServerResponse } from "node:http";
 
 const scriptElements = /<script\b[^>]*>[\s\S]*?<\/script>/giu;
 const modulePreloads =
-  /<link\b[^>]*\brel=(?:"modulepreload"|'modulepreload'|modulepreload)\b[^>]*>/giu;
+  /<link\b[^>]*\brel=(?:"modulepreload"|'modulepreload'|modulepreload\b)[^>]*>/giu;
 const positiveInteger = /^[1-9]\d*$/u;
 
 const escapeAttribute = (value: string): string =>
@@ -70,12 +70,18 @@ export const startScriptBlockProxy = async (
         response.end("Method Not Allowed");
         return;
       }
-      const incoming = new URL(request.url ?? "/", "http://127.0.0.1");
+      const rawUrl = request.url ?? "/";
+      const incoming = new URL(rawUrl, "http://127.0.0.1");
       if (incoming.pathname === "/__viewport__") {
         serveViewportHost(incoming, method, response);
         return;
       }
-      const target = new URL(request.url ?? "/", upstream);
+      const target = new URL(rawUrl, upstream);
+      if (target.origin !== upstream.origin) {
+        response.statusCode = 400;
+        response.end("Invalid proxy target.");
+        return;
+      }
       const fetched = await fetch(target, {
         headers: {
           accept: request.headers.accept ?? "*/*",
@@ -147,6 +153,7 @@ export const startScriptBlockProxy = async (
           }
           resolve();
         });
+        server.closeAllConnections();
       });
     },
     url: new URL(`http://127.0.0.1:${address.port}/`),

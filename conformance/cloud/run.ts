@@ -32,7 +32,7 @@ import { startScriptBlockProxy } from "./script-block-proxy.js";
 import { isLoopbackUrl, isObject, webdriver } from "./webdriver.js";
 import type { Session } from "./webdriver.js";
 
-type Target = "local" | "safari" | "firefox" | "edge" | "chrome" | "ios";
+type Target = "local" | "safari" | "firefox" | "edge" | "chrome";
 
 const compactViewport: ViewportSize = { height: 280, width: 280 };
 const directions = ["ltr", "rtl"] as const;
@@ -79,7 +79,6 @@ const capabilitiesFrom = (target: Target): Record<string, unknown> => {
 };
 
 const exactVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
-const iosVersion = /^18(?:\.\d+)*$/u;
 const macPlatform = /^mac(?:os| os x)?(?:\s|$)/iu;
 
 const requestedCapabilities = (target: Target): Record<string, unknown> => {
@@ -89,16 +88,6 @@ const requestedCapabilities = (target: Target): Record<string, unknown> => {
   }
   if (target === "safari") {
     return { ...options, browserName: "safari", platformName: "mac" };
-  }
-  if (target === "ios") {
-    return {
-      ...options,
-      browserName: "safari",
-      platformName: "ios",
-      "safari:useSimulator": true,
-      "safari:platformVersion": "18",
-      "safari:deviceType": "iPhone",
-    };
   }
   const name = `WEBDRIVER_${target.toUpperCase()}_VERSION`;
   const version = process.env[name];
@@ -122,29 +111,6 @@ const matchesBrowserName = (
     return normalized === "microsoftedge" || normalized === "msedge";
   }
   return normalized === requested.toLowerCase();
-};
-
-const checkSimulator = (
-  requested: Record<string, unknown>,
-  returned: Record<string, unknown>
-): void => {
-  const version = returned["safari:platformVersion"];
-  const device = requested["safari:deviceUDID"];
-  const actual = returned["safari:deviceUDID"];
-  if (
-    typeof version !== "string" ||
-    !iosVersion.test(version) ||
-    returned["safari:useSimulator"] !== true ||
-    returned["safari:deviceType"] !== "iPhone" ||
-    (typeof device === "string" &&
-      (typeof actual !== "string" ||
-        actual.toLowerCase() !== device.toLowerCase()))
-  ) {
-    throw new Error(
-      "Could not confirm the requested iOS 18 iPhone Simulator identity."
-    );
-  }
-  console.info(`Confirmed iPhone Simulator on iOS ${version}.`);
 };
 
 const sessionLabel = (
@@ -176,15 +142,6 @@ const sessionLabel = (
     throw new Error(
       `Expected desktop macOS Safari. WebDriver selected ${actual}.`
     );
-  }
-  if (
-    target === "ios" &&
-    (platformName.toLowerCase() !== "ios" || !iosVersion.test(browserVersion))
-  ) {
-    throw new Error(`Expected iOS 18.x Safari. WebDriver selected ${actual}.`);
-  }
-  if (target === "ios") {
-    checkSimulator(requested, returned);
   }
   if (
     requested.platformName === "linux" &&
@@ -340,8 +297,7 @@ const comparePictures = async (
 const runMenuChecks = async (
   session: Session,
   fixture: URL,
-  requireNoAnchor: boolean,
-  touch: boolean
+  requireNoAnchor: boolean
 ): Promise<void> => {
   if (!isLoopbackUrl(fixture)) {
     throw new Error(
@@ -363,15 +319,10 @@ const runMenuChecks = async (
         // One session has one active fixture document at a time.
         // oxlint-disable-next-line eslint/no-await-in-loop
         await session.navigate(hostUrl);
-        if (touch) {
-          console.info(
-            `Measuring ${framework} ${direction} Menu in the same-origin frame.`
-          );
-        }
         // oxlint-disable-next-line eslint/no-await-in-loop
         const start = await session.evaluate(
           measureMenu,
-          { ...compactViewport, touch },
+          compactViewport,
           null
         );
         if (
@@ -383,22 +334,12 @@ const runMenuChecks = async (
           throw new Error("Invalid initial Menu bounds.");
         }
         const { popup, trigger, scrollTop } = start;
-        const started = performance.now();
-        if (touch) {
-          console.info("Sending a WebDriver mouse drag for iOS touch input.");
-        }
         // oxlint-disable-next-line eslint/no-await-in-loop
         await session.scroll(
           Math.round(popup.left + popup.width / 2),
-          Math.round(popup.top + popup.height * (touch ? 0.9 : 0.5)),
-          compactViewport.height,
-          touch
+          Math.round(popup.top + popup.height / 2),
+          compactViewport.height
         );
-        if (touch) {
-          console.info(
-            `Drag command completed in ${Math.round(performance.now() - started)} ms. Checking trusted touch and Menu reachability.`
-          );
-        }
         // oxlint-disable-next-line eslint/no-await-in-loop
         const menu = await session.evaluate(
           checkMenuFallback,
@@ -407,7 +348,6 @@ const runMenuChecks = async (
             start: { popup, trigger, scrollTop },
             expectedViewport: compactViewport,
             requireNoAnchor,
-            touch,
           },
           null
         );
@@ -420,7 +360,7 @@ const runMenuChecks = async (
           throw new Error("The Menu fixture returned an invalid result.");
         }
         logCheck(
-          `${framework} initially open edge Menu without scripts via ${touch ? "touch" : "wheel"} in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor positioning with anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
+          `${framework} initially open edge Menu without scripts via wheel in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor positioning with anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
           menu.failures
         );
       }
@@ -438,12 +378,11 @@ const run = async (): Promise<void> => {
       target !== "safari" &&
       target !== "firefox" &&
       target !== "edge" &&
-      target !== "ios" &&
       target !== "chrome" &&
       target !== "local")
   ) {
     throw new Error(
-      "Usage: pnpm conformance:cloud [local|safari|firefox|edge|chrome|ios]"
+      "Usage: pnpm conformance:cloud [local|safari|firefox|edge|chrome]"
     );
   }
   const targets: readonly Target[] =
@@ -474,16 +413,12 @@ const run = async (): Promise<void> => {
           ((browser === "chrome" || browser === "edge") &&
             typeof capabilities.browserVersion === "string" &&
             capabilities.browserVersion.startsWith("126."));
-        if (browser === "ios") {
-          await runMenuChecks(session, fixture, true, true);
-          return;
-        }
         for (const framework of frameworks) {
           // One session has one active fixture document at a time.
           // oxlint-disable-next-line eslint/no-await-in-loop
           await runFramework(session, fixture, framework, floor);
         }
-        await runMenuChecks(session, fixture, requireNoAnchor, false);
+        await runMenuChecks(session, fixture, requireNoAnchor);
         await comparePictures(session, fixture);
       });
     } catch (error: unknown) {

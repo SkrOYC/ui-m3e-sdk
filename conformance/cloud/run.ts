@@ -363,44 +363,47 @@ const runMenuChecks = async (
         // One session has one active fixture document at a time.
         // oxlint-disable-next-line eslint/no-await-in-loop
         await session.navigate(hostUrl);
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        await session.switchToFrame(0);
-        let menu: unknown;
-        try {
-          // oxlint-disable-next-line eslint/no-await-in-loop
-          const start = await session.evaluate(measureMenu, null, null);
-          if (
-            !isObject(start) ||
-            !isBounds(start.popup) ||
-            !isBounds(start.trigger) ||
-            typeof start.scrollTop !== "number"
-          ) {
-            throw new Error("Invalid initial Menu bounds.");
-          }
-          const { popup, trigger, scrollTop } = start;
-          // The frame starts at the top-level viewport origin.
-          // oxlint-disable-next-line eslint/no-await-in-loop
-          await session.scroll(
-            Math.round(popup.left + popup.width / 2),
-            Math.round(popup.top + popup.height / 2),
-            compactViewport.height,
-            touch
+        if (touch) {
+          console.info(
+            `Measuring ${framework} ${direction} Menu in the same-origin frame.`
           );
-          // oxlint-disable-next-line eslint/no-await-in-loop
-          menu = await session.evaluate(
-            checkMenuFallback,
-            {
-              direction,
-              start: { popup, trigger, scrollTop },
-              expectedViewport: compactViewport,
-              requireNoAnchor,
-            },
-            null
-          );
-        } finally {
-          // oxlint-disable-next-line eslint/no-await-in-loop
-          await session.switchToFrame(null);
         }
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        const start = await session.evaluate(
+          measureMenu,
+          compactViewport,
+          null
+        );
+        if (
+          !isObject(start) ||
+          !isBounds(start.popup) ||
+          !isBounds(start.trigger) ||
+          typeof start.scrollTop !== "number"
+        ) {
+          throw new Error("Invalid initial Menu bounds.");
+        }
+        const { popup, trigger, scrollTop } = start;
+        if (touch) {
+          console.info("Sending a touch swipe at the measured Menu center.");
+        }
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await session.scroll(
+          Math.round(popup.left + popup.width / 2),
+          Math.round(popup.top + popup.height / 2),
+          compactViewport.height,
+          touch
+        );
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        const menu = await session.evaluate(
+          checkMenuFallback,
+          {
+            direction,
+            start: { popup, trigger, scrollTop },
+            expectedViewport: compactViewport,
+            requireNoAnchor,
+          },
+          null
+        );
         if (
           !isObject(menu) ||
           typeof menu.anchorSupported !== "boolean" ||

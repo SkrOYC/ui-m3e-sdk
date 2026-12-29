@@ -151,8 +151,15 @@ export const preparePicture = async (selector: string): Promise<boolean> => {
   );
 };
 
-export const measureMenu = async (): Promise<MenuStart> => {
-  await document.fonts.ready;
+export const measureMenu = async (
+  expected: ViewportSize
+): Promise<MenuStart> => {
+  const frame = document.querySelector("iframe");
+  const child = frame?.contentDocument;
+  if (!frame || !child) {
+    throw new Error("Missing same-origin Menu frame.");
+  }
+  await child.fonts.ready;
   // Let the frame and its scrollable layer reach the compositor before input.
   // oxlint-disable-next-line promise/avoid-new
   await new Promise<void>((resolve) => {
@@ -162,8 +169,21 @@ export const measureMenu = async (): Promise<MenuStart> => {
       });
     });
   });
-  const popup = document.querySelector('[role="menu"]');
-  const trigger = document.querySelector('[data-ui-m3e="menu-trigger"]');
+  // WebDriver acts in top-level viewport coordinates.
+  const rect = frame.getBoundingClientRect();
+  if (
+    rect.top !== 0 ||
+    rect.left !== 0 ||
+    rect.width !== expected.width ||
+    rect.height !== expected.height ||
+    (window.visualViewport?.scale ?? 1) !== 1
+  ) {
+    throw new Error(
+      `Expected an unscaled Menu frame at the viewport origin. Observed ${rect.left}, ${rect.top}, ${rect.width}x${rect.height} at scale ${window.visualViewport?.scale}.`
+    );
+  }
+  const popup = child.querySelector('[role="menu"]');
+  const trigger = child.querySelector('[data-ui-m3e="menu-trigger"]');
   if (popup === null || trigger === null) {
     throw new Error("Missing Menu popup or trigger.");
   }
@@ -182,9 +202,14 @@ export const measureMenu = async (): Promise<MenuStart> => {
 export const checkMenuFallback = async (
   input: MenuCheckInput
 ): Promise<MenuReport> => {
+  const frame = document.querySelector("iframe");
+  const child = frame?.contentDocument;
+  if (!frame || !child || !child.defaultView) {
+    throw new Error("Lost the same-origin Menu frame.");
+  }
   const viewport: ViewportSize = {
-    height: window.innerHeight,
-    width: window.innerWidth,
+    height: child.defaultView.innerHeight,
+    width: child.defaultView.innerWidth,
   };
   const anchorSupported = CSS.supports(
     "(inset-block-start: anchor(self-end)) and (anchor-scope: all)"
@@ -213,17 +238,17 @@ export const checkMenuFallback = async (
     `Expected ${input.expectedViewport.width} x ${input.expectedViewport.height} CSS viewport for the Menu fallback check. Observed ${viewport.width} x ${viewport.height}.`
   );
   check(
-    document.querySelectorAll("script").length === 0,
+    child.querySelectorAll("script").length === 0,
     "Page scripts were present; the Menu check requires page scripts blocked."
   );
   check(
-    document.documentElement.dir === input.direction,
-    `Expected document direction ${input.direction}. Observed ${document.documentElement.dir}.`
+    child.documentElement.dir === input.direction,
+    `Expected document direction ${input.direction}. Observed ${child.documentElement.dir}.`
   );
 
-  const fixture = document.querySelector<HTMLElement>("[data-menu-fixture]");
-  const popup = document.querySelector<HTMLElement>('[role="menu"]');
-  const trigger = document.querySelector<HTMLElement>(
+  const fixture = child.querySelector<HTMLElement>("[data-menu-fixture]");
+  const popup = child.querySelector<HTMLElement>('[role="menu"]');
+  const trigger = child.querySelector<HTMLElement>(
     '[data-ui-m3e="menu-trigger"]'
   );
   if (fixture === null || popup === null || trigger === null) {
@@ -239,7 +264,7 @@ export const checkMenuFallback = async (
   );
 
   const { start } = input;
-  const style = getComputedStyle(popup);
+  const style = child.defaultView.getComputedStyle(popup);
   check(
     (style.overflowY === "auto" || style.overflowY === "scroll") &&
       popup.scrollHeight > popup.clientHeight,
@@ -323,16 +348,16 @@ export const checkMenuFallback = async (
       behavior: "instant",
     });
     const rect = action.getBoundingClientRect();
-    const hit = document.elementFromPoint(
-      rect.left + rect.width / 2,
-      rect.top + rect.height / 2
-    );
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const hit = child.elementFromPoint(x, y);
     check(
       insidePopup(rect) &&
         action.checkVisibility({
           checkOpacity: true,
           checkVisibilityCSS: true,
         }) &&
+        document.elementFromPoint(x, y) === frame &&
         action.contains(hit),
       `Menu action ${index + 1} was clipped, hidden or covered (${rect.left}, ${rect.top}, ${rect.width}x${rect.height}).`
     );

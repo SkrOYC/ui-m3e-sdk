@@ -8,6 +8,7 @@ on:
       - "!.changeset/README.md"
       - .constitution/tech-spec/guidelines.md
       - .gitignore
+      - .npmrc
       - .size-limit.json
       - CLAUDE.md
       - LICENSE

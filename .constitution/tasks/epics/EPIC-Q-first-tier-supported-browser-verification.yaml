@@ -40,6 +40,105 @@ tickets:
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
     status: done
+    deviations:
+      - files:
+          - reference/readiness/README.md
+          - reference/readiness/coverage.md
+          - reference/reviews/adaptive-navigation.md
+          - reference/reviews/button.md
+          - reference/reviews/card.md
+          - reference/reviews/dialog.md
+          - reference/reviews/first-tier-gap-summary.md
+          - reference/reviews/loading-indicator.md
+          - reference/reviews/menu.md
+          - reference/reviews/switch.md
+          - reference/reviews/text-field.md
+          - reference/reviews/od-11-chromium-repro/README.md
+          - reference/reviews/od-11-chromium-repro/upstream-bug-report.md
+          - reference/reviews/od-12-threshold-review.md
+        justification: "Distinguish measured browser results from open Release Gates, confirm the final Card disclosure pictures against hosted CI, repair source links, apply M10 on typeface attribution and resolve the three documentation findings carried by EPIC-V. No family status changed."
+      - files:
+          - reference/reviews/fab.md
+          - reference/reviews/button-group.md
+          - reference/reviews/checkbox.md
+          - reference/reviews/list.md
+          - reference/reviews/progress-indicator.md
+        justification: "Avoid broken links when EPIC-Q moves to the archive. Separate the original local results, subsequent Chromium 125 coverage and the narrower native WebDriver results, apply M10 and correct the FAB and Progress Indicator rerun records."
+      - files:
+          - conformance/cases/progress-indicator/client.ts
+          - conformance/cases/progress-indicator/progress-indicator.test.ts
+        justification: "Resolve the forced-color verification findings from MEW-S005. Check the painted indicator, icon and label colors instead of relying on a forced text-color probe or a border with zero width."
+      - files:
+          - packages/core/css/components/menu.css
+          - conformance/cases/menu/expressive.test.ts
+        justification: "Correct a compact Menu overlap found during the visual review. Reserve space only on an activated popover so the initial panel keeps its usable width while scripts are blocked."
+      - files:
+          - packages/core/css/components/button-surface.css
+          - conformance/tests/button-pixels.ts
+          - conformance/tests/pilot-buttons.test.ts
+          - conformance/cases/button-group/button-group.css
+          - conformance/cases/button-group/button-group.test.ts
+          - conformance/cases/progress-indicator/progress-indicator.css
+          - reference/reviews/button.md
+          - reference/reviews/icon-button.md
+        justification: "Resolve BG-GAP-08 at the shared Button surface after the visual check reproduced invisible selected text and text icons. Remove the narrower fixture workaround and the duplicate rectangular outline around the touch target. Check rendered pixels and restore a visible edge and round ends to the Progress Indicator composition."
+      - files:
+          - packages/core/NOTICE
+          - packages/core/css/components/menu.css
+          - packages/core/css/components/menu.generated.css
+          - packages/core/src/descriptions/menu/index.ts
+          - packages/core/src/descriptions/menu/press.ts
+          - packages/react/src/menu/index.tsx
+          - packages/svelte/src/menu/menu.svelte
+          - packages/web/src/menu/fill.ts
+          - packages/web/src/menu/index.ts
+          - packages/web/src/menu/server.ts
+          - tools/generators/descriptions/menu/generate-css.ts
+        justification: "The comparison with Material exposed missing default elevation, adjoining selected surfaces and missing touch feedback. Use pinned dimensions and symbol contours, bind press feedback in each adapter and cap the unanchored list so native scrolling can reveal its last action. Keep Foundation responsible for selection and placement."
+      - files:
+          - conformance/cases/menu/baselines
+          - conformance/cases/menu/edge-placement.test.ts
+          - conformance/cases/menu/expressive.test.ts
+          - conformance/cases/menu/fixture-react.tsx
+          - conformance/cases/menu/fixture.css
+          - conformance/cases/menu/fixture.svelte
+          - conformance/cases/menu/menu.test.ts
+          - conformance/cases/menu/overlay-picture.css
+          - conformance/cases/menu/shared.ts
+          - conformance/cases/menu/web-fill.test.ts
+          - conformance/cases/navigation/pictures.ts
+          - reference/readiness/owner-checklists.md
+          - site/src/examples/menu/react.tsx
+          - site/src/examples/menu/svelte.svelte
+          - site/src/examples/menu/web.astro
+        justification: "Use the live icons and default shadow in the Menu picture checks. Compare 20 active images across the four projects, retain exact equality and preserve the historical pictures. Exercise the full scroll target, lifecycle, touch and reduced motion. Align the three examples and the current readiness notes with the observed cases."
+      - files:
+          - packages/core/src/descriptions/adapter.ts
+          - packages/core/src/descriptions/descriptions.test.ts
+          - packages/core/src/diagnostics/catalog.ts
+          - packages/core/src/diagnostics/catalog.test.ts
+          - packages/web/src/button/fill.ts
+          - packages/web/src/card/index.ts
+          - packages/web/src/dialog/fill.ts
+          - packages/web/src/internal/read-choice.ts
+          - packages/web/src/menu/fill.ts
+          - packages/web/src/switch/index.ts
+          - packages/web/src/text-field/text-field.ts
+          - tools/verify-packages/consumer.ts
+          - tools/verify-packages/fixtures/smoke.ts
+          - tools/verify-packages/tsconfig.json
+        justification: "The public Menu renderer silently accepted an unsupported option value in development. Restore the CAP-068 diagnostic in the serializer and the Web readers that normalize declared choices. Check the safe defaults and production silence in a packed consumer. EPIC-T later extends the same verification tool for additional families."
+      - files:
+          - .constitution/evidence/MEW-S001/manifest.yaml
+          - .constitution/evidence/MEW-S002/manifest.yaml
+          - .constitution/evidence/MEW-S003/manifest.yaml
+          - .constitution/evidence/MEW-S004/manifest.yaml
+          - .constitution/evidence/MEW-S005/manifest.yaml
+          - .constitution/evidence/MEW-V001/manifest.yaml
+          - .constitution/evidence/MEW-V003/manifest.yaml
+          - .constitution/evidence/MEW-V004/manifest.yaml
+          - .constitution/evidence/MEW-V005/manifest.yaml
+        justification: "Refresh the digests and lengths of linked tests and living reviews after checking their previous contents. Keep the historical commands, observations, dates and revisions intact."
     replaces:
       - MEW-H003
       - "EPIC-H#follow-up:19ed830b32b0"
@@ -85,21 +184,51 @@ closeout:
     - path: tech-spec/stack.yaml
       summary: Repointed oven-sh/setup-bun, geckodriver, and shared workflow action evidence refs and notes from browser-coverage-probe.yml to browser-verification.yml and run 52419641608.
       commit: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    - path: tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+      summary: "Distinguish the original geometry check from native scrolling and hit tests, record the seven desktop targets and the failed iOS Simulator observation, and retain the Release hold."
+      commit: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    - path: tech-spec/guidelines.md
+      summary: "Document the checked browser downloads, fixture readiness, desktop verification and handling of a lost driver session."
+      commit: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    - path: tech-spec/stack.yaml
+      summary: "Point browser provisioning evidence at the active workflow and launcher. Replace stale installation assumptions with verified lockfile evidence without changing any version."
+      commit: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    - path: tech-spec/stack.yaml
+      summary: "Retain the verified Foundation Library version rule without adding an unapproved requirement to adopt a moving registry tag."
+      commit: 796da1af08b9ae7a1eda32a59b14f3d9ebfc6a72
   changelog_entries:
     - directory: tasks
       type: added
-      text: Added .github/workflows/browser-verification.yml, the script-blocked 280 x 280 Menu compact-fallback WebDriver check via a same-origin iframe viewport host, and desktop Microsoft Edge coverage; recorded run 52419641608 (12/12 pass on Safari 27.2, Firefox 128.0 floor, and Edge 158.0.4370.45) in reference/reviews/browser-verification.md.
+      text: "Verified the initially open Menu with wheel input and page scripts blocked, Loading Indicator region motion and Button behavior across seven desktop browser versions. Run 52557422608 passed 91 checks, including a within-session Compose Button picture comparison across all three Launch Frameworks."
+    - directory: tasks
+      type: fixed
+      text: "Corrected the previous browser run identities, the OD-11 reproduction controls, the OD-12 placement measurements and the First Tier readiness links. Lost WebDriver sessions and windows fail as runner errors."
+    - directory: tasks
+      type: fixed
+      text: "Confirmed the final Card disclosure pictures in hosted CI. Corrected the FAB and Progress Indicator verification records, the Progress Indicator forced-color assertions and the review notes that still treated typeface attribution as undecided after M10."
+    - directory: tasks
+      type: fixed
+      text: "Kept selected Button labels and icons visible in forced colors. Corrected the Progress Indicator button shape and edge, and kept compact nested Menus beside the active parent row without narrowing the initial script-blocked Menu."
+    - directory: tasks
+      type: fixed
+      text: "Restored Menu elevation and distinct state surfaces, added touch feedback at the press point and made the last row reachable in the unanchored list at 540 CSS pixels tall. The live fixtures and exact picture checks use the same icons."
+    - directory: tasks
+      type: fixed
+      text: "Report an unsupported component option value in development while preserving the declared default and silent production output. Verify the fallback in a packed Menu consumer."
     - directory: tasks
       type: removed
       text: Retired .github/workflows/browser-coverage-probe.yml after browser-verification.yml superseded it, updated conformance/cloud/README.md (including repointing the EPIC-L link to .constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml), and aligned ADR-0008, guidelines.md, and stack.yaml.
   candidate_terms: []
   routed_upstream:
     - stage: tech-spec
-      item: "OD-06 and OD-10 remain open and hold EPIC-R (Release). GitHub Actions run 52419641608 verified Safari 27.2, Firefox 128.0 floor (with CSS @scope and anchor-scope unavailable), and Microsoft Edge 158.0.4370.45 on the 12-check WebDriver subset, but these NFC-05 matrix entries remain uncovered: oldest desktop Safari (17.6–18.x, lacking anchor-scope; OD-10), oldest desktop Chrome and Edge (126–130; local conformance:oldest covers Chromium 125 only), current desktop Chrome and current desktop Firefox (162.0.2) on hosted runners, all mobile browsers (Chrome, Edge, Firefox, Safari on Android/iOS/iPadOS), and hosted picture comparisons plus full First Tier Release Gate suites."
+      item: "Keep EPIC-R on hold under OD-06 and OD-10. The desktop runs measured Chrome for Testing and Edge 126 and 159, Firefox 128.0 and 162.0.2, and Safari 27.2. The iPhone simulator reached Safari 18.5 and 18.6 but the driver timed out after input. Older desktop Safari, the required mobile matrix and full First Tier behavior and picture coverage remain outstanding. Recompute the supported versions for the Release candidate."
     - stage: product
       item: "NFC-05 Firefox ESR applicability (115.47.0esr / 153.9.0esr vs mainline 128.0) remains open for Stage 1 and the owner."
+    - stage: tasks
+      item: "MEW-N002 now has local MENU-05 touch and cancellation evidence. For MENU-08, the native overlay scrollbar in Chromium 156 disappeared at rest. Track the remaining platform behavior and the applicable Menu placement and Release Gates before promotion."
   follow_ups:
-    - "Obtain owner rulings on OD-06 and OD-10 (including whether Safari 17.6–18.x, oldest desktop Chrome/Edge, mobile browsers, and hosted picture comparisons require an external route or an approved limitation) before promoting EPIC-R (Release)."
+    - "Resolve OD-06 and OD-10 before promotion. Complete the missing NFC-05 coverage identified in reference/reviews/browser-verification.md and bind the evidence to the Release candidate."
+    - "Retain the MENU-08 scrollbar visibility gap. Compare the remaining native platforms with the Material scrolling example and resolve the difference before Menu promotion."
   obligation_resolutions:
     - source: MEW-H003
       outcome: delivered
@@ -125,42 +254,229 @@ closeout:
         date: "2026-12-28"
         version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
         note: "Firefox 128.0 floor run 52419641608 verified Loading Indicator nearest-region reduced motion with CSS @scope unavailable across svelte, react, and web."
-    - source: "EPIC-K#follow-up:aa9612b96c26"
+    - source: "EPIC-K#follow-up:31c453ad0972"
       outcome: delivered
       evidence:
         kind: repository
-        ref: reference/reviews/browser-verification.md
-        date: "2026-12-28"
-        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
-        note: "Firefox 128.0 floor run 52419641608 proved both Loading Indicator no-@scope and script-blocked 280x280 Menu compact fallback in ltr and rtl across svelte, react, and web. Safari 17.6–18.x remains unavailable on GitHub-hosted runners and is routed open under OD-06 and OD-10."
+        ref: reference/reviews/first-tier-gap-summary.md
+        date: "2026-12-29"
+        version: 689efcb252dfc50cb987032b9cb7b4e0bbd514a0
+        note: "MEW-V005 reconciled the disposition rows. The current summary distinguishes the measured desktop Menu fallback and nearest-region Loading Indicator checks from outstanding coverage."
+    - source: "EPIC-K#follow-up:e00f0c0aa067"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-Q001
+        date: "2026-12-29"
+        note: "The minified Vite and Bun consumer styles preserved the empty custom property. In four browser projects both reduced states failed only when the empty declarations were removed."
+    - source: "EPIC-K#follow-up:d1f5d3b5b9ec"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-Q001
+        date: "2026-12-29"
+        note: "The requested default-branch check and local repeat passed all 12 Chromium Text Field density pictures and 19 Firefox Web fill tests. The earlier timeouts remain a watch item."
     - source: "EPIC-L#follow-up:acdb8e3e8b43"
       outcome: delivered
       evidence:
-        kind: repository
-        ref: reference/reviews/browser-verification.md
-        date: "2026-12-28"
-        version: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
-        note: "Recomputed the NFC-05 Firefox floor for 2026-12-28 as 128.0 (released 2024-07-09) and verified Loading Indicator reduced motion passing with CSS @scope unavailable in run 52419641608."
+        kind: measurement
+        ref: evidence/MEW-Q001
+        date: "2026-12-29"
+        note: "After the rebase, run 47173499379 passed all three Loading Indicator region-motion checks in Firefox 127.0 without CSS @scope. PR #14 and the MEW-Q001 observations record that result separately from the later Firefox 128.0 floor."
     - source: "EPIC-L#follow-up:525bede7464c"
       outcome: delivered
       evidence:
         kind: repository
-        ref: .constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+        ref: conformance/cloud/webdriver.ts
+        date: "2026-12-29"
+        version: fa19546976630d3c4ce27f085b921b7a1674cf6a
+        note: "Simulated invalid session id and no such window errors produced a runner failure and a nonzero exit. A failed in-page assertion remained a check failure."
+    - source: "EPIC-P#follow-up:2a8f24015962"
+      outcome: delivered
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-V002
         date: "2026-12-28"
-        version: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
-        note: "Retained the Safari lost-session runner-result rule in ADR-0008; run 52419641608 Safari 27.2 job 162152008941 completed 12/12 without losing its WebDriver session."
+        note: "MEW-V002 isolated the WebKit React Dialog opening race and waited for the visible transition before checking touch targets. The repeated checks and the subsequent default-branch run passed."
+    - source: "EPIC-P#follow-up:f14bd4f01cd6"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/first-tier-gap-summary.md
+        date: "2026-12-29"
+        version: 689efcb252dfc50cb987032b9cb7b4e0bbd514a0
+        note: "The original inventory links to the current nine-family coverage record. The dispositions agree on MENU-06, LOADING-INDICATOR-03 and the later Menu and Card observations."
+    - source: "EPIC-S#follow-up:03c5764cc2b9"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: .constitution/product/vision.md
+        date: "2026-12-29"
+        version: 077e715d7ad2bb03c7999f43376d740d887dc08c
+        note: "M10 and CAP-050 distinguish attribution to the Material Reference, deterministic fixture fonts and default device fonts. The theming guide agrees. This resolves the wording only, leaving Type Scale verification with the family reviews."
+    - source: "EPIC-S#follow-up:0face0921578"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: conformance/cases/progress-indicator/progress-indicator.test.ts
+        date: "2026-12-29"
+        version: 74ec00d45c1ee73bb55bc46c2e6829875a74bddc
+        note: "The stroke check uses the unforced primary color. Pixel samples verify the painted system colors of the composition. The family review distinguishes the initial run from the later reruns. All 96 family cases and the 12 integrated forced-color cases passed."
+    - source: "EPIC-S#follow-up:3d0fd8ce976e"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/fab.md
+        date: "2026-12-29"
+        version: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+        note: "The FAB review distinguishes the original fixture inspection from the later 108 passing cases and the subsequent hosted Chromium 125 run."
+    - source: "EPIC-S#follow-up:c7333e3b7cd3"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: packages/core/css/components/button-surface.css
+        date: "2026-12-29"
+        version: ba91fdf3343f341bcfddd08eae4018f0c757d7e7
+        note: "The shared Button fix covers standalone and grouped controls. The local Button Group workaround is gone and the pixel checks verify both glyph and surface visibility in all adapters."
+    - source: "EPIC-V#follow-up:8019f8bb1e1a"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/od-11-chromium-repro/README.md
+        date: "2026-12-29"
+        version: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+        note: "The reproduction notes and unfiled report distinguish the single-entry control from the separately edited two-entry experiment."
+    - source: "EPIC-V#follow-up:379af20a54c8"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/od-12-threshold-review.md
+        date: "2026-12-29"
+        version: 59a45734d8a695ff6f0fca4882ff6ba8fcb815b7
+        note: "Corrected the patch offsets and application summary, the 80% zoom measurement and the Firefox baseline description at CSS zoom 1.25. The recommendation and placement rules are unchanged."
+    - source: "EPIC-V#follow-up:d9358a406f80"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/readiness/README.md
+        date: "2026-12-29"
+        version: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+        note: "The readiness index points to the dispositions reconciled in MEW-V005 and identifies the original inventory separately."
   code_decisions:
-    - summary: "Host the script-blocked 280x280 Menu fallback fixture inside a same-origin /__viewport__ iframe on conformance/cloud/script-block-proxy.ts and switch WebDriver to frame 0 so browser minimum window-width policies (450px in Firefox 128.0, 336px in Safari 27.2) cannot clamp the compact viewport."
+    - summary: "Host the script-blocked 280 × 280 Menu fallback fixture inside a same-origin /__viewport__ iframe so browser minimum window widths cannot clamp the compact viewport."
       kind: pattern
       paths:
         - conformance/cloud/script-block-proxy.ts
         - conformance/cloud/run.ts
         - conformance/cloud/webdriver.ts
       commit: 296c4e8
-    - summary: "Added desktop Microsoft Edge (ubuntu-24.04 preinstalled Edge and msedgedriver) as a third hosted job in .github/workflows/browser-verification.yml alongside Safari and the Firefox floor."
+    - summary: "The first hosted workflow added Microsoft Edge alongside Safari and the Firefox floor. Subsequent runs use pinned Linux browsers and drivers instead of relying on the runner image's Edge version."
       kind: pattern
       paths:
         - .github/workflows/browser-verification.yml
         - conformance/cloud/run.ts
       commit: e7a6149
-  settled: []
+    - summary: "Run the desktop WebDriver checks on paired Linux browser versions with verified downloads and on the bundled desktop Safari. Use wheel input to reveal the final Menu action before checking all six hit targets."
+      kind: pattern
+      paths:
+        - .github/workflows/browser-verification.yml
+        - conformance/cloud/hosted.sh
+        - conformance/cloud/checks.ts
+        - conformance/cloud/webdriver.ts
+      commit: 7cc8c8392b1bfdbc865be66e4113e32257c2b335
+    - summary: "Compare decoded Compose Button pixels across adapters in a single WebDriver session with the platform fonts. Keep the reviewed picture baselines separate."
+      kind: pattern
+      paths:
+        - conformance/cloud/run.ts
+        - conformance/cloud/checks.ts
+      commit: fa19546976630d3c4ce27f085b921b7a1674cf6a
+    - summary: "Inspect the same-origin Menu from its parent document and send input at the measured top-level coordinates. Verify the frame geometry and hit targets in both documents."
+      kind: pattern
+      paths:
+        - conformance/cloud/checks.ts
+        - conformance/cloud/run.ts
+        - conformance/cloud/webdriver.ts
+      commit: ad4cbb2be3e44f29c5124d2219aab65730db4005
+    - summary: "Wait for the static viewport host and its eager iframe to finish loading before measuring. Require the requested child URL, complete document, fixture and controls. Reject document replacement during measurement."
+      kind: pattern
+      paths:
+        - conformance/cloud/checks.ts
+      commit: d05a55a0e5cec7f73c992d063fd9c4bda4434493
+    - summary: "Reserve room for one minimum-width child in an activated Menu popover that has submenus. Leave the initial script-blocked width to the existing placement rules."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+        - conformance/cases/menu/expressive.test.ts
+      commit: 1b19e8a43a63486e7ae248f8b54978609e0b2c59
+    - summary: "Let Button labels and icon Parts inherit the surface's forced-color adjustment. A shared rendered-pixel check verifies the selected glyph and its surrounding surface."
+      kind: pattern
+      paths:
+        - packages/core/css/components/button-surface.css
+        - conformance/tests/button-pixels.ts
+      commit: ba91fdf3343f341bcfddd08eae4018f0c757d7e7
+    - summary: "In forced colors, suppress the duplicate outline style on the Button and Icon Button host. Keep the edge and keyboard ring on the visible surface and retain the system color used by Button Group."
+      kind: pattern
+      paths:
+        - packages/core/css/components/button-surface.css
+        - conformance/tests/pilot-buttons.test.ts
+      commit: edf1556e841ae120e84b1cbfca0858723e644114
+    - summary: "Generate the item height, vertical margin and directional glyph contours from the pinned Menu inputs. Inset the painted state inside each touch target and limit the unanchored inner list to the viewport less the vertical margins. Keep the compact fixed fallback at its existing threshold."
+      kind: pattern
+      paths:
+        - tools/generators/descriptions/menu/generate-css.ts
+        - packages/core/css/components/menu.generated.css
+        - packages/core/css/components/menu.css
+      commit: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
+    - summary: "Use a shared local Menu press binding for touch feedback. The Web helper survives the first close independently of the one-time adoption marker. Pointer cancellation clears the feedback and reduced motion skips its expansion."
+      kind: pattern
+      paths:
+        - packages/core/src/descriptions/menu/press.ts
+        - packages/react/src/menu/index.tsx
+        - packages/svelte/src/menu/menu.svelte
+        - packages/web/src/menu/index.ts
+        - packages/web/src/menu/fill.ts
+        - packages/web/src/menu/server.ts
+      commit: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
+    - summary: "Report an unrecognized value of a declared option through the development diagnostics catalog. Only the component and option names enter the report. Keep default serialization and production silence, and verify both in a packed browser consumer."
+      kind: pattern
+      paths:
+        - packages/core/src/descriptions/adapter.ts
+        - packages/core/src/diagnostics/catalog.ts
+        - tools/verify-packages/consumer.ts
+        - tools/verify-packages/fixtures/smoke.ts
+      commit: 76e10ac5c48bfa990d1188e025b45e7c3b4e2f50
+    - summary: "Read the declarative Web adapter's string choices from component descriptions. Distinguish invalid attribute values from missing attributes and avoid duplicate reports when Foundation rereads the same Card variant."
+      kind: pattern
+      paths:
+        - packages/web/src/internal/read-choice.ts
+        - packages/web/src/card/index.ts
+        - packages/web/src/menu/fill.ts
+        - tools/verify-packages/fixtures/smoke.ts
+        - tools/verify-packages/consumer.ts
+      commit: 3dcbc1e89c4cfa35629b8ce5cfd40f2922071ad8
+    - summary: "Only reapply live Menu choices when the relevant attribute value changes. Repeated invalid assignments stay silent until a new value is supplied, without changing open-state handling."
+      kind: pattern
+      paths:
+        - packages/web/src/menu/fill.ts
+        - tools/verify-packages/consumer.ts
+        - tools/verify-packages/fixtures/smoke.ts
+      commit: 2af8e570f27489a78da81f3b1a50f5020cc8fda4
+    - summary: "Suppress corner transitions on initially open, unactivated top-level Menu panels. This prevents Chromium from resetting a wheel scroll while applying the initial shape. Retain activated submenu and reopening motion."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+        - conformance/cases/menu/expressive.test.ts
+      commit: f5ce692f20432394e8dadbc746e835783a648ea2
+  settled:
+    - record: tech-spec/contracts/diagnostics-catalog.meta.yaml
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-Q001
+        date: "2026-12-29"
+        note: "The packed fixture reported component.unknown-option-value for a rejected Menu variant in development. Production emitted no diagnostic and rendered the same markup as the declared default. The seven declarative controls also passed the development and production checks."
+    - record: tech-spec/contracts/styles-and-settings.meta.yaml
+      evidence:
+        kind: measurement
+        ref: evidence/MEW-Q001
+        date: "2026-12-29"
+        note: "With page scripts blocked, the Icon Button and its surface had identical computed styles in all three adapters sharing one region. The comparison found zero differences in Chromium 125 and 156, Firefox 157 and WebKit 27.2."

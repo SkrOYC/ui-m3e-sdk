@@ -175,46 +175,75 @@ for (const framework of frameworks) {
   });
 
   for (const dir of ["ltr", "rtl"] as const) {
-    test(`${framework} moves focus into the adjacent submenu in ${dir}`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await ready(page, framework, `case=expressive&dir=${dir}`);
-      await triggerAt(page).press("ArrowDown");
-      const trigger = popupAt(page).getByRole("menuitem", { name: "Export" });
-      await popupAt(page)
-        .getByRole("menuitem", { name: "Rename" })
-        .press("ArrowDown");
-      await expect(trigger).toBeFocused();
-      await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
-      const submenu = page.getByRole("menu", { name: "Export" });
-      await expect(submenu).toHaveAttribute(
-        "data-side",
-        dir === "ltr" ? "right" : "left"
-      );
-      const pdf = submenu.getByRole("menuitem", { name: "PDF" });
-      await expect(pdf).toBeFocused();
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(popupAt(page)).toHaveCSS("border-radius", "8px");
-      await expect(trigger).toHaveCSS(
-        `border-top-${dir === "ltr" ? "right" : "left"}-radius`,
-        "24px"
-      );
-      await expect(trigger).toHaveCSS(
-        `border-top-${dir === "ltr" ? "left" : "right"}-radius`,
-        "4px"
-      );
-      await pdf.press("Escape");
-      await expect(submenu).toBeHidden();
-      await expect(trigger).toBeFocused();
-      await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
-      await pdf.press("Enter");
-      await expect(popupAt(page)).toBeHidden();
-      await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
-        "data-action",
-        "pdf"
-      );
-    });
+    for (const width of [280, 324, 390, 1000]) {
+      test(`${framework} moves focus into the adjacent submenu in ${dir} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({
+          width,
+          height: width === 1000 ? 800 : 540,
+        });
+        await ready(
+          page,
+          framework,
+          `case=expressive&dir=${dir}&variant=${width === 1000 ? "standard" : "vibrant"}`
+        );
+        await triggerAt(page).press("ArrowDown");
+        const trigger = popupAt(page).getByRole("menuitem", { name: "Export" });
+        await popupAt(page)
+          .getByRole("menuitem", { name: "Rename" })
+          .press("ArrowDown");
+        await expect(trigger).toBeFocused();
+        await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
+        const submenu = page.getByRole("menu", { name: "Export" });
+        await expect(submenu).toHaveAttribute(
+          "data-side",
+          dir === "ltr" ? "right" : "left"
+        );
+        const pdf = submenu.getByRole("menuitem", { name: "PDF" });
+        await expect(pdf).toBeFocused();
+        await expect(trigger).toHaveAttribute("aria-expanded", "true");
+        await expect(popupAt(page)).toHaveCSS("border-radius", "8px");
+        await expect(trigger).toHaveCSS(
+          `border-top-${dir === "ltr" ? "right" : "left"}-radius`,
+          "24px"
+        );
+        await expect(trigger).toHaveCSS(
+          `border-top-${dir === "ltr" ? "left" : "right"}-radius`,
+          "4px"
+        );
+        await pdf.press("ArrowDown");
+        const plain = submenu.getByRole("menuitem", { name: "Plain text" });
+        await expect(plain).toBeFocused();
+        await expect(submenu).toBeInViewport({ ratio: 1 });
+        const parentEdge = await trigger.evaluate(
+          (element, rtl) =>
+            rtl
+              ? element.getBoundingClientRect().left
+              : element.getBoundingClientRect().right,
+          dir === "rtl"
+        );
+        const childEdge = await submenu.evaluate(
+          (element, rtl) =>
+            rtl
+              ? element.getBoundingClientRect().right
+              : element.getBoundingClientRect().left,
+          dir === "rtl"
+        );
+        expect(Math.abs(childEdge - parentEdge)).toBeLessThan(1);
+        await plain.press("Escape");
+        await expect(submenu).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
+        await pdf.press("Enter");
+        await expect(popupAt(page)).toBeHidden();
+        await expect(page.locator("[data-menu-fixture]")).toHaveAttribute(
+          "data-action",
+          "pdf"
+        );
+      });
+    }
   }
 
   test(`${framework} uses a focusable context invoker`, async ({ page }) => {

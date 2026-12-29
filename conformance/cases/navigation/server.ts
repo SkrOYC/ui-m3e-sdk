@@ -87,6 +87,44 @@ const renderers: Record<Framework, (scenario: NavigationScenario) => string> = {
   svelte: (scenario) => render(SvelteFixture, { props: { scenario } }).body,
   web: (scenario) => {
     const options = fixtureOptions(scenario);
+    if (scenario === "paired") {
+      const rail = renderNavigation({
+        ...options,
+        value: "home",
+        label: navigationLabel,
+        header: [
+          {
+            tag: "button",
+            attributes: {
+              type: "button",
+              "data-open-nav": "",
+              "aria-label": openLabel,
+              "aria-haspopup": "dialog",
+              "aria-controls": "destination-drawer",
+            },
+            children: ["☰"],
+          },
+        ],
+      });
+      const drawer = renderNavigation({
+        destinations: options.destinations,
+        layout: "expanded-rail",
+        value: "home",
+        label: "All destinations",
+        header: [
+          {
+            tag: "button",
+            attributes: {
+              type: "button",
+              "data-close-nav": "",
+              "aria-label": closeLabel,
+            },
+            children: ["×"],
+          },
+        ],
+      });
+      return `${rail}<dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">${drawer}</dialog>`;
+    }
     return renderNavigation({
       ...options,
       "data-agent-confirm": confirmation,
@@ -115,6 +153,10 @@ export const renderFixture = (
     scenario === "modal"
       ? `<button type="button" data-open-nav aria-haspopup="dialog" aria-controls="destination-drawer">${openLabel}</button>`
       : "";
+  const shell =
+    fixtureOptions(scenario).mediumForm === "horizontal-bar"
+      ? "medium"
+      : scenario;
   const content = `<main data-main-content tabindex="0">${opener}<h1>Workspace</h1><button type="button">Refresh content</button><div data-content-body></div><p>End of content</p></main>`;
   const modal = `<dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">${navigation}</dialog>`;
   return `<!doctype html>
@@ -126,7 +168,7 @@ export const renderFixture = (
         <link rel="stylesheet" href="/cases/navigation/fixture.css">
       </head>
       <body>
-        ${scenario === "default" ? navigation : `<div data-navigation-shell="${scenario}">${scenario === "modal" ? modal : navigation}${content}</div>`}
+        ${scenario === "default" ? navigation : `<div data-navigation-shell="${shell}">${scenario === "modal" ? modal : navigation}${content}</div>`}
         <script type="module" src="/cases/navigation/client.ts"></script>
       </body>
     </html>`;

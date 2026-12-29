@@ -25,6 +25,7 @@ import {
   confirmation,
   fixtureOptions,
   navigationLabel,
+  openLabel,
 } from "./shared.js";
 
 interface Props extends NavigationOptions {
@@ -71,6 +72,54 @@ export const NavigationFixture = ({
   }, [onReady]);
   const [expanded, setExpanded] = useState(false);
   const options = fixtureOptions(scenario);
+  const [value, setValue] = useState("home");
+  if (scenario === "paired") {
+    const select: NavigationOptions["onValueChange"] = (next, details) => {
+      onValueChange?.(next, details);
+      if (!details.canceled) {
+        setValue(next);
+      }
+    };
+    return (
+      <>
+        <Navigation
+          {...options}
+          label={navigationLabel}
+          value={value}
+          onValueChange={select}
+          header={
+            <button
+              type="button"
+              data-open-nav=""
+              aria-label={openLabel}
+              aria-haspopup="dialog"
+              aria-controls="destination-drawer"
+            >
+              ☰
+            </button>
+          }
+        />
+        <dialog
+          id="destination-drawer"
+          data-ui-m3e="navigation-modal"
+          aria-label="Destinations"
+        >
+          <Navigation
+            destinations={options.destinations}
+            layout="expanded-rail"
+            label="All destinations"
+            value={value}
+            onValueChange={select}
+            header={
+              <button type="button" data-close-nav="" aria-label={closeLabel}>
+                ×
+              </button>
+            }
+          />
+        </dialog>
+      </>
+    );
+  }
   const standardLayout = expanded ? "expanded-rail" : "rail";
   const toggle = (): void => {
     setExpanded(!expanded);

@@ -280,3 +280,217 @@ for (const framework of frameworks) {
     ).toBe("0s");
   });
 }
+
+const readableLabels = async (nav: Locator, singleLine: boolean) => {
+  const failures = await nav.locator(part("label")).evaluateAll(
+    (labels, oneLine) =>
+      labels
+        .filter((label) => {
+          const button = label.closest("button");
+          if (!button) {
+            return true;
+          }
+          const bounds = button.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const lines = [...range.getClientRects()];
+          return (
+            lines.length === 0 ||
+            (oneLine && lines.length !== 1) ||
+            lines.some(
+              (line) =>
+                line.width === 0 ||
+                line.left < bounds.left ||
+                line.right > bounds.right ||
+                line.top < bounds.top ||
+                line.bottom > bounds.bottom ||
+                line.left < 0 ||
+                line.right > innerWidth ||
+                line.top < 0 ||
+                line.bottom > innerHeight
+            ) ||
+            label.scrollWidth > label.clientWidth ||
+            label.scrollHeight > label.clientHeight
+          );
+        })
+        .map((label) => label.textContent),
+    singleLine
+  );
+  expect(failures).toEqual([]);
+};
+
+const checkBadge = async (item: Locator, direction: string, size: number) => {
+  const badge = item.locator(part("badge"));
+  await expect(badge).toBeVisible();
+  const mark = await dimensions(badge);
+  const icon = await dimensions(item.locator(part("icon")));
+  const label = await dimensions(item.locator(part("label")));
+  expect(mark.width).toBe(size);
+  expect(mark.height).toBe(size);
+  expect(mark.y).toBeLessThanOrEqual(icon.y);
+  expect(mark.y + mark.height).toBeGreaterThan(icon.y);
+  const center = mark.x + mark.width / 2;
+  expect(
+    direction === "rtl"
+      ? center < icon.x + icon.width / 2
+      : center > icon.x + icon.width / 2
+  ).toBe(true);
+  if (label.y < icon.y + icon.height) {
+    expect(
+      direction === "rtl"
+        ? mark.x - label.x - label.width
+        : label.x - mark.x - mark.width
+    ).toBeGreaterThanOrEqual(0);
+  }
+};
+
+for (const framework of frameworks) {
+  for (const direction of ["ltr", "rtl"]) {
+    test(`${framework} shares selection between a centered narrow rail and its expanded modal in ${direction}`, async ({
+      page,
+    }) => {
+      const rail = await visit(page, framework, "paired", 740, direction);
+      const opener = rail.getByRole("button", { name: openLabel });
+      const search = rail.getByRole("button", {
+        name: "Recent finds, New results",
+      });
+      await expect(rail).toHaveCSS("width", "80px");
+      await search.press("Enter");
+      await expect(search).toBeFocused();
+      await expect(search).toHaveAttribute("aria-current", "page");
+      await checkBadge(search, direction, 6);
+      await readableLabels(rail, false);
+      const label = await dimensions(search.locator(part("label")));
+      const home = await dimensions(rail.getByRole("button", { name: "Home" }));
+      const saved = await dimensions(
+        rail.getByRole("button", { name: "Saved" })
+      );
+      const header = await dimensions(opener);
+      expect(label.height).toBe(32);
+      // The space before the group includes the header's extra row gap.
+      await expect(rail).toHaveCSS("row-gap", "4px");
+      const gap = home.y - header.y - header.height - 4;
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeCloseTo(560 - saved.y - saved.height, 0);
+
+      const dialog = page.locator("dialog");
+      await dialog.evaluate((element) => {
+        element.style.setProperty(
+          "--md-navigation-rail-expanded-container-width",
+          "360px"
+        );
+      });
+      await opener.press("Enter");
+      const expanded = dialog.getByRole("navigation", {
+        name: "All destinations",
+      });
+      await expect(expanded).toHaveCSS("width", "360px");
+      await expect(
+        dialog.getByRole("button", { name: closeLabel })
+      ).toBeFocused();
+      const current = expanded.getByRole("button", {
+        name: "Recent finds, New results",
+      });
+      await expect(current).toHaveAttribute("aria-current", "page");
+      await checkBadge(current, direction, 6);
+      await readableLabels(expanded, true);
+      const next = expanded.getByRole("button", { name: "Saved" });
+      await expect(next).toHaveCSS("width", "360px");
+      const pill = await dimensions(next.locator(part("indicator")));
+      expect(pill.width).toBeLessThan(360);
+      await next.click({
+        position: { x: direction === "rtl" ? 10 : 350, y: 28 },
+      });
+      await expect(next).toHaveAttribute("aria-current", "page");
+      await expect(page.locator("[data-main-content]")).toHaveAttribute(
+        "data-destination",
+        "saved"
+      );
+      await page.keyboard.press("Escape");
+      await expect(opener).toBeFocused();
+      await expect(rail.locator('[aria-current="page"]')).toHaveAccessibleName(
+        "Saved"
+      );
+      await opener.press("Enter");
+      await expect(next).toHaveAttribute("aria-current", "page");
+      await dialog.getByRole("button", { name: closeLabel }).click();
+      await expect(opener).toBeFocused();
+    });
+
+    test(`${framework} fits four to six destinations in tall bars and keeps focus across layouts in ${direction}`, async ({
+      page,
+    }) => {
+      for (const [scenario, count, inset] of [
+        ["four", 4, 0.15],
+        ["five", 5, 0.1],
+        ["six", 6, 0.05],
+      ] as const) {
+        await page.emulateMedia({
+          reducedMotion: scenario === "five" ? "reduce" : "no-preference",
+        });
+        const nav = await visit(page, framework, scenario, 599, direction);
+        const items = nav.getByRole("button");
+        await expect(items).toHaveCount(count);
+        const first = items.first();
+        const last = items.last();
+        await last.press("Enter");
+        const indicator = last.locator(part("indicator"));
+        const motion = await indicator.evaluate((element) => ({
+          entry: getComputedStyle(element, "::after").animationDuration,
+          resize: getComputedStyle(element).transitionDuration,
+        }));
+        expect(motion.entry === "0s").toBe(scenario === "five");
+        expect(motion.resize === "0s").toBe(scenario === "five");
+        for (const [width, height] of [
+          [599, "32px"],
+          [600, "40px"],
+          [839, "40px"],
+          [840, "56px"],
+        ] as const) {
+          await page.setViewportSize({ height: 560, width });
+          await expect(nav).toHaveCSS(
+            "width",
+            width === 840 ? "220px" : `${width}px`
+          );
+          await expect(last).toBeFocused();
+          await expect(last).toHaveAttribute("aria-current", "page");
+          await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+          await expect(indicator).toHaveCSS("height", height);
+          await checkBadge(first, direction, 6);
+          await readableLabels(nav, true);
+          if (width !== 840) {
+            const bar = await dimensions(nav);
+            expect(bar.height).toBe(80);
+            expect(bar.y + bar.height).toBe(560);
+            const margin = width === 599 ? 0 : width * inset;
+            const left = await dimensions(direction === "rtl" ? last : first);
+            const right = await dimensions(direction === "rtl" ? first : last);
+            expect(left.x).toBeCloseTo(margin, 0);
+            expect(width - right.x - right.width).toBeCloseTo(margin, 0);
+            expect(left.width).toBeCloseTo((width - 2 * margin) / count, 0);
+            expect(right.width).toBeCloseTo(left.width, 0);
+          }
+        }
+        await first.click();
+        await expect(first).toHaveAttribute("aria-current", "page");
+      }
+    });
+
+    test(`${framework} keeps the count badge beside its icon in responsive layouts in ${direction}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const nav = await visit(page, framework, "medium", 599, direction);
+      const search = nav.getByRole("button", { name: "Search, 3 new results" });
+      await search.press("Space");
+      for (const width of [599, 740, 840]) {
+        await page.setViewportSize({ height: 560, width });
+        await expect(nav).toHaveCSS(
+          "width",
+          width === 840 ? "220px" : `${width}px`
+        );
+        await checkBadge(search, direction, 16);
+      }
+    });
+  }
+}

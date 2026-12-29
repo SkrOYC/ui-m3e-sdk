@@ -57,7 +57,7 @@ body {
   block-size: 120dvb;
 }
 
-[data-open-nav] {
+[data-main-content] [data-open-nav] {
   align-self: start;
   margin: 16px;
 }

@@ -21,7 +21,7 @@
   import { Navigation } from "../../../packages/svelte/src/navigation/index.js";
 
   import type { NavigationScenario } from "./shared.js";
-  import { closeLabel, confirmation, fixtureOptions, navigationLabel } from "./shared.js";
+  import { closeLabel, confirmation, fixtureOptions, navigationLabel, openLabel } from "./shared.js";
 
   interface Props extends NavigationOptions {
     readonly scenario?: NavigationScenario;
@@ -30,6 +30,13 @@
   let { scenario = "default", onValueChange }: Props = $props();
   let expanded = $state(false);
   const options = $derived(fixtureOptions(scenario));
+  let value = $state("home");
+  const select: NavigationOptions["onValueChange"] = (next, details) => {
+    onValueChange?.(next, details);
+    if (!details.canceled) {
+      value = next;
+    }
+  };
 </script>
 
 {#snippet header()}
@@ -44,11 +51,26 @@
   </button>
 {/snippet}
 
-<Navigation
-  {...options}
-  label={navigationLabel}
-  layout={scenario === "standard" ? (expanded ? "expanded-rail" : "rail") : options.layout}
-  header={scenario === "standard" || scenario === "modal" ? header : undefined}
-  data-agent-confirm={confirmation}
-  {onValueChange}
-/>
+{#if scenario === "paired"}
+  <Navigation {...options} label={navigationLabel} {value} onValueChange={select}>
+    {#snippet header()}
+      <button type="button" data-open-nav="" aria-label={openLabel} aria-haspopup="dialog" aria-controls="destination-drawer">☰</button>
+    {/snippet}
+  </Navigation>
+  <dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">
+    <Navigation destinations={options.destinations} layout="expanded-rail" label="All destinations" {value} onValueChange={select}>
+      {#snippet header()}
+        <button type="button" data-close-nav="" aria-label={closeLabel}>×</button>
+      {/snippet}
+    </Navigation>
+  </dialog>
+{:else}
+  <Navigation
+    {...options}
+    label={navigationLabel}
+    layout={scenario === "standard" ? (expanded ? "expanded-rail" : "rail") : options.layout}
+    header={scenario === "standard" || scenario === "modal" ? header : undefined}
+    data-agent-confirm={confirmation}
+    {onValueChange}
+  />
+{/if}

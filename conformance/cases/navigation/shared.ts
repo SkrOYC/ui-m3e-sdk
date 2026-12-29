@@ -25,12 +25,20 @@ export const destinations: readonly NavigationDestination[] = [
 export const navigationLabel = "Primary destinations";
 export const confirmation = "Change the current destination";
 
-export type NavigationScenario = "default" | "medium" | "modal" | "standard";
+const scenarios = [
+  "default",
+  "medium",
+  "modal",
+  "standard",
+  "paired",
+  "four",
+  "five",
+  "six",
+] as const;
+export type NavigationScenario = (typeof scenarios)[number];
 
 export const scenarioFor = (value: string | null): NavigationScenario =>
-  value === "standard" || value === "medium" || value === "modal"
-    ? value
-    : "default";
+  scenarios.find((name) => name === value) ?? "default";
 
 const detailedDestinations: readonly NavigationDestination[] = [
   { activeIcon: "house", icon: "home", label: "Home", value: "home" },
@@ -49,11 +57,53 @@ const detailedDestinations: readonly NavigationDestination[] = [
 export const closeLabel = "Close destinations";
 export const openLabel = "Open destinations";
 
-export const fixtureOptions = (scenario: NavigationScenario) => ({
-  destinations: scenario === "default" ? destinations : detailedDestinations,
-  indicatorWidth: scenario === "modal" ? ("full" as const) : undefined,
-  layout: scenario === "modal" ? ("expanded-rail" as const) : undefined,
-  mediumForm: scenario === "medium" ? ("horizontal-bar" as const) : undefined,
-  railWidth: scenario === "standard" ? ("narrow" as const) : undefined,
-  secondaryLabel: scenario === "default" ? undefined : "More destinations",
-});
+const bars = { four: 4, five: 5, six: 6 };
+const barDestinations: readonly NavigationDestination[] = [
+  {
+    icon: "home",
+    label: "Hub",
+    value: "home",
+    badge: "",
+    badgeLabel: "New activity",
+  },
+  { icon: "search", label: "Find", value: "search" },
+  { icon: "bookmark", label: "List", value: "saved" },
+  { icon: "star", label: "Top", value: "stars" },
+  { icon: "settings", label: "Edit", value: "setup" },
+  { icon: "mail", label: "Mail", value: "mail" },
+];
+
+const pairedDestinations: readonly NavigationDestination[] = [
+  { icon: "home", label: "Home", value: "home" },
+  {
+    icon: "search",
+    label: "Recent finds",
+    value: "search",
+    badge: "",
+    badgeLabel: "New results",
+  },
+  ...destinations.slice(2),
+];
+
+export const fixtureOptions = (scenario: NavigationScenario) => {
+  const tall = scenario === "four" || scenario === "five" || scenario === "six";
+  const items = tall
+    ? barDestinations.slice(0, bars[scenario])
+    : detailedDestinations;
+  const railItems = scenario === "paired" ? pairedDestinations : items;
+  const layout = scenario === "paired" ? ("rail" as const) : undefined;
+  return {
+    barHeight: tall ? ("tall" as const) : undefined,
+    railAlignment: scenario === "paired" ? ("center" as const) : undefined,
+    destinations: scenario === "default" ? destinations : railItems,
+    indicatorWidth: scenario === "modal" ? ("full" as const) : undefined,
+    layout: scenario === "modal" ? ("expanded-rail" as const) : layout,
+    mediumForm:
+      tall || scenario === "medium" ? ("horizontal-bar" as const) : undefined,
+    railWidth:
+      scenario === "standard" || scenario === "paired"
+        ? ("narrow" as const)
+        : undefined,
+    secondaryLabel: scenario === "default" ? undefined : "More destinations",
+  };
+};

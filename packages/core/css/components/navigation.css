@@ -269,8 +269,10 @@
 }
 
 [data-ui-m3e="navigation-badge"] {
+  z-index: 1;
   grid-area: icon;
-  align-self: start;
+  align-self: center;
+  margin-block-end: var(--md-badge-large-size, var(--ui-m3e-badge-large-size));
   justify-self: var(--ui-m3e-navigation-badge-alignment, center);
   margin-inline-start: var(
     --ui-m3e-navigation-badge-offset,
@@ -290,6 +292,7 @@
 }
 
 [data-ui-m3e="navigation-badge"]:where(:empty) {
+  margin-block-end: var(--ui-m3e-navigation-icon-size);
   min-inline-size: var(--md-badge-size, var(--ui-m3e-badge-size));
   min-block-size: var(--md-badge-size, var(--ui-m3e-badge-size));
   background-color: var(--md-badge-color, var(--md-sys-color-error));

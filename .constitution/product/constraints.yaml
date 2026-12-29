@@ -16,7 +16,7 @@ constraints:
     goal: 4.5
     fail: 4.49
     certainty: assumed
-    assumption: "Not measured; nothing is built."
+    assumption: "Theme checks cover text pairs for the baseline and sampled Source Colors in both schemes. The packed preview also reports a deliberately failing pair. A complete Release measurement remains outstanding."
   - id: NFC-03
     class: archetype
     statement: "Control edges, focus indicators, and state changes are perceivable in Themes the library generates."
@@ -25,7 +25,7 @@ constraints:
     goal: 3
     fail: 2.99
     certainty: assumed
-    assumption: "Not measured; nothing is built."
+    assumption: "Theme checks cover non-text pairs for the baseline and sampled Source Colors in both schemes. The minimum across all required pairs remains unverified for Release."
   - id: NFC-04
     class: archetype
     statement: "Controls are large enough to touch."
@@ -34,7 +34,7 @@ constraints:
     goal: 48
     fail: 47
     certainty: assumed
-    assumption: "Not measured; nothing is built."
+    assumption: "Desktop preview checks measure Button touch targets across the Launch Frameworks. Coverage of every interactive control at every applicable Density Level remains unverified."
   - id: NFC-05
     class: compatibility
     statement: "Components work in every supported browser."
@@ -43,7 +43,7 @@ constraints:
     goal: 0
     fail: 1
     certainty: assumed
-    assumption: "Not measured; nothing is built."
+    assumption: "Seven desktop versions passed selected preview checks on 2026-12-29. Firefox 128.0 was the mainline floor for that comparison. The product owner must decide whether Firefox ESR counts. Older Safari, mobile browsers and complete behavior and picture checks remain outstanding for the Release candidate under OD-06."
 deferred:
   - class: performance (download weight)
     risk: "Measure representative First Tier download weights under B9 and use them as reference numbers to investigate regressions. Remeasure when a new family has a different cost profile. A universal size ceiling is deferred under M2."

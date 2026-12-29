@@ -1,4 +1,9 @@
 entries:
+  - version: v0.3.2
+    date: 2026-12-29
+    fixed:
+      - Correct the measurement assumptions for NFC-02 through NFC-05 using packages/core/src/theme/contrast.test.ts, the packed consumer results in evidence/MEW-M001 and the desktop checks in evidence/MEW-Q001.
+    by: stage
   - version: v0.3.1
     date: 2026-12-03
     changed:

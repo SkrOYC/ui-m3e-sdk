@@ -92,12 +92,12 @@ export const registerMenuFill = (): void => {
 
     attributeChangedCallback(
       name: string,
-      _oldValue: string | null,
+      oldValue: string | null,
       value: string | null
     ): void {
       const root = this.querySelector<UiMenuElement>(":scope > ui-menu");
       if (name !== "open") {
-        if (root !== null) {
+        if (root !== null && oldValue !== value) {
           this.#applyOptions(root, name);
         }
       } else if (root === null) {

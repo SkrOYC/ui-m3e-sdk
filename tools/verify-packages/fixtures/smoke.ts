@@ -112,6 +112,9 @@ if (
 ) {
   throw new Error("Expected the updated Menu to use animated motion.");
 }
+bare.setAttribute("variant", "rejected-variant");
+bare.setAttribute("motion", "rejected-motion");
+bare.setAttribute("title", "Actions");
 bare.setAttribute("variant", "vibrant");
 bare.removeAttribute("motion");
 document.documentElement.dataset.results = JSON.stringify(results);

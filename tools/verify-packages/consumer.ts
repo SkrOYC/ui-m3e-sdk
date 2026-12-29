@@ -284,6 +284,30 @@ const smokeTest = async (
             ]
           : []
       );
+      const beforeUpdate = choices.length;
+      const menu = page.locator("ui-m3e-menu");
+      await menu.evaluate((host) => {
+        host.setAttribute("motion", "instant");
+      });
+      await menu
+        .locator("ui-menu[data-variant=vibrant][data-motion=instant]")
+        .waitFor({ state: "attached", timeout: 5000 });
+      await menu.evaluate((host) => {
+        host.setAttribute("variant", "rejected-variant");
+        host.setAttribute("motion", "rejected-motion");
+      });
+      await menu
+        .locator("ui-menu[data-variant=standard][data-motion=animated]")
+        .waitFor({ state: "attached", timeout: 5000 });
+      assert.deepEqual(
+        choices.slice(beforeUpdate),
+        mode === "development"
+          ? [
+              "component: menu, option: variant",
+              "component: menu, option: motion",
+            ]
+          : []
+      );
       assert.ok(Array.isArray(results));
       assert.deepEqual(
         results.map((result) => object(result).name),

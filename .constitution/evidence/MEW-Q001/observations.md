@@ -2,6 +2,22 @@
 
 The [browser verification report](../../../reference/reviews/browser-verification.md) identifies the measured targets and the remaining NFC-05 coverage. A passing probe establishes only the checks it ran.
 
+## Verification after the Menu and Button repairs
+
+[Run 52537656220](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220) at `c65d3ad1e4f0dea69c18c3644a8dbc7145076d52` passed **91 of 91 checks** on 2026-12-29. All seven jobs used runner-local Vite 8.4.3 at `http://127.0.0.1:4173/`. Linux used Ubuntu 24.04.5 LTS, image `ubuntu24 / 20261129.29.1`. Safari used macOS 26.7.3, build `25G342`, image `macos26 / 20261215.0569.1`.
+
+| Job and log | Session and driver | Script-blocked Menu | Compose picture |
+| --- | --- | --- | --- |
+| [chrome-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972048) | Chrome for Testing and ChromeDriver 126.0.6478.182 | Compact | 93 × 48 |
+| [chrome](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972181) | Chrome for Testing and ChromeDriver 159.0.8154.112 | Anchored | 93 × 48 |
+| [edge-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972222) | Edge and Edge WebDriver 126.0.2592.87 | Compact | 93 × 48 |
+| [edge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972003) | Edge and Edge WebDriver 159.0.4402.72 | Anchored | 93 × 48 |
+| [firefox](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972069) | Firefox 128.0 and geckodriver 0.37.1 | Compact | 98 × 48 |
+| [firefox-current](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546972243) | Firefox 162.0.2 and geckodriver 0.37.1 | Anchored | 98 × 48 |
+| [safari](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220/job/162546971635) | Safari 27.2 and SafariDriver 21625.2.8.18.4 | Anchored | 93 × 48 |
+
+Each verification log contains three Button checks, three Loading Indicator checks, six Menu checks and one Compose picture comparison. Firefox 128.0 restored nearest-region motion without CSS `@scope`. In every session, native wheel input exposed the last action at 280 × 280 CSS pixels in both inline directions across Svelte, React and Web Components. All six actions passed bounds and hit testing. Compose pixels matched across adapters within each session. The [local visual review](visual-review.md) covers the additional states, motion and scrollbar observations.
+
 ## Firefox before and after the motion repair
 
 The retired probe reproduced the region-motion failure in Firefox 127.0 before MEW-K002 in [run 47082876252](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47082876252). The [rebase push for PR #14](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379) tested `40b85fcfdb7632f2370ed043feae68c5bf47ee2c` on 2026-12-03. Its tree matches `d19c2b0` on the default branch. [Firefox job 144492962359](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379/job/144492962359) passed all six checks, including Loading Indicator server equivalence and nearest-region motion in Svelte, React and Web Components with CSS `@scope` unavailable. Firefox 127.0 was the mainline floor for that earlier window.
@@ -38,13 +54,21 @@ For each browser, three Button checks covered accessibility and touch targets, t
 
 Each 280 × 280 CSS pixel Menu check required wheel movement and a visible last action before inspecting all six rows for clipping, visibility and hit testing. The trigger and popup stayed in place. Chromium 125 rejected the same six hidden-overflow controls that passed the original check. Separate local controls also rejected a transparent row and an overlay. Simulated WebDriver errors for a lost session or window produced unsuccessful runner results. A component assertion remained a check failure.
 
-Each job also compared the Compose Button across the three adapters. Every size and decoded RGBA pixel matched within its browser session using that browser's available fonts. The dimensions in the table are observations. The reviewed baselines and full Release Gate requirements remain unchanged.
+Each job also compared the Compose Button across the three adapters. Every size and decoded RGBA pixel matched within its browser session using that browser's available fonts. The dimensions in the table are observations. This comparison leaves the reviewed Button pictures and full Release Gate requirements unchanged.
 
 The [first expanded run](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52506502839) exposed missing fixture fonts, a wheel movement that stopped short in Firefox 128.0 and inconsistent scrolling across Safari documents. The passing run used the ordinary Button fixture, paced wheel input and a fresh input state for each document.
 
 After fixture startup moved ahead of driver startup, [run 52508654074](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52508654074) repeated the 91 desktop checks at `9ee80c01829282411c8b43f173cfb23b569f37f1`. All passed with the same browser and runner identities, picture dimensions and CSS support observations.
 
 [Run 52513225528](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528) at `ad4cbb2be3e44f29c5124d2219aab65730db4005` checked the frame from its parent document. It required the frame at the unscaled viewport origin and an unobstructed hit in both documents. All 91 checks passed. The seven runner identities, browser versions, dimensions and results matched the previous run. On Chromium 125 the revised path passed all six normal controls and rejected all six hidden-overflow controls.
+
+[Run 52519051302](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52519051302) at `5ad33ae67ffd2f4a99e089c1f63ca06e2ac16263` and [run 52525155027](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52525155027) at `b0bebce03cd054422b7cd7a8cec6c09409b5712e` repeated all 91 desktop checks. The recorded versions, support observations and Compose dimensions were unchanged.
+
+## Mobile Safari pilot
+
+The iPhone 16 Simulator reached the script-blocked Menu on [iOS 18.5](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52515044214) and [iOS 18.6](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52516508141). SafariDriver stopped responding after the gesture. In [run 52522302447, attempt 2](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52522302447/attempts/2) at `811bd8e904cf381960acd10392bfb9287f1bf092`, the driver returned from the drag on iOS 18.5, then timed out during the check of the final action and again during session cleanup. No mobile case passed. The desktop workflow at `b0bebce` removed the experimental option.
+
+The desktop results leave older Safari, real mobile browsers, the Firefox ESR scope decision and the remaining First Tier behavior and picture cases open. The [coverage limits](../../../reference/reviews/browser-verification.md) apply to any promotion decision.
 
 ## Shared-region styles before activation
 
@@ -63,6 +87,8 @@ For each element, collect every property name enumerated by `getComputedStyle` i
 
 The [full CI run at the original merge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260) exercised all five later preview families on Chromium 125.0.6422.141. Its oldest-browser job passed 27 FAB, 42 Button Group, 30 Checkbox, 24 List and 24 Progress Indicator cases. The older local runs used Chrome 157 under the same project name. These Playwright checks and the native First Tier WebDriver checks cover different fixtures.
 
-For the [Progress Indicator repair](../../../conformance/cases/progress-indicator/progress-indicator.test.ts) at `74ec00d`, all 24 cases passed in each of Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2 and Chromium 125.0.6422.141 with Playwright 1.64.1. The forced-color check compared the circular stroke against the primary color measured before enabling forced colors. Pixel checks required the visible indicator, icon and label to match their respective system colors composited over the button background. The zero-width border contributes no visible pixels.
+For the [Progress Indicator repair](../../../conformance/cases/progress-indicator/progress-indicator.test.ts) at `74ec00d`, all 24 cases passed in each of Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2 and Chromium 125.0.6422.141 with Playwright 1.64.1. The forced-color check compared the circular stroke against the primary color measured before enabling forced colors. Pixel checks required the visible indicator, icon and label to match their respective system colors composited over the button background. At that revision the border had zero width and contributed no visible pixels.
 
 After integration, `pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/progress-indicator/progress-indicator.test.ts --grep "renders light, dark, forced-color roles"` passed all 12 combinations of browser project and adapter.
+
+The visual check found that the Downloading composition had no visible edge in forced colors. At `ba91fdf` it had a rounded face, an inset edge and a separate focus ring. The same change restored the visible labels and text icons on selected Buttons and removed the Button Group workaround. The focused repeat passed 72 Button and Button Group cases and 24 Progress Indicator cases across the four browser projects.

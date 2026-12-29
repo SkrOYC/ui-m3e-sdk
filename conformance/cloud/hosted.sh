@@ -84,7 +84,7 @@ case "$browser" in
     ;;
   safari|ios)
     if [[ "$browser" == ios ]]; then
-      xcrun simctl list runtimes
+      xcodebuild -version
       device=$(xcrun simctl list devices available -j | jq -er '
         [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-18-")) |
           .value[] | select(.name == "iPhone 16") | .udid][0]')
@@ -120,7 +120,12 @@ printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
 
 if [[ "$browser" == ios ]]; then
   # Keep simulator boot from competing with Vite's cold dependency scan.
-  xcrun simctl bootstatus "$device" -b
+  xcrun simctl bootstatus "$device" -b >/dev/null
+  xcrun simctl list devices booted -j | jq -er --arg id "$device" '
+    .devices | to_entries[] | select(.value | any(.udid == $id)) |
+    "Booted iPhone 16 Simulator on " + .key'
+  xcrun simctl openurl "$device" "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready"
+  printf 'Opened the fixture readiness URL on the simulator.\n'
 fi
 "${driver[@]}" >"$logs/driver.log" 2>&1 &
 if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then

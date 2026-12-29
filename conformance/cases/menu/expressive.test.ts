@@ -15,8 +15,10 @@
  */
 
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { PNG } from "pngjs";
 
+import { luminance, ratio } from "../../fixtures/pilot-face.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { menuLabel } from "./shared.js";
 
@@ -32,6 +34,23 @@ const ready = async (page: Page, framework: string, search: string) => {
 
 const popupAt = (page: Page) => page.getByRole("menu", { name: menuLabel });
 const triggerAt = (page: Page) => page.getByRole("button", { name: menuLabel });
+
+const hitsCenter = (element: Element) => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return element.contains(
+    document.elementFromPoint(x + width / 2, y + height / 2)
+  );
+};
+
+const glyphContrast = async (glyph: Locator) => {
+  const { data } = PNG.sync.read(await glyph.screenshot());
+  const background = luminance(data);
+  let peak = 1;
+  for (let offset = 4; offset < data.length; offset += 4) {
+    peak = Math.max(peak, ratio(background, luminance(data.subarray(offset))));
+  }
+  return peak;
+};
 
 const resolvedColor = async (page: Page, token: string) =>
   await page.evaluate((name) => {
@@ -135,29 +154,37 @@ for (const framework of frameworks) {
           popup.getByRole("menuitemradio", { name: "Grid" })
         ).toHaveAttribute("aria-checked", "true");
       });
-    }
 
-    test(`${framework} ${variant} Menu distinguishes selection and focus in forced colors`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({
-        forcedColors: "active",
-        reducedMotion: "reduce",
+      test(`${framework} ${variant} ${colorScheme} Menu distinguishes selection and focus in forced colors`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({
+          colorScheme,
+          forcedColors: "active",
+          reducedMotion: "reduce",
+        });
+        await ready(page, framework, `case=expressive&variant=${variant}`);
+        await triggerAt(page).press("ArrowDown");
+        const popup = popupAt(page);
+        const selected = popup.getByRole("menuitemcheckbox", {
+          name: "Show preview",
+        });
+        await expect(popup).toHaveCSS("outline-style", "solid");
+        await expect(popup).toHaveCSS("box-shadow", "none");
+        await expect(selected).toHaveCSS("outline-style", "solid");
+        await expect(selected.locator(marker("checkmark"))).toBeVisible();
+        const arrow = popup
+          .getByRole("menuitem", { name: "Export" })
+          .locator("[data-menu-submenu-arrow]");
+        expect(
+          await glyphContrast(selected.locator(marker("checkmark")))
+        ).toBeGreaterThanOrEqual(3);
+        expect(await glyphContrast(arrow)).toBeGreaterThanOrEqual(3);
+        await popup.getByRole("menuitem", { name: "Rename" }).press("s");
+        await expect(selected).toBeFocused();
+        await expect(selected).toHaveCSS("outline-style", "double");
       });
-      await ready(page, framework, `case=expressive&variant=${variant}`);
-      await triggerAt(page).press("ArrowDown");
-      const popup = popupAt(page);
-      const selected = popup.getByRole("menuitemcheckbox", {
-        name: "Show preview",
-      });
-      await expect(popup).toHaveCSS("outline-style", "solid");
-      await expect(popup).toHaveCSS("box-shadow", "none");
-      await expect(selected).toHaveCSS("outline-style", "solid");
-      await expect(selected.locator(marker("checkmark"))).toBeVisible();
-      await popup.getByRole("menuitem", { name: "Rename" }).press("s");
-      await expect(selected).toBeFocused();
-      await expect(selected).toHaveCSS("outline-style", "double");
-    });
+    }
   }
 
   test(`${framework} localizes a touch ripple and clears it before reuse`, async ({
@@ -296,6 +323,41 @@ for (const framework of frameworks) {
     });
 
     for (const width of [280, 324, 390, 1000]) {
+      test(`${framework} fits detailed Export labels in ${dir} at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 540 });
+        await ready(page, framework, `case=detailed&dir=${dir}`);
+        await triggerAt(page).press("ArrowDown");
+        const trigger = popupAt(page).getByRole("menuitem", { name: "Export" });
+        await page.keyboard.press("ArrowDown");
+        await expect(trigger).toBeFocused();
+        const before = await trigger.boundingBox();
+        await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
+        const submenu = page.getByRole("menu", { name: "Export" });
+        const item = submenu.getByRole("menuitem", {
+          name: "Portable document format",
+        });
+        await expect(item).toBeFocused();
+        await expect(submenu).toBeInViewport({ ratio: 1 });
+        await expect(item.locator(marker("label"))).toBeInViewport({
+          ratio: 1,
+        });
+        await expect(
+          trigger.locator("[data-menu-submenu-arrow]")
+        ).toBeInViewport({ ratio: 1 });
+        expect(await trigger.boundingBox()).toEqual(before);
+        expect(await trigger.evaluate(hitsCenter)).toBe(true);
+        expect(await item.evaluate(hitsCenter)).toBe(true);
+        expect(
+          await submenu.evaluate(
+            (element) => element.scrollWidth === element.clientWidth
+          )
+        ).toBe(true);
+        await item.press("Escape");
+        await expect(trigger).toBeFocused();
+      });
+
       test(`${framework} moves focus into the adjacent submenu in ${dir} at ${width}px`, async ({
         page,
       }) => {

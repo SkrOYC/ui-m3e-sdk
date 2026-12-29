@@ -15,12 +15,12 @@ const linear = (channel: number): number => {
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 };
 
-const luminance = (pixel: Uint8ClampedArray): number =>
+export const luminance = (pixel: Uint8ClampedArray | Uint8Array): number =>
   0.2126 * linear(pixel[0] ?? 0) +
   0.7152 * linear(pixel[1] ?? 0) +
   0.0722 * linear(pixel[2] ?? 0);
 
-const ratio = (first: number, second: number): number =>
+export const ratio = (first: number, second: number): number =>
   (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 
 export const measureFaceContrast = (face: Element) => {

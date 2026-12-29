@@ -236,6 +236,14 @@
 }
 
 [data-ui-m3e="menu-content"]:where([data-nested]) {
+  /* Leave one group inset so rounding the anchor cannot force a collision in Firefox. */
+  max-inline-size: min(
+    var(--ui-m3e-menu-max-inline-size),
+    calc(
+      var(--available-width, var(--ui-m3e-menu-inline-limit)) -
+        var(--ui-m3e-menu-group-padding)
+    )
+  );
   margin-block-start: 0;
 }
 
@@ -850,6 +858,16 @@
 }
 
 @media (forced-colors: active) {
+  /* Chromium 125 preserves the theme ink even when the row uses system colors. */
+  @supports (forced-color-adjust: preserve-parent-color) {
+    [data-ui-m3e="menu-checkmark"]::before,
+    [data-ui-m3e="menu-trailing-icon"]:where(
+        [data-menu-submenu-arrow]
+      )::before {
+      background-color: CanvasText;
+    }
+  }
+
   [data-ui-m3e="menu-item"],
   [data-ui-m3e="menu-submenu-trigger"] {
     --ui-m3e-menu-item-inset: 0px;

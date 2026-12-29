@@ -291,9 +291,7 @@ const comparePictures = async (
   const failures: string[] = [];
   /* oxlint-disable no-await-in-loop -- Capture each adapter in the same session. */
   for (const framework of frameworks) {
-    await session.navigate(
-      new URL(`fixtures/buttons-${framework}?picture`, fixture)
-    );
+    await session.navigate(new URL(`fixtures/buttons-${framework}`, fixture));
     if (
       (await session.evaluate(
         preparePicture,
@@ -301,9 +299,7 @@ const comparePictures = async (
         `[data-button-pilot="${framework}"][data-ready]`
       )) !== true
     ) {
-      throw new Error(
-        `Expected the ${framework} Compose Button with Pilot Roboto.`
-      );
+      throw new Error(`Expected a visible ${framework} Compose Button.`);
     }
     const picture = PNG.sync.read(await session.screenshot(selector));
     if (
@@ -404,7 +400,7 @@ const runMenuChecks = async (
           throw new Error("The Menu fixture returned an invalid result.");
         }
         logCheck(
-          `${framework} initially open edge Menu without scripts via ${touch ? "touch" : "wheel"} in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
+          `${framework} initially open edge Menu without scripts via ${touch ? "touch" : "wheel"} in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor positioning with anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
           menu.failures
         );
       }

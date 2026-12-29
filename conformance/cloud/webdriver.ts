@@ -93,9 +93,9 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
     if (!response.ok) {
       const code =
         isObject(data) && isObject(data.value) ? data.value.error : null;
-      if (code === "invalid session id") {
+      if (code === "invalid session id" || code === "no such window") {
         throw new Error(
-          `Runner failure: WebDriver lost its session during ${command} (invalid session id).`
+          `Runner failure: WebDriver lost its ${code === "no such window" ? "window" : "session"} during ${command} (${code}).`
         );
       }
       const detail =
@@ -201,46 +201,69 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           return Buffer.from(encoded, "base64");
         },
         scroll: async (x, y, distance, touch) => {
-          const source = touch
-            ? {
-                id: "finger",
-                type: "pointer",
-                parameters: { pointerType: "touch" },
-                actions: [
-                  {
-                    type: "pointerMove",
-                    origin: "viewport",
-                    x,
-                    y,
-                    duration: 0,
-                  },
-                  { type: "pointerDown", button: 0 },
-                  {
-                    type: "pointerMove",
-                    origin: "viewport",
-                    x,
-                    y: 5,
-                    duration: 120,
-                  },
-                  { type: "pointerUp", button: 0 },
-                ],
-              }
-            : {
-                id: "wheel",
-                type: "wheel",
-                actions: [
-                  {
-                    type: "scroll",
-                    origin: "viewport",
-                    x,
-                    y,
-                    deltaX: 0,
-                    deltaY: distance,
-                    duration: 0,
-                  },
-                ],
-              };
-          await request("POST", `${path}/actions`, { actions: [source] });
+          const move = {
+            type: "pointerMove",
+            origin: "viewport",
+            x,
+            y,
+            duration: 0,
+          };
+          const wheel = {
+            type: "scroll",
+            origin: "viewport",
+            x,
+            y,
+            deltaX: 0,
+            deltaY: distance,
+            duration: 0,
+          };
+          const pause = { type: "pause", duration: 200 };
+          // Firefox may cap one wheel delta at a page. Retarget the pointer on each new frame.
+          const sources = touch
+            ? [
+                {
+                  id: "finger",
+                  type: "pointer",
+                  parameters: { pointerType: "touch" },
+                  actions: [
+                    move,
+                    { type: "pointerDown", button: 0 },
+                    {
+                      type: "pointerMove",
+                      origin: "viewport",
+                      x,
+                      y: 5,
+                      duration: 120,
+                    },
+                    { type: "pointerUp", button: 0 },
+                  ],
+                },
+              ]
+            : [
+                {
+                  id: "mouse",
+                  type: "pointer",
+                  parameters: { pointerType: "mouse" },
+                  actions: [move],
+                },
+                {
+                  id: "wheel",
+                  type: "wheel",
+                  actions: [
+                    pause,
+                    wheel,
+                    pause,
+                    wheel,
+                    pause,
+                    wheel,
+                    pause,
+                    wheel,
+                    pause,
+                  ],
+                },
+              ];
+          await request("POST", `${path}/actions`, { actions: sources });
+          await request("DELETE", `${path}/actions`);
         },
         switchToFrame: async (index) => {
           await request("POST", `${path}/frame`, { id: index });

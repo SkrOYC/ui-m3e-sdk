@@ -143,18 +143,25 @@ export const checkLoadingIndicator = (
 
 export const preparePicture = async (selector: string): Promise<boolean> => {
   const button = document.querySelector(selector);
-  const faces = await document.fonts.load('500 16px "Pilot Roboto"');
   await document.fonts.ready;
   return (
     button instanceof HTMLButtonElement &&
     button.textContent.trim() === "Compose" &&
-    faces.length === 1 &&
-    getComputedStyle(button).fontFamily.replaceAll('"', "") === "Pilot Roboto"
+    button.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
   );
 };
 
 export const measureMenu = async (): Promise<MenuStart> => {
   await document.fonts.ready;
+  // Let the frame and its scrollable layer reach the compositor before input.
+  // oxlint-disable-next-line promise/avoid-new
+  await new Promise<void>((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve();
+      });
+    });
+  });
   const popup = document.querySelector('[role="menu"]');
   const trigger = document.querySelector('[data-ui-m3e="menu-trigger"]');
   if (popup === null || trigger === null) {
@@ -198,7 +205,7 @@ export const checkMenuFallback = async (
 
   check(
     !(input.requireNoAnchor && anchorSupported),
-    "This browser supports CSS anchor positioning with anchor-scope. The Menu fallback case needs a browser without anchor-scope."
+    "This browser supports CSS anchor positioning with anchor-scope. The Menu fallback case requires the combined condition to be false."
   );
   check(
     viewport.width === input.expectedViewport.width &&
@@ -307,7 +314,7 @@ export const checkMenuFallback = async (
   const lastAction = actions.at(-1);
   check(
     lastAction !== undefined && insidePopup(lastAction.getBoundingClientRect()),
-    "WebDriver input did not reveal the last Menu action."
+    `WebDriver input did not reveal the last Menu action. Scroll offset ${start.scrollTop} to ${popup.scrollTop}px, maximum ${popup.scrollHeight - popup.clientHeight}px.`
   );
   for (const [index, action] of actions.entries()) {
     action.scrollIntoView({

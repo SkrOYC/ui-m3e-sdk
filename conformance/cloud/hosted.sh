@@ -109,17 +109,19 @@ fi
 "${driver[0]}" --version
 cd "$workspace"
 "${driver[@]}" >"$logs/driver.log" 2>&1 &
-pnpm --filter @ui-m3e-sdk/conformance exec vite >"$logs/fixture.log" 2>&1 &
+pnpm --filter @ui-m3e-sdk/conformance exec vite --strictPort >"$logs/fixture.log" 2>&1 &
 
-wait_for_service() {
-  if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "$1"; then
-    printf 'No response from %s\n' "$1"
-    cat "$logs/$2.log"
-    exit 1
-  fi
-}
-
-wait_for_service "${WEBDRIVER_URL}status" driver
-wait_for_service "${WEBDRIVER_FIXTURE_URL}fixtures/web" fixture
+if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
+  printf 'WebDriver did not respond at %sstatus\n' "$WEBDRIVER_URL"
+  cat "$logs/driver.log"
+  exit 1
+fi
+# The readiness request waits for both Vite optimizers on cold starts.
+if ! ready=$(curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 \
+  --retry-max-time 30 --max-time 120 "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready") || [[ "$ready" != ready ]]; then
+  printf 'Fixture harness did not become ready.\n'
+  cat "$logs/fixture.log"
+  exit 1
+fi
 printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
 pnpm conformance:cloud "$browser"

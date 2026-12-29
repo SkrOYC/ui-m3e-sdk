@@ -22,33 +22,42 @@ const requestTimeout = 90_000;
 const sessionIdPath = /^session\/[^/]+/u;
 const loopbackIpv4 = /^127(?:\.\d{1,3}){3}$/u;
 
+export interface WindowRect {
+  readonly height: number;
+  readonly width: number;
+}
+
 export interface Session {
   readonly capabilities: unknown;
   readonly evaluate: <Input>(
     check: (input: Input) => unknown,
     input: Input,
-    ready: string
+    ready: string | null
   ) => Promise<unknown>;
+  readonly getWindowRect: () => Promise<WindowRect>;
   readonly navigate: (url: URL) => Promise<void>;
+  readonly setWindowRect: (rect: WindowRect) => Promise<void>;
 }
 
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+export const isLoopbackUrl = (url: URL): boolean =>
+  url.hostname === "localhost" ||
+  url.hostname === "localhost." ||
+  url.hostname === "[::1]" ||
+  loopbackIpv4.test(url.hostname);
+
 export const webdriver = (endpoint: URL, authorization: string | undefined) => {
   const baseUrl = new URL(endpoint);
   if (
     baseUrl.protocol !== "https:" &&
-    (baseUrl.protocol !== "http:" ||
-      (baseUrl.hostname !== "localhost" &&
-        baseUrl.hostname !== "localhost." &&
-        baseUrl.hostname !== "[::1]" &&
-        !loopbackIpv4.test(baseUrl.hostname)))
+    (baseUrl.protocol !== "http:" || !isLoopbackUrl(baseUrl))
   ) {
     throw new Error("WEBDRIVER_URL must use HTTPS outside loopback.");
   }
   const request = async (
-    method: "POST" | "DELETE",
+    method: "GET" | "POST" | "DELETE",
     path: string,
     body?: object
   ): Promise<unknown> => {
@@ -62,13 +71,16 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
       if (body !== undefined) {
         headers.set("content-type", "application/json; charset=utf-8");
       }
-      response = await fetch(new URL(path, baseUrl), {
-        body: body === undefined ? undefined : JSON.stringify(body),
+      const init: RequestInit = {
         headers,
         method,
         redirect: "error",
         signal: AbortSignal.timeout(requestTimeout),
-      });
+      };
+      if (method !== "GET" && body !== undefined) {
+        init.body = JSON.stringify(body);
+      }
+      response = await fetch(new URL(path, baseUrl), init);
     } catch {
       throw new Error(
         `WebDriver ${command} could not send the request or timed out.`
@@ -113,17 +125,29 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
       await run({
         capabilities: value.capabilities,
         evaluate: async (check, input, ready) => {
+          const script =
+            ready === null
+              ? `
+                const [input, done] = arguments;
+                Promise.resolve().then(
+                  () => (${check.toString()})(input)
+                ).then(
+                  (value) => done({ value }),
+                  (error) => done({ error: String(error) })
+                );
+              `
+              : `
+                const [input, ready, done] = arguments;
+                (${waitForFixture.toString()})(ready).then(
+                  () => (${check.toString()})(input)
+                ).then(
+                  (value) => done({ value }),
+                  (error) => done({ error: String(error) })
+                );
+              `;
           const result = await request("POST", `${path}/execute/async`, {
-            args: [input, ready],
-            script: `
-              const [input, ready, done] = arguments;
-              (${waitForFixture.toString()})(ready).then(
-                () => (${check.toString()})(input)
-              ).then(
-                (value) => done({ value }),
-                (error) => done({ error: String(error) })
-              );
-            `,
+            args: ready === null ? [input] : [input, ready],
+            script,
           });
           if (!isObject(result) || !("value" in result)) {
             const error = isObject(result) ? result.error : undefined;
@@ -135,8 +159,25 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           }
           return result.value;
         },
+        getWindowRect: async () => {
+          const rect = await request("GET", `${path}/window/rect`);
+          if (
+            !isObject(rect) ||
+            typeof rect.width !== "number" ||
+            typeof rect.height !== "number"
+          ) {
+            throw new Error("WebDriver returned an invalid window rect.");
+          }
+          return { height: rect.height, width: rect.width };
+        },
         navigate: async (url) => {
           await request("POST", `${path}/url`, { url: url.href });
+        },
+        setWindowRect: async (rect) => {
+          await request("POST", `${path}/window/rect`, {
+            height: Math.round(rect.height),
+            width: Math.round(rect.width),
+          });
         },
       });
     } catch (error: unknown) {

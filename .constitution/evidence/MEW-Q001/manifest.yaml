@@ -2,16 +2,16 @@ owner: MEW-Q001
 mode: runbook_probe
 produced:
   date: "2026-12-29"
-  commit: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
-  command: "browser-verification.yml via workflow_dispatch, run 52537656220, pnpm conformance:cloud for each desktop target"
+  commit: d05a55a0e5cec7f73c992d063fd9c4bda4434493
+  command: "browser-verification.yml via workflow_dispatch, run 52546745476, pnpm conformance:cloud for each desktop target"
   host: "GitHub Actions macos-26 and ubuntu-24.04 with runner-local Vite fixtures"
 result: pass
 pass_criteria: "Verify actual desktop sessions, Button behavior and within-session picture parity, Loading Indicator region motion without CSS @scope on the Firefox floor, and the initially open 280 × 280 Menu before activation. Wheel input must expose the final action and all six rows must remain reachable in both directions in every adapter. Document uncovered NFC-05 cases and hold promotion until they are resolved."
 files:
   - path: observations.md
     role: summary
-    sha256: c558e283daea74bcad9df7b976507a8ab746ed26b29ae9c192cb5a04b668ca69
-    bytes: 15749
+    sha256: 0bd0a093f7909331ea87968fb8b52a80bcc42b4b2ea8470b4d3f99e9ce0ac54c
+    bytes: 20552
   - path: visual-review.md
     role: summary
     sha256: 53d62f3b84176763568b37894bc15b360007aecfd0401eaa0cc2c34993e987a5

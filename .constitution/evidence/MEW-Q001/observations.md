@@ -92,3 +92,23 @@ For the [Progress Indicator repair](../../../conformance/cases/progress-indicato
 After integration, `pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/progress-indicator/progress-indicator.test.ts --grep "renders light, dark, forced-color roles"` passed all 12 combinations of browser project and adapter.
 
 The visual check found that the Downloading composition had no visible edge in forced colors. At `ba91fdf` it had a rounded face, an inset edge and a separate focus ring. The same change restored the visible labels and text icons on selected Buttons and removed the Button Group workaround. The focused repeat passed 72 Button and Button Group cases and 24 Progress Indicator cases across the four browser projects.
+
+The [default-branch job at `077e715`](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260/job/162240421370) passed all 12 Chromium Text Field density pictures, all 19 Firefox cases in `conformance/tests/web-fill.test.ts` and the WebKit React Dialog touch check at every density. The same checks passed locally at `9ee80c0`. That verifies the requested repeat of the earlier failures. The [MEW-V002 investigation](../MEW-V002/summary.md) explains the WebKit transition race and leaves the cause of the Firefox timeouts unconfirmed.
+
+The same hosted job also passed the 12 Card disclosure pictures and four server-render and adapter parity cases. Each browser's `expressive-fixed-disclosure.png` matched the [retained size and digest](../MEW-O004-disclosure/manifest.yaml) at both `077e715` and `c65d3ad`.
+
+## Packed motion styles
+
+At `689efcb` the packed Core files for the [Loading Indicator](../../../packages/core/css/components/loading-indicator.css) and its generated styles matched the workspace files byte for byte. A consumer imported the packed base sheet followed by the component sheet. Vite 8.4.3 with default production settings and Bun 1.4.4 with `--target browser --minify` each preserved the empty `--ui-m3e-loading-indicator-reduced-motion` declarations.
+
+Each output was loaded with page scripts disabled, using the Web server renderer's indeterminate Loading Indicator. Chromium 125.0.6422.141 and 156.0.8078.4, Firefox 157.0 with CSS `@scope` disabled, and WebKit 27.2 all produced the following sequence.
+
+| Nearest region | Device preference | Computed animations |
+| --- | --- | --- |
+| Full | No preference | Morph, turn and revolve |
+| Reduced inside full | No preference | Fade |
+| Full restored | No preference | Morph, turn and revolve |
+| Auto | Reduced | Fade |
+| Full | Reduced | Morph, turn and revolve |
+
+Removing only the empty declarations in each output left the three spatial animations running through both reduced states in all eight controls. This result covers the two tested build configurations.

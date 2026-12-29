@@ -45,7 +45,7 @@ case "$target" in
     digest=1cb6ff43d6bb9cb388353a1bc905a04c758bcb22a82aae6e7f1cef5ed8e159ea
     driver_digest=1d46794b8789149d55eb501cbd3f998e0390127507e7b1ad3789702d2b43528b
     ;;
-  safari|ios) ;;
+  safari) ;;
   *) exit 2 ;;
 esac
 
@@ -82,17 +82,8 @@ case "$browser" in
     options=ms:edgeOptions
     args='["--headless=new","--no-sandbox"]'
     ;;
-  safari|ios)
-    if [[ "$browser" == ios ]]; then
-      xcodebuild -version
-      device=$(xcrun simctl list devices available -j | jq -er '
-        [.devices | to_entries[] | select(.key | contains("SimRuntime.iOS-18-")) |
-          .value[] | select(.name == "iPhone 16") | .udid][0]')
-      WEBDRIVER_IOS_CAPABILITIES=$(jq -cn --arg id "$device" '{"safari:deviceUDID": $id}')
-      export WEBDRIVER_IOS_CAPABILITIES
-    else
-      /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist
-    fi
+  safari)
+    /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Safari.app/Contents/Info.plist
     sudo safaridriver --enable
     driver=(safaridriver -p 4444)
     ;;
@@ -118,57 +109,6 @@ if ! ready=$(curl --fail --silent --retry 120 --retry-connrefused --retry-delay 
 fi
 printf 'Fixture base URL: %s\n' "$WEBDRIVER_FIXTURE_URL"
 
-if [[ "$browser" == ios ]]; then
-  # Keep simulator boot from competing with Vite's cold dependency scan.
-  xcrun simctl bootstatus "$device" -b >/dev/null
-  xcrun simctl list devices booted -j | jq -er --arg id "$device" '
-    .devices | to_entries[] | select(.value | any(.udid == $id)) |
-    "Booted iPhone 16 Simulator on " + .key'
-  # simctl can accept openurl before Mobile Safari is able to load pages.
-  node --input-type=module - "$device" <<'JS'
-import { spawnSync } from "node:child_process";
-import { createServer } from "node:http";
-
-let requested = false;
-const server = createServer((request, response) => {
-  if (request.method === "GET" && request.url === "/") {
-    requested = true;
-    console.info("Simulator requested the readiness page.");
-    response.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store" });
-    response.end(`<!doctype html><title>Safari readiness</title>
-      <script>addEventListener("load", () => fetch("/loaded", { method: "POST" }));</script>`);
-    return;
-  }
-  if (requested && request.method === "POST" && request.url === "/loaded") {
-    const agent = request.headers["user-agent"] ?? "";
-    if (!/iPhone.*AppleWebKit.*Mobile.*Safari/u.test(agent)) {
-      console.error("The readiness signal did not come from iPhone Safari.");
-      process.exitCode = 1;
-    } else {
-      console.info("Mobile Safari loaded the loopback page and ran its load handler.");
-    }
-    response.writeHead(204, { Connection: "close" }).end();
-    clearTimeout(deadline);
-    server.close();
-    return;
-  }
-  response.writeHead(404).end();
-});
-
-const deadline = setTimeout(() => {
-  console.error("No Mobile Safari load signal within 90 seconds.");
-  process.exit(1);
-}, 90_000);
-server.listen(0, "127.0.0.1", () => {
-  const url = `http://127.0.0.1:${server.address().port}/`;
-  const result = spawnSync("xcrun", ["simctl", "openurl", process.argv[2], url], { timeout: 30_000 });
-  if (result.status !== 0) {
-    console.error("The simulator could not open the readiness URL.");
-    process.exit(1);
-  }
-});
-JS
-fi
 "${driver[@]}" >"$logs/driver.log" 2>&1 &
 if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then
   printf 'WebDriver did not respond at %sstatus\n' "$WEBDRIVER_URL"

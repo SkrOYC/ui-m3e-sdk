@@ -2,11 +2,6 @@ name: First Tier browser verification
 
 on:
   workflow_dispatch:
-    inputs:
-      ios:
-        description: Run only the iOS 18 Safari Simulator Menu pilot
-        type: boolean
-        default: false
   pull_request:
   push:
     branches: [master]
@@ -19,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: browser-verification-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ios || false }}
+  group: browser-verification-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -37,9 +32,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.ios && '["ios"]' || '["safari","firefox","firefox-current","chrome-floor","chrome","edge-floor","edge"]') }}
+        target:
+          - safari
+          - firefox
+          - firefox-current
+          - chrome-floor
+          - chrome
+          - edge-floor
+          - edge
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.target == 'safari' && 'macos-26' || matrix.target == 'ios' && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.target == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
       TARGET: ${{ matrix.target }}

@@ -36,8 +36,6 @@ The desktop matrix uses the bundled Safari and SafariDriver on `macos-26`. On `u
 
 For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both version 126 targets must lack the combined anchor positioning and `anchor-scope` support needed for anchored placement. Each desktop session runs the twelve behavior checks with wheel input for the Menu. A separate check compares the dimensions and decoded RGBA pixels of the Compose Button across all three adapters in that session. It uses the standard Button fixture with the browser’s available fonts and leaves the reviewed release baselines unchanged.
 
-For a separate Menu-only pilot, select `ios` on manual dispatch. The workflow uses `macos-15`, an iPhone 16 Simulator running iOS 18.x, and native SafariDriver. The pilot requires the no-anchor path, a trusted touch event on the Menu and actual scrolling from [SafariDriver’s mouse-to-touch translation](https://webkit.org/blog/9395/webdriver-is-coming-to-safari-in-ios-13/). A successful pilot covers only the simulated mobile Safari case. Desktop Safari and physical devices need their own evidence.
-
 Find the runner image, OS, browser and driver versions, and check output in each job summary and `browser-verification-<target>` artifact. A lost WebDriver window or session fails the job as a runner failure. See the [browser verification report](../../reference/reviews/browser-verification.md) for the original MEW-Q001 run [52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608), measured coverage and outstanding OD-06 and OD-10 gaps. [Archived EPIC-L probe tickets](../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 
 ## Configure the runner
@@ -53,8 +51,7 @@ Set these variables in the shell that runs the command. Keep any credentials in 
 | `WEBDRIVER_LOCAL_CAPABILITIES` | JSON object of capabilities for `local` mode. The runner defaults to Chrome. | Optional |
 | `WEBDRIVER_SAFARI_CAPABILITIES` | JSON object of additional capabilities for Safari. The runner requests Safari on macOS. | Optional |
 | `WEBDRIVER_FIREFOX_CAPABILITIES` | JSON object of additional capabilities for Firefox. The workflow sets `moz:firefoxOptions` to select the pinned binary and headless mode. | When the selected binary or other options require it |
-| `WEBDRIVER_IOS_CAPABILITIES` | Additional Safari capabilities for the simulator, such as the selected device identifier. | Optional |
 | `WEBDRIVER_CHROME_CAPABILITIES` | JSON object with `goog:chromeOptions` for the Chrome binary and headless mode. | Optional |
 | `WEBDRIVER_EDGE_CAPABILITIES` | JSON object of additional capabilities for Microsoft Edge. The workflow sets `ms:edgeOptions` for headless execution. | Optional |
 
-To run Safari and Firefox against an endpoint that supports both, use `pnpm conformance:cloud`. Append `safari`, `firefox`, `chrome`, `edge`, `ios`, or `local` to run one target.
+To run Safari and Firefox against an endpoint that supports both, use `pnpm conformance:cloud`. Append `safari`, `firefox`, `chrome`, `edge`, or `local` to run one target.

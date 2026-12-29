@@ -26,12 +26,7 @@ const elementKey = "element-6066-11e4-a52e-4f735466cecf";
 
 export interface Session {
   readonly screenshot: (selector: string) => Promise<Buffer>;
-  readonly scroll: (
-    x: number,
-    y: number,
-    distance: number,
-    touch: boolean
-  ) => Promise<void>;
+  readonly scroll: (x: number, y: number, distance: number) => Promise<void>;
   readonly capabilities: unknown;
   readonly evaluate: <Input>(
     check: (input: Input) => unknown,
@@ -200,7 +195,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           }
           return Buffer.from(encoded, "base64");
         },
-        scroll: async (x, y, distance, touch) => {
+        scroll: async (x, y, distance) => {
           const move = {
             type: "pointerMove",
             origin: "viewport",
@@ -219,57 +214,31 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           };
           const pause = { type: "pause", duration: 200 };
           // Firefox may cap one wheel delta at a page. Retarget the pointer on each new frame.
-          const sources = touch
-            ? [
-                {
-                  // SafariDriver on iOS translates a mouse drag into a single-finger gesture.
-                  id: "mouse",
-                  type: "pointer",
-                  parameters: { pointerType: "mouse" },
-                  actions: [
-                    move,
-                    pause,
-                    { type: "pointerDown", button: 0 },
-                    {
-                      type: "pointerMove",
-                      origin: "viewport",
-                      x,
-                      y: 5,
-                      duration: 200,
-                    },
-                    { type: "pointerUp", button: 0 },
-                    pause,
-                  ],
-                },
-              ]
-            : [
-                {
-                  id: "mouse",
-                  type: "pointer",
-                  parameters: { pointerType: "mouse" },
-                  actions: [move],
-                },
-                {
-                  id: "wheel",
-                  type: "wheel",
-                  actions: [
-                    pause,
-                    wheel,
-                    pause,
-                    wheel,
-                    pause,
-                    wheel,
-                    pause,
-                    wheel,
-                    pause,
-                  ],
-                },
-              ];
+          const sources = [
+            {
+              id: "mouse",
+              type: "pointer",
+              parameters: { pointerType: "mouse" },
+              actions: [move],
+            },
+            {
+              id: "wheel",
+              type: "wheel",
+              actions: [
+                pause,
+                wheel,
+                pause,
+                wheel,
+                pause,
+                wheel,
+                pause,
+                wheel,
+                pause,
+              ],
+            },
+          ];
           await request("POST", `${path}/actions`, { actions: sources });
-          // The swipe ends with pointerUp. Release Actions then timed out on iOS 18.5.
-          if (!touch) {
-            await request("DELETE", `${path}/actions`);
-          }
+          await request("DELETE", `${path}/actions`);
         },
       });
     } catch (error: unknown) {

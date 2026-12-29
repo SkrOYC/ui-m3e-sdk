@@ -1,8 +1,45 @@
 name: CI
 
 on:
-  push:
   pull_request:
+    paths: &paths
+      - .github/workflows/ci.yml
+      - .changeset/**
+      - "!.changeset/README.md"
+      - .constitution/tech-spec/guidelines.md
+      - .gitignore
+      - .size-limit.json
+      - CLAUDE.md
+      - LICENSE
+      - conformance/**
+      - "!conformance/cloud/README.md"
+      - devenv.lock
+      - devenv.nix
+      - devenv.yaml
+      - knip.json
+      - oxfmt.config.ts
+      - oxlint.config.ts
+      - package.json
+      - packages/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - reference/deviations.json
+      - reference/reviews/**/*.json
+      - reference/reviews/**/*.md
+      - "!reference/reviews/**/README.md"
+      - reference/shapes/**
+      - reference/supplement.json
+      - reference/values/**
+      - site/**
+      - skills/**
+      - tools/**
+      - "!tools/**/README.md"
+      - tsconfig.base.json
+      - tsconfig.json
+      - vitest.config.ts
+  push:
+    branches: [master]
+    paths: *paths
 
 permissions:
   contents: read

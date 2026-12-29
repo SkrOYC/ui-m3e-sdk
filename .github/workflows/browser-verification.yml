@@ -3,12 +3,33 @@ name: First Tier browser verification
 on:
   workflow_dispatch:
   pull_request:
+    paths: &paths
+      - .github/workflows/browser-verification.yml
+      - conformance/cases/**
+      - "!conformance/cases/*/baselines/**"
+      - "!conformance/cases/**/*.test.ts"
+      - conformance/cloud/*.sh
+      - conformance/cloud/*.ts
+      - conformance/fixtures/**
+      - conformance/package.json
+      - conformance/tests/*-client.ts
+      - conformance/tsconfig.json
+      - conformance/vite.config.ts
+      - package.json
+      - packages/*/css/**
+      - packages/*/package.json
+      - packages/*/src/**
+      - packages/*/svelte.config.js
+      - packages/*/tsconfig.json
+      - packages/*/tsdown.config.ts
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - site/package.json
+      - tsconfig.base.json
+      - tsconfig.json
   push:
     branches: [master]
-    paths:
-      - .github/workflows/browser-verification.yml
-      - conformance/**
-      - packages/**
+    paths: *paths
 
 permissions:
   contents: read

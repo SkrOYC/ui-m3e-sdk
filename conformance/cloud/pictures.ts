@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
+import { writeFile } from "node:fs/promises";
+import nodePath from "node:path";
+import process from "node:process";
+
 import { PNG } from "pngjs";
 
 import { frameworks } from "../fixtures/shared.js";
 import type { Framework } from "../fixtures/shared.js";
-import { isObject } from "./webdriver.js";
+import { isBounds, isObject, isViewport } from "./webdriver.js";
 import type { Session } from "./webdriver.js";
 
 const cases = [
@@ -207,10 +211,50 @@ const exercise = async (family: Family) => {
     }
   }
 
+  const transient =
+    "[data-starting-style], [data-ending-style], [data-ui-m3e-press-motion], [data-ui-m3e-switch-press-motion]";
+  const settled = (element: HTMLElement) =>
+    visible(element) &&
+    !element.matches(transient) &&
+    !element.querySelector(transient) &&
+    !element
+      .getAnimations({ subtree: true })
+      .some(
+        (animation) => animation.pending || animation.playState === "running"
+      );
+
+  const checkBounds = (target: HTMLElement, rect: DOMRect) => {
+    const { left, top, width, height } = rect;
+    if (
+      width <= 0 ||
+      height <= 0 ||
+      left < 0 ||
+      top < 0 ||
+      rect.right > document.documentElement.clientWidth ||
+      rect.bottom > document.documentElement.clientHeight
+    ) {
+      throw new Error(
+        `${family} has empty or clipped bounds (${left}, ${top}, ${width}x${height}).`
+      );
+    }
+    for (const [x, y] of [
+      [0.5, 0.5],
+      [0.25, 0.25],
+      [0.75, 0.25],
+      [0.25, 0.75],
+      [0.75, 0.75],
+    ]) {
+      const hit = document.elementFromPoint(left + width * x, top + height * y);
+      if (!target.contains(hit)) {
+        throw new Error(`${family} is covered at (${x}, ${y}) of its bounds.`);
+      }
+    }
+  };
+
   const waitForPresentation = async () => {
     const deadline = performance.now() + 5000;
-    let settled = 0;
-    while (settled < 2) {
+    let previous: DOMRect | undefined;
+    while (performance.now() < deadline) {
       // oxlint-disable-next-line promise/avoid-new, eslint/no-await-in-loop
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
@@ -218,30 +262,84 @@ const exercise = async (family: Family) => {
         });
       });
       const target = requireElement(selector);
-      const animating = target
-        .getAnimations({ subtree: true })
-        .some(
-          (animation) => animation.pending || animation.playState === "running"
-        );
-      if (performance.now() > deadline) {
-        throw new Error(
-          `${family} did not reach its visible, settled state at ${selector}.`
-        );
+      const backdrop =
+        family === "dialog"
+          ? requireElement('[data-ui-m3e="dialog-backdrop"]')
+          : null;
+      if (
+        !changed() ||
+        !settled(target) ||
+        (backdrop &&
+          (!Object.hasOwn(backdrop.dataset, "open") || !settled(backdrop)))
+      ) {
+        previous = undefined;
+        continue;
       }
-      settled =
-        changed() &&
-        visible(target) &&
-        !target.matches(
-          "[data-starting-style], [data-ui-m3e-press-motion], [data-ui-m3e-switch-press-motion]"
-        ) &&
-        !animating
-          ? settled + 1
-          : 0;
+      if (!previous) {
+        target.scrollIntoView({
+          block: "nearest",
+          inline: "nearest",
+          behavior: "instant",
+        });
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await document.fonts.ready;
+        previous = target.getBoundingClientRect();
+        continue;
+      }
+      const rect = target.getBoundingClientRect();
+      const { left, top, width, height } = rect;
+      if (
+        previous.left !== left ||
+        previous.top !== top ||
+        previous.width !== width ||
+        previous.height !== height
+      ) {
+        previous = rect;
+        continue;
+      }
+      checkBounds(target, rect);
+      return {
+        selector,
+        viewport: { width: innerWidth, height: innerHeight },
+        bounds: { left, top, width, height },
+        focused: target.matches(":focus-within"),
+        hovered: target.matches(":hover"),
+      };
     }
+    throw new Error(
+      `${family} did not reach its visible, settled state at ${selector}.`
+    );
   };
-  await waitForPresentation();
-  await document.fonts.ready;
-  return { selector, width: innerWidth, height: innerHeight };
+  return await waitForPresentation();
+};
+
+const difference = (first: PNG, picture: PNG): string => {
+  const width = Math.max(first.width, picture.width);
+  const height = Math.max(first.height, picture.height);
+  let left = width;
+  let top = height;
+  let right = 0;
+  let bottom = 0;
+  let count = 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const inFirst = x < first.width && y < first.height;
+      const inPicture = x < picture.width && y < picture.height;
+      if (
+        inFirst !== inPicture ||
+        (inFirst &&
+          first.data.readUInt32BE((y * first.width + x) * 4) !==
+            picture.data.readUInt32BE((y * picture.width + x) * 4))
+      ) {
+        count += 1;
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  return `Differing pixel count ${count} including missing pixels, inclusive bounds (${left}, ${top}) to (${right}, ${bottom})`;
 };
 
 export const comparePictures = async (
@@ -261,15 +359,27 @@ export const comparePictures = async (
       if (
         !isObject(result) ||
         typeof result.selector !== "string" ||
-        typeof result.width !== "number" ||
-        typeof result.height !== "number"
+        !isViewport(result.viewport) ||
+        !isBounds(result.bounds) ||
+        typeof result.focused !== "boolean" ||
+        typeof result.hovered !== "boolean"
       ) {
         throw new Error(`Invalid ${framework} ${name} result.`);
       }
+
+      const bytes = await session.screenshot(result.selector);
+      const picture = PNG.sync.read(bytes);
+      const directory = process.env.WEBDRIVER_PICTURE_DIR;
+      if (directory !== undefined && directory !== "") {
+        await writeFile(
+          nodePath.join(directory, `${family}-${framework}.png`),
+          bytes
+        );
+      }
+      const { bounds, viewport, focused, hovered } = result;
       console.info(
-        `PASS ${framework} ${name} (${result.width}x${result.height} CSS viewport)`
+        `PASS ${framework} ${name} (${viewport.width}x${viewport.height} CSS viewport, bounds ${bounds.left}, ${bounds.top}, ${bounds.width}x${bounds.height}, focus within ${focused}, hover ${hovered}, PNG ${picture.width}x${picture.height})`
       );
-      const picture = PNG.sync.read(await session.screenshot(result.selector));
       if (
         picture.data.every(
           (channel, index) => index % 4 !== 3 || channel === 0
@@ -287,7 +397,7 @@ export const comparePictures = async (
         !picture.data.equals(first.data)
       ) {
         failures.push(
-          `${framework} differs from ${frameworks[0]} in size or RGBA pixels.`
+          `${framework} differs from ${frameworks[0]} in size or RGBA pixels. ${difference(first, picture)}.`
         );
       }
     }

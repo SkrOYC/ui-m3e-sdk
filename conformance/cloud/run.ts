@@ -24,10 +24,16 @@ import {
   checkMenuFallback,
   measureMenu,
 } from "./checks.js";
-import type { Bounds, ViewportSize } from "./checks.js";
+import type { ViewportSize } from "./checks.js";
 import { comparePictures } from "./pictures.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
-import { isLoopbackUrl, isObject, webdriver } from "./webdriver.js";
+import {
+  isBounds,
+  isLoopbackUrl,
+  isObject,
+  isViewport,
+  webdriver,
+} from "./webdriver.js";
 import type { Session } from "./webdriver.js";
 
 type Target = "local" | "safari" | "firefox" | "edge" | "chrome";
@@ -165,17 +171,6 @@ const strings = (value: unknown): value is readonly string[] =>
 
 const gatePair = (value: unknown): value is readonly [unknown, unknown] =>
   Array.isArray(value) && value.length === 2;
-
-const isViewport = (value: unknown): value is ViewportSize =>
-  isObject(value) &&
-  typeof value.width === "number" &&
-  typeof value.height === "number";
-
-const isBounds = (value: unknown): value is Bounds =>
-  isObject(value) &&
-  typeof value.left === "number" &&
-  typeof value.top === "number" &&
-  isViewport(value);
 
 const gateFailures = (name: string, gate: unknown): readonly string[] => {
   if (

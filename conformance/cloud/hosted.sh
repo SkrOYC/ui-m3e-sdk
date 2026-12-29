@@ -115,4 +115,4 @@ if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --ret
   cat "$logs/driver.log"
   exit 1
 fi
-pnpm conformance:cloud "$browser"
+WEBDRIVER_PICTURE_DIR="$logs" pnpm conformance:cloud "$browser"

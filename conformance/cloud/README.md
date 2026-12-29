@@ -23,7 +23,7 @@ To use a different fixture port, start Vite with `pnpm --filter @ui-m3e-sdk/conf
 
 ## Run on GitHub Actions
 
-The First Tier browser verification workflow runs on `workflow_dispatch` and on pull requests touching `packages/`, `conformance/`, or `.github/workflows/browser-verification.yml`. Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `/fixtures/web` page before starting `pnpm conformance:cloud`. [Browser verification workflow](../../.github/workflows/browser-verification.yml)
+The First Tier browser verification workflow runs on `workflow_dispatch`, on every `pull_request`, and on `push` to `master` touching `packages/`, `conformance/`, or `.github/workflows/browser-verification.yml`. Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `/fixtures/web` page before starting `pnpm conformance:cloud`. [Browser verification workflow](../../.github/workflows/browser-verification.yml)
 
 - The `safari` job enables the bundled `safaridriver` on the `macos-26` Arm64 image and opens a native desktop Safari session.
 - The `firefox` job uses `ubuntu-24.04`. It verifies the SHA-256 digests of the Firefox floor archive and `geckodriver` 0.37.1 before extracting them, then runs the extracted Firefox binary in headless mode.

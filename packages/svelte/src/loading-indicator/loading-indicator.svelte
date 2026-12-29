@@ -21,13 +21,16 @@
 
   import type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
   import { loadingIndicatorPrimitive } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
+  import { readComponentOption } from "@ui-m3e-sdk/core/descriptions/adapter";
+  import { loadingIndicatorDescription } from "@ui-m3e-sdk/core/descriptions/loading-indicator";
 
   const { Root, Shape } = createParts(loadingIndicatorPrimitive, {
     root: "div",
     shape: "span",
   });
 
-  let { contained, label, value }: LoadingIndicatorProps = $props();
+  let { contained: supplied, label, value }: LoadingIndicatorProps = $props();
+  const contained = $derived(readComponentOption(loadingIndicatorDescription, "contained", supplied));
 </script>
 
 <Root {contained} {label} {value}>

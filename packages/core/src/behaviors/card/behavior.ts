@@ -21,7 +21,10 @@ import type {
   SlotDefinition,
 } from "@ui-sdk/core";
 
-import { componentPartAttributes } from "../../descriptions/adapter.js";
+import {
+  componentPartAttributes,
+  readComponentOption,
+} from "../../descriptions/adapter.js";
 import { cardDescription } from "../../descriptions/card/description.js";
 import type { CardOptions } from "../../descriptions/card/description.js";
 import { attachCardPress } from "./press.js";
@@ -69,7 +72,9 @@ const readState = ({
   href,
   variant,
 }: CardBehaviorOptions): CardState => {
-  const interactive = clickable === true || href !== undefined;
+  const interactive =
+    readComponentOption(cardDescription, "clickable", clickable) === true ||
+    href !== undefined;
   return {
     clickable: interactive,
     disabled: interactive && disabled === true,
@@ -89,7 +94,7 @@ export const cardBehavior: ReturnType<
     onActivate: "callback",
     variant: "string",
   },
-  state: readState,
+  state: () => readState({}),
   sync: readState,
   api: (context) => {
     let forwardingLinkClick = false;

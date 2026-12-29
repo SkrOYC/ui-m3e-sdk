@@ -18,6 +18,8 @@
 
 import type { LoadingIndicatorProps } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
 import { loadingIndicatorPrimitive } from "@ui-m3e-sdk/core/behaviors/loading-indicator";
+import { readComponentOption } from "@ui-m3e-sdk/core/descriptions/adapter";
+import { loadingIndicatorDescription } from "@ui-m3e-sdk/core/descriptions/loading-indicator";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { JSX } from "react";
 
@@ -29,7 +31,14 @@ const { Root, Shape } = createParts(loadingIndicatorPrimitive, {
 });
 
 export const LoadingIndicator = (props: LoadingIndicatorProps): JSX.Element => (
-  <Root {...props}>
+  <Root
+    {...props}
+    contained={readComponentOption(
+      loadingIndicatorDescription,
+      "contained",
+      props.contained
+    )}
+  >
     <Shape />
   </Root>
 );

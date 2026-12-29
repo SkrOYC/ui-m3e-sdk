@@ -15,6 +15,8 @@
  */
 
 import { cardBehavior, cardTag } from "@ui-m3e-sdk/core/behaviors/card";
+import { readComponentOption } from "@ui-m3e-sdk/core/descriptions/adapter";
+import { cardDescription } from "@ui-m3e-sdk/core/descriptions/card";
 import type { CardOptions } from "@ui-m3e-sdk/core/descriptions/card";
 
 import { foundationPartAttributes } from "../server/foundation.js";
@@ -34,13 +36,18 @@ export const cardMarkup = ({
   clickable,
   disabled,
   href,
-  variant,
+  variant: suppliedVariant,
 }: CardProps): MarkupElement => {
   const normalizedAttributes = Object.fromEntries(
     Object.entries(attributes ?? {}).map(([name, value]) => [
       name.toLowerCase(),
       value,
     ])
+  );
+  const variant = readComponentOption(
+    cardDescription,
+    "variant",
+    suppliedVariant
   );
   const instance = cardBehavior({
     clickable,

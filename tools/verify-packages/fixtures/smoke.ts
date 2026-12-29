@@ -5,6 +5,8 @@ import "@ui-m3e-sdk/web/card";
 import "@ui-m3e-sdk/web/dialog";
 import "@ui-m3e-sdk/web/icon-button";
 import "@ui-m3e-sdk/web/menu";
+import "@ui-m3e-sdk/web/navigation";
+import "@ui-m3e-sdk/web/loading-indicator";
 import "@ui-m3e-sdk/web/text-field";
 import "@ui-m3e-sdk/web/switch";
 import {
@@ -17,7 +19,14 @@ import {
   checkAgentOperability,
   checkThemeContrast,
 } from "@ui-m3e-sdk/testing";
-import { renderMenu, renderSwitch } from "@ui-m3e-sdk/web/server";
+import {
+  renderButton,
+  renderCard,
+  renderLoadingIndicator,
+  renderMenu,
+  renderNavigation,
+  renderSwitch,
+} from "@ui-m3e-sdk/web/server";
 import { createAgent } from "@ui-sdk/web/agent";
 
 import "./diagnostics.ts";
@@ -118,3 +127,63 @@ bare.setAttribute("title", "Actions");
 bare.setAttribute("variant", "vibrant");
 bare.removeAttribute("motion");
 document.documentElement.dataset.results = JSON.stringify(results);
+
+document.addEventListener("prepare-controls", () => {
+  const rejected = {
+    toString() {
+      throw new Error("Unexpected conversion of a rejected option.");
+    },
+  };
+  const button = {
+    attributes: { name: "action", value: "save" },
+    label: ["Save"],
+    type: "submit",
+  } as const;
+  const card = { children: ["Summary"] };
+  const progress = { label: "Loading", value: 0.5 };
+  const navigation = {
+    destinations: [{ icon: "home", label: "Home", value: "home" }],
+    label: "Pages",
+  };
+  const rejectedAppearance = {
+    layout: "rejected-layout",
+    barHeight: 42,
+    indicatorWidth: rejected,
+    mediumForm: null,
+    railAlignment: false,
+    railWidth: "rejected-width",
+  };
+  const prepared = [
+    // @ts-expect-error JavaScript callers can supply unsupported options.
+    renderButton({ ...button, variant: 42, toggle: "rejected-toggle" }),
+    // @ts-expect-error Exercise a value that cannot be converted to text.
+    renderCard({ ...card, variant: rejected, clickable: "rejected-clickable" }),
+    // @ts-expect-error A truthy string must not enable contained mode.
+    renderLoadingIndicator({ ...progress, contained: "rejected-contained" }),
+    // @ts-expect-error Exercise invalid strings alongside non-string options.
+    renderNavigation({ ...navigation, ...rejectedAppearance }),
+  ].join("");
+  const defaults = [
+    renderButton(button),
+    renderCard(card),
+    renderLoadingIndicator(progress),
+    renderNavigation(navigation),
+  ].join("");
+  if (prepared !== defaults) {
+    throw new Error(
+      "Prepared controls must match the omitted options exactly."
+    );
+  }
+  const region = document.createElement("section");
+  region.id = "prepared";
+  region.innerHTML =
+    prepared +
+    renderCard({
+      ...card,
+      clickable: false,
+      href: "/summary",
+      variant: "outlined",
+    }) +
+    renderLoadingIndicator({ ...progress, contained: true });
+  document.body.append(region);
+});

@@ -18,6 +18,8 @@
 
 import { cardBehavior } from "@ui-m3e-sdk/core/behaviors/card";
 import type { CardBehaviorOptions } from "@ui-m3e-sdk/core/behaviors/card";
+import { readComponentOptions } from "@ui-m3e-sdk/core/descriptions/adapter";
+import { cardDescription } from "@ui-m3e-sdk/core/descriptions/card";
 import { createParts } from "@ui-sdk/react/primitive";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
@@ -31,15 +33,21 @@ export interface CardProps
 }
 
 export const Card = ({
-  clickable,
+  clickable: suppliedClickable,
+  variant: suppliedVariant,
   disabled,
   href,
   ...attributes
 }: CardProps): React.JSX.Element => {
+  const { clickable, variant } = readComponentOptions(cardDescription, {
+    clickable: suppliedClickable,
+    variant: suppliedVariant,
+  });
   if (href !== undefined) {
     return (
       <LinkCard
         {...attributes}
+        variant={variant}
         clickable={clickable}
         disabled={
           disabled === true ||
@@ -53,11 +61,12 @@ export const Card = ({
   return clickable === true ? (
     <ClickableCard
       {...attributes}
+      variant={variant}
       clickable
       disabled={disabled}
       type="button"
     />
   ) : (
-    <StaticCard {...attributes} />
+    <StaticCard {...attributes} variant={variant} />
   );
 };

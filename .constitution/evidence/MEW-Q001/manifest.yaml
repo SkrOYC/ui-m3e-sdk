@@ -10,8 +10,8 @@ pass_criteria: "Verify actual desktop sessions, Button behavior and within-sessi
 files:
   - path: observations.md
     role: summary
-    sha256: 5921b07f7587d92c44cb833be64ee7ce1c9cc1a6898bd8ab628b50a2c7c80fca
-    bytes: 13700
+    sha256: c558e283daea74bcad9df7b976507a8ab746ed26b29ae9c192cb5a04b668ca69
+    bytes: 15749
   - path: visual-review.md
     role: summary
     sha256: 53d62f3b84176763568b37894bc15b360007aecfd0401eaa0cc2c34993e987a5

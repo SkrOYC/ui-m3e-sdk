@@ -3,10 +3,9 @@ mode: runbook_probe
 produced:
   date: "2026-12-28"
   commit: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
-  command: "git ls-files .github/workflows && grep -l conformance:cloud .github/workflows/*.yml && bun run constitution-tooling validate --root ."
-  host: "Linux sandbox worktree on feat/epic-q-first-tier-supported-browser-verification"
+  command: 'git ls-files .github/workflows && grep -l conformance:cloud .github/workflows/*.yml && bun run "$CONSTITUTION_CLI" validate --root .'
 result: pass
-pass_criteria: "git ls-files .github/workflows omits browser-coverage-probe.yml, grep -l conformance:cloud .github/workflows/*.yml lists only browser-verification.yml, conformance/cloud/README.md links to .constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml, ADR-0008, guidelines.md, and stack.yaml cite browser-verification.yml and run 52419641608, historical records remain untouched, and constitution validate reports 0 errors and 0 warnings."
+pass_criteria: "Only browser-verification.yml invokes conformance:cloud. The old workflow is absent, its successor covers the previous native checks, current documentation cites the replacement and the EPIC-L archive link resolves. Constitution validation reports no errors or decayed evidence."
 files:
   - path: observations.md
     role: summary

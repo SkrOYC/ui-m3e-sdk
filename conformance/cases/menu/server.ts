@@ -76,8 +76,9 @@ export const renderFixture = (
   const variant = placements.has(requested) ? requested : "default";
   const open = params.get("open") === "true";
   const controlled = params.get("controlled") === "true";
-  const content =
-    requested === "expressive" || requested === "long" ? requested : "default";
+  const content = Object.hasOwn(fixtureEntries, requested)
+    ? requested
+    : "default";
   const palette = params.get("variant") === "vibrant" ? "vibrant" : "standard";
   const invoker = params.get("invoker") === "context" ? "context" : "button";
   const motion = params.get("motion") === "instant" ? "instant" : "animated";

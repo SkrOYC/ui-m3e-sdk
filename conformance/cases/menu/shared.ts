@@ -180,6 +180,19 @@ export const longItems: readonly MenuEntry[] = Array.from(
 export const fixtureEntries: Readonly<Record<string, readonly MenuEntry[]>> = {
   default: items,
   expressive: expressiveItems,
+  detailed: [
+    { kind: "action", label: "Save document", value: "save" },
+    {
+      kind: "submenu",
+      label: "Export",
+      value: "export",
+      items: [
+        { kind: "action", label: "Portable document format", value: "pdf" },
+        { kind: "action", label: "Plain text", value: "text" },
+      ],
+    },
+    { kind: "action", label: "Copy", value: "copy" },
+  ],
   long: longItems,
 };
 

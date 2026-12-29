@@ -24,7 +24,7 @@ bill_of_materials:
     role: runtime
     version: "1.4.4"
     ecosystem: nix
-    justification: "Runs pnpm conformance:cloud and the Loading Indicator generator in tools/release/prepare-material-candidate.sh, and is the Bun install lane of pnpm verify:packages and the Bun case of the web server-entry test. Running tools with Bun is an exception to ruling T1 (Node as the tool runtime), assumed until the owner confirms it: no record accepts it. The only recorded reason is that Node can't map the generator's .js specifier to .ts at c63f9ef (reports/2026-12-03-reconciliation-3.yaml). pkgs.bun has been in devenv.nix since the workspace scaffold (c51065a), before EPIC-K and EPIC-L; the probe jobs, which don't load devenv, provision the same version through oven-sh/setup-bun."
+    justification: "Runs pnpm conformance:cloud and the Loading Indicator generator in tools/release/prepare-material-candidate.sh, and is the Bun install lane of pnpm verify:packages and the Bun case of the web server-entry test. Running tools with Bun is an exception to ruling T1 (Node as the tool runtime), assumed until the owner confirms it: no record accepts it. The only recorded reason is that Node can't map the generator's .js specifier to .ts at c63f9ef (reports/2026-12-03-reconciliation-3.yaml). pkgs.bun has been in devenv.nix since the workspace scaffold (c51065a), before EPIC-K and EPIC-L; the hosted browser-verification jobs, which don't load devenv, provision the same version through oven-sh/setup-bun."
     certainty: settled
     evidence: { kind: repository, ref: devenv.lock, version: "1.4.4", date: "2026-12-03", note: "Reported inside devenv shell; the nixpkgs revision is pinned in devenv.lock" }
   - name: "playwright-driver"
@@ -276,9 +276,9 @@ bill_of_materials:
     role: tooling
     version: "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
     ecosystem: other
-    justification: "Checks out the repository without persisted credentials in every workflow. The workflow comment names the v5 tag. Pinned to this commit by MEW-H002 (9a2841b), before EPIC-K and EPIC-L; the EPIC-L probe reuses it."
+    justification: "Checks out the repository without persisted credentials in every workflow. The workflow comment names the v5 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/ci.yml, version: "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09", date: "2026-12-03", note: "The same commit is pinned in ci.yml, pages.yml, release.yml, upstream-watch.yml, and browser-coverage-probe.yml. On 2026-12-03 the v5 tag resolved to this commit on GitHub." }
+    evidence: { kind: repository, ref: .github/workflows/ci.yml, version: "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09", date: "2026-12-03", note: "The same commit is pinned in ci.yml, pages.yml, release.yml, upstream-watch.yml, and browser-verification.yml. On 2026-12-03 the v5 tag resolved to this commit on GitHub." }
   - name: "cachix/install-nix-action"
     role: tooling
     version: "3dc140bfc76c49fbd4dd958429132e3746bcb086"
@@ -311,23 +311,23 @@ bill_of_materials:
     role: tooling
     version: "73e46992e05b19abd31f2f3c20e0e7370d762115"
     ecosystem: other
-    justification: "Provisions pnpm from the packageManager field (pnpm@12.9.0) in jobs that don't load devenv: the Release workflow's pack job and both probe jobs. The workflow comment names the v6.1.1 tag. Pinned to this commit by MEW-H002 (9a2841b), before EPIC-K and EPIC-L; the EPIC-L probe reuses it."
+    justification: "Provisions pnpm from the packageManager field (pnpm@12.9.0) in jobs that don't load devenv: the Release workflow's pack job and the hosted browser-verification jobs. The workflow comment names the v6.1.1 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "73e46992e05b19abd31f2f3c20e0e7370d762115", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-coverage-probe.yml. On 2026-12-03 the v6.1.1 tag resolved to this commit on GitHub." }
+    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "73e46992e05b19abd31f2f3c20e0e7370d762115", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-verification.yml. On 2026-12-03 the v6.1.1 tag resolved to this commit on GitHub." }
   - name: "actions/setup-node"
     role: tooling
     version: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
     ecosystem: other
-    justification: "Provisions Node.js 24.22.2, the devenv version, in jobs that don't load devenv: the Release workflow's publish job and both probe jobs. The workflow comment names the v7.2.0 tag. Pinned to this commit by MEW-H002 (9a2841b), before EPIC-K and EPIC-L; the EPIC-L probe reuses it."
+    justification: "Provisions Node.js 24.22.2, the devenv version, in jobs that don't load devenv: the Release workflow's publish job and the hosted browser-verification jobs. The workflow comment names the v7.2.0 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-coverage-probe.yml. On 2026-12-03 the v7.2.0 tag resolved to this commit on GitHub." }
+    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-verification.yml. On 2026-12-03 the v7.2.0 tag resolved to this commit on GitHub." }
   - name: "actions/upload-artifact"
     role: tooling
     version: "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
     ecosystem: other
-    justification: "Hands the packed provenance stub from the Release workflow's pack job to its publish job, and uploads the probe logs. The workflow comment names the v7.0.2 tag. Pinned to this commit by MEW-H002 (9a2841b), before EPIC-K and EPIC-L; the EPIC-L probe reuses it."
+    justification: "Hands the packed provenance stub from the Release workflow's pack job to its publish job, and uploads the browser-verification logs. The workflow comment names the v7.0.2 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "cf430e030ddbb5b0abf93d22962f4752f3646cd9", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-coverage-probe.yml. On 2026-12-03 the v7.0.2 tag resolved to this commit on GitHub." }
+    evidence: { kind: repository, ref: .github/workflows/release.yml, version: "cf430e030ddbb5b0abf93d22962f4752f3646cd9", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-verification.yml. On 2026-12-03 the v7.0.2 tag resolved to this commit on GitHub." }
   - name: "actions/download-artifact"
     role: tooling
     version: "9000827ccba6bdab643e8b6fd33ac0654aef8333"
@@ -339,16 +339,16 @@ bill_of_materials:
     role: tooling
     version: "0c5077e51419868618aeaa5fe8019c62421857d6"
     ecosystem: other
-    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the native-browser probe jobs, which don't load devenv. The commit is tagged v2.2.0. Recorded as built in the merged EPIC-L code (pull request #14); the adoption is assumed until the owner confirms it. The assumption is that the wave lead accepted it while the owner was away, under the owner's delegation given in chat on 2026-12-03."
+    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the hosted browser-verification jobs, which don't load devenv. The commit is tagged v2.2.0. Originally recorded as built in EPIC-L (pull request #14) and carried forward into browser-verification.yml in EPIC-Q; the adoption stays assumed until the owner confirms it."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/browser-coverage-probe.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-03", note: "Both probe jobs pin this commit with the v2.2.0 tag in a comment." }
+    evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-28", note: "All three browser-verification jobs (safari, firefox, edge) pin this commit with the v2.2.0 tag in a comment (verified in run 52419641608)." }
   - name: "geckodriver"
     role: testing
     version: "0.37.1"
     ecosystem: other
-    justification: "WebDriver server for the desktop Firefox floor in the native-browser probe (ADR-0008). Recorded as built in the merged EPIC-L code (pull request #14); the adoption is assumed until the owner confirms it. The assumption is that the wave lead accepted it while the owner was away, under the owner's delegation given in chat on 2026-12-03."
+    justification: "WebDriver server for the desktop Firefox floor in browser-verification.yml (ADR-0008). Originally recorded as built in EPIC-L (pull request #14) and carried forward in EPIC-Q; the adoption stays assumed until the owner confirms it."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/browser-coverage-probe.yml, version: "0.37.1", date: "2026-12-03", note: "Downloaded from the GitHub release and checked against SHA-256 e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e before extraction. Runs 47082876252 and 47173499379 reported geckodriver 0.37.1 (300705c65d1b)." }
+    evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0.37.1", date: "2026-12-28", note: "Downloaded from the GitHub release and checked against SHA-256 e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e before extraction. Run 52419641608 (and historical probe runs 47082876252 and 47173499379) reported geckodriver 0.37.1 (300705c65d1b)." }
 compatibility_policy:
   pinning: "Exact versions in the pnpm catalog and pnpm-lock.yaml; ADR-0001 holds the published peer ranges. devenv update changes the five recorded nix pins. Yarn, Kotlin and the JDK from devenv.nix are not recorded yet. The validator reads neither lockfile, so these pins are kept in step by hand. Workflows pin actions by commit SHA and check downloaded browsers and drivers against a SHA-256 in the workflow file."
   lockfiles: ["pnpm-lock.yaml", "devenv.lock"]

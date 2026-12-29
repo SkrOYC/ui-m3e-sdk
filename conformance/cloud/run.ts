@@ -16,19 +16,23 @@
 
 import process from "node:process";
 
+import { PNG } from "pngjs";
+
 import { frameworks } from "../fixtures/shared.js";
 import type { Framework } from "../fixtures/shared.js";
 import {
   checkButton,
   checkLoadingIndicator,
   checkMenuFallback,
+  measureMenu,
+  preparePicture,
 } from "./checks.js";
-import type { ViewportSize } from "./checks.js";
+import type { Bounds, ViewportSize } from "./checks.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
 import { isLoopbackUrl, isObject, webdriver } from "./webdriver.js";
 import type { Session } from "./webdriver.js";
 
-type Target = "local" | "safari" | "firefox" | "edge";
+type Target = "local" | "safari" | "firefox" | "edge" | "chrome" | "ios";
 
 const compactViewport: ViewportSize = { height: 280, width: 280 };
 const directions = ["ltr", "rtl"] as const;
@@ -74,7 +78,8 @@ const capabilitiesFrom = (target: Target): Record<string, unknown> => {
   return capabilities;
 };
 
-const firefoxVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
+const exactVersion = /^(?:\d+\.)+\d+(?:esr)?$/u;
+const iosVersion = /^18(?:\.|$)/u;
 const macPlatform = /^mac(?:os| os x)?(?:\s|$)/iu;
 
 const requestedCapabilities = (target: Target): Record<string, unknown> => {
@@ -85,16 +90,26 @@ const requestedCapabilities = (target: Target): Record<string, unknown> => {
   if (target === "safari") {
     return { ...options, browserName: "safari", platformName: "mac" };
   }
-  if (target === "edge") {
-    return { ...options, browserName: "MicrosoftEdge" };
+  if (target === "ios") {
+    return {
+      ...options,
+      browserName: "safari",
+      platformName: "ios",
+      "safari:useSimulator": true,
+      "safari:platformVersion": "18",
+      "safari:deviceType": "iPhone",
+    };
   }
-  const version = process.env.WEBDRIVER_FIREFOX_VERSION;
-  if (version === undefined || !firefoxVersion.test(version)) {
-    throw new Error(
-      "Set WEBDRIVER_FIREFOX_VERSION to the exact Firefox version required by the NFC-05 release window."
-    );
+  const name = `WEBDRIVER_${target.toUpperCase()}_VERSION`;
+  const version = process.env[name];
+  if (version === undefined || !exactVersion.test(version)) {
+    throw new Error(`Set ${name} to the exact browser version.`);
   }
-  return { ...options, browserName: "firefox", browserVersion: version };
+  return {
+    ...options,
+    browserName: target === "edge" ? "MicrosoftEdge" : target,
+    browserVersion: version,
+  };
 };
 
 const matchesBrowserName = (
@@ -107,6 +122,19 @@ const matchesBrowserName = (
     return normalized === "microsoftedge" || normalized === "msedge";
   }
   return normalized === requested.toLowerCase();
+};
+
+const checkSimulator = (returned: Record<string, unknown>): void => {
+  const version = returned["safari:platformVersion"];
+  if (
+    (typeof version === "string" && !iosVersion.test(version)) ||
+    returned["safari:useSimulator"] === false
+  ) {
+    throw new Error("Safari did not select the requested iOS 18 Simulator.");
+  }
+  console.info(
+    `iOS Simulator platform version: ${typeof version === "string" ? version : "unreported"}`
+  );
 };
 
 const sessionLabel = (
@@ -139,9 +167,28 @@ const sessionLabel = (
       `Expected desktop macOS Safari. WebDriver selected ${actual}.`
     );
   }
-  if (target === "firefox" && browserVersion !== requested.browserVersion) {
+  if (
+    target === "ios" &&
+    (platformName.toLowerCase() !== "ios" || !iosVersion.test(browserVersion))
+  ) {
+    throw new Error(`Expected iOS 18.x Safari. WebDriver selected ${actual}.`);
+  }
+  if (target === "ios") {
+    checkSimulator(returned);
+  }
+  if (
+    requested.platformName === "linux" &&
+    platformName.toLowerCase() !== "linux"
+  ) {
+    throw new Error(`Expected Linux. WebDriver selected ${actual}.`);
+  }
+  if (
+    target !== "local" &&
+    typeof requested.browserVersion === "string" &&
+    browserVersion !== requested.browserVersion
+  ) {
     throw new Error(
-      `Expected Firefox ${String(requested.browserVersion)}. WebDriver selected ${actual}.`
+      `Expected ${target} ${requested.browserVersion}. WebDriver selected ${actual}.`
     );
   }
   return actual;
@@ -158,6 +205,12 @@ const isViewport = (value: unknown): value is ViewportSize =>
   isObject(value) &&
   typeof value.width === "number" &&
   typeof value.height === "number";
+
+const isBounds = (value: unknown): value is Bounds =>
+  isObject(value) &&
+  typeof value.left === "number" &&
+  typeof value.top === "number" &&
+  isViewport(value);
 
 const gateFailures = (name: string, gate: unknown): readonly string[] => {
   if (
@@ -229,18 +282,65 @@ const runFramework = async (
   );
 };
 
+const comparePictures = async (
+  session: Session,
+  fixture: URL
+): Promise<void> => {
+  const selector = "button#primary-action";
+  let first: PNG | undefined;
+  const failures: string[] = [];
+  /* oxlint-disable no-await-in-loop -- Capture each adapter in the same session. */
+  for (const framework of frameworks) {
+    await session.navigate(
+      new URL(`fixtures/buttons-${framework}?picture`, fixture)
+    );
+    if (
+      (await session.evaluate(
+        preparePicture,
+        selector,
+        `[data-button-pilot="${framework}"][data-ready]`
+      )) !== true
+    ) {
+      throw new Error(
+        `Expected the ${framework} Compose Button with Pilot Roboto.`
+      );
+    }
+    const picture = PNG.sync.read(await session.screenshot(selector));
+    if (
+      picture.data.every(
+        (channel, index) => channel === picture.data[index % 4]
+      )
+    ) {
+      failures.push(`${framework} returned a blank Button picture.`);
+    }
+    first ??= picture;
+    if (
+      picture.width !== first.width ||
+      picture.height !== first.height ||
+      !picture.data.equals(first.data)
+    ) {
+      failures.push(
+        `${framework} differs from ${frameworks[0]} in size or RGBA pixels.`
+      );
+    }
+  }
+  /* oxlint-enable no-await-in-loop */
+  logCheck(
+    `Compose Button picture parity across ${frameworks.join(", ")} (${first?.width}x${first?.height})`,
+    failures
+  );
+};
+
 const runMenuChecks = async (
   session: Session,
   fixture: URL,
-  requireNoAnchor: boolean
+  requireNoAnchor: boolean,
+  touch: boolean
 ): Promise<void> => {
   if (!isLoopbackUrl(fixture)) {
-    if (requireNoAnchor) {
-      logCheck("Menu script-blocked fallback", [
-        "WEBDRIVER_FIXTURE_URL must be a loopback URL to block page scripts for the Menu check.",
-      ]);
-    }
-    return;
+    throw new Error(
+      "WEBDRIVER_FIXTURE_URL must use loopback for the script-blocked Menu check."
+    );
   }
 
   const proxy = await startScriptBlockProxy(fixture);
@@ -262,10 +362,30 @@ const runMenuChecks = async (
         let menu: unknown;
         try {
           // oxlint-disable-next-line eslint/no-await-in-loop
+          const start = await session.evaluate(measureMenu, null, null);
+          if (
+            !isObject(start) ||
+            !isBounds(start.popup) ||
+            !isBounds(start.trigger) ||
+            typeof start.scrollTop !== "number"
+          ) {
+            throw new Error("Invalid initial Menu bounds.");
+          }
+          const { popup, trigger, scrollTop } = start;
+          // The frame starts at the top-level viewport origin.
+          // oxlint-disable-next-line eslint/no-await-in-loop
+          await session.scroll(
+            Math.round(popup.left + popup.width / 2),
+            Math.round(popup.top + popup.height / 2),
+            compactViewport.height,
+            touch
+          );
+          // oxlint-disable-next-line eslint/no-await-in-loop
           menu = await session.evaluate(
             checkMenuFallback,
             {
               direction,
+              start: { popup, trigger, scrollTop },
               expectedViewport: compactViewport,
               requireNoAnchor,
             },
@@ -284,7 +404,7 @@ const runMenuChecks = async (
           throw new Error("The Menu fixture returned an invalid result.");
         }
         logCheck(
-          `${framework} initially open edge Menu without scripts in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
+          `${framework} initially open edge Menu without scripts via ${touch ? "touch" : "wheel"} in ${direction} (${menu.viewport.width}x${menu.viewport.height}, CSS anchor-scope ${menu.anchorSupported ? "supported" : "unavailable"})`,
           menu.failures
         );
       }
@@ -302,10 +422,12 @@ const run = async (): Promise<void> => {
       target !== "safari" &&
       target !== "firefox" &&
       target !== "edge" &&
+      target !== "ios" &&
+      target !== "chrome" &&
       target !== "local")
   ) {
     throw new Error(
-      "Usage: pnpm conformance:cloud [local|safari|firefox|edge]"
+      "Usage: pnpm conformance:cloud [local|safari|firefox|edge|chrome|ios]"
     );
   }
   const targets: readonly Target[] =
@@ -329,17 +451,24 @@ const run = async (): Promise<void> => {
         console.info(
           `WebDriver ${browser}: ${sessionLabel(browser, capabilities, session.capabilities)}`
         );
+        const floor =
+          browser === "firefox" && capabilities.browserVersion === "128.0";
+        const requireNoAnchor =
+          floor ||
+          ((browser === "chrome" || browser === "edge") &&
+            typeof capabilities.browserVersion === "string" &&
+            capabilities.browserVersion.startsWith("126."));
+        if (browser === "ios") {
+          await runMenuChecks(session, fixture, true, true);
+          return;
+        }
         for (const framework of frameworks) {
           // One session has one active fixture document at a time.
           // oxlint-disable-next-line eslint/no-await-in-loop
-          await runFramework(
-            session,
-            fixture,
-            framework,
-            browser === "firefox"
-          );
+          await runFramework(session, fixture, framework, floor);
         }
-        await runMenuChecks(session, fixture, browser === "firefox");
+        await runMenuChecks(session, fixture, requireNoAnchor, false);
+        await comparePictures(session, fixture);
       });
     } catch (error: unknown) {
       console.error(

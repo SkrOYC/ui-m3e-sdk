@@ -47,7 +47,7 @@ const serveViewportHost = (
     response.end("Invalid viewport parameters.");
     return;
   }
-  const hostHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Viewport host</title><style>html,body{margin:0;padding:0;overflow:hidden;}iframe{display:block;border:0;width:${width}px;height:${height}px;}</style></head><body><iframe src="${escapeAttribute(src)}"></iframe></body></html>`;
+  const hostHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Viewport host</title><style>html,body{margin:0;padding:0;overflow:hidden;}iframe{display:block;border:0;width:${width}px;height:${height}px;}</style></head><body><iframe src="${escapeAttribute(src)}"></iframe></body></html>`;
   response.statusCode = 200;
   response.setHeader("content-type", "text/html; charset=utf-8");
   response.setHeader("cache-control", "no-store");

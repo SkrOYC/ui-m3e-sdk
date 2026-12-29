@@ -1,6 +1,6 @@
 # Cloud browser conformance
 
-The runner uses W3C WebDriver to drive the Vite fixture pages for Svelte, React, and Web Components. It calls the same button accessibility and touch-target checks and the same Loading Indicator server-equivalence check as Playwright. On each Loading Indicator page, it also verifies that a nested region can switch from full motion to a fade and back, reporting browser support for CSS `@scope` alongside the result. On each Menu page, it serves the fixture through a local loopback script-blocking proxy inside a same-origin `280 × 280` CSS px iframe viewport (`/__viewport__`) to verify that an initially open edge Menu with page scripts blocked keeps all 6 actions reachable in both `ltr` and `rtl` directions, reporting support for CSS `anchor-scope` alongside the result. [WebDriver specification](https://www.w3.org/TR/webdriver2/)
+The runner uses W3C WebDriver to drive the Vite fixture pages for Svelte, React, and Web Components. It calls the same button accessibility and touch-target checks and the same Loading Indicator server-equivalence check as Playwright. On each Loading Indicator page, it also verifies that a nested region can switch from full motion to a fade and back, reporting browser support for CSS `@scope` alongside the result. For the initially open edge Menu, the runner strips scripts before serving the fixture in a same-origin `280 × 280` CSS px iframe. It requires WebDriver input to scroll the popup and reveal the last action in both directions (`ltr` and `rtl`). It then scrolls each of the six actions into view, checks visibility and hit testing at its center, and checks that the popup and trigger stayed in place. Unsupported input fails the run. [WebDriver specification](https://www.w3.org/TR/webdriver2/)
 
 ## Verify the runner locally
 
@@ -25,13 +25,20 @@ To use a different fixture port, start Vite with `pnpm --filter @ui-m3e-sdk/conf
 
 The First Tier browser verification workflow runs on `workflow_dispatch`, on every `pull_request`, and on `push` to `master` touching `packages/`, `conformance/`, or `.github/workflows/browser-verification.yml`. Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `/fixtures/web` page before starting `pnpm conformance:cloud`. [Browser verification workflow](../../.github/workflows/browser-verification.yml)
 
-- The `safari` job enables the bundled `safaridriver` on the `macos-26` Arm64 image and opens a native desktop Safari session.
-- The `firefox` job uses `ubuntu-24.04`. It verifies the SHA-256 digests of the Firefox floor archive and `geckodriver` 0.37.1 before extracting them, then runs the extracted Firefox binary in headless mode.
-- The `edge` job uses `ubuntu-24.04` with the preinstalled Microsoft Edge and `msedgedriver` binaries in headless mode.
+The desktop matrix uses the bundled Safari and SafariDriver on `macos-26`. On `ubuntu-24.04`, [the setup script](hosted.sh) verifies SHA-256 digests before extracting each browser and driver. It runs Chrome for Testing and Edge with matching drivers and Firefox with geckodriver 0.37.1. The session must match the requested Linux browser and exact version.
 
-For the `2026-12-28` verification run (`52419641608`), the NFC-05 window starts 30 months earlier, on `2024-06-28`. Firefox `128.0` is the first mainline release in that window, released on `2024-07-09`. Both CSS `@scope` and `anchor-scope` are unavailable in Firefox `128.0`, so the floor run verifies nearest-region reduced motion and the script-blocked `280 × 280` Menu compact fallback natively across all three Launch Frameworks. [NFC-05 browser compatibility constraint](../../.constitution/product/constraints.yaml) · [Browser verification report](../../reference/reviews/browser-verification.md)
+| Target                       | Desktop browser                          |
+| ---------------------------- | ---------------------------------------- |
+| `safari`                     | Safari bundled with the runner image     |
+| `firefox`, `firefox-current` | Firefox 128.0 and 162.0.2                |
+| `chrome-floor`, `chrome`     | Chrome 126.0.6478.182 and 159.0.8154.112 |
+| `edge-floor`, `edge`         | Edge 126.0.2592.87 and 159.0.4402.72     |
 
-Find the runner image, OS, browser and driver versions, and check output in the job log, step summary, and `browser-verification-safari`, `browser-verification-firefox`, or `browser-verification-edge` artifact. The `WebDriver` line records the browser and platform negotiated by an observed session. A missing session or a failed check fails the job and is recorded as measured. Track the remaining `NFC-05` coverage gaps through `OD-06` and `OD-10`. [Archived EPIC-L probe tickets](../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
+For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both version 126 targets must lack the combined anchor positioning and `anchor-scope` support needed for anchored placement. Each desktop session runs the twelve behavior checks with wheel input for the Menu. A separate check compares the dimensions and decoded RGBA pixels of the Compose Button across all three adapters in that session. It uses the existing picture fixture and leaves the reviewed release baselines unchanged.
+
+For a separate Menu-only pilot, select `ios` on manual dispatch. The workflow uses `macos-15`, an iPhone 16 Simulator running iOS 18.x, and native SafariDriver. It requires the no-anchor path and touch input. A successful pilot covers only the simulated mobile Safari case. Desktop Safari and physical devices need their own evidence.
+
+Find the runner image, OS, browser and driver versions, and check output in each job summary and `browser-verification-<target>` artifact. A lost WebDriver session fails the job as a runner failure. See the [browser verification report](../../reference/reviews/browser-verification.md) for the original MEW-Q001 run [52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608), measured coverage and outstanding OD-06 and OD-10 gaps. [Archived EPIC-L probe tickets](../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 
 ## Configure the runner
 
@@ -40,12 +47,14 @@ Set these variables in the shell that runs the command. Keep any credentials in 
 | Variable | Value | When required |
 | --- | --- | --- |
 | `WEBDRIVER_URL` | WebDriver server base URL, including any path prefix such as `/wd/hub`. HTTPS is required outside loopback. | Every run |
-| `WEBDRIVER_FIXTURE_URL` | Base URL of the fixture server as reachable from the browser. | Safari, Firefox, and Edge runs. Optional for `local`. |
-| `WEBDRIVER_FIREFOX_VERSION` | Exact Firefox version required by the NFC-05 release window. The workflow uses `128.0` for the `2026-12-28` verification window. | Firefox runs |
+| `WEBDRIVER_FIXTURE_URL` | Loopback fixture URL. The browser must also reach the runner’s loopback proxy. | All targets except `local` |
+| `WEBDRIVER_FIREFOX_VERSION`, `WEBDRIVER_CHROME_VERSION`, `WEBDRIVER_EDGE_VERSION` | Exact version for the selected browser. | Firefox, Chrome or Edge respectively |
 | `WEBDRIVER_AUTHORIZATION` | Value of the HTTP `Authorization` header, if the endpoint uses one. | When required by the endpoint |
 | `WEBDRIVER_LOCAL_CAPABILITIES` | JSON object of capabilities for `local` mode. The runner defaults to Chrome. | Optional |
 | `WEBDRIVER_SAFARI_CAPABILITIES` | JSON object of additional capabilities for Safari. The runner requests Safari on macOS. | Optional |
-| `WEBDRIVER_FIREFOX_CAPABILITIES` | JSON object of additional capabilities for Firefox. The workflow sets `moz:firefoxOptions` to select the floor binary and headless mode. | When the selected binary or other options require it |
+| `WEBDRIVER_FIREFOX_CAPABILITIES` | JSON object of additional capabilities for Firefox. The workflow sets `moz:firefoxOptions` to select the pinned binary and headless mode. | When the selected binary or other options require it |
+| `WEBDRIVER_IOS_CAPABILITIES` | Additional Safari capabilities for the simulator, such as the selected device identifier. | Optional |
+| `WEBDRIVER_CHROME_CAPABILITIES` | JSON object with `goog:chromeOptions` for the Chrome binary and headless mode. | Optional |
 | `WEBDRIVER_EDGE_CAPABILITIES` | JSON object of additional capabilities for Microsoft Edge. The workflow sets `ms:edgeOptions` for headless execution. | Optional |
 
-To run Safari and Firefox against an endpoint that supports both, use `pnpm conformance:cloud`. Append `safari`, `firefox`, `edge`, or `local` to run one target. The runner requires Safari on macOS and an exact Firefox version match, and the Firefox floor run requires both CSS `@scope` and CSS `anchor-scope` to be unavailable.
+To run Safari and Firefox against an endpoint that supports both, use `pnpm conformance:cloud`. Append `safari`, `firefox`, `chrome`, `edge`, `ios`, or `local` to run one target.

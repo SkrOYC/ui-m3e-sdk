@@ -226,6 +226,14 @@
 }
 
 @media (forced-colors: active) {
+  /* Keep Chromium from painting a Canvas backplate over inverted glyphs. */
+  [data-ui-m3e="button-surface"] > [data-ui-m3e="button-label"],
+  [data-ui-m3e="button-surface"] > [data-ui-m3e="button-leading-icon"],
+  [data-ui-m3e="button-surface"] > [data-ui-m3e="button-trailing-icon"],
+  [data-ui-m3e="icon-button-surface"] > [data-ui-m3e="icon-button-icon"] {
+    forced-color-adjust: inherit;
+  }
+
   [data-ui-m3e="button"],
   [data-ui-m3e="icon-button"] {
     --ui-m3e-button-forced-focus-color: CanvasText;

@@ -2011,6 +2011,19 @@ for (const framework of frameworks) {
       };
       const { text: textColor, highlight: highlightColor } = compositionColors;
       expect(colorDistance(textColor, highlightColor)).toBeGreaterThan(40);
+      // A pill has a straight top edge between its two semicircular ends.
+      const straightWidth = downloadBox.width - downloadBox.height;
+      expect(
+        countForegroundPixels(
+          {
+            height: 1,
+            left: downloadBox.height / 2,
+            top: 0,
+            width: straightWidth,
+          },
+          textColor
+        )
+      ).toBeGreaterThan((straightWidth * scaleX) / 2);
       expect(
         countForegroundPixels(compositionColors.indicator, highlightColor)
       ).toBeGreaterThan(8);

@@ -394,18 +394,3 @@
       var(--ui-m3e-button-focus-thickness, 3px)
   );
 }
-
-@media (forced-colors: active) {
-  /* Chromium paints an opaque Canvas backplate over the selected pill unless
-     the label opts out and its glyph fill is bound to the content color. */
-  [data-ui-m3e="button-group"]
-    > button:where([data-pressed]):where(
-      :not(:disabled, [aria-disabled="true"])
-    )
-    > :is([data-ui-m3e="button-surface"], [data-ui-m3e="icon-button-surface"])
-    > [data-ui-m3e="button-label"] {
-    color: Canvas;
-    forced-color-adjust: none;
-    -webkit-text-fill-color: Canvas;
-  }
-}

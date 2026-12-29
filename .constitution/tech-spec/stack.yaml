@@ -38,9 +38,9 @@ bill_of_materials:
     role: testing
     version: "1.64.1"
     ecosystem: npm
-    justification: "Runs the Release Gate checks in real browsers."
-    certainty: assumed
-    assumption: "Not installed. Pinned to equal the nixpkgs driver, not the registry's newest."
+    justification: "Runs the Release Gate checks in real browsers. Its version matches the nixpkgs driver."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "1.64.1", date: "2026-12-29" }
   - name: "compose-material3"
     role: library
     version: "919e948eaa351c590e7e6fc89d4014fad7a6e78c"
@@ -60,127 +60,127 @@ bill_of_materials:
     version: "6.0.3"
     ecosystem: npm
     justification: "The Svelte packaging tool peers on ^6."
-    certainty: assumed
-    assumption: "Not installed; the registry's newest 6.x on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "6.0.3", date: "2026-12-29" }
   - name: "@ui-sdk/core"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "The Foundation Library."
-    certainty: assumed
-    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.1.0-beta.17", date: "2026-12-29" }
   - name: "@ui-sdk/svelte"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
-    certainty: assumed
-    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.1.0-beta.17", date: "2026-12-29" }
   - name: "@ui-sdk/react"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
-    certainty: assumed
-    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.1.0-beta.17", date: "2026-12-29" }
   - name: "@ui-sdk/web"
     role: library
     version: "0.1.0-beta.17"
     ecosystem: npm
     justification: "Foundation Library adapter."
-    certainty: assumed
-    assumption: "Not installed. This is the registry's latest tag on 2026-11-29 (the beta tag is beta.19); the first Release verifies whatever the latest tag is then."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.1.0-beta.17", date: "2026-12-29" }
   - name: "svelte"
     role: framework
     version: "5.61.0"
     ecosystem: npm
     justification: "Launch Framework."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "5.61.0", date: "2026-12-29" }
   - name: "react"
     role: framework
     version: "19.3.1"
     ecosystem: npm
     justification: "Launch Framework."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "19.3.1", date: "2026-12-29" }
   - name: "react-dom"
     role: framework
     version: "19.3.1"
     ecosystem: npm
     justification: "Server rendering and hydration for the React adapter."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "19.3.1", date: "2026-12-29" }
   - name: "@material/material-color-utilities"
     role: library
     version: "0.4.0"
     ecosystem: npm
     justification: "Derives Color Roles."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.4.0", date: "2026-12-29" }
   - name: "material-symbols"
     role: library
     version: "0.51.0"
     ecosystem: npm
     justification: "Source of the variable font the symbols tool subsets."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.51.0", date: "2026-12-29" }
   - name: "subset-font"
     role: tooling
     version: "2.10.0"
     ecosystem: npm
     justification: "Subsets the variable font (SPK-MEW-OD004)."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "2.10.0", date: "2026-12-29" }
   - name: "opentype.js"
     role: tooling
     version: "1.3.4"
     ecosystem: npm
     justification: "Writes the blank fallback font."
-    certainty: assumed
-    assumption: "Not installed; the version SPK-MEW-OD004 used."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "1.3.4", date: "2026-12-29" }
   - name: "tsdown"
     role: tooling
     version: "0.23.10"
     ecosystem: npm
     justification: "Per-file ESM output with declarations."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.23.10", date: "2026-12-29" }
   - name: "@sveltejs/package"
     role: tooling
     version: "3.0.3"
     ecosystem: npm
     justification: "Ships Svelte source with declarations."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "3.0.3", date: "2026-12-29" }
   - name: "svelte-check"
     role: tooling
     version: "4.8.0"
     ecosystem: npm
     justification: "Type checks Svelte files."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "4.8.0", date: "2026-12-29" }
   - name: "vite"
     role: tooling
     version: "8.4.3"
     ecosystem: npm
     justification: "Builds the fixture pages."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "8.4.3", date: "2026-12-29" }
   - name: "@sveltejs/vite-plugin-svelte"
     role: tooling
     version: "7.3.3"
     ecosystem: npm
     justification: "Svelte fixture pages."
-    certainty: assumed
-    assumption: "Not installed; the registry's on 2026-12-15, a patch over 7.3.2, the version SPK-MEW-OD003 used."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "7.3.3", date: "2026-12-29" }
   - name: "vitest"
     role: testing
     version: "5.1.2"
     ecosystem: npm
     justification: "Checks that need no browser."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "5.1.2", date: "2026-12-29" }
   - name: "fast-check"
     role: testing
     version: "5.0.1"
@@ -200,78 +200,78 @@ bill_of_materials:
     version: "4.14.1"
     ecosystem: npm
     justification: "Automated accessibility checks."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "4.14.1", date: "2026-12-29" }
   - name: "oxlint"
     role: tooling
     version: "1.98.0"
     ecosystem: npm
     justification: "Lints JavaScript, TypeScript, JSX, TSX, and framework script blocks directly with Ultracite presets (K12)."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "1.98.0", date: "2026-12-29" }
   - name: "oxlint-tsgolint"
     role: tooling
     version: "7.0.2009"
     ecosystem: npm
     justification: "Enables Oxlint type-aware rules through options.typeAware (K12)."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-30."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "7.0.2009", date: "2026-12-29" }
   - name: "oxfmt"
     role: tooling
     version: "0.83.0"
     ecosystem: npm
     justification: "Formats TypeScript, JavaScript, JSON, CSS, HTML, Astro, Markdown, and YAML directly with the Ultracite preset (K12)."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.83.0", date: "2026-12-29" }
   - name: "ultracite"
     role: tooling
     version: "8.3.2"
     ecosystem: npm
     justification: "Supplies the ./oxlint/* and ./oxfmt presets without invoking the ultracite CLI (K12)."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-30."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "8.3.2", date: "2026-12-29" }
   - name: "@changesets/cli"
     role: tooling
     version: "3.2.0"
     ecosystem: npm
     justification: "Versions the packages and holds adaptation notes."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "3.2.0", date: "2026-12-29" }
   - name: "publint"
     role: tooling
     version: "0.3.25"
     ecosystem: npm
     justification: "Checks packed manifests."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.3.25", date: "2026-12-29" }
   - name: "@arethetypeswrong/cli"
     role: tooling
     version: "0.18.6"
     ecosystem: npm
     justification: "Checks that declarations resolve for consumers."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.18.6", date: "2026-12-29" }
   - name: "size-limit"
     role: tooling
     version: "14.3.0"
     ecosystem: npm
     justification: "Records compressed size per entry."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-11-29."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "14.3.0", date: "2026-12-29" }
   - name: "astro"
     role: tooling
     version: "7.5.1"
     ecosystem: npm
     justification: "Documentation site."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "7.5.1", date: "2026-12-29" }
   - name: "@astrojs/starlight"
     role: tooling
     version: "0.43.3"
     ecosystem: npm
     justification: "Documentation theme."
-    certainty: assumed
-    assumption: "Not installed; the version is the registry's on 2026-12-15."
+    certainty: settled
+    evidence: { kind: repository, ref: pnpm-lock.yaml, version: "0.43.3", date: "2026-12-29" }
   - name: "actions/checkout"
     role: tooling
     version: "fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
@@ -339,17 +339,17 @@ bill_of_materials:
     role: tooling
     version: "0c5077e51419868618aeaa5fe8019c62421857d6"
     ecosystem: other
-    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the hosted browser-verification jobs, which don't load devenv. The commit is tagged v2.2.0. Originally recorded as built in EPIC-L (pull request #14) and carried forward into browser-verification.yml in EPIC-Q; the adoption stays assumed until the owner confirms it."
+    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the hosted browser-verification jobs, which don't load devenv. The commit is tagged v2.2.0. EPIC-L introduced this action in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-28", note: "All three browser-verification jobs (safari, firefox, edge) pin this commit with the v2.2.0 tag in a comment (verified in run 52419641608)." }
+    evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-29", note: "The verify matrix pins this commit with the v2.2.0 tag in a comment. MEW-Q001 runs 52513225528 and 52519051302 used it across all seven desktop targets." }
   - name: "geckodriver"
     role: testing
     version: "0.37.1"
     ecosystem: other
-    justification: "WebDriver server for the desktop Firefox floor in browser-verification.yml (ADR-0008). Originally recorded as built in EPIC-L (pull request #14) and carried forward in EPIC-Q; the adoption stays assumed until the owner confirms it."
+    justification: "WebDriver server for the floor and current Firefox targets in browser-verification.yml (ADR-0008). EPIC-L introduced this driver in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
     certainty: settled
-    evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0.37.1", date: "2026-12-28", note: "Downloaded from the GitHub release and checked against SHA-256 e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e before extraction. Run 52419641608 (and historical probe runs 47082876252 and 47173499379) reported geckodriver 0.37.1 (300705c65d1b)." }
+    evidence: { kind: repository, ref: conformance/cloud/hosted.sh, version: "0.37.1", date: "2026-12-29", note: "The launcher checks the GitHub release archive against its pinned SHA-256 before extraction. Both Firefox jobs reported geckodriver 0.37.1 (300705c65d1b) in runs 52513225528 and 52519051302." }
 compatibility_policy:
-  pinning: "Exact versions in the pnpm catalog and pnpm-lock.yaml; ADR-0001 holds the published peer ranges. devenv update changes the five recorded nix pins. Yarn, Kotlin and the JDK from devenv.nix are not recorded yet. The validator reads neither lockfile, so these pins are kept in step by hand. Workflows pin actions by commit SHA and check downloaded browsers and drivers against a SHA-256 in the workflow file."
+  pinning: "Pin exact npm versions in the pnpm-workspace.yaml catalog and pnpm-lock.yaml. A frozen install on 2026-12-29 confirmed all 32 recorded pins across workspace importers. ADR-0001 holds the published peer ranges. devenv update changes the five recorded nix pins. Yarn, Kotlin and the JDK from devenv.nix are not recorded yet. Workflows pin actions by commit SHA. For browser-verification.yml, conformance/cloud/hosted.sh pins Linux browser and driver versions and checks each download against its SHA-256 before extraction."
   lockfiles: ["pnpm-lock.yaml", "devenv.lock"]
-  upgrade_boundaries: "ADR-0009 holds the versioning rule. The library adopts another Foundation Library or Material Reference version only as CAP-074 states. The npm playwright version changes only together with the nixpkgs driver."
+  upgrade_boundaries: "ADR-0009 holds the versioning rule. The library adopts another Foundation Library or Material Reference version only as CAP-074 states. The first Release still verifies the latest tag for the Foundation Library and its adapters at release time. The npm playwright version changes only together with the nixpkgs driver."

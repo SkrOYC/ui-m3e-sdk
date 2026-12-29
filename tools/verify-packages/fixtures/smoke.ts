@@ -11,10 +11,20 @@ import {
   checkAgentOperability,
   checkThemeContrast,
 } from "@ui-m3e-sdk/testing";
-import { renderSwitch } from "@ui-m3e-sdk/web/server";
+import { renderMenu, renderSwitch } from "@ui-m3e-sdk/web/server";
 import { createAgent } from "@ui-sdk/web/agent";
 
 import "./diagnostics.ts";
+
+const menu = { id: "actions", items: [], label: "Actions" };
+const fallback = renderMenu({
+  ...menu,
+  // @ts-expect-error Exercise an unsupported value from a JavaScript consumer.
+  variant: "unknown-variant",
+});
+if (fallback !== renderMenu({ ...menu, variant: "standard" })) {
+  throw new Error("An unsupported Menu variant must render the standard Menu.");
+}
 
 const bridge = createAgent();
 const main = document.querySelector("main");

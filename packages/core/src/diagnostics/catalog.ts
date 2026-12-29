@@ -20,6 +20,7 @@ export type DiagnosticSeverity = "error" | "warning" | "info";
 
 export type DiagnosticId =
   | "button.text-toggle"
+  | "component.unknown-option-value"
   | "icon-button.missing-accessible-name"
   | "foundation-library.duplicate-copy"
   | "foundation-library.version-mismatch"
@@ -52,6 +53,12 @@ export interface DiagnosticReport {
 }
 
 export const diagnosticsCatalog: readonly DiagnosticCatalogEntry[] = [
+  {
+    id: "component.unknown-option-value",
+    severity: "warning",
+    summary: "The supplied option value is unsupported. The default was used.",
+    remediation: "Use a declared value for this option or omit it.",
+  },
   {
     id: "button.text-toggle",
     severity: "warning",

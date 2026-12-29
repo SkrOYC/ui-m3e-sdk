@@ -115,7 +115,8 @@ if (framework === "react") {
       event.currentTarget.setAttribute("aria-expanded", String(!expanded));
       element.setAttribute("layout", expanded ? "rail" : "expanded-rail");
     });
-  element.addEventListener("valuechange", (event) => {
+  const hosts = target.querySelectorAll("ui-m3e-navigation");
+  const select = (event: Event): void => {
     if (!(event instanceof CustomEvent)) {
       return;
     }
@@ -134,9 +135,17 @@ if (framework === "react") {
         event.preventDefault();
       } else {
         commitDestination(details.value);
+        if (scenario === "paired") {
+          for (const rail of hosts) {
+            rail.setAttribute("value", details.value);
+          }
+        }
       }
     }
-  });
+  };
+  for (const host of hosts) {
+    host.addEventListener("valuechange", select);
+  }
 } else {
   await hydrateSvelteFixture(target, onValueChange, scenario);
 }

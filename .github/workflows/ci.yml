@@ -26,7 +26,6 @@ on:
       - reference/deviations.json
       - reference/reviews/**/*.json
       - reference/reviews/**/*.md
-      - "!reference/reviews/**/README.md"
       - reference/shapes/**
       - reference/supplement.json
       - reference/values/**

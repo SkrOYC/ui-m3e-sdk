@@ -146,3 +146,11 @@ The [packed fixture](../../../tools/verify-packages/fixtures/smoke.ts) and [cons
 The initial count includes two distinct invalid Card assignments separated by a valid change. Reading the same variant again left the count unchanged. The checks also rejected console messages containing the supplied invalid attribute strings.
 
 A separate Bun 1.4.4 browser build of the Web Menu exercised eleven states per mode in Chromium 125 and 156, Firefox 157 and WebKit 27.2. Every development run reported the four newly invalid choices, and every production run stayed silent. The outputs covered initial markup, repeated assignments, unrelated changes, valid settings, invalid resets and attribute removal. The production bundle omitted the reporter-specific marker. The public catalog strings can remain in a bundle.
+
+### Server-rendered defaults and activation
+
+At `ac15054` the inner Parts could use their defaults while the outer Button, Card or Navigation element retained an unsupported attribute. With a number or object as a variant, the Web server renderer could throw during escaping. Invalid JavaScript values for Button toggle and Card clickable could also bypass the warning. For Loading Indicator, a rejected containment option could enable the wrapper while leaving the inner Part uncontained.
+
+At `d8d10a7` the [server tests](../../../packages/web/src/server/index.test.ts) and packed fixture exercised the shared choice handling. The packed Chromium consumer checked another 11 invalid choices through rendering and activation. The invalid options produced the same server markup as omitted choices. The controls retained their declared behavior, including a submit button, a linked Card and a contained Loading Indicator. Each invalid choice reported once in development and stayed silent in production.
+
+The server-rendering repeat used React, Svelte and Web Components with 13 option and configuration pairs per adapter. Each pair received an unsupported string, a number, `null` and an object whose string conversion throws. All 156 cases per mode rendered the omitted-option result. Development identified the rejected option without including its value. Production emitted no warning. Valid choices and omissions stayed quiet in both modes.

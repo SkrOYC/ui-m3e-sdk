@@ -10,12 +10,12 @@ pass_criteria: "Verify actual desktop sessions, Button behavior and within-sessi
 files:
   - path: observations.md
     role: summary
-    sha256: 4f94a051f4bbc7a135746a84c2dbd4b5dcca463738950557f6d5a4b6b8cbc2c4
-    bytes: 21685
+    sha256: 57516dec1fd01dca07806c2eba78ea1f65900aedad8bcdc01a48531d7a0268d7
+    bytes: 23131
   - path: visual-review.md
     role: summary
-    sha256: 7feaefdc2f5a595d8349b8b0cffdff198149b9f466cba0d9418c896e4fd2afc7
-    bytes: 7015
+    sha256: ccca044e4ddbdce6b91df5d0d0e86e667ee25b538b507c6883e3ef0b4acefe0c
+    bytes: 8076
   - path: menu-states.png
     role: screenshot
     sha256: 6af397241e3a55a01ab312094b9b3bf091c3a4915194f66b9b3105e01a512b55
@@ -28,6 +28,14 @@ files:
     role: screenshot
     sha256: 702b800d8586719d777997fffad91b8ac3bdbedc01ec99da2e16da9d62dd1753
     bytes: 84930
+  - path: menu-long-labels.png
+    role: screenshot
+    sha256: 8be10758078a8c4b44deee7d18496b721ef011d973603cb89da12dd3c594142b
+    bytes: 97095
+  - path: menu-forced.png
+    role: screenshot
+    sha256: a553a2335aeaa4c60454ad26a82696ba7a9fa9835b061453bb48b64acc3e7bcc
+    bytes: 34008
   - path: menu-compact.png
     role: screenshot
     sha256: f6da2bc4e34185ac9cd9df8c2e526f17edb869cb5ad29b8d483dcd20b5fae6e0

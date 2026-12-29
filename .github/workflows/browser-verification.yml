@@ -5,9 +5,18 @@ on:
   pull_request:
     paths: &paths
       - .github/workflows/browser-verification.yml
+      - .npmrc
       - conformance/cases/**
       - "!conformance/cases/*/baselines/**"
       - "!conformance/cases/**/*.test.ts"
+      - "!conformance/cases/*/*.capture.ts"
+      - "!conformance/cases/*/*-capture.config.ts"
+      - "!conformance/cases/loading-indicator/motion-regions.ts"
+      - "!conformance/cases/menu/initial-placement.ts"
+      - "!conformance/cases/navigation/gates.ts"
+      - "!conformance/cases/navigation/pictures.ts"
+      - "!conformance/cases/text-field/family-pictures.ts"
+      - "!conformance/cases/text-field/public-types.ts"
       - conformance/cloud/*.sh
       - conformance/cloud/*.ts
       - conformance/fixtures/**
@@ -19,6 +28,8 @@ on:
       - packages/*/css/**
       - packages/*/package.json
       - packages/*/src/**
+      - "!packages/*/src/**/*.test.ts"
+      - "!packages/*/src/**/*.test.tsx"
       - packages/*/svelte.config.js
       - packages/*/tsconfig.json
       - packages/*/tsdown.config.ts

@@ -1,4 +1,26 @@
 entries:
+  - version: v0.3.10
+    date: 2026-12-29
+    added:
+      - "Verified the initially open Menu with wheel input and page scripts blocked, Loading Indicator region motion and Button behavior across seven desktop browser versions. Run 52557422608 passed 91 checks, including a within-session Compose Button picture comparison across all three Launch Frameworks."
+      - "Follow-up from EPIC-Q: Resolve OD-06 and OD-10 before promotion. Complete the missing NFC-05 coverage identified in reference/reviews/browser-verification.md and bind the evidence to the Release candidate."
+      - "Follow-up from EPIC-Q: Retain the MENU-08 scrollbar visibility gap. Compare the remaining native platforms with the Material scrolling example and resolve the difference before Menu promotion."
+    fixed:
+      - "Corrected the previous browser run identities, the OD-11 reproduction controls, the OD-12 placement measurements and the First Tier readiness links. Lost WebDriver sessions and windows fail as runner errors."
+      - "Confirmed the final Card disclosure pictures in hosted CI. Corrected the FAB and Progress Indicator verification records, the Progress Indicator forced-color assertions and the review notes that still treated typeface attribution as undecided after M10."
+      - "Kept selected Button labels and icons visible in forced colors. Corrected the Progress Indicator button shape and edge, and kept compact nested Menus beside the active parent row without narrowing the initial script-blocked Menu."
+      - "Restored Menu elevation and distinct state surfaces, added touch feedback at the press point and made the last row reachable in the unanchored list at 540 CSS pixels tall. The live fixtures and exact picture checks use the same icons."
+      - Report an unsupported component option value in development while preserving the declared default and silent production output. Verify the fallback in a packed Menu consumer.
+    removed:
+      - "Retired .github/workflows/browser-coverage-probe.yml after browser-verification.yml superseded it, updated conformance/cloud/README.md (including repointing the EPIC-L link to .constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml), and aligned ADR-0008, guidelines.md, and stack.yaml."
+    changed:
+      - "EPIC-Q First Tier supported-browser verification archived: 2 tickets, 6 points, 6813 diff lines, 2 review rounds"
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+      tech-spec: v0.0.28
+    fast_lane_through: 33333bdbc2f638cb72f140eede195e50f2636f45
+    by: reconcile
   - version: v0.3.9
     date: 2026-12-28
     changed:

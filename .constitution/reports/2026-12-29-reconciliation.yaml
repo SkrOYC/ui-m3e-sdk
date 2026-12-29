@@ -1,0 +1,219 @@
+date: 2026-12-29
+commit: 33333bd
+epics: [Q]
+commit_mappings:
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[0].evidence.version"
+    from: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+    to: 579a5b35c2debd759a6bfa40c03a93f1099bad41
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[1].evidence.version"
+    from: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+    to: 579a5b35c2debd759a6bfa40c03a93f1099bad41
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[2].evidence.version"
+    from: 3eb0d32d24f0e1b2346ececa5b85397f484da48b
+    to: 579a5b35c2debd759a6bfa40c03a93f1099bad41
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[3].evidence.version"
+    from: 689efcb252dfc50cb987032b9cb7b4e0bbd514a0
+    to: 31285e28eaaaab1a725b6742a213639536cd95ea
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[7].evidence.version"
+    from: fa19546976630d3c4ce27f085b921b7a1674cf6a
+    to: 9e6244e3f29755656a26aa9169b230147191bf65
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[9].evidence.version"
+    from: 689efcb252dfc50cb987032b9cb7b4e0bbd514a0
+    to: 31285e28eaaaab1a725b6742a213639536cd95ea
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[11].evidence.version"
+    from: 74ec00d45c1ee73bb55bc46c2e6829875a74bddc
+    to: 69a6b5f567c822938778d9a869bf51259c61de69
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[12].evidence.version"
+    from: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+    to: 281b1022fc365b1644f553bc4d0624a20197372d
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[13].evidence.version"
+    from: ba91fdf3343f341bcfddd08eae4018f0c757d7e7
+    to: 41c409617cc71d42383751bb3809b702e10bee85
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[14].evidence.version"
+    from: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+    to: 281b1022fc365b1644f553bc4d0624a20197372d
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[15].evidence.version"
+    from: 59a45734d8a695ff6f0fca4882ff6ba8fcb815b7
+    to: 7fd32a0e4a7863a76694ead293468507b05731f4
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.obligation_resolutions[16].evidence.version"
+    from: 53e9efa4cb2f63b5ea88ecbed6def1308c447348
+    to: 281b1022fc365b1644f553bc4d0624a20197372d
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[0].commit"
+    from: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    to: afdb6b611b4532483641b76b8fc15087df2466cf
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[1].commit"
+    from: 9adf14112557bf66b6ffa21c588ab00798b0ffbd
+    to: 2eeb5ad81119a7dc483785ce6639f3df9fd346f7
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[2].commit"
+    from: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    to: afdb6b611b4532483641b76b8fc15087df2466cf
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[3].commit"
+    from: e2b0481afb70e61d54ebd2849b3f9b817bf797a0
+    to: afdb6b611b4532483641b76b8fc15087df2466cf
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[4].commit"
+    from: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    to: ff632c2ab4be7828b02f686c5cf03f13df27cdac
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[5].commit"
+    from: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    to: ff632c2ab4be7828b02f686c5cf03f13df27cdac
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[6].commit"
+    from: b945ffd552b9e9d60526bd40a3ce1f2cb204122a
+    to: ff632c2ab4be7828b02f686c5cf03f13df27cdac
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.spec_patches[7].commit"
+    from: 796da1af08b9ae7a1eda32a59b14f3d9ebfc6a72
+    to: 36dba3f22483a83351274837e1f581c10753690e
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[0].commit"
+    from: 296c4e86ca6b36c5c53dc743d87fc6074bbccae7
+    to: 1467e5e7cd039c7b5d09995ac9a3bc29f858b03b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[1].commit"
+    from: e7a61495d598b02f90470652ab2cc5eff35fda1e
+    to: fb4ba41c0ceb2f9f5e59a866189ef0c0e8f7a191
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[2].commit"
+    from: 7cc8c8392b1bfdbc865be66e4113e32257c2b335
+    to: b69fd46c55acb46bf0eae8ec91b3c5470b3a15ef
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[3].commit"
+    from: fa19546976630d3c4ce27f085b921b7a1674cf6a
+    to: 9e6244e3f29755656a26aa9169b230147191bf65
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[4].commit"
+    from: ad4cbb2be3e44f29c5124d2219aab65730db4005
+    to: 63b27d9d5ac503ee306ac21f16448540e60635c6
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[5].commit"
+    from: d05a55a0e5cec7f73c992d063fd9c4bda4434493
+    to: 23efbd510e31db9c03eadc7e02a555ea096b041b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[6].commit"
+    from: 1b19e8a43a63486e7ae248f8b54978609e0b2c59
+    to: 05baf66e59f6febd352ca9860187d375f770aeae
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[7].commit"
+    from: ba91fdf3343f341bcfddd08eae4018f0c757d7e7
+    to: 41c409617cc71d42383751bb3809b702e10bee85
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[8].commit"
+    from: edf1556e841ae120e84b1cbfca0858723e644114
+    to: bf303edb7f76924e27a2b56e272cc3e81c113d7a
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[9].commit"
+    from: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
+    to: bc12720bc4dd407d502a07d1a040488dfa74365b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[10].commit"
+    from: c65d3ad1e4f0dea69c18c3644a8dbc7145076d52
+    to: bc12720bc4dd407d502a07d1a040488dfa74365b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[11].commit"
+    from: 76e10ac5c48bfa990d1188e025b45e7c3b4e2f50
+    to: 54b6c90afad0a5ee388e4bff8c67adf383f58130
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[12].commit"
+    from: 3dcbc1e89c4cfa35629b8ce5cfd40f2922071ad8
+    to: 0cad69ce666a41657802dceaf53de8058013af8f
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[13].commit"
+    from: 2af8e570f27489a78da81f3b1a50f5020cc8fda4
+    to: a003f650ccfa2c1899dc11b871a5fdfe9cd190cc
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[14].commit"
+    from: f5ce692f20432394e8dadbc746e835783a648ea2
+    to: c505644fb3482cff8b287c911d7d35a8cc41b1cf
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[15].commit"
+    from: d8d10a7c186c0d58a6a3ba98199ba46a45937187
+    to: f32c7d315dea3b97def77ed4dcd721ba757f6f70
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-Q-first-tier-supported-browser-verification.yaml closeout.code_decisions[16].commit"
+    from: d447da6f4a65823c2bc92435d2f62ba02b71d97e
+    to: bcea7bf596c2e9bf6e1afb99e6fdec1de7b917ea
+    method: patch-id
+routed:
+  - stage: tech-spec
+    item: "Keep EPIC-R on hold under OD-06 and OD-10. The desktop runs measured Chrome for Testing and Edge 126 and 159, Firefox 128.0 and 162.0.2, and Safari 27.2. The iPhone simulator reached Safari 18.5 and 18.6 but the driver timed out after input. Older desktop Safari, the required mobile matrix and full First Tier behavior and picture coverage remain outstanding. Recompute the supported versions for the Release candidate."
+    from: Q
+  - stage: product
+    item: NFC-05 Firefox ESR applicability (115.47.0esr / 153.9.0esr vs mainline 128.0) remains open for Stage 1 and the owner.
+    from: Q
+  - stage: tasks
+    item: "MEW-N002 now has local MENU-05 touch and cancellation evidence. For MENU-08, the native overlay scrollbar in Chromium 156 disappeared at rest. Track the remaining platform behavior and the applicable Menu placement and Release Gates before promotion."
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Host the script-blocked 280 × 280 Menu fallback fixture inside a same-origin /__viewport__ iframe so browser minimum window widths cannot clamp the compact viewport. [conformance/cloud/script-block-proxy.ts, conformance/cloud/run.ts, conformance/cloud/webdriver.ts] at 1467e5e7cd039c7b5d09995ac9a3bc29f858b03b"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): The first hosted workflow added Microsoft Edge alongside Safari and the Firefox floor. Subsequent runs use pinned Linux browsers and drivers instead of relying on the runner image's Edge version. [.github/workflows/browser-verification.yml, conformance/cloud/run.ts] at fb4ba41c0ceb2f9f5e59a866189ef0c0e8f7a191"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Run the desktop WebDriver checks on paired Linux browser versions with verified downloads and on the bundled desktop Safari. Use wheel input to reveal the final Menu action before checking all six hit targets. [.github/workflows/browser-verification.yml, conformance/cloud/hosted.sh, conformance/cloud/checks.ts, conformance/cloud/webdriver.ts] at b69fd46c55acb46bf0eae8ec91b3c5470b3a15ef"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Compare decoded Compose Button pixels across adapters in a single WebDriver session with the platform fonts. Keep the reviewed picture baselines separate. [conformance/cloud/run.ts, conformance/cloud/checks.ts] at 9e6244e3f29755656a26aa9169b230147191bf65"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Inspect the same-origin Menu from its parent document and send input at the measured top-level coordinates. Verify the frame geometry and hit targets in both documents. [conformance/cloud/checks.ts, conformance/cloud/run.ts, conformance/cloud/webdriver.ts] at 63b27d9d5ac503ee306ac21f16448540e60635c6"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Wait for the static viewport host and its eager iframe to finish loading before measuring. Require the requested child URL, complete document, fixture and controls. Reject document replacement during measurement. [conformance/cloud/checks.ts] at 23efbd510e31db9c03eadc7e02a555ea096b041b"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Reserve room for one minimum-width child in an activated Menu popover that has submenus. Leave the initial script-blocked width to the existing placement rules. [packages/core/css/components/menu.css, conformance/cases/menu/expressive.test.ts] at 05baf66e59f6febd352ca9860187d375f770aeae"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Let Button labels and icon Parts inherit the surface's forced-color adjustment. A shared rendered-pixel check verifies the selected glyph and its surrounding surface. [packages/core/css/components/button-surface.css, conformance/tests/button-pixels.ts] at 41c409617cc71d42383751bb3809b702e10bee85"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): In forced colors, suppress the duplicate outline style on the Button and Icon Button host. Keep the edge and keyboard ring on the visible surface and retain the system color used by Button Group. [packages/core/css/components/button-surface.css, conformance/tests/pilot-buttons.test.ts] at bf303edb7f76924e27a2b56e272cc3e81c113d7a"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Generate the item height, vertical margin and directional glyph contours from the pinned Menu inputs. Inset the painted state inside each touch target and limit the unanchored inner list to the viewport less the vertical margins. Keep the compact fixed fallback at its existing threshold. [tools/generators/descriptions/menu/generate-css.ts, packages/core/css/components/menu.generated.css, packages/core/css/components/menu.css] at bc12720bc4dd407d502a07d1a040488dfa74365b"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Use a shared local Menu press binding for touch feedback. The Web helper survives the first close independently of the one-time adoption marker. Pointer cancellation clears the feedback and reduced motion skips its expansion. [packages/core/src/descriptions/menu/press.ts, packages/react/src/menu/index.tsx, packages/svelte/src/menu/menu.svelte, packages/web/src/menu/index.ts, packages/web/src/menu/fill.ts, packages/web/src/menu/server.ts] at bc12720bc4dd407d502a07d1a040488dfa74365b"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Report an unrecognized value of a declared option through the development diagnostics catalog. Only the component and option names enter the report. Keep default serialization and production silence, and verify both in a packed browser consumer. [packages/core/src/descriptions/adapter.ts, packages/core/src/diagnostics/catalog.ts, tools/verify-packages/consumer.ts, tools/verify-packages/fixtures/smoke.ts] at 54b6c90afad0a5ee388e4bff8c67adf383f58130"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Read the declarative Web adapter's string choices from component descriptions. Distinguish invalid attribute values from missing attributes and avoid duplicate reports when Foundation rereads the same Card variant. [packages/web/src/internal/read-choice.ts, packages/web/src/card/index.ts, packages/web/src/menu/fill.ts, tools/verify-packages/fixtures/smoke.ts, tools/verify-packages/consumer.ts] at 0cad69ce666a41657802dceaf53de8058013af8f"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Only reapply live Menu choices when the relevant attribute value changes. Repeated invalid assignments stay silent until a new value is supplied, without changing open-state handling. [packages/web/src/menu/fill.ts, tools/verify-packages/consumer.ts, tools/verify-packages/fixtures/smoke.ts] at a003f650ccfa2c1899dc11b871a5fdfe9cd190cc"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Suppress corner transitions on initially open, unactivated top-level Menu panels. This prevents Chromium from resetting a wheel scroll while applying the initial shape. Retain activated submenu and reopening motion. [packages/core/css/components/menu.css, conformance/cases/menu/expressive.test.ts] at c505644fb3482cff8b287c911d7d35a8cc41b1cf"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Use the Core description to check declared string and boolean choices before an adapter forwards them or selects behavior. Keep repeated DOM reads in the Web adapter and emit one development diagnostic for each rejected choice. [packages/core/src/descriptions/adapter.ts, packages/web/src/internal/read-choice.ts, packages/web/src/server/buttons.ts, packages/web/src/card/server.ts, packages/web/src/navigation/server.ts, packages/web/src/server/index.test.ts] at f32c7d315dea3b97def77ed4dcd721ba757f6f70"
+    from: Q
+  - stage: tech-spec
+    item: "code decision (pattern): Constrain nested Menu content to the available width from Foundation, leaving a group inset for anchor rounding. Use system text ink on the checkmark and arrow in forced colors where the preserved parent color could otherwise hide them. [packages/core/css/components/menu.css, conformance/cases/menu/expressive.test.ts, conformance/cases/menu/shared.ts, conformance/fixtures/pilot-face.ts] at bcea7bf596c2e9bf6e1afb99e6fdec1de7b917ea"
+    from: Q
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/reports/2026-12-27-interview-tasks.md: MEW-Q001"
+  - ".constitution/evidence/MEW-Q001/manifest.yaml: MEW-Q001"
+  - ".constitution/evidence/MEW-Q002/manifest.yaml: MEW-Q002"

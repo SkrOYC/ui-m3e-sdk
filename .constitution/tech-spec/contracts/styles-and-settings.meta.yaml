@@ -1,9 +1,16 @@
 artifact_path: packages/core/css
 pinned: true
 surface: other
-flows: [adopt-gradually, operate-by-any-means, one-design-language, apply-a-brand]
+flows:
+  - adopt-gradually
+  - operate-by-any-means
+  - one-design-language
+  - apply-a-brand
 boundaries: [BND-03, BND-04, BND-05]
 companion: styles-and-settings.md
-certainty: assumed
-assumption: "Written: packages/core/css holds base.css, base.generated.css, the aggregate index.css, and the hand-written and generated stylesheets of every First Tier component under components/, and every name in the companion's table is written or read in the code, following ADR-0003 and ADR-0010. Not yet observed: the settles_when comparison. conformance/mixed/mixed.test.ts renders all three Launch Frameworks in one region with scripts disabled but only counts each family's marker, and the cross-framework parity and picture checks load each framework on its own page."
-settles_when: "A fixture page with two Launch Frameworks in one region shows the same computed styles for one component, with script blocked."
+certainty: settled
+evidence:
+  kind: measurement
+  ref: evidence/MEW-Q001
+  date: 2026-12-29
+  note: "With page scripts blocked, the Icon Button and its surface had identical computed styles in all three adapters sharing one region. The comparison found zero differences in Chromium 125 and 156, Firefox 157 and WebKit 27.2."

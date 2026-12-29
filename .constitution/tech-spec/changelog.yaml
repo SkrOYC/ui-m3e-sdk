@@ -1,4 +1,19 @@
 entries:
+  - version: v0.0.28
+    date: 2026-12-29
+    changed:
+      - "tech-spec/adrs/ADR-0008-conformance-and-browsers.md: Replaced retired browser-coverage-probe.yml citations with browser-verification.yml, recorded MEW-Q001 run 52419641608 (Safari 27.2, Firefox 128.0 floor, Edge 158.0.4370.45), and kept OD-06, OD-10, and uncovered NFC-05 gaps open. (afdb6b611b4532483641b76b8fc15087df2466cf, EPIC-Q)"
+      - "tech-spec/adrs/ADR-0008-conformance-and-browsers.md: Aligned the documented browser-verification.yml trigger list with workflow_dispatch, pull_request, and path-filtered push to master. (2eeb5ad81119a7dc483785ce6639f3df9fd346f7, EPIC-Q)"
+      - "tech-spec/guidelines.md: Updated the hosted browser-verification tool-provisioning, conformance:cloud, and log/artifact bullets to cite browser-verification.yml and run 52419641608. (afdb6b611b4532483641b76b8fc15087df2466cf, EPIC-Q)"
+      - "tech-spec/stack.yaml: Repointed oven-sh/setup-bun, geckodriver, and shared workflow action evidence refs and notes from browser-coverage-probe.yml to browser-verification.yml and run 52419641608. (afdb6b611b4532483641b76b8fc15087df2466cf, EPIC-Q)"
+      - "tech-spec/adrs/ADR-0008-conformance-and-browsers.md: Distinguish the original geometry check from native scrolling and hit tests, record the seven desktop targets and the failed iOS Simulator observation, and retain the Release hold. (ff632c2ab4be7828b02f686c5cf03f13df27cdac, EPIC-Q)"
+      - "tech-spec/guidelines.md: Document the checked browser downloads, fixture readiness, desktop verification and handling of a lost driver session. (ff632c2ab4be7828b02f686c5cf03f13df27cdac, EPIC-Q)"
+      - "tech-spec/stack.yaml: Point browser provisioning evidence at the active workflow and launcher. Replace stale installation assumptions with verified lockfile evidence without changing any version. (ff632c2ab4be7828b02f686c5cf03f13df27cdac, EPIC-Q)"
+      - "tech-spec/stack.yaml: Retain the verified Foundation Library version rule without adding an unapproved requirement to adopt a moving registry tag. (36dba3f22483a83351274837e1f581c10753690e, EPIC-Q)"
+    upstream:
+      product: v0.3.1
+      architecture: v0.0.7
+    by: reconcile
   - version: v0.0.27
     date: 2026-12-28
     changed:

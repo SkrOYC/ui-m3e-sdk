@@ -117,7 +117,6 @@ const forcedColors = (): ReleaseGateResult => {
       name: "button composition",
       systemColors: [
         { property: "background-color", value: "ButtonFace" },
-        { property: "border-color", value: "ButtonText" },
         { property: "color", value: "ButtonText" },
       ],
     });

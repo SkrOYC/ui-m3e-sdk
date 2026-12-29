@@ -182,7 +182,7 @@ decisions:
           - The existing in-page checks can run against fixtures served on the same runner.
         cons:
           - The runner images may cover only some of the Safari versions and mobile configurations NFC-05 requires.
-          - The actual sessions and browser floors need measurement.
+          - MEW-Q001 verified seven desktop versions including Safari 27.2 and mainline Firefox 128.0. Older Safari, mobile, Firefox ESR applicability and full candidate coverage remain open under NFC-05. See reference/reviews/browser-verification.md.
       - name: Wait for access to a separate browser service
         pros:
           - A service might cover browser versions or mobile configurations unavailable on GitHub-hosted runners.
@@ -329,11 +329,11 @@ decisions:
     recommendation: Generated compact fallback
     closure: ruling
     ruler: owner
-    waiting_on: "MEW-Q001 native results from Firefox 127 to 146 and Safari 17.6 to 18.x, which the owner reviews before ruling (promoted to open on 2026-12-27)"
+    waiting_on: "MEW-Q001 verified script-blocked 280 × 280 scrolling and hit targets in Chrome for Testing 126, Edge 126 and Firefox 128.0 (reference/reviews/browser-verification.md). Older Safari and mobile evidence remain due before owner review (promoted to open on 2026-12-27)."
     interim:
       assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:
-        - packages/core/src/descriptions/menu/generate-css.ts
+        - tools/generators/descriptions/menu/generate-css.ts
         - packages/core/css/components/menu.generated.css
         - packages/core/css/components/menu.css
         - conformance/cases/menu/no-anchor.test.ts
@@ -362,11 +362,11 @@ decisions:
       - name: Wait for a Chromium fix
         pros: [Removes the trade-off once the browser is fixed.]
         cons:
-          - "No public fix or minimal reproduction yet (the outside repro crashed about 1 in 20); the first option applies meanwhile."
+          - "MEW-V003 reproduced the crash in Chrome 156, 157 and 158. The report in reference/reviews/od-11-chromium-repro/upstream-bug-report.md remains unfiled and a fix is unverified."
     recommendation: Keep the reset on popover content
     closure: ruling
     ruler: owner
-    waiting_on: "A minimal Chromium reproduction of the renderer crash (scheduled in EPIC-V) and the owner's ruling on the reduced-motion flip loss, both required before the Release in EPIC-R"
+    waiting_on: "The owner's ruling on the reduced-motion flip trade-off before EPIC-R, informed by the minimal reproduction in reference/reviews/od-11-chromium-repro/index.html (MEW-V003)."
     interim:
       assumption: "position-try: none !important applies to [data-ui-m3e=\"menu-content\"]:where([popover]) inside the anchor @supports block; the crash matrix is recorded in reference/reviews/menu.md."
       applied_by:
@@ -392,16 +392,16 @@ decisions:
           - "Measured on c454c6a plus the variant: all 48 mid-band cases and the existing corner matrix match the activated placement exactly in Chromium 156, Chromium 125, Firefox 157, and WebKit 27.2; 0 crashes in 54 Chromium runs."
           - "Uses only anchor-capable features already relied on (anchor-size(), dvb units)."
         cons:
-          - "An approximation of the Foundation Library's side rule inferred from measured placements, verified only at 360 × 360 with one popup height; other heights and zoom levels are unmeasured."
-          - "Not yet independently reviewed; it was measured locally but not committed, because the wave lead's time-box closed the repair first."
+          - "The threshold approximates the Foundation Library's side rule. At CSS zoom 1.5 with four rows and invoker y = 60, the last row was unreachable with scripts blocked."
+          - "The independent MEW-V004 review found that the existing try lists kept that row reachable and recommends retaining them (reference/reviews/od-12-threshold-review.md)."
       - name: "position-try-order: most-block-size"
         pros: ["One property; fixed all 48 mid-band cases in all four engines."]
         cons:
           - "Moves the existing 360 × 900 mid-height case above the invoker (y = 125 against the activated y = 502) in all four engines, because it prefers the roomier side even when the popup fits below after its inline shift."
-    recommendation: Threshold on the scrolling tries below
+    recommendation: Keep the reviewed try lists and record the limit
     closure: ruling
     ruler: owner
-    waiting_on: "An independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix. The 2026-12-27 Tasks interview schedules that independent review as an EPIC-V ticket, ahead of the owner ruling and the Release in EPIC-R."
+    waiting_on: "The owner's ruling before EPIC-R after the independent review of the threshold variant. Its 173-line diff against c454c6a (sha256 f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d) is in the description of https://github.com/SkrOYC/ui-m3e-sdk/pull/15, section \"Set-aside threshold variant (OD-12)\". It adds --ui-m3e-menu-roomier-block-size, two scroll-roomier try rules, and band fixture cases with a 360 × 360 mid-band matrix. MEW-V004 completed the review requested in the 2026-12-27 Tasks interview."
     interim:
       assumption: "The reviewed c454c6a try lists stay; the two-way mid-band side difference is recorded as a known limit in MENU-06."
       applied_by:

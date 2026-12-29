@@ -22,11 +22,6 @@ const requestTimeout = 90_000;
 const sessionIdPath = /^session\/[^/]+/u;
 const loopbackIpv4 = /^127(?:\.\d{1,3}){3}$/u;
 
-export interface WindowRect {
-  readonly height: number;
-  readonly width: number;
-}
-
 export interface Session {
   readonly capabilities: unknown;
   readonly evaluate: <Input>(
@@ -34,9 +29,8 @@ export interface Session {
     input: Input,
     ready: string | null
   ) => Promise<unknown>;
-  readonly getWindowRect: () => Promise<WindowRect>;
   readonly navigate: (url: URL) => Promise<void>;
-  readonly setWindowRect: (rect: WindowRect) => Promise<void>;
+  readonly switchToFrame: (index: number | null) => Promise<void>;
 }
 
 export const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -57,7 +51,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
     throw new Error("WEBDRIVER_URL must use HTTPS outside loopback.");
   }
   const request = async (
-    method: "GET" | "POST" | "DELETE",
+    method: "POST" | "DELETE",
     path: string,
     body?: object
   ): Promise<unknown> => {
@@ -77,7 +71,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
         redirect: "error",
         signal: AbortSignal.timeout(requestTimeout),
       };
-      if (method !== "GET" && body !== undefined) {
+      if (body !== undefined) {
         init.body = JSON.stringify(body);
       }
       response = await fetch(new URL(path, baseUrl), init);
@@ -159,25 +153,11 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           }
           return result.value;
         },
-        getWindowRect: async () => {
-          const rect = await request("GET", `${path}/window/rect`);
-          if (
-            !isObject(rect) ||
-            typeof rect.width !== "number" ||
-            typeof rect.height !== "number"
-          ) {
-            throw new Error("WebDriver returned an invalid window rect.");
-          }
-          return { height: rect.height, width: rect.width };
-        },
         navigate: async (url) => {
           await request("POST", `${path}/url`, { url: url.href });
         },
-        setWindowRect: async (rect) => {
-          await request("POST", `${path}/window/rect`, {
-            height: Math.round(rect.height),
-            width: Math.round(rect.width),
-          });
+        switchToFrame: async (index) => {
+          await request("POST", `${path}/frame`, { id: index });
         },
       });
     } catch (error: unknown) {

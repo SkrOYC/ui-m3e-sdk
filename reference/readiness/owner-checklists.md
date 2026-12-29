@@ -73,11 +73,11 @@ These checklists are blank inputs for the human promotion review required by NFC
 ## Menu
 
 - Fixture page: `/cases/menu/{framework}?case=expressive`; fixture sources [Svelte](../../conformance/cases/menu/fixture.svelte), [React](../../conformance/cases/menu/fixture-react.tsx), and [server routing](../../conformance/cases/menu/server.ts).
-- Material references: [Menu specifications](https://m3.material.io/components/menus/specs) and [Menu guidelines](https://m3.material.io/components/menus/guidelines); the family review records standard and vibrant palettes, grouped and nested actions, filtering, placement, motion, and the remaining ripple/scrollbar proof. [Review](../reviews/menu.md)
+- Material references: [Menu specifications](https://m3.material.io/components/menus/specs) and [Menu guidelines](https://m3.material.io/components/menus/guidelines); the family review records standard and vibrant palettes, grouped and nested actions, filtering, placement, motion, touch ripple and the remaining scrollbar checks. [Review](../reviews/menu.md)
 - Conformance: [Expressive cases](../../conformance/cases/menu/expressive.test.ts), [lifecycle cases](../../conformance/cases/menu/menu.test.ts), [edge-placement cases](../../conformance/cases/menu/edge-placement.test.ts), and [no-anchor cases](../../conformance/cases/menu/no-anchor.test.ts).
 
 - [ ] Appearance: compare standard and vibrant palettes, groups, nested actions, supporting text, badges, shortcuts, long labels, compact sheet, forced colors, LTR, and RTL.
-- [ ] Motion: inspect anchor reveal, flip direction, instant mode, reduced motion, submenu opacity, stable action hit area, and the still-open touch-origin ripple gap.
+- [ ] Motion: inspect anchor reveal, flip direction, instant mode, reduced motion, submenu opacity, stable action hit area, and touch ripple origin and clipping on a device. Check that canceled and disabled touches do not change selection.
 - [ ] Keyboard: verify open and close, arrows, Home/End, type-to-filter composition, submenu traversal, scrolling, Escape, context invocation, and focus return.
 - [ ] Screen reader: verify menu and menuitem semantics, group labels, disabled and selected states, submenu relationships, filtering outcomes, and invocation announcements.
 

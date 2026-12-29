@@ -108,6 +108,10 @@ for (const framework of frameworks) {
     );
     expect(itemBounds.height).toBeGreaterThanOrEqual(48);
     await expect(selected).toHaveCSS("border-radius", "12px");
+    await expect(selected).toHaveCSS("background-clip", "padding-box");
+    await expect(selected).toHaveCSS("border-block-start-width", "2px");
+    await expect(selected).toHaveCSS("border-block-end-width", "2px");
+    expect(await selected.evaluate((item) => item.clientHeight)).toBe(44);
     await expect(popup).toHaveCSS("border-radius", "16px");
   });
 
@@ -180,19 +184,23 @@ for (const framework of frameworks) {
     });
   }
 
-  test(`${framework} Menu shadow follows the Theme opacity`, async ({
+  test(`${framework} Menu shadow follows the Theme color, opacity and elevation`, async ({
     page,
   }) => {
     await page.goto(`/cases/menu/${framework}?open=true`);
     await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
     const menu = popupAt(page);
-    await menu.evaluate((element) => {
-      element.style.setProperty("--md-sys-color-shadow", "black");
-    });
     const original = await menu.evaluate(
       (element) => getComputedStyle(element).boxShadow
     );
     expect(original).not.toBe("none");
+    await menu.evaluate((element) => {
+      element.style.setProperty("--md-sys-color-shadow", "red");
+    });
+    const tinted = await menu.evaluate(
+      (element) => getComputedStyle(element).boxShadow
+    );
+    expect(tinted).not.toBe(original);
     await menu.evaluate((element) => {
       element.style.setProperty(
         "--md-sys-state-pressed-state-layer-opacity",
@@ -202,8 +210,17 @@ for (const framework of frameworks) {
     const overridden = await menu.evaluate(
       (element) => getComputedStyle(element).boxShadow
     );
-    expect(overridden).not.toBe(original);
+    expect(overridden).not.toBe(tinted);
     await menu.evaluate((element) => {
+      element.style.setProperty(
+        "--md-menu-container-elevation",
+        "var(--md-sys-elevation-level3)"
+      );
+    });
+    await expect(menu).toHaveCSS("box-shadow", /0px 6px 12px/u);
+    await menu.evaluate((element) => {
+      element.style.removeProperty("--md-sys-color-shadow");
+      element.style.removeProperty("--md-menu-container-elevation");
       element.style.removeProperty(
         "--md-sys-state-pressed-state-layer-opacity"
       );

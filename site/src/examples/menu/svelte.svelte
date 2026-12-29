@@ -6,9 +6,11 @@
       kind: "radio-group",
       value: "sort",
       label: "Project order",
+      showLabel: true,
       defaultValue: "Recently edited",
       items: [
         { label: "Recently edited", value: "Recently edited" },
+        { label: "Date created", value: "Date created" },
         { label: "Name", value: "Name" },
       ],
     },

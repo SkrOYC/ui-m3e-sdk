@@ -27,6 +27,7 @@ import {
   menuItemTextAttributes,
   menuParts,
   menuRootAttributes,
+  attachMenuPress,
   observeMenuInitialClose,
 } from "@ui-m3e-sdk/core/descriptions/menu";
 import {
@@ -228,6 +229,10 @@ export const Menu = ({
     () => options.open ?? options.defaultOpen ?? false
   );
   const root = useRef<HTMLDivElement>(null);
+  useEffect(
+    () => (root.current === null ? undefined : attachMenuPress(root.current)),
+    []
+  );
   useEffect(() => {
     let stop: (() => void) | undefined;
     if (initiallyOpen && root.current !== null) {

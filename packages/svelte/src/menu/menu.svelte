@@ -53,6 +53,7 @@
     menuItemTextAttributes,
     menuParts,
     menuRootAttributes,
+    attachMenuPress,
     observeMenuInitialClose,
   } from "@ui-m3e-sdk/core/descriptions/menu";
 
@@ -72,6 +73,7 @@
   }: MenuProps = $props();
   let initiallyOpen = $state(untrack(() => open ?? defaultOpen ?? false));
   let root: HTMLDivElement;
+  onMount(() => attachMenuPress(root));
   onMount(() => {
     if (initiallyOpen) {
       return observeMenuInitialClose(root, () => {

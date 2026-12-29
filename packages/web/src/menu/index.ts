@@ -15,7 +15,10 @@
  */
 
 import "@ui-sdk/web/menu";
-import { observeMenuInitialClose } from "@ui-m3e-sdk/core/descriptions/menu";
+import {
+  attachMenuPress,
+  observeMenuInitialClose,
+} from "@ui-m3e-sdk/core/descriptions/menu";
 
 import { registerMenuFill } from "./fill.js";
 
@@ -29,20 +32,21 @@ export type {
 } from "@ui-m3e-sdk/core/descriptions/menu";
 export type { MenuEvents, UiMenuElement } from "@ui-sdk/web/menu";
 
-if (typeof customElements !== "undefined") {
-  registerMenuFill();
-  class MenuAdoptionElement extends HTMLElement {
+const registerMenuHelper = (
+  name: string,
+  attach: (root: HTMLElement, helper: HTMLElement) => () => void
+): void => {
+  if (customElements.get(name)) {
+    return;
+  }
+  class MenuHelper extends HTMLElement {
     #stop: (() => void) | undefined;
 
     connectedCallback(): void {
       const root = this.parentElement;
-      if (root === null) {
-        return;
+      if (root !== null && root.matches('ui-menu[data-ui-m3e="menu"]')) {
+        this.#stop = attach(root, this);
       }
-      this.#stop = observeMenuInitialClose(root, () => {
-        delete root.dataset.uiM3eMenuInitialOpen;
-        this.remove();
-      });
     }
 
     disconnectedCallback(): void {
@@ -50,7 +54,16 @@ if (typeof customElements !== "undefined") {
       this.#stop = undefined;
     }
   }
-  if (!customElements.get("ui-m3e-menu-adoption")) {
-    customElements.define("ui-m3e-menu-adoption", MenuAdoptionElement);
-  }
+  customElements.define(name, MenuHelper);
+};
+
+if (typeof customElements !== "undefined") {
+  registerMenuFill();
+  registerMenuHelper("ui-m3e-menu-press", attachMenuPress);
+  registerMenuHelper("ui-m3e-menu-adoption", (root, helper) =>
+    observeMenuInitialClose(root, () => {
+      delete root.dataset.uiM3eMenuInitialOpen;
+      helper.remove();
+    })
+  );
 }

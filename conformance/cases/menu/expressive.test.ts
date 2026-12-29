@@ -61,6 +61,7 @@ for (const framework of frameworks) {
         const unchecked = popup.getByRole("menuitemcheckbox", {
           name: "Show details",
         });
+        await expect(popup).not.toHaveCSS("box-shadow", "none");
         await expect(popup).toHaveCSS(
           "background-color",
           await resolvedColor(
@@ -150,6 +151,7 @@ for (const framework of frameworks) {
         name: "Show preview",
       });
       await expect(popup).toHaveCSS("outline-style", "solid");
+      await expect(popup).toHaveCSS("box-shadow", "none");
       await expect(selected).toHaveCSS("outline-style", "solid");
       await expect(selected.locator(marker("checkmark"))).toBeVisible();
       await popup.getByRole("menuitem", { name: "Rename" }).press("s");
@@ -157,6 +159,72 @@ for (const framework of frameworks) {
       await expect(selected).toHaveCSS("outline-style", "double");
     });
   }
+
+  test(`${framework} localizes a touch ripple and clears it before reuse`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({ hasTouch: true });
+    try {
+      await ready(page, framework, "case=expressive&open=true");
+      const popup = popupAt(page);
+      const item = popup.getByRole("menuitemcheckbox", {
+        name: "Show details",
+      });
+      const disabled = popup.getByRole("menuitem", { name: "Restore" });
+      await page.locator("[data-menu-fixture]").evaluate((fixture) => {
+        fixture.addEventListener("pointerdown", (event) => {
+          if (
+            event instanceof PointerEvent &&
+            event.target instanceof Element
+          ) {
+            const row = event.target.closest<HTMLElement>('[role^="menuitem"]');
+            if (row !== null) {
+              row.dataset.touchClip = getComputedStyle(row, "::after").clipPath;
+            }
+          }
+        });
+      });
+      await disabled.tap({ force: true });
+      await expect(disabled).toHaveAttribute("data-touch-clip", "none");
+      const box = await item.boundingBox();
+      if (box === null) {
+        throw new Error("Missing Menu checkbox bounds.");
+      }
+      await page.touchscreen.tap(box.x + box.width / 4, box.y + box.height / 2);
+      await expect(item).toHaveAttribute(
+        "data-touch-clip",
+        /^circle\(.+ at 2[456](?:\.\d+)?% 50%\)$/u
+      );
+      await expect(item).toHaveAttribute("aria-checked", "true");
+      await expect(item).not.toHaveAttribute("data-ui-m3e-menu-ripple");
+      await item.press("Escape");
+      await expect(popup).toBeHidden();
+      await triggerAt(page).click();
+      const canceledClip = await item.evaluate((row) => {
+        const send = (type: string) =>
+          row.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              pointerId: 7,
+              pointerType: "touch",
+              isPrimary: true,
+            })
+          );
+        send("pointerdown");
+        send("pointercancel");
+        return getComputedStyle(row, "::after").clipPath;
+      });
+      expect(canceledClip).toBe("none");
+      await expect(item).toHaveAttribute("data-touch-clip", /^circle\(/u);
+      await expect(item).not.toHaveAttribute("data-ui-m3e-menu-ripple");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await item.tap();
+      await expect(item).toHaveAttribute("data-touch-clip", "none");
+      await expect(item).toHaveAttribute("aria-checked", "false");
+    } finally {
+      await page.close();
+    }
+  });
 
   test(`${framework} renders distinct hover and press state layers on a grouped end row`, async ({
     page,
@@ -177,6 +245,37 @@ for (const framework of frameworks) {
   for (const dir of ["ltr", "rtl"] as const) {
     test.describe(`${framework} initially open Menu in ${dir}`, () => {
       test.use({ javaScriptEnabled: false });
+
+      for (const width of [280, 324, 390]) {
+        test(`wheel reveals all of Grid at ${width} × 540 before activation`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 540 });
+          await page.goto(
+            `/cases/menu/${framework}?case=expressive&open=true&dir=${dir}&variant=vibrant`
+          );
+          const popup = popupAt(page);
+          const grid = popup.getByRole("menuitemradio", { name: "Grid" });
+          await expect(popup).not.toHaveAttribute("data-side");
+          await popup.hover();
+          await page.mouse.wheel(0, 320);
+          await expect(grid).toBeInViewport({ ratio: 1 });
+          await expect(grid).toHaveCSS("min-block-size", "48px");
+          expect(
+            await grid.evaluate((row) => {
+              const {
+                x,
+                y,
+                width: rowWidth,
+                height,
+              } = row.getBoundingClientRect();
+              return [y + 1, y + height - 1].every((edge) =>
+                row.contains(document.elementFromPoint(x + rowWidth / 2, edge))
+              );
+            })
+          ).toBe(true);
+        });
+      }
 
       for (const [width, height] of [
         [280, 600],
@@ -200,7 +299,10 @@ for (const framework of frameworks) {
       test(`${framework} moves focus into the adjacent submenu in ${dir} at ${width}px`, async ({
         page,
       }) => {
-        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.emulateMedia({
+          colorScheme: dir === "rtl" ? "dark" : "light",
+          reducedMotion: "reduce",
+        });
         await page.setViewportSize({
           width,
           height: width === 1000 ? 800 : 540,
@@ -218,6 +320,7 @@ for (const framework of frameworks) {
         await expect(trigger).toBeFocused();
         await trigger.press(dir === "ltr" ? "ArrowRight" : "ArrowLeft");
         const submenu = page.getByRole("menu", { name: "Export" });
+        await expect(submenu).not.toHaveCSS("box-shadow", "none");
         await expect(submenu).toHaveAttribute(
           "data-side",
           dir === "ltr" ? "right" : "left"

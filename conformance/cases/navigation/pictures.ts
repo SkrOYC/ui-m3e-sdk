@@ -158,7 +158,9 @@ export const capturePicture = async (
     return await indicator.screenshot({ animations: "disabled", scale: "css" });
   }
 
-  await page.addStyleTag({ url: "/cases/menu/overlay-picture.css" });
+  if (family === "dialog") {
+    await page.addStyleTag({ url: "/cases/menu/overlay-picture.css" });
+  }
   const outside = page.locator("#outside");
   await assertFonts(outside);
   await assertBounds(outside);
@@ -180,9 +182,12 @@ export const capturePicture = async (
       "arrow_forward"
     );
     await expect(archive).toHaveAttribute("data-ui-m3e-symbol", "archive");
-    await expect(leading).toHaveText("✎");
-    await expect(trailing).toHaveText("→");
-    await expect(archive).toHaveText("▣");
+    await Promise.all(
+      [leading, trailing, archive].map(async (icon) => {
+        await expect(icon).toHaveAttribute("aria-hidden", "true");
+        await expect(icon.locator("svg path")).toBeVisible();
+      })
+    );
     await assertFonts(trigger.or(popup.locator('[data-ui-m3e="menu-label"]')));
     await assertBounds(trigger);
     await assertBounds(popup);

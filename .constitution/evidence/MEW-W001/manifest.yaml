@@ -1,0 +1,26 @@
+owner: MEW-W001
+mode: visual_regression
+produced:
+  date: "2026-12-29"
+  commit: 4da057e29c96ced6731d88558e502b029cff34b3
+  command: "In devenv, run pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/navigation on all four configured projects. Inspect the motion recordings with pnpm review:motion at 20 fps."
+  host: "Local Playwright 1.64.1 with Chromium 156, Chromium 125, Firefox 157 and WebKit 27.2"
+result: pass
+pass_criteria: "For the Navigation cases, preserve the existing picture baselines exactly and verify label readability, badge alignment, shared selection and focus in both directions. Review the normal and reduced motion samples. This measurement covers Navigation only."
+files:
+  - path: navigation-rails.png
+    role: screenshot
+    sha256: 42252e1ba511e664069d26c8e54074e6cd9d29ac1d14661bd128cc6021c4f5bf
+    bytes: 158797
+  - path: navigation-bars.png
+    role: screenshot
+    sha256: c27f8f5487855ef10c5239dcc285a97691769348dad6b84794d2a6728047541e
+    bytes: 158053
+  - path: navigation-normal.png
+    role: screenshot
+    sha256: 0582b55709b0defd3f711ba8fe4846cb97374aa8416b2ede1efafe3352b8d98a
+    bytes: 213674
+  - path: navigation-reduced.png
+    role: screenshot
+    sha256: cd16fec0d4ff7f8d49c324338f701ec931d94f7f905899ef18133b8eb9f92008
+    bytes: 197531

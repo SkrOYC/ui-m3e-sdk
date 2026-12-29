@@ -14,7 +14,7 @@ One description per component is the source of everything that must be identical
 ## Decision
 
 - A description is a typed module in `core` with the fields in `contracts/component-surface.md`.
-- Adapter option types are checked against the description, so a Parity break fails compilation. Fixture pages, the report catalog, reference documentation, and the Status Table are generated from descriptions.
+- Adapter option types are checked against the description, so a Parity break fails compilation. Component descriptions supply the reference documentation and the Status Table. Shared cross-framework checks use the description contract. Authors write the fixtures and diagnostic catalog separately.
 - Behavior for a Material-only component is written once with the Foundation Library's primitive definition, which also declares its agent actions.
 - The Svelte and React adapters render Foundation Library parts and pass the marker and option attributes; they carry no styles.
 - The web adapter has a pure server function per component that writes complete, escaped light-DOM markup, including a form control's name, and an element that adopts that markup. The same function produces markup ahead of time.
@@ -25,7 +25,7 @@ One description per component is the source of everything that must be identical
   - [OD-10](../../reports/open-decisions.yaml): where the anchored path is unsupported, the Menu generator writes a fallback into `menu.generated.css`. The content sits below its trigger, and in a viewport in the compact width range and at most 320 CSS px tall it is fixed near the block-end and inline-end viewport edges. The 320 CSS px cap has no pinned source. [Menu generator](../../../tools/generators/descriptions/menu/generate-css.ts)
   - [OD-11](../../reports/open-decisions.yaml): inside the anchored path, activated (popover) Menu content sets `position-try: none !important`. This avoids a Chromium 156 renderer crash and overrides the Foundation Library's inline `flip-y` fallback.
   - [OD-12](../../reports/open-decisions.yaml): the reviewed try lists stay. When the Menu fits on neither side of its trigger, the side it takes before activation can differ from the activated side; the Menu review records this as a known limit.
-- Enter and Space toggle a focused Switch, including inside a form. Verify that the submit control, reset, and submitted value work as expected. Basic web Dialogs follow Material's `alertdialog` guidance. Verify keyboard and screen-reader behavior and route an observed conflict under CAP-056. [Owner ruling](../../reports/2026-12-03-interview-tasks.md#owner-rulings)
+- Enter and Space toggle a focused Switch, including inside a form. Verify that the submit control, reset, and submitted value work as expected. M8 cites Material's guidance to use `alertdialog` for basic web Dialogs. Under the DIALOG-04 exception for CAP-056, ordinary tasks use `dialog` and explicit urgent alerts use `alertdialog`. Verify keyboard and screen-reader behavior and route an observed conflict under CAP-056. [Owner ruling](../../reports/2026-12-03-interview-tasks.md#owner-rulings)
 
 ## Alternatives considered
 
@@ -42,7 +42,7 @@ Assumed until observed:
 
 ### Observed implementation
 
-The [documentation generator](../../../tools/docs/generate.ts) reads exported descriptions for package and site references and the Status Table. The [fixture modules](../../../conformance/cases/) and [diagnostic catalog](../../../packages/core/src/diagnostics/catalog.ts) are authored separately.
+The [documentation generator](../../../tools/docs/generate.ts) reads exported descriptions for package and site references and the Status Table. The [shared Parity checks](../../../conformance/tests/pilot-parity.test.ts) check Button and Icon Button behavior against the description contract across the Launch Frameworks. The [fixture modules](../../../conformance/cases/) and [diagnostic catalog](../../../packages/core/src/diagnostics/catalog.ts) are authored separately.
 
 EPIC-K exercised the compact fallback in Chromium 125 both natively and with anchor positioning disabled. [MEW-Q001](../../evidence/MEW-Q001/observations.md#integrated-desktop-verification) verified it in Chrome for Testing 126, Edge 126 and Firefox 128.0. Older Safari, mobile devices, transformed or contained ancestors and vertical writing modes remain open. The [threshold review](../../../reference/reviews/od-12-threshold-review.md) extended the height and zoom measurements. The variant left the last row unreachable at CSS zoom 1.5. The [Chromium reproduction](../../../reference/reviews/od-11-chromium-repro/) and review inform OD-11 and OD-12. Both interims remain in effect.
 

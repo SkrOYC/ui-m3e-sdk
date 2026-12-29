@@ -239,6 +239,7 @@
     --ui-m3e-button-forced-focus-color: CanvasText;
 
     color: ButtonText;
+    outline-style: none;
   }
 
   [data-ui-m3e="button"]:where(:focus-visible)

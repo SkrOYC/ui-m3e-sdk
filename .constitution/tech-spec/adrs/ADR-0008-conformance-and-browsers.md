@@ -23,7 +23,7 @@ Release Gates are framework-neutral checks run against every adapter and given t
 - Hold affected promotion and publishing when required browser evidence is missing. Route gaps and measured alternatives to the owner and Stage 3. Keep BrowserStack outside the schedule under M9.
 - Checks that need no browser run in Vitest.
 - A launch option that only one engine accepts, such as a Firefox preference or a Chromium flag, goes in its own top-level test file. That file imports the shared case module and skips the other projects, because launch options are worker-scoped. Examples are `conformance/cases/loading-indicator/no-scope.test.ts` and `conformance/cases/menu/no-anchor.test.ts`. Recorded as built in the merged EPIC-K code (pull request #15) and assumed until the owner confirms it. The assumption is that the wave lead accepted it while the owner was away, under the owner's delegation given in chat on 2026-12-03.
-- The seven desktop jobs run on `workflow_dispatch`, on `pull_request` and on `push` to `master` touching `packages/`, `conformance/` or the workflow itself. The [verification instructions](../guidelines.md#verification) cover provisioning, readiness and logs.
+- The seven desktop jobs run when a pull request diff or a push to `master` matches the [browser workflow’s path filters](../../../.github/workflows/browser-verification.yml). Manual runs remain available through `workflow_dispatch`. The [verification instructions](../guidelines.md#verification) cover provisioning, readiness and logs.
 
 ## Alternatives considered
 

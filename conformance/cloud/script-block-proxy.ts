@@ -15,10 +15,44 @@
  */
 
 import { createServer } from "node:http";
+import type { ServerResponse } from "node:http";
 
 const scriptElements = /<script\b[^>]*>[\s\S]*?<\/script>/giu;
 const modulePreloads =
   /<link\b[^>]*\brel=(?:"modulepreload"|'modulepreload'|modulepreload)\b[^>]*>/giu;
+const positiveInteger = /^[1-9]\d*$/u;
+
+const escapeAttribute = (value: string): string =>
+  value
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+
+const serveViewportHost = (
+  incoming: URL,
+  method: string,
+  response: ServerResponse
+): void => {
+  const width = incoming.searchParams.get("width") ?? "";
+  const height = incoming.searchParams.get("height") ?? "";
+  const src = incoming.searchParams.get("src") ?? "";
+  if (
+    !positiveInteger.test(width) ||
+    !positiveInteger.test(height) ||
+    !src.startsWith("/") ||
+    src.startsWith("//")
+  ) {
+    response.statusCode = 400;
+    response.end("Invalid viewport parameters.");
+    return;
+  }
+  const hostHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Viewport host</title><style>html,body{margin:0;padding:0;overflow:hidden;}iframe{display:block;border:0;width:${width}px;height:${height}px;}</style></head><body><iframe src="${escapeAttribute(src)}"></iframe></body></html>`;
+  response.statusCode = 200;
+  response.setHeader("content-type", "text/html; charset=utf-8");
+  response.setHeader("cache-control", "no-store");
+  response.end(method === "HEAD" ? undefined : hostHtml);
+};
 
 export interface ScriptBlockProxy {
   readonly close: () => Promise<void>;
@@ -34,6 +68,11 @@ export const startScriptBlockProxy = async (
       if (method !== "GET" && method !== "HEAD") {
         response.statusCode = 405;
         response.end("Method Not Allowed");
+        return;
+      }
+      const incoming = new URL(request.url ?? "/", "http://127.0.0.1");
+      if (incoming.pathname === "/__viewport__") {
+        serveViewportHost(incoming, method, response);
         return;
       }
       const target = new URL(request.url ?? "/", upstream);

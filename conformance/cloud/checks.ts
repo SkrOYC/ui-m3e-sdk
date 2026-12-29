@@ -66,11 +66,6 @@ export const waitForFixture = async (selector: string): Promise<void> => {
   });
 };
 
-export const checkViewportSize = (): ViewportSize => ({
-  height: window.innerHeight,
-  width: window.innerWidth,
-});
-
 export const checkButton = async (
   framework: Framework
 ): Promise<readonly [ReleaseGateResult, ReleaseGateResult]> => [

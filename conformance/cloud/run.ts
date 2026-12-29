@@ -22,7 +22,6 @@ import {
   checkButton,
   checkLoadingIndicator,
   checkMenuFallback,
-  checkViewportSize,
 } from "./checks.js";
 import type { ViewportSize } from "./checks.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
@@ -186,34 +185,6 @@ const logCheck = (name: string, failures: readonly string[]): void => {
   process.exitCode = 1;
 };
 
-const setViewportSize = async (
-  session: Session,
-  desired: ViewportSize
-): Promise<void> => {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    const rect = await session.getWindowRect();
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    const viewport = await session.evaluate(checkViewportSize, undefined, null);
-    if (!isViewport(viewport)) {
-      throw new Error("Could not measure browser viewport size.");
-    }
-    if (
-      viewport.width === desired.width &&
-      viewport.height === desired.height
-    ) {
-      return;
-    }
-    const deltaWidth = rect.width - viewport.width;
-    const deltaHeight = rect.height - viewport.height;
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    await session.setWindowRect({
-      height: desired.height + deltaHeight,
-      width: desired.width + deltaWidth,
-    });
-  }
-};
-
 const runFramework = async (
   session: Session,
   fixture: URL,
@@ -272,30 +243,38 @@ const runMenuChecks = async (
     return;
   }
 
-  const originalRect = await session.getWindowRect();
   const proxy = await startScriptBlockProxy(fixture);
   try {
-    await setViewportSize(session, compactViewport);
     for (const framework of frameworks) {
       for (const direction of directions) {
+        const hostUrl = new URL("__viewport__", proxy.url);
+        hostUrl.searchParams.set("width", String(compactViewport.width));
+        hostUrl.searchParams.set("height", String(compactViewport.height));
+        hostUrl.searchParams.set(
+          "src",
+          `/cases/menu/${framework}?case=edge&open=true&dir=${direction}`
+        );
         // One session has one active fixture document at a time.
         // oxlint-disable-next-line eslint/no-await-in-loop
-        await session.navigate(
-          new URL(
-            `cases/menu/${framework}?case=edge&open=true&dir=${direction}`,
-            proxy.url
-          )
-        );
+        await session.navigate(hostUrl);
         // oxlint-disable-next-line eslint/no-await-in-loop
-        const menu = await session.evaluate(
-          checkMenuFallback,
-          {
-            direction,
-            expectedViewport: compactViewport,
-            requireNoAnchor,
-          },
-          null
-        );
+        await session.switchToFrame(0);
+        let menu: unknown;
+        try {
+          // oxlint-disable-next-line eslint/no-await-in-loop
+          menu = await session.evaluate(
+            checkMenuFallback,
+            {
+              direction,
+              expectedViewport: compactViewport,
+              requireNoAnchor,
+            },
+            null
+          );
+        } finally {
+          // oxlint-disable-next-line eslint/no-await-in-loop
+          await session.switchToFrame(null);
+        }
         if (
           !isObject(menu) ||
           typeof menu.anchorSupported !== "boolean" ||
@@ -312,7 +291,6 @@ const runMenuChecks = async (
     }
   } finally {
     await proxy.close();
-    await session.setWindowRect(originalRect);
   }
 };
 

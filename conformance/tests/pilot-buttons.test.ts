@@ -95,37 +95,58 @@ const expectSurface = async (
   expect(actual.background).toBe(actual.expected);
 };
 
-for (const { effect, expectedPressed, pass } of [
-  { effect: "delayed", expectedPressed: "true", pass: true },
-  { effect: "missing", expectedPressed: "false", pass: false },
-  { effect: "wrong", expectedPressed: "mixed", pass: false },
+for (const { fixture, effect, expectedPressed, pass } of [
+  { fixture: "react", effect: "delayed", expectedPressed: "true", pass: true },
+  { fixture: "mixed", effect: "delayed", expectedPressed: "true", pass: true },
+  {
+    fixture: "react",
+    effect: "missing",
+    expectedPressed: "false",
+    pass: false,
+  },
+  { fixture: "react", effect: "wrong", expectedPressed: "mixed", pass: false },
 ] as const) {
-  test(`React agent gate checks ${effect} effects`, async ({ page }) => {
-    await open(page, pilotPath("react"));
-    const outcome = await page.evaluate(async (mode) => {
-      const control = document.querySelector("#primary-toggle");
-      if (!(control instanceof HTMLButtonElement)) {
-        throw new TypeError("Missing Button pilot toggle");
-      }
-      const setAttribute = control.setAttribute.bind(control);
-      let attempts = 0;
-      control.setAttribute = (name, value) => {
-        if (name !== "aria-pressed") {
-          setAttribute(name, value);
-          return;
+  const suffix = fixture === "mixed" ? " in the mixed pilot" : "";
+
+  test(`React agent gate checks ${effect} effects${suffix}`, async ({
+    page,
+  }) => {
+    await open(page, pilotPath(fixture));
+    const outcome = await page.evaluate(
+      async ({ mode, mixed }) => {
+        const control = document.querySelector(
+          mixed ? "#mixed-review" : "#primary-toggle"
+        );
+        if (!(control instanceof HTMLButtonElement)) {
+          throw new TypeError("Missing Button pilot toggle");
         }
-        attempts += 1;
-        if (mode === "delayed") {
-          setTimeout(() => {
+        const setAttribute = control.setAttribute.bind(control);
+        let attempts = 0;
+        control.setAttribute = (name, value) => {
+          if (name !== "aria-pressed") {
             setAttribute(name, value);
-          }, 50);
-        } else if (mode === "wrong") {
-          setAttribute(name, "mixed");
-        }
-      };
-      const gate = await window.buttonPilot.operability();
-      return { attempts, gate, pressed: control.getAttribute("aria-pressed") };
-    }, effect);
+            return;
+          }
+          attempts += 1;
+          if (mode === "delayed") {
+            setTimeout(() => {
+              setAttribute(name, value);
+            }, 50);
+          } else if (mode === "wrong") {
+            setAttribute(name, "mixed");
+          }
+        };
+        const gate = mixed
+          ? await window.mixedPilotOperability("react", control.id)
+          : await window.buttonPilot.operability();
+        return {
+          attempts,
+          gate,
+          pressed: control.getAttribute("aria-pressed"),
+        };
+      },
+      { mode: effect, mixed: fixture === "mixed" }
+    );
     expect(outcome.attempts, effect).toBe(1);
     expect(outcome.gate.pass, effect).toBe(pass);
     expect(outcome.pressed, effect).toBe(expectedPressed);

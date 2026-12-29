@@ -23,7 +23,9 @@ To use a different fixture port, start Vite with `pnpm --filter @ui-m3e-sdk/conf
 
 ## Run on GitHub Actions
 
-The First Tier browser verification workflow runs on `workflow_dispatch`, on every `pull_request`, and on `push` to `master` touching `packages/`, `conformance/`, or `.github/workflows/browser-verification.yml`. Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `ready` response from `/fixtures/harness-ready` after Vite optimizes the client and server dependencies before starting `pnpm conformance:cloud`. [Browser verification workflow](../../.github/workflows/browser-verification.yml)
+The [First Tier browser verification workflow](../../.github/workflows/browser-verification.yml) runs on pull requests and pushes to `master` when a change affects the workflow, hosted runner, Vite fixtures, SDK builds or workspace installation. Changes to site content and Playwright baselines skip these jobs. You can also start the workflow manually with `workflow_dispatch`.
+
+Each job installs the locked dependencies, builds the fixture dependencies, and serves the fixtures with Vite at `http://127.0.0.1:4173/`. The job waits for its WebDriver `/status` endpoint and the `ready` response from `/fixtures/harness-ready` after Vite optimizes the client and server dependencies before starting `pnpm conformance:cloud`.
 
 The desktop matrix uses the bundled Safari and SafariDriver on `macos-26`. On `ubuntu-24.04`, [the setup script](hosted.sh) verifies SHA-256 digests before extracting each browser and driver. It runs Chrome for Testing and Edge with matching drivers and Firefox with geckodriver 0.37.1. The session must match the requested Linux browser and exact version.
 

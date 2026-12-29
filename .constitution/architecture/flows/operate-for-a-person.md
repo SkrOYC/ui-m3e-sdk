@@ -4,7 +4,7 @@ capabilities: [CAP-041, CAP-042, CAP-043, CAP-076]
 boundaries: [BND-06, BND-07, BND-08, BND-11, BND-12]
 view: sequence
 certainty: assumed
-assumption: "No code exists; nothing exercises this flow."
+assumption: "The Navigation fixtures exercise discovery by name, refusal and successful action through the Agent Bridge. Equivalent access to every control and action across applications remains unverified."
 ---
 # Operate the interface for a person
 

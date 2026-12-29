@@ -4,7 +4,7 @@ capabilities: [CAP-030, CAP-031, CAP-032, CAP-033, CAP-034, CAP-035, CAP-036, CA
 boundaries: [BND-03, BND-04, BND-05, BND-07, BND-09, BND-11]
 view: state
 certainty: assumed
-assumption: "No code exists; nothing exercises this flow."
+assumption: "MEW-Q001 verified regional motion changes, Button touch targets and Menu scrolling in both inline directions. Equivalent task completion by keyboard and screen reader still needs human review."
 ---
 # Operate the interface by any means
 

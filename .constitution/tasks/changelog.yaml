@@ -1,4 +1,13 @@
 entries:
+  - version: v0.3.11
+    date: 2026-12-29
+    fixed:
+      - Block MEW-R001 on the remaining Release Gates and assign both EPIC-Q follow-ups to promotion. Across 19 completed epics, actual diff lines totaled 1.53 times the combined estimate. Estimates remain unchanged.
+    by: stage
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
+      tech-spec: v0.0.29
   - version: v0.3.10
     date: 2026-12-29
     added:

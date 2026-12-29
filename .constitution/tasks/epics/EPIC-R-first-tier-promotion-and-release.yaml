@@ -61,15 +61,18 @@ tickets:
       command: pnpm release:check
       expected: "Eligible families have complete reviews, passing Release Gates, and explicit owner approval tied to their verified pins."
     stop_conditions:
-      - Keep affected descriptions at preview until the owner has approved appearance and motion, the required coverage and browser checks pass, and owner rulings are recorded for OD-11 and OD-12.
-    description: Use the readiness package and verified browser evidence to prepare the First Tier promotion. Bind the evidence to the tested Release candidate and name the passing run and owner approval in any promotion commit.
+      - Hold promotion until OD-06, OD-10, OD-11 and OD-12 are resolved and the product owner rules on Firefox ESR applicability.
+      - Require full applicable behavior and picture coverage across the candidate's supported versions, including older desktop Safari, compact Menu placement and the required mobile browsers.
+      - Keep each family in preview pending complete Release Gates, human keyboard and screen-reader results and owner approval of appearance and motion.
+    description: Resolve the gaps in reference/reviews/browser-verification.md and reference/readiness/coverage.md before promotion. Recompute the NFC-05 window at Release and record the outcomes of OD-06, OD-10, OD-11 and OD-12. For MENU-08, compare scrollbar visibility on the remaining native platforms with the Material scrolling example and resolve the difference before Menu promotion. Bind the evidence to the tested candidate and verified pins. Name the passing run and owner approval in any promotion commit.
     acceptance:
       mode: runbook_probe
       evidence: "For each promoted family, every required coverage case is verified and the evidence links passing automated checks across all three Launch Frameworks, human keyboard and screen-reader results, and the owner's appearance and motion approval."
       constraints: [NFC-01, NFC-05]
     flows: [judge-and-upgrade, one-design-language]
-    certainty: assumed
-    status: planned
+    certainty: open
+    status: blocked
+    replaces: ["EPIC-Q#follow-up:c5e204b5c850", "EPIC-Q#follow-up:0cd1f84406df"]
   - id: MEW-R002
     title: Enable and verify the first real SDK publish
     type: Feature

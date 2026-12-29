@@ -20,3 +20,5 @@ At `b945ffd552b9e9d60526bd40a3ce1f2cb204122a` the tracked-workflow inventory and
 [Run 52525155027](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52525155027) at `b0bebce03cd054422b7cd7a8cec6c09409b5712e` passed all 91 desktop checks after the experimental simulator option was removed. The workflow still covers native desktop Safari and the Firefox mainline floor.
 
 At `c65d3ad1e4f0dea69c18c3644a8dbc7145076d52`, the inventory still contained five workflows. Only `browser-verification.yml` called `conformance:cloud`. The archived link resolved, and each of the four current technical references cited the replacement. The historical reports, completed tickets and changelogs were unchanged from `077e715`. Constitution validation reported zero errors and warnings. [Run 52537656220](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220) passed all 91 checks, including the original Button and Loading Indicator cases.
+
+The final [desktop run](../MEW-Q001/observations.md#integrated-desktop-verification) at `d05a55a` passed the same 91 checks after the frame load check changed. The workflow inventory and retirement references were unchanged.

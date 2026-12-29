@@ -2,6 +2,14 @@
 
 The [browser verification report](../../../reference/reviews/browser-verification.md) identifies the measured targets and the remaining NFC-05 coverage. A passing probe establishes only the checks it ran.
 
+## Integrated desktop verification
+
+[Run 52546745476](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476) at `d05a55a0e5cec7f73c992d063fd9c4bda4434493` passed **91 of 91 checks** on the first attempt. The seven sessions used the same runner images, browsers, drivers, Vite 8.4.3 fixtures and picture sizes as the [version table](#verification-after-the-menu-and-button-repairs). All 13 checks passed in each of [Chrome 126](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578347876), [Chrome 159](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578347332), [Edge 126](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578347956), [Edge 159](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578347873), [Firefox 128](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578347933), [Firefox 162](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578348056) and [Safari 27.2](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546745476/job/162578348006).
+
+At `2af8e57`, [the first Edge 126 attempt](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52544887100/job/162571900342) could not find the Menu popup or trigger. [The same job passed on retry](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52544887100/job/162573614319). The logs did not identify the cause.
+
+A separate Chromium 125 control delayed the iframe request by 320 ms and started the measurement at the host's `DOMContentLoaded` event. The initial `about:blank` document already reported a complete state. All six adapter and direction combinations produced the same missing-control error. The fully loaded controls passed. The [revised check](../../../conformance/cloud/checks.ts) waits for the eager frame's host to load, then verifies the requested document and its controls before measuring. Both delivery orders passed. Chromium 125 and 156, Firefox 157 and WebKit 27.2 still rejected missing markup, an unexpected child URL and an aborted navigation. The six hidden-overflow controls still failed.
+
 ## Verification after the Menu and Button repairs
 
 [Run 52537656220](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220) at `c65d3ad1e4f0dea69c18c3644a8dbc7145076d52` passed **91 of 91 checks** on 2026-12-29. All seven jobs used runner-local Vite 8.4.3 at `http://127.0.0.1:4173/`. Linux used Ubuntu 24.04.5 LTS, image `ubuntu24 / 20261129.29.1`. Safari used macOS 26.7.3, build `25G342`, image `macos26 / 20261215.0569.1`.
@@ -83,6 +91,8 @@ For each element, collect every property name enumerated by `getComputedStyle` i
 | WebKit 27.2 | 933 | 934 | 0 |
 | Chromium 125.0.6422.141 | 377 | 377 | 0 |
 
+Repeating the comparison after the shared adapter and Web changes at `2af8e57` gave the same property counts, dimensions and zero differences. The standard, vibrant and nested Web Menu captures in both schemes also matched the six retained [Menu states](menu-states.png).
+
 ## Verification of earlier browser records
 
 The [full CI run at the original merge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260) exercised all five later preview families on Chromium 125.0.6422.141. Its oldest-browser job passed 27 FAB, 42 Button Group, 30 Checkbox, 24 List and 24 Progress Indicator cases. The older local runs used Chrome 157 under the same project name. These Playwright checks and the native First Tier WebDriver checks cover different fixtures.
@@ -112,3 +122,21 @@ Each output was loaded with page scripts disabled, using the Web server renderer
 | Full | Reduced | Morph, turn and revolve |
 
 Removing only the empty declarations in each output left the three spatial animations running through both reduced states in all eight controls. This result covers the two tested build configurations.
+
+## Packed option diagnostics
+
+At `c65d3ad`, the public `renderMenu` function used the standard palette for an unsupported variant. The development build was silent for that value even though the positive control emitted `symbol.load-failure`. The [shared serializer](../../../packages/core/src/descriptions/adapter.ts) at `76e10ac` used the existing catalog to identify the component and option without converting the rejected value to text.
+
+The first declarative check found a separate path. A bare Menu normalized its choice before the serializer saw it. A single invalid Card variant produced two reports during setup. At `3dcbc1e`, the readers used the descriptions for the allowed values. Reapplying the same invalid Menu attribute still reported it again. At `2af8e570f27489a78da81f3b1a50f5020cc8fda4`, unchanged assignments were silent.
+
+The [packed fixture](../../../tools/verify-packages/fixtures/smoke.ts) and [consumer checks](../../../tools/verify-packages/consumer.ts) ran with `pnpm verify:packages` in the two Vite 8.4.3 builds. The unsupported server-rendered Menu variant produced exactly the same markup as an explicit standard variant. The Chromium run also checked bare Button, Icon Button, Card, Dialog, Menu, Switch and Text Field inputs.
+
+| Check | Development | Production |
+| --- | --- | --- |
+| Server Menu, declarative choices and Card updates | 12 `component.unknown-option-value` reports in the expected component and option pairs | No reports |
+| Repeated invalid Menu variant and motion values and an unrelated title update | No additional reports | No reports |
+| New invalid Menu variant and motion after valid resets | One report for each option | No reports |
+
+The initial count includes two distinct invalid Card assignments separated by a valid change. Reading the same variant again left the count unchanged. The checks also rejected console messages containing the supplied invalid attribute strings.
+
+A separate Bun 1.4.4 browser build of the Web Menu exercised eleven states per mode in Chromium 125 and 156, Firefox 157 and WebKit 27.2. Every development run reported the four newly invalid choices, and every production run stayed silent. The outputs covered initial markup, repeated assignments, unrelated changes, valid settings, invalid resets and attribute removal. The production bundle omitted the reporter-specific marker. The public catalog strings can remain in a bundle.

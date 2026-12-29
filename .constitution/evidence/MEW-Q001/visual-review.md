@@ -1,6 +1,6 @@
 # First Tier browser states and motion
 
-The 2026-12-29 review compared the rendered Material examples with the public SDK fixtures. The [hosted checks](observations.md#verification-after-the-menu-and-button-repairs) identify the desktop sessions at `c65d3ad`. The pictures below show local SDK renders only. The motion sheets use presented video frames from the repository's motion helper or measured animation offsets. Recording times belong to each clip. They do not measure input latency.
+The 2026-12-29 review compared the rendered Material examples with the public SDK fixtures. The [hosted checks](observations.md#integrated-desktop-verification) identify the desktop sessions. The pictures below show local SDK renders only. The motion sheets use presented video frames from the repository's motion helper or measured animation offsets. Recording times belong to each clip. They do not measure input latency.
 
 ## Menu
 
@@ -19,6 +19,14 @@ The [Material touch example](https://firebasestorage.googleapis.com/v0/b/design-
 ![Two press origins and reduced motion on the Show preview checkbox](menu-touch.png)
 
 The [scrolling example](https://firebasestorage.googleapis.com/v0/b/design-spec/o/projects%2Fgoogle-material-3%2Fimages%2Fmhloe6n0-GM3_Menus_Guidelines%2027_IA_v01.mp4?alt=media) shows a persistent thumb. The [long Menu comparison](menu-scroll.png) used a 360 × 400 viewport and Chromium 156 with scrollbar hiding disabled in the test harness. Each adapter scrolled 179 CSS pixels with wheel input and focused the last action with End. Classic mode kept a 15 CSS px gutter and a visible thumb. Overlay mode had no gutter and showed the thumb during scrolling. It disappeared after 2.3 seconds at rest. A control with `overflow-y: scroll` and `scrollbar-gutter: stable` had the same result. MENU-08 remains open.
+
+### First wheel input
+
+In [CI run 52546747186](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52546747186), Chromium left only 19 of Grid's 48 CSS pixels visible at 280 × 540 in Svelte and 324 × 540 in Web Components. A frame trace showed that scrolling could reach 37 CSS pixels and then reset to zero during the initial corner transition.
+
+The [late Theme case](../../../conformance/cases/menu/expressive.test.ts) changes the corner size from 16 to 8 CSS pixels and sends a single wheel gesture immediately after hover. Removing only the new pre-activation rule reproduced the failure in all three Chromium adapters. At `f5ce692` the same gesture exposed the full row. The 12 new browser cases and 210 Chromium repeats passed. Frame samples showed the initial panel staying visible, the reopened panel fading in and the submenu opening beside its parent. Reduced motion kept the immediate transition.
+
+![Before and after the initial scroll correction in Svelte, React and Web Components](menu-wheel.png)
 
 ## Button
 

@@ -2,20 +2,20 @@ owner: MEW-Q001
 mode: runbook_probe
 produced:
   date: "2026-12-29"
-  commit: d05a55a0e5cec7f73c992d063fd9c4bda4434493
-  command: "browser-verification.yml via workflow_dispatch, run 52546745476, pnpm conformance:cloud for each desktop target"
+  commit: f5ce692f20432394e8dadbc746e835783a648ea2
+  command: "browser-verification.yml via workflow_dispatch, run 52557422608, pnpm conformance:cloud for each desktop target"
   host: "GitHub Actions macos-26 and ubuntu-24.04 with runner-local Vite fixtures"
 result: pass
 pass_criteria: "Verify actual desktop sessions, Button behavior and within-session picture parity, Loading Indicator region motion without CSS @scope on the Firefox floor, and the initially open 280 × 280 Menu before activation. Wheel input must expose the final action and all six rows must remain reachable in both directions in every adapter. Document uncovered NFC-05 cases and hold promotion until they are resolved."
 files:
   - path: observations.md
     role: summary
-    sha256: 0bd0a093f7909331ea87968fb8b52a80bcc42b4b2ea8470b4d3f99e9ce0ac54c
-    bytes: 20552
+    sha256: 4f94a051f4bbc7a135746a84c2dbd4b5dcca463738950557f6d5a4b6b8cbc2c4
+    bytes: 21685
   - path: visual-review.md
     role: summary
-    sha256: 53d62f3b84176763568b37894bc15b360007aecfd0401eaa0cc2c34993e987a5
-    bytes: 6031
+    sha256: 7feaefdc2f5a595d8349b8b0cffdff198149b9f466cba0d9418c896e4fd2afc7
+    bytes: 7015
   - path: menu-states.png
     role: screenshot
     sha256: 6af397241e3a55a01ab312094b9b3bf091c3a4915194f66b9b3105e01a512b55
@@ -24,6 +24,10 @@ files:
     role: screenshot
     sha256: 981bb1e406efe38b87f87197249ea66c11efbccf4c14943e0bdfa74a5bd161a2
     bytes: 94124
+  - path: menu-wheel.png
+    role: screenshot
+    sha256: 702b800d8586719d777997fffad91b8ac3bdbedc01ec99da2e16da9d62dd1753
+    bytes: 84930
   - path: menu-compact.png
     role: screenshot
     sha256: f6da2bc4e34185ac9cd9df8c2e526f17edb869cb5ad29b8d483dcd20b5fae6e0

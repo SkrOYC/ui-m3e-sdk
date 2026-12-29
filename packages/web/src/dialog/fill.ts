@@ -15,6 +15,7 @@
  */
 
 import {
+  dialogDescription,
   dialogParts,
   dialogRootAttributes,
 } from "@ui-m3e-sdk/core/descriptions/dialog";
@@ -23,6 +24,7 @@ import type { UiDialogElement } from "@ui-sdk/web/dialog";
 
 import { createFillScheduler } from "../internal/fill-scheduler.js";
 import type { FillScheduler } from "../internal/fill-scheduler.js";
+import { readChoice } from "../internal/read-choice.js";
 
 const rootTags = "ui-dialog, ui-alert-dialog";
 const rootSelector = `:scope > :is(${rootTags})`;
@@ -187,7 +189,7 @@ export const registerDialogFill = (): void => {
       ) {
         return;
       }
-      const form = this.getAttribute("form");
+      const form = readChoice(this, dialogDescription, "form");
       const alert = form === "alert";
       const root = alert
         ? this.ownerDocument.createElement("ui-alert-dialog")
@@ -211,12 +213,7 @@ export const registerDialogFill = (): void => {
       if (!alert && !root.hasAttribute("close-on-outside-press")) {
         root.setAttribute("close-on-outside-press", "true");
       }
-      mark(
-        root,
-        dialogRootAttributes(
-          form === "adaptive" || form === "alert" ? form : "basic"
-        )
-      );
+      mark(root, dialogRootAttributes(form));
       for (const name of ["open", "defaultOpen", "dismissible"]) {
         if (Object.hasOwn(this, name)) {
           Reflect.set(root, name, Reflect.get(this, name));

@@ -15,9 +15,11 @@
  */
 
 import { cardBehavior, cardTag } from "@ui-m3e-sdk/core/behaviors/card";
+import { cardDescription } from "@ui-m3e-sdk/core/descriptions/card";
 import { createParts } from "@ui-sdk/web";
 
 import { createFillScheduler } from "../internal/fill-scheduler.js";
+import { readChoice } from "../internal/read-choice.js";
 import { cardMarkup } from "./server.js";
 
 export { cardMarkup, renderCard } from "./server.js";
@@ -28,6 +30,15 @@ const controlOf = (host: HTMLElement): HTMLElement | null =>
 
 const isClickable = (host: HTMLElement): boolean =>
   host.hasAttribute("clickable") && host.getAttribute("clickable") !== "false";
+
+// Foundation rereads the same variant during fill and on unrelated attribute changes.
+const previousVariant = new WeakMap<HTMLElement, string | null>();
+const readVariant = (host: HTMLElement) => {
+  const value = host.getAttribute("variant");
+  const changed = previousVariant.get(host) !== value;
+  previousVariant.set(host, value);
+  return readChoice(host, cardDescription, "variant", changed);
+};
 
 const fill = (host: HTMLElement): void => {
   const excluded = new Set([
@@ -44,14 +55,13 @@ const fill = (host: HTMLElement): void => {
       .filter(({ name }) => !excluded.has(name) && !name.startsWith("on"))
       .map(({ name, value }) => [name, value])
   );
-  const variants = ["elevated", "filled", "outlined"] as const;
   const markup = cardMarkup({
     attributes,
     children: [],
     clickable: isClickable(host),
     disabled: host.hasAttribute("disabled"),
     href: host.getAttribute("href") ?? undefined,
-    variant: variants.find((value) => value === host.getAttribute("variant")),
+    variant: readVariant(host),
   });
   const root = markup.children?.[0];
   if (root === undefined || typeof root === "string") {
@@ -101,6 +111,7 @@ const target = (host: HTMLElement): HTMLElement | null => {
 createParts(cardBehavior, {
   root: {
     api: ["activate"],
+    options: (host) => ({ variant: readVariant(host) }),
     render: (host): (() => void) => {
       const observer = new MutationObserver(() => {
         updateControl(host);

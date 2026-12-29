@@ -20,9 +20,11 @@ import "@ui-sdk/web/textarea";
 import {
   defaultCharacterCountLabel,
   formatTextFieldCount,
+  textFieldDescription,
   watchTextFieldLocale,
 } from "@ui-m3e-sdk/core/descriptions/text-field";
 
+import { readChoice } from "../internal/read-choice.js";
 import { renderTextField } from "./server.js";
 
 const inputMarker = '[data-ui-m3e="text-field-input"]';
@@ -453,7 +455,7 @@ export class TextFieldElement extends HTMLElement {
         attribute("type") === "textarea"
           ? "textarea"
           : fieldTypes.find((type) => type === attribute("type")),
-      variant: attribute("variant") === "outlined" ? "outlined" : undefined,
+      variant: readChoice(this, textFieldDescription, "variant"),
     });
     const template = this.ownerDocument.createElement("template");
     template.innerHTML = html;

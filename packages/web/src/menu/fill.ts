@@ -16,6 +16,7 @@
 
 import {
   menuContextKeyDown,
+  menuDescription,
   menuParts,
   menuRootAttributes,
 } from "@ui-m3e-sdk/core/descriptions/menu";
@@ -23,6 +24,7 @@ import type { UiMenuElement } from "@ui-sdk/web/menu";
 
 import { createFillScheduler } from "../internal/fill-scheduler.js";
 import type { FillScheduler } from "../internal/fill-scheduler.js";
+import { readChoice } from "../internal/read-choice.js";
 
 const mark = (
   element: Element,
@@ -96,7 +98,7 @@ export const registerMenuFill = (): void => {
       const root = this.querySelector<UiMenuElement>(":scope > ui-menu");
       if (name !== "open") {
         if (root !== null) {
-          this.#applyOptions(root);
+          this.#applyOptions(root, name);
         }
       } else if (root === null) {
         this.#pendingOpen = undefined;
@@ -209,17 +211,25 @@ export const registerMenuFill = (): void => {
       this.append(root);
     }
 
-    #applyOptions(root: HTMLElement): void {
+    #applyOptions(root: HTMLElement, changed?: string): void {
       const contextTrigger = root.querySelector(
         ":scope > ui-menu-context-trigger"
       );
       mark(
         root,
         menuRootAttributes({
-          variant:
-            this.getAttribute("variant") === "vibrant" ? "vibrant" : "standard",
-          motion:
-            this.getAttribute("motion") === "instant" ? "instant" : "animated",
+          variant: readChoice(
+            this,
+            menuDescription,
+            "variant",
+            changed === undefined || changed === "variant"
+          ),
+          motion: readChoice(
+            this,
+            menuDescription,
+            "motion",
+            changed === undefined || changed === "motion"
+          ),
           invoker: contextTrigger === null ? "button" : "context",
         })
       );

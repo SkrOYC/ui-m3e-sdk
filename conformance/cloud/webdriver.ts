@@ -263,7 +263,10 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
                 },
               ];
           await request("POST", `${path}/actions`, { actions: sources });
-          await request("DELETE", `${path}/actions`);
+          // The swipe ends with pointerUp. Release Actions then timed out on iOS 18.5.
+          if (!touch) {
+            await request("DELETE", `${path}/actions`);
+          }
         },
       });
     } catch (error: unknown) {

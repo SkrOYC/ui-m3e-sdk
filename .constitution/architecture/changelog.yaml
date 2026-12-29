@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.8
+    date: 2026-12-29
+    fixed:
+      - Correct the four flow assumptions for JOB-01, JOB-02, JOB-04 and JOB-05 using evidence/MEW-M001, evidence/MEW-Q001 and conformance/cases/navigation/navigation.test.ts.
+    by: stage
+    upstream:
+      product: v0.3.2
   - version: v0.0.7
     date: 2026-12-04
     fixed:

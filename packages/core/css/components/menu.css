@@ -95,6 +95,7 @@
 }
 
 [data-ui-m3e="menu-content"] {
+  --ui-m3e-menu-row-padding: var(--ui-m3e-menu-inline-padding);
   --ui-m3e-menu-inline-limit: calc(
     100dvi - 2 * var(--ui-m3e-menu-viewport-margin)
   );
@@ -197,6 +198,33 @@
   transition-property: var(
     --ui-m3e-menu-region-transition,
     var(--ui-m3e-menu-device-transition, opacity, mask-size, border-radius)
+  );
+}
+
+/* Reserve the next popup and its viewport margins before Foundation places it. */
+[data-ui-m3e="menu-content"]:where(
+  [data-presentation="popover"]:not([data-nested]):has(
+      [data-ui-m3e="menu-submenu-trigger"]
+    )
+) {
+  --ui-m3e-menu-panel-minimum: var(
+    --md-menu-container-width-minimum,
+    var(--ui-m3e-menu-min-width)
+  );
+  --ui-m3e-menu-parent-limit: calc(
+    var(--ui-m3e-menu-inline-limit) - var(--ui-m3e-menu-panel-minimum) - 2 *
+      var(--ui-m3e-menu-viewport-margin)
+  );
+  /* Share spare width across both panels’ four padded edges. */
+  --ui-m3e-menu-row-padding: clamp(
+    var(--ui-m3e-menu-group-padding),
+    (var(--ui-m3e-menu-parent-limit) - var(--ui-m3e-menu-panel-minimum)) / 4 -
+      var(--ui-m3e-menu-group-padding),
+    var(--ui-m3e-menu-inline-padding)
+  );
+  max-inline-size: min(
+    var(--ui-m3e-menu-max-inline-size),
+    var(--ui-m3e-menu-parent-limit)
   );
 }
 
@@ -401,14 +429,14 @@
       --md-menu-list-item-leading-space,
       var(
         --md-segmented-menu-item-leading-space,
-        var(--ui-m3e-menu-inline-padding)
+        var(--ui-m3e-menu-row-padding)
       )
     )
     var(
       --md-menu-list-item-trailing-space,
       var(
         --md-segmented-menu-item-trailing-space,
-        var(--ui-m3e-menu-inline-padding)
+        var(--ui-m3e-menu-row-padding)
       )
     );
   padding-block: max(
@@ -670,7 +698,7 @@
   display: flex;
   align-items: center;
   min-block-size: var(--ui-m3e-menu-group-label-height);
-  padding-inline: var(--ui-m3e-menu-inline-padding);
+  padding-inline: var(--ui-m3e-menu-row-padding);
   font: var(--md-sys-typescale-label-medium);
 }
 

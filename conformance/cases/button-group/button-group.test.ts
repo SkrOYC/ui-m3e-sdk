@@ -18,10 +18,10 @@
 
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { PNG } from "pngjs";
 
 import { frameworks } from "../../fixtures/shared.js";
 import type { Framework } from "../../fixtures/shared.js";
+import { contentPixels, systemColor } from "../../tests/button-pixels.js";
 import {
   allSpecimens,
   fixtureSections,
@@ -108,17 +108,6 @@ const expectGlyphFill = async (
   }
   return paint;
 };
-
-const systemColor = async (page: Page, keyword: string): Promise<string> =>
-  await page.evaluate((value) => {
-    const probe = document.createElement("span");
-    probe.style.forcedColorAdjust = "none";
-    probe.style.color = value;
-    document.body.append(probe);
-    const resolved = getComputedStyle(probe).color;
-    probe.remove();
-    return resolved;
-  }, keyword);
 
 const expectNear = (
   actual: number | undefined,
@@ -328,69 +317,6 @@ const dropShadow = (computed: string): ParsedShadow => {
     throw new TypeError("Missing drop box-shadow.");
   }
   return shadow;
-};
-
-const parseRgb = (value: string): readonly number[] => {
-  const match = /^rgba?\((?<red>\d+),\s*(?<green>\d+),\s*(?<blue>\d+)/u.exec(
-    value
-  );
-  if (match?.groups === undefined) {
-    throw new TypeError(`Unparsed color: ${value}`);
-  }
-  return [
-    Number(match.groups.red),
-    Number(match.groups.green),
-    Number(match.groups.blue),
-  ];
-};
-
-const colorDistance = (
-  pixel: readonly number[],
-  expected: readonly number[]
-): number =>
-  Math.hypot(
-    (pixel[0] ?? 0) - (expected[0] ?? 0),
-    (pixel[1] ?? 0) - (expected[1] ?? 0),
-    (pixel[2] ?? 0) - (expected[2] ?? 0)
-  );
-
-interface LabelPixels {
-  readonly surfaceFraction: number;
-  readonly textPixels: number;
-}
-
-const labelPixels = async (
-  label: Locator,
-  surfaceColor: string,
-  textColor: string
-): Promise<LabelPixels> => {
-  await label.scrollIntoViewIfNeeded();
-  const image = PNG.sync.read(
-    await label.screenshot({ animations: "disabled" })
-  );
-  const surface = parseRgb(surfaceColor);
-  const text = parseRgb(textColor);
-  let surfacePixels = 0;
-  let textPixels = 0;
-  let total = 0;
-  for (let y = 2; y < image.height - 2; y += 1) {
-    for (let x = 2; x < image.width - 2; x += 1) {
-      const offset = (y * image.width + x) * 4;
-      const pixel = [
-        image.data[offset] ?? 0,
-        image.data[offset + 1] ?? 0,
-        image.data[offset + 2] ?? 0,
-      ];
-      if (colorDistance(pixel, surface) <= 32) {
-        surfacePixels += 1;
-      }
-      if (colorDistance(pixel, text) <= 32) {
-        textPixels += 1;
-      }
-      total += 1;
-    }
-  }
-  return { surfaceFraction: surfacePixels / total, textPixels };
 };
 
 const totalButtons = allSpecimens.reduce(
@@ -1407,7 +1333,7 @@ for (const framework of frameworks) {
         exact: true,
         name: entry.buttonName,
       });
-      const pixels = await labelPixels(
+      const pixels = await contentPixels(
         button.locator('[data-ui-m3e="button-label"]'),
         surfaceColor,
         textColor
@@ -1417,7 +1343,7 @@ for (const framework of frameworks) {
         `${entry.groupId} ${entry.buttonName} surface coverage`
       ).toBeGreaterThan(0.5);
       expect(
-        pixels.textPixels,
+        pixels.glyphPixels,
         `${entry.groupId} ${entry.buttonName} text pixels`
       ).toBeGreaterThanOrEqual(20);
     }

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
 import { frameworks } from "../fixtures/shared.js";
+import { contentPixels, systemColor } from "./button-pixels.js";
 
 const pilot = "[data-button-pilot]";
 const pilotPath = (framework: string): string =>
@@ -340,6 +341,35 @@ for (const framework of frameworks) {
       await controlled("controlled-icon");
       await disabled("disabled-toggle");
       await disabled("disabled-icon-toggle");
+    });
+
+    test("forced colors paint selected labels and icons against the inverted surface", async ({
+      page,
+    }) => {
+      await open(page, path);
+      const toggle = page.locator("#primary-toggle");
+      const iconToggle = page.locator("#primary-icon-toggle");
+      await toggle.click();
+      await iconToggle.click();
+      await page.mouse.move(0, 0);
+      await page.emulateMedia({
+        forcedColors: "active",
+        reducedMotion: "reduce",
+      });
+      const surface = await systemColor(page, "CanvasText");
+      const foreground = await systemColor(page, "Canvas");
+      const check = async (part: Locator): Promise<void> => {
+        const pixels = await contentPixels(part, surface, foreground);
+        expect(pixels.surfaceFraction).toBeGreaterThan(0.5);
+        expect(pixels.glyphPixels).toBeGreaterThanOrEqual(20);
+      };
+      await check(toggle.locator('[data-ui-m3e="button-label"]'));
+      const icon = iconToggle.locator('[data-ui-m3e="icon-button-icon"]');
+      await check(icon);
+      await icon.evaluate((part) => {
+        part.replaceChildren("★");
+      });
+      await check(icon);
     });
 
     test("forced colors distinguish disabled selected controls", async ({

@@ -536,14 +536,17 @@ ui-m3e-progress-indicator {
   appearance: none;
   background-color: var(--md-sys-color-primary);
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: min(
+    var(--md-sys-shape-corner-full),
+    var(--md-sys-touch-target-minimum) / 2
+  );
   box-sizing: border-box;
   color: var(--md-sys-color-on-primary);
   cursor: pointer;
   display: inline-flex;
   font: var(--md-sys-typescale-label-large);
   gap: 8px;
-  min-block-size: 48px;
+  min-block-size: var(--md-sys-touch-target-minimum);
   padding-inline: 20px;
   position: relative;
 }
@@ -580,8 +583,16 @@ ui-m3e-progress-indicator {
 @media (forced-colors: active) {
   [data-progress-button] {
     background-color: ButtonFace;
-    border-color: ButtonText;
     color: ButtonText;
+  }
+
+  [data-progress-button]::before {
+    border: thin solid ButtonText;
+    border-radius: inherit;
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
   }
 
   [data-progress-button] [data-progress-context="button"] {

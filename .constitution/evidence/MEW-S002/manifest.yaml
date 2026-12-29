@@ -13,10 +13,10 @@ files:
     bytes: 2611
     role: summary
   - path: ../../../conformance/cases/button-group/button-group.test.ts
-    sha256: 97b7d93f1a37901a4c835db4582c1c360ed82e427f2cfe38057c46b67d0c55d5
-    bytes: 69573
+    sha256: 6bd171962470fc62ab0b23a7a00b0da00510439fa21a56db4bcc919fe186acff
+    bytes: 67613
     role: measurement
   - path: ../../../reference/reviews/button-group.md
-    sha256: b84652c5da08e4588ea2def210da49f392131d3d46e689f819cc9dee9613b62d
-    bytes: 24048
+    sha256: bf6f090e15f9a5313be928c6a674f26a43306f274d5b221f81da71c723a26450
+    bytes: 23445
     role: summary

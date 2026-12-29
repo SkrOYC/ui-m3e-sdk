@@ -13,10 +13,10 @@ files:
     bytes: 2157
     role: summary
   - path: ../../../conformance/cases/progress-indicator/progress-indicator.test.ts
-    sha256: 499242f4924c5e77e344aeb798e34a73ce97345b9ec5af0dc813fa44e1f502e4
-    bytes: 93960
+    sha256: a6e869a27ae17260f5e72934e2d56edd8858faabd7fd8df84c89367b5abf8017
+    bytes: 94377
     role: measurement
   - path: ../../../reference/reviews/progress-indicator.md
-    sha256: 860d94083edda92248cbf01f797a4a0053b2c0a79ada76a75903e9063e03c72f
-    bytes: 32753
+    sha256: 7d3e700f427630a969ade3becfe9d127fbb800090532a557bf9ae189a4210cef
+    bytes: 32910
     role: summary

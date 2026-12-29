@@ -45,6 +45,7 @@ export interface MenuCheckInput {
   readonly direction: "ltr" | "rtl";
   readonly expectedViewport: ViewportSize;
   readonly requireNoAnchor: boolean;
+  readonly touch: boolean;
 }
 
 interface MenuReport {
@@ -152,7 +153,7 @@ export const preparePicture = async (selector: string): Promise<boolean> => {
 };
 
 export const measureMenu = async (
-  expected: ViewportSize
+  expected: ViewportSize & { readonly touch: boolean }
 ): Promise<MenuStart> => {
   const frame = document.querySelector("iframe");
   const child = frame?.contentDocument;
@@ -186,6 +187,17 @@ export const measureMenu = async (
   const trigger = child.querySelector('[data-ui-m3e="menu-trigger"]');
   if (popup === null || trigger === null) {
     throw new Error("Missing Menu popup or trigger.");
+  }
+  if (expected.touch) {
+    popup.addEventListener(
+      "touchstart",
+      (event) => {
+        if (event.isTrusted) {
+          frame.dataset.trustedTouch = "true";
+        }
+      },
+      { capture: true, passive: true }
+    );
   }
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- WebDriver serializes this function alone.
   const bounds = (element: Element): Bounds => {
@@ -287,10 +299,19 @@ export const checkMenuFallback = async (
       });
     });
   }
-  check(
-    popup.scrollTop > start.scrollTop,
-    `WebDriver input did not move the Menu from scrollTop ${start.scrollTop}.`
-  );
+  const checkInput = (): void => {
+    if (input.touch) {
+      check(
+        frame.dataset.trustedTouch === "true",
+        "The Menu received no trusted touchstart during the drag."
+      );
+    }
+    check(
+      popup.scrollTop > start.scrollTop,
+      `WebDriver input did not move the Menu from scrollTop ${start.scrollTop}.`
+    );
+  };
+  checkInput();
   const before = popup.getBoundingClientRect();
   const triggerBefore = trigger.getBoundingClientRect();
   check(

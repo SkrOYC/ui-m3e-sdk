@@ -222,20 +222,23 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           const sources = touch
             ? [
                 {
-                  id: "finger",
+                  // SafariDriver on iOS translates a mouse drag into a single-finger gesture.
+                  id: "mouse",
                   type: "pointer",
-                  parameters: { pointerType: "touch" },
+                  parameters: { pointerType: "mouse" },
                   actions: [
                     move,
+                    pause,
                     { type: "pointerDown", button: 0 },
                     {
                       type: "pointerMove",
                       origin: "viewport",
                       x,
                       y: 5,
-                      duration: 120,
+                      duration: 200,
                     },
                     { type: "pointerUp", button: 0 },
+                    pause,
                   ],
                 },
               ]

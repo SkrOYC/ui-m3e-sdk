@@ -6,9 +6,9 @@ Independent review of the 173-line set-aside threshold diff in PR #15 against `c
 
 `gh pr view 15 --repo SkrOYC/ui-m3e-sdk --json body` was saved as JSON. The diff is the 173 lines inside the `diff` fence under "Set-aside threshold variant (OD-12)". The bytes were extracted with `json.load(...)["body"]`, split with `splitlines(keepends=True)`, taking the lines after the opening ` ```diff` fence through the line before the closing fence, joined as-is. The result is 25,675 bytes because it includes the final newline of the last diff line; dropping that newline gives `125a050e4c4b5840e0ffba78982f335493c18b4630da0ba54fb0c6afda85540d`. The extracted bytes have sha256 `f1426c0c1d4db9fd3e503ecd597bc019901c7a42805836d7c25c5eef0b0a6a2d`, matching the ticket.
 
-On `c454c6a` the complete extraction passes `git apply --check` and applies cleanly. On `8f0b951` the full patch does not apply because `conformance/cases/menu/server.ts` changed around the fixture `placements` set and `reference/reviews/menu.md` changed. The `edge-placement.test.ts` hunk applies with a 2-line offset and `fixture.css` with no offset. The `packages/core/css/components/menu.css` hunk applies cleanly at a 131-line offset with no manual adaptation, landing the new `--ui-m3e-menu-roomier-block-size`, the two `scroll-roomier` try rules, and the reordered capped and seven-entry lists inside HEAD's existing anchored rules.
+On `c454c6a` the complete extraction passes `git apply --check` and applies cleanly. On `8f0b951` the full patch does not apply because `conformance/cases/menu/server.ts` changed around the fixture `placements` set and `reference/reviews/menu.md` changed. Both `edge-placement.test.ts` hunks apply with a 2-line offset and `fixture.css` with no offset. All five `packages/core/css/components/menu.css` hunks apply cleanly at a 131-line offset with no manual adaptation, landing the new `--ui-m3e-menu-roomier-block-size`, the two `scroll-roomier` try rules, and the reordered capped and seven-entry lists inside HEAD's existing anchored rules.
 
-Measurements used two isolated checkouts. The reviewers tested the full extracted diff on `c454c6a` and only the `menu.css` hunk on `8f0b951`. Both revisions also served the unpatched `menu.css` as the baseline, with matching fixture CSS files and fixture parameters in scratch only. The scratch fixture rendered the same band geometry at the inline-end and inline-start edges, custom row counts for popup heights, and optional CSS `zoom` on the root. Scripts-blocked contexts disabled JavaScript and activation waited for `data-ready`, `data-side`, and `opacity: 1`.
+Measurements used two isolated checkouts. The reviewers tested the full extracted diff on `c454c6a` and only the `menu.css` changes on `8f0b951`. Both revisions also served the unpatched `menu.css` as the baseline, with matching fixture CSS files and fixture parameters in scratch only. The scratch fixture rendered the same band geometry at the inline-end and inline-start edges, custom row counts for popup heights, and optional CSS `zoom` on the root. Scripts-blocked contexts disabled JavaScript and activation waited for `data-ready`, `data-side`, and `opacity: 1`.
 
 ## Cases and environments
 
@@ -60,7 +60,7 @@ The default-item band geometry at 360 × 360 reproduced the PR #15 numbers. In C
 
 ### Browser zoom levels
 
-Browser-zoom emulation matched the activated placement on all 21 cases in all three engines with the variant; the baseline failed 14 of 21 in Chromium and WebKit and 5 of 21 in Firefox. The boundary stayed at `y_eq = (H − 48) / 2` at every zoom level, with the tie bottom and same height/position values as the 100% row:
+Browser-zoom emulation matched the activated placement on all 21 cases in all three engines with the variant. The baseline failed 14 of 21 in Chromium and WebKit and 5 of 21 in Firefox. The boundary stayed at `y_eq = (H − 48) / 2` at every zoom level, with the popup below the trigger at the tie. Its height and position varied with the CSS viewport.
 
 | Browser zoom | CSS viewport | `y_eq` | Activated and variant at tie | Activated and variant at `y_eq + 1` | Baseline mismatches (Chromium / Firefox / WebKit) |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ It also exposed one new variant regression in all three engines. At `zoom: 1.5`,
 - No regression in the 93 non-CSS-zoom cases: the variant matches all activated placements within 0.50 CSS px and keeps every row reachable.
 - New CSS `zoom: 1.5` overflow regression: the variant makes the popup 312 CSS px tall at y = 168 in a 360 CSS px viewport (bottom 480), leaving the last row outside the viewport and unreachable, while the baseline and activated states stay inside at 180–184 CSS px.
 - CSS `zoom: 1.25` at y = 100 is a side mismatch in all three engines with the variant and in Chromium and WebKit with the baseline.
-- The variant itself still has no committed fixture/test/baseline update. Its application to HEAD is clean only for `menu.css`; `server.ts` and `menu.md` hunks need manual adaptation, and the PR's band fixture adds no picture baselines.
+- The variant itself still has no committed fixture/test/baseline update. The measurements on `8f0b951` used only the `menu.css` changes. The full patch requires manual changes to `server.ts` and `menu.md`. The PR's band fixture adds no picture baselines.
 - Default-item width differs between `c454c6a` and HEAD (Chromium 149.4 vs 165.6 CSS px; Firefox 151.0 vs 169.1; WebKit 151.0 vs 169.1), while side, y, and height are unchanged; this is unrelated to the threshold diff and the variant matches each revision's activated placement.
 
 ## Recommendation

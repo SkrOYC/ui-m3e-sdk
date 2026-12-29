@@ -6,6 +6,8 @@
 
 [Manual `workflow_dispatch` run 52513225528](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528) at `ad4cbb2be3e44f29c5124d2219aab65730db4005` passed **91 of 91 checks**. Each job passed 12 behavior checks and one picture comparison. Earlier runs [52507616708](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708) at `fa19546976630d3c4ce27f085b921b7a1674cf6a` and [52508654074](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52508654074) at `9ee80c01829282411c8b43f173cfb23b569f37f1` also passed all 91 checks with the same browser and driver versions before the runner checked hit targets in the parent document.
 
+[Run 52519051302](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52519051302) at `5ad33ae67ffd2f4a99e089c1f63ca06e2ac16263` repeated all 91 desktop checks with the same results as run 52513225528.
+
 The six Linux sessions used Ubuntu 24.04.5 LTS (`ubuntu24 / 20261129.29.1`). Safari ran on macOS 26.7.3 build `25G342` (`macos26 / 20261215.0569.1`). The [setup script](https://github.com/SkrOYC/ui-m3e-sdk/blob/ad4cbb2be3e44f29c5124d2219aab65730db4005/conformance/cloud/hosted.sh) records the verified Linux archive and driver SHA-256 digests. Each job retains logs under `browser-verification-<job>`.
 
 | Job | Browser | Driver | Menu path | Compose picture |

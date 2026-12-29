@@ -13,6 +13,6 @@ files:
     bytes: 855
     role: summary
   - path: ../../../reference/reviews/first-tier-gap-summary.md
-    sha256: 82aa69e4c6c55932f0995d3f384ec445a37e9ce809985f5085368373c3b06262
-    bytes: 22909
+    sha256: e8a1679321fd2bafb0ddb4891a364dcbb94bbf5eaa80659fd9d448069167a72f
+    bytes: 23518
     role: measurement

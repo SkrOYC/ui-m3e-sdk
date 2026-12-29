@@ -17,6 +17,6 @@ files:
     bytes: 76092
     role: measurement
   - path: ../../../reference/reviews/checkbox.md
-    sha256: b4d63c4fc9d83934c0109dd51f075c8cf308797fd4fd4019b4d1c5ba5f6b7a09
-    bytes: 25322
+    sha256: cc925b185a7189bffd47382100a2c07e43dc860d806dd991b14a78ab61a10dad
+    bytes: 24909
     role: summary

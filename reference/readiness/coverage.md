@@ -1,6 +1,6 @@
 # First Tier family coverage
 
-This companion records the current coverage disposition for each family. It treats the family reviews, evidence directories, conformance files, and constitution records as current sources; [first-tier-gap-summary.md](../reviews/first-tier-gap-summary.md) remains useful as the original inventory but is stale as a disposition source. [EPIC-K staleness follow-up](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L108) · [record-quality note](README.md#record-quality-notes)
+This companion records current coverage for all nine families. [MEW-V005](../../.constitution/evidence/MEW-V005/summary.md) reconciled the [gap summary](../reviews/first-tier-gap-summary.md) with these dispositions. See the [browser report](../reviews/browser-verification.md) for the measured native subset and remaining NFC-05 gaps.
 
 "Closed locally" means the family record or evidence shows the case implemented and verified in the local browser projects; it does not mean the family is approved, released, or covered across the NFC-05 matrix.
 
@@ -78,7 +78,7 @@ Closed or bounded locally:
 - DIALOG-02 has device and explicit region motion evidence, including nested regions without CSS `@scope`. [DIALOG-02 row](../reviews/dialog.md#L97)
 - DIALOG-03 has hero icon, divider, scrolling body, inline and stacked actions, RTL, and 200% text evidence. [DIALOG-03 row](../reviews/dialog.md#L98)
 - DIALOG-05 has full-screen, wider custom placement in both directions, nested discard, and standalone acknowledgment evidence; the host supplies trigger geometry. [DIALOG-05 row](../reviews/dialog.md#L100)
-- The one observed WebKit React touch-gate failure under load is an unassigned flake to track, not a verified Dialog behavior failure. [flake record](../../.constitution/evidence/MEW-P001/observations.md#L20)
+- MEW-V002 traced the WebKit React touch failure under load to the opening transition and waits for it to settle before sampling. [Original failure](../../.constitution/evidence/MEW-P001/observations.md#L20) · [MEW-V002 evidence](../../.constitution/evidence/MEW-V002/summary.md)
 
 ## Icon Button
 
@@ -99,7 +99,7 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| LOADING-INDICATOR-03 | Partially open. EPIC-K repaired the local nearest-region behavior with and without CSS `@scope`; Firefox 157 preference-off test coverage and a hosted Firefox 127.0 probe pass are recorded, while native coverage at the actual supported Firefox floor and desktop Safari remains open under MEW-Q001 and OD-06. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L96-L99) · [no-scope test](../../conformance/cases/loading-indicator/no-scope.test.ts#L21-L27) · [motion-region assertions](../../conformance/cases/loading-indicator/motion-regions.ts#L47-L54) · [current gap row](../reviews/loading-indicator.md#L62) |
+| LOADING-INDICATOR-03 | Partially open. EPIC-K repaired the local nearest-region behavior with and without CSS `@scope`. Firefox 128.0 (mainline floor, without `@scope`) and desktop Safari 27.2 passed the hosted region-motion check across all three frameworks. The remaining NFC-05 cases stay open under OD-06. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L96-L99) · [no-scope test](../../conformance/cases/loading-indicator/no-scope.test.ts#L21-L27) · [motion-region assertions](../../conformance/cases/loading-indicator/motion-regions.ts#L47-L54) · [current gap row](../reviews/loading-indicator.md#L62) |
 
 Closed or bounded locally:
 
@@ -113,13 +113,13 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| MENU-05 | Open for the touch-origin ripple and its presented-frame check. Other anchor, submenu, instant, reduced-motion, and hit-area evidence is local. The MEW-N002 route is only the generic `tasks` destination, so no numbered implementation ticket currently owns this remainder. | [MENU-05 remainder](../reviews/menu.md#L85) · [MEW-N002 deferred route](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L195-L197) |
-| MENU-06 | Partially open. EPIC-K repaired the initially open edge placement locally in both directions and all three frameworks, with passing evidence in four local projects; native fallback checks, the OD-10/OD-11/OD-12 rulings, transformed-or-contained ancestors, vertical writing modes, and additional size combinations remain open. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L95) · [pass evidence](../../.constitution/evidence/MEW-K001/summary.md#L3-L7) · [corner-matrix evidence](../../.constitution/evidence/MEW-K001/summary.md#L22-L32) · [open follow-ups](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L109-L116) · [MENU-06 remainder](../reviews/menu.md#L86) |
-| MENU-08 | Open for persistent scrollbar visibility on overlay-scrollbar platforms. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#L87) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
+| MENU-05 | Open for the touch-origin ripple and its presented-frame check. Other anchor, submenu, instant, reduced-motion, and hit-area evidence is local. The MEW-N002 route is only the generic `tasks` destination, so no numbered implementation ticket currently owns this remainder. | [MENU-05 remainder](../reviews/menu.md#L89) · [MEW-N002 deferred route](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L195-L197) |
+| MENU-06 | Partially open. EPIC-K repaired the initially open edge placement locally in both directions and all three frameworks, with passing evidence in four local projects. The [desktop checks](../reviews/browser-verification.md#desktop-verification-on-2026-12-29) verified compact fallback scrolling in Chrome for Testing 126, Edge 126 and Firefox 128 across both directions and all three frameworks. Desktop Safari 17.6–18.x and mobile device fallback coverage, the OD-10/OD-11/OD-12 rulings, transformed-or-contained ancestors, vertical writing modes, and additional size combinations remain open. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L95) · [pass evidence](../../.constitution/evidence/MEW-K001/summary.md#L3-L7) · [corner-matrix evidence](../../.constitution/evidence/MEW-K001/summary.md#L22-L32) · [open follow-ups](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L109-L116) · [MENU-06 remainder](../reviews/menu.md#L90) |
+| MENU-08 | Open for persistent scrollbar visibility on overlay-scrollbar platforms. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#L91) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
 
 Closed or bounded locally:
 
-- MENU-01 and MENU-07 have label metrics, surface and selection roles, icon size, divider inset, row target, and density-padding evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L3-L7) · [rendered observations](../reviews/menu.md#L69)
+- MENU-01 and MENU-07 have label metrics, surface and selection roles, icon size, divider inset, row target, and density-padding evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L3-L7) · [rendered observations](../reviews/menu.md#L73)
 - MENU-02 is implemented under the owner's vibrant-color ruling and verified in standard and vibrant palettes. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L3) · [OD-08 ruling](../../.constitution/reports/open-decisions.yaml#L270-L271)
 - MENU-03 has grouped and nested actions, context invocation, selected checkmark, supporting text, group label, badge, and shortcut-text evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L5-L7)
 - MENU-04 has logical-corner coverage in both directions; see the [logical corner table](README.md#logical-corner-table).

@@ -17,6 +17,6 @@ files:
     bytes: 69573
     role: measurement
   - path: ../../../reference/reviews/button-group.md
-    sha256: 120c3f78ce749c4cd920f9b51bee1d738e73b1a9e5c28afdbc9d06913bd0045b
-    bytes: 24393
+    sha256: b84652c5da08e4588ea2def210da49f392131d3d46e689f819cc9dee9613b62d
+    bytes: 24048
     role: summary

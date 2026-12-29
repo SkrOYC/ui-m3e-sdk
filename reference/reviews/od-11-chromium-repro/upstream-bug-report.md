@@ -32,10 +32,10 @@ The same page with `?reset=1`, which adds `position-try: none !important` on `#p
 
 ## Reduced test case observations
 
-- The crash requires an active custom try fallback that follows at least one rejected candidate. `?single=1` leaves only `--flip-above` active at index 0 and passes 10 of 10 on 156 and 157. A try list with two entries where the first candidate wins also passes.
+- The default case rejects the first candidate before applying the second. `?single=1` leaves only `--flip-above` active at index 0 and passes 10 of 10 on 156 and 157.
 - Removing the fallback (`?none=1`) passes 10 of 10 on 156.
-- A painted frame before activation is required. Same-task activation or a single `requestAnimationFrame` before first paint (`?sync=1`) passes 10 of 10 on 156 and 157. Two `requestAnimationFrame` callbacks or `setTimeout(..., 50)` crashes.
-- In the same minimal page, the crash persisted without `align-self`, without `will-change` or transitions, and without `max-block-size: stretch` or `min-block-size` in the try rules.
+- Synchronous activation before paint (`?sync=1`) passes 10 of 10 on 156 and 157. The default waits for two `requestAnimationFrame` callbacks and crashes.
+- In separate edits to the minimal page, the crash persisted without `align-self`, without `will-change` or transitions, and without `max-block-size: stretch` or `min-block-size` in the try rules.
 - The crash reproduces in 156, 157, and 158, so no available build tested contains a fix.
 
 ## Attachments

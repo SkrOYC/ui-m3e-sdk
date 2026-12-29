@@ -17,6 +17,6 @@ files:
     bytes: 94936
     role: measurement
   - path: ../../../reference/reviews/list.md
-    sha256: e15976caa198f18a461f79c5acaf70277fb1495a7861da456805c9bb41cee9cf
-    bytes: 29169
+    sha256: 30b96a20b33c5374e09926e261305625af50f2e8527fdc0f0906c105aceafcb9
+    bytes: 28750
     role: summary

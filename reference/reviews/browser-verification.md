@@ -1,76 +1,80 @@
-# First Tier Supported-Browser Verification
+# First Tier supported-browser verification
 
-- **Date:** `2026-12-28` (UTC run timestamp `2026-12-29T00:46:40Z`–`00:48:01Z`)
-- **Ticket:** `MEW-Q001` (`EPIC-Q`)
-- **Verification revision:** `ee483cc2a962b4876210993ec1d9518ff192f366`
-- **Workflow:** `.github/workflows/browser-verification.yml` (`First Tier browser verification`)
-- **GitHub Actions run:** [`52419641608`](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608) (`conclusion: success`)
-- **NFC-05 30-month window:** `2024-06-28` to `2026-12-28`
-- **Promotion status:** **Hold `EPIC-R` (Release).** All 36 hosted checks (12 per browser across Safari 27.2, Firefox 128.0, and Microsoft Edge 158.0.4370.45) passed, including both CSS-fallback proofs on the Firefox 128.0 floor. Uncovered `NFC-05` matrix entries—including Safari 17.6–18.x (`OD-10`), oldest desktop Chrome/Edge, all mobile browsers, and hosted picture comparisons—remain open and routed to Stage 3 and the project owner (`OD-06`, `OD-10`).
+**Hold EPIC-R.** All nine families remain in preview. [NFC-05](../../.constitution/product/constraints.yaml#L38-L46) requires behavior and picture comparisons for the current release and the oldest release in the preceding 30 months for each supported desktop and mobile browser. Recompute those versions at Release. Uncovered cases go to Stage 3 and the owner under OD-06, including compact Menu fallback gaps under OD-10. OD-11 and OD-12 remain separate owner decisions in the [readiness package](../readiness/README.md#outstanding-proof-and-prerequisites).
 
-## 1. Verified Hosted Runs & Exact Identities
+## Desktop verification on 2026-12-29
 
-All three jobs ran against the repository's Vite fixture server (`VITE v8.4.3`, `http://127.0.0.1:4173/`) via `bun run --no-env-file conformance/cloud/run.ts <browser>` at commit `ee483cc2a962b4876210993ec1d9518ff192f366`.
+[Manual `workflow_dispatch` run 52513225528](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528) at `ad4cbb2be3e44f29c5124d2219aab65730db4005` passed **91 of 91 checks**. Each job passed 12 behavior checks and one picture comparison. Earlier runs [52507616708](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52507616708) at `fa19546976630d3c4ce27f085b921b7a1674cf6a` and [52508654074](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52508654074) at `9ee80c01829282411c8b43f173cfb23b569f37f1` also passed all 91 checks with the same browser and driver versions before the runner checked hit targets in the parent document.
+
+The six Linux sessions used Ubuntu 24.04.5 LTS (`ubuntu24 / 20261129.29.1`). Safari ran on macOS 26.7.3 build `25G342` (`macos26 / 20261215.0569.1`). The [setup script](https://github.com/SkrOYC/ui-m3e-sdk/blob/ad4cbb2be3e44f29c5124d2219aab65730db4005/conformance/cloud/hosted.sh) records the verified Linux archive and driver SHA-256 digests. Each job retains logs under `browser-verification-<job>`.
+
+| Job | Browser | Driver | Menu path | Compose picture |
+| --- | --- | --- | --- | --- |
+| [chrome-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929635) | Chrome for Testing 126.0.6478.182 | ChromeDriver 126.0.6478.182 | Compact | 93 × 48 |
+| [chrome](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929138) | Chrome for Testing 159.0.8154.112 | ChromeDriver 159.0.8154.112 | Anchored | 93 × 48 |
+| [edge-floor](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929495) | Edge 126.0.2592.87 | Edge WebDriver 126.0.2592.87 | Compact | 93 × 48 |
+| [edge](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929640) | Edge 159.0.4402.72 | Edge WebDriver 159.0.4402.72 | Anchored | 93 × 48 |
+| [firefox](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929460) | Firefox 128.0 | geckodriver 0.37.1 | Compact | 98 × 48 |
+| [firefox-current](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929622) | Firefox 162.0.2 | geckodriver 0.37.1 | Anchored | 98 × 48 |
+| [safari](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52513225528/job/162463929462) | Safari 27.2 | SafariDriver 21625.2.8.18.4 | Anchored | 93 × 48 |
+
+For the 2024-06-29 to 2026-12-29 window, the first Linux stable builds were [Edge 126.0.2592.87](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-archive-stable-channel) on July 2, [Firefox 128.0](https://product-details.mozilla.org/1.0/firefox.json) on July 9 and [Chrome 126.0.6478.182](https://chromereleases.googleblog.com/2024/07/stable-channel-update-for-desktop.html) on July 16, 2024. The previous Chrome build 126.0.6478.126 shipped June 24. The other Linux rows use the [Chrome for Testing stable](https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions.json), [Edge stable](https://edgeupdates.microsoft.com/api/products?view=enterprise) and [Firefox mainline](https://product-details.mozilla.org/1.0/firefox_versions.json) versions selected for this run. The Safari row identifies the bundled browser.
+
+### What passed
+
+The [WebDriver runner](https://github.com/SkrOYC/ui-m3e-sdk/blob/ad4cbb2be3e44f29c5124d2219aab65730db4005/conformance/cloud/run.ts) used Vite 8.4.3 at `http://127.0.0.1:4173/` with `svelte`, `react` and `web` in each session.
+
+- `/fixtures/{framework}` passed Button accessibility and touch-target checks. `/cases/loading-indicator/{framework}?motion=full` passed server equivalence and nearest-region motion from full to reduced and back. Only Firefox 128.0 lacked CSS `@scope`.
+- `/cases/menu/{framework}?case=edge&open=true&dir={ltr|rtl}` opened without page scripts in the 280 × 280 CSS px iframe. The [Menu checks](https://github.com/SkrOYC/ui-m3e-sdk/blob/ad4cbb2be3e44f29c5124d2219aab65730db4005/conformance/cloud/checks.ts) required an unscaled frame at the top-level viewport origin. WebDriver wheel input scrolled the popup and exposed the last action. The runner then scrolled each of six actions into view and verified its bounds and visibility while the popup and trigger stayed in place. At each action’s center, the parent document had to hit the iframe and the child document had to hit the action or a descendant. All three Linux floors lacked the combined anchor positioning and `anchor-scope` support and exercised the generated compact fallback in both directions.
+- `/fixtures/buttons-{framework}` supplied the Compose Button (`button#primary-action`). Within each session, all three nonblank screenshots matched exactly in dimensions and decoded RGBA pixels using available platform fonts. This single comparison leaves the reviewed baselines unchanged and establishes no cross-browser pixel match.
+
+### Remaining proof
+
+Full native First Tier Release Gate behavior and picture coverage remains open in every browser. Desktop Safari 17.6–18.x still lacks native fallback evidence. Only the measured Linux floor versions establish compact fallback reachability. Intermediate releases without `anchor-scope` remain unmeasured. Current and floor device coverage remains open for Chrome, Edge and Firefox on Android and iOS/iPadOS and Safari on iOS/iPadOS. Firefox ESR applicability remains with Stage 1 and the owner.
+
+## Original MEW-Q001 measurements
+
+The [browser verification workflow](../../.github/workflows/browser-verification.yml) passed 36 checks in pull request run [52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608) on 2026-12-29 at 00:46:40–00:48:01 UTC. The `pull_request` head was `ee483cc2a962b4876210993ec1d9518ff192f366`. The job checked out `00830c8e73f6cb0507b4040229270415f5775294`, which had the same tree. Push run [52446051185](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051185) on `master` at `077e715d7ad2bb03c7999f43376d740d887dc08c` confirmed the same 36 results.
+
+The table records the pull request sessions. Installed versions identify the tested binaries. A runner image alone cannot establish the vendor's current version. Each job ran `bun run --no-env-file conformance/cloud/run.ts <browser>` against Vite 8.4.3 at `http://127.0.0.1:4173/`.
 
 | Target | Job & Artifact | Runner Image & OS | Browser Identity | WebDriver Identity | Result |
 | --- | --- | --- | --- | --- | --- |
-| Desktop Safari (current) | [`safari` (`162152008941`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152008941) / `browser-verification-safari` | `macos-26` (`macos26 / 20261215.0569.1`), macOS `26.7.3` (`25G342`) | `Safari 27.2` (negotiated: `Safari 27.2 on macOS`) | `safaridriver` `Included with Safari 27.2 (21625.2.8.18.4)` | **12/12 PASS** |
-| Desktop Firefox (oldest required floor) | [`firefox` (`162152009297`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009297) / `browser-verification-firefox` | `ubuntu-24.04` (`ubuntu24 / 20261129.29.1`), `Ubuntu 24.04.5 LTS` | `Mozilla Firefox 128.0` (negotiated: `firefox 128.0 on linux`, SHA-256 `dce89cff7286c1bd4dd906fb9123e6136f1a1ecb7a6d674c53566c319cc85c4d`) | `geckodriver 0.37.1 (300705c65d1b 2026-07-17 09:25 +0000)` (SHA-256 `e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e`) | **12/12 PASS** |
-| Desktop Microsoft Edge (current) | [`edge` (`162152009515`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009515) / `browser-verification-edge` | `ubuntu-24.04` (`ubuntu24 / 20261129.29.1`), `Ubuntu 24.04.5 LTS` | `Microsoft Edge 158.0.4370.45` (negotiated: `MicrosoftEdge 158.0.4370.45 on linux`) | `Microsoft Edge WebDriver 158.0.4370.45 (b68f961247905cbca598f78f879145c09aacc1cf)` | **12/12 PASS** |
+| Desktop Safari | [`safari` (`162152008941`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152008941) / `browser-verification-safari` | `macos-26` (`macos26 / 20261215.0569.1`), macOS `26.7.3` (`25G342`) | `Safari 27.2` (session `Safari 27.2 on macOS`) | `safaridriver` `Included with Safari 27.2 (21625.2.8.18.4)` | **12/12 PASS** |
+| Desktop Firefox (mainline floor) | [`firefox` (`162152009297`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009297) / `browser-verification-firefox` | `ubuntu-24.04` (`ubuntu24 / 20261129.29.1`), `Ubuntu 24.04.5 LTS` | `Mozilla Firefox 128.0` (session `firefox 128.0 on linux`, SHA-256 `dce89cff7286c1bd4dd906fb9123e6136f1a1ecb7a6d674c53566c319cc85c4d`) | `geckodriver 0.37.1 (300705c65d1b 2026-07-17 09:25 +0000)` (SHA-256 `e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e`) | **12/12 PASS** |
+| Desktop Microsoft Edge | [`edge` (`162152009515`)](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608/job/162152009515) / `browser-verification-edge` | `ubuntu-24.04` (`ubuntu24 / 20261129.29.1`), `Ubuntu 24.04.5 LTS` | `Microsoft Edge 158.0.4370.45` (session `MicrosoftEdge 158.0.4370.45 on linux`) | `Microsoft Edge WebDriver 158.0.4370.45 (b68f961247905cbca598f78f879145c09aacc1cf)` | **12/12 PASS** |
 
-### Firefox Floor Derivation
+### Firefox floor derivation
 
-On `2026-12-28`, the 30-month `NFC-05` window begins on `2024-06-28`. Per Mozilla release history (`https://product-details.mozilla.org/1.0/firefox.json`):
+On `2026-12-28`, the 30-month `NFC-05` window begins on `2024-06-28`. The [Mozilla release history](https://product-details.mozilla.org/1.0/firefox.json) identifies the mainline floor.
 
 - Firefox `127.0` (`2024-06-11`), `127.0.1` (`2024-06-19`), and `127.0.2` (`2024-06-25`) fall before `2024-06-28`.
 - **Firefox `128.0`** (released `2024-07-09`) is the oldest mainline Firefox release on or after `2024-06-28`.
-- Official archive checksum (`https://archive.mozilla.org/pub/firefox/releases/128.0/SHA256SUMS` for `linux-x86_64/en-US/firefox-128.0.tar.bz2`): `dce89cff7286c1bd4dd906fb9123e6136f1a1ecb7a6d674c53566c319cc85c4d`, verified in-job (`firefox-128.0.tar.bz2: OK`).
+- The [official archive checksum](https://archive.mozilla.org/pub/firefox/releases/128.0/SHA256SUMS) for `linux-x86_64/en-US/firefox-128.0.tar.bz2` was `dce89cff7286c1bd4dd906fb9123e6136f1a1ecb7a6d674c53566c319cc85c4d`, verified in-job (`firefox-128.0.tar.bz2: OK`).
 
-### Exact `280 × 280` CSS Viewport Enforcement
+### Exact `280 × 280` CSS viewport enforcement
 
 During initial verification (run `52418572447` on `e7a6149`), top-level W3C WebDriver `setWindowRect` was clamped by browser minimum-width policies to `450 × 280` in Firefox `128.0` and `336 × 280` in Safari `27.2`. Commit `296c4e8` replaced top-level window resizing with a same-origin `/__viewport__?width=280&height=280&src=...` iframe host on `conformance/cloud/script-block-proxy.ts` paired with W3C WebDriver `switchToFrame(0)`. In run `52419641608`, all three browsers measured `280x280` inside the script-blocked Menu document.
 
-## 2. Check Results & Feature-Fallback Proof
+### Scope of the original 12 checks per browser
 
-Each job ran 12 checks across all three Launch Frameworks (`svelte`, `react`, `web`):
+For each of `svelte`, `react`, and `web`, the [original runner](https://github.com/SkrOYC/ui-m3e-sdk/blob/077e715d7ad2bb03c7999f43376d740d887dc08c/conformance/cloud/run.ts) exercised four cases.
 
-1. **Button accessibility and touch target** (3 checks): PASS on Safari 27.2, Firefox 128.0, Edge 158.0.4370.45.
-2. **Loading Indicator server equivalence and nearest-region reduced motion** (3 checks):
-   - Safari 27.2: PASS (`CSS @scope supported`)
-   - **Firefox 128.0**: **PASS (`CSS @scope unavailable`)** — proves nearest-region reduced motion in `svelte`, `react`, and `web` without `@scope`.
-   - Edge 158.0.4370.45: PASS (`CSS @scope supported`)
-3. **Initially open edge Menu with page scripts blocked at `280 × 280` CSS px in `ltr` and `rtl`** (6 checks):
-   - Safari 27.2: PASS in `ltr` and `rtl` (`280x280, CSS anchor-scope supported`)
-   - **Firefox 128.0**: **PASS in `ltr` and `rtl` (`280x280, CSS anchor-scope unavailable`)** — proves the generated compact fallback keeps all 6 menu actions reachable in both inline directions across `svelte`, `react`, and `web` without CSS anchor positioning or `anchor-scope`.
-   - Edge 158.0.4370.45: PASS in `ltr` and `rtl` (`280x280, CSS anchor-scope supported`)
+- `/fixtures/{framework}` checked Button accessibility and touch targets.
+- `/cases/loading-indicator/{framework}?motion=full` checked server equivalence and nearest-region motion from full to reduced and back. Firefox 128.0 passed without CSS `@scope`. Safari 27.2 and Edge 158.0.4370.45 supported it. Earlier push run [47173499379](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/47173499379) at `40b85fc` passed all three no-`@scope` motion checks in Firefox 127.0, outside the later window.
+- `/cases/menu/{framework}?case=edge&open=true&dir={ltr|rtl}` ran twice with page scripts blocked. Firefox 128.0 lacked `anchor-scope` and exercised the generated compact fallback. Safari and Edge took the anchored path. The [original check](https://github.com/SkrOYC/ui-m3e-sdk/blob/077e715d7ad2bb03c7999f43376d740d887dc08c/conformance/cloud/checks.ts) set `scrollTop`, called `scrollIntoView()` and compared six action rectangles with the popup and viewport. It checked stable trigger and popup geometry. User scrolling and hit targets remained unverified even when all six direction and framework combinations passed.
 
-## 3. Native Menu Fallback Results for `OD-10`
+### Separate hosted CI evidence
 
-`OD-10` tracks how an initially open Menu is placed before activation with scripts blocked in supported browsers lacking CSS anchor positioning and `anchor-scope` (`Chrome`/`Edge` 125–130, `Firefox` 127–146, `Safari` 17.6–18.x).
+[CI run 52446051260](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260) at `077e715` passed `pnpm conformance` and `pnpm conformance:oldest`. These hosted Playwright suites include fixture behavior and picture comparisons in Chromium, Firefox, WebKit and the oldest Chromium project (125). They provide no independent proof of native Safari, branded Chrome or Edge, or a particular vendor Firefox release. `pnpm test` runs Vitest without browsers.
 
-| Engine Group (No `anchor-scope`) | Native Verification Status | Evidence & Notes |
+## NFC-05 gaps at the original revision
+
+| Browser | Desktop | Mobile |
 | --- | --- | --- |
-| **Firefox 127–146** (floor `128.0`) | **Verified natively on GitHub Actions** | Run `52419641608`, job `162152009297`: `CSS anchor-scope unavailable`, 6/6 Menu checks PASS at `280 × 280` in `ltr` and `rtl` across `svelte`, `react`, `web`. |
-| **Chromium / Chrome / Edge 125–130** | **Partially verified (local Chromium 125 only)** | Local `conformance:oldest` (`MEW-K001`, `conformance/cases/menu/no-anchor.test.ts` and `edge-placement.test.ts`) verified Chromium 125. Native desktop Chrome 126–130 and Edge 126–130 on GitHub Actions remain **uncovered**. |
-| **Safari 17.6–18.x** | **Uncovered (holds promotion)** | No GitHub-hosted macOS runner image provides Safari `17.6` (released `2024-07-29`) through `18.x`. Routed to the owner under `OD-10` and `OD-06`. |
+| Chrome | Current and oldest unmeasured. Chromium 125 is separate evidence. | Current and oldest unmeasured. |
+| Edge | Only the installed 158.0.4370.45 subset passed. Vendor-current and floor coverage remained incomplete. | Current and oldest unmeasured. |
+| Firefox | Mainline floor 128.0 subset passed. The original report identified 162.0.2 as current. That version was unmeasured. Stage 1 and the owner must decide ESR applicability (115.47.0esr and 153.9.0esr). | Current and oldest unmeasured. |
+| Safari | Only the 27.2 subset passed. The 17.6 floor (2024-07-29) was unmeasured. | Current and oldest unmeasured on iOS and iPadOS. |
 
-## 4. Full `NFC-05` Matrix & Uncovered Gaps
-
-Every uncovered `NFC-05` matrix entry remains explicitly open and routed to Stage 3 and the project owner (`OD-06`, `OD-10`), holding `EPIC-R` (Release):
-
-| Platform | Browser | Version Tier | Status | Coverage Source / Routing |
-| --- | --- | --- | --- | --- |
-| Desktop | Safari | Current (`27.2`) | **Verified (WebDriver subset)** | Hosted run `52419641608` (`macos-26`). Picture comparisons and full Release Gate suites remain uncovered on native Safari (`OD-06`). |
-| Desktop | Safari | Oldest in 30-month window (`17.6`, `2024-07-29`) | **Uncovered** | Unavailable on GitHub-hosted macOS runners; also required for `OD-10` (`anchor-scope` absent). Routed to Stage 3 & owner (`OD-06`, `OD-10`). |
-| Desktop | Firefox | Oldest in 30-month window (`128.0`, `2024-07-09`) | **Verified (WebDriver subset + both CSS fallbacks)** | Hosted run `52419641608` (`ubuntu-24.04`). Picture comparisons and full Release Gate suites remain uncovered on native Firefox 128.0 (`OD-06`). |
-| Desktop | Firefox | Current (`162.0.2`) | **Uncovered on GitHub Actions** | Covered locally via Playwright Firefox (`pnpm test`), not yet on `browser-verification.yml`. Routed to Stage 3 (`OD-06`). |
-| Desktop | Firefox | ESR (`115.47.0esr` / `153.9.0esr`) | **Open scope question** | Mainline `128.0` is verified; whether ESR tracks fall under `NFC-05` remains open for Stage 1 & owner. |
-| Desktop | Edge | Current (`158.0.4370.45`) | **Verified (WebDriver subset)** | Hosted run `52419641608` (`ubuntu-24.04`). Picture comparisons and full Release Gate suites remain uncovered on native Edge (`OD-06`). |
-| Desktop | Edge | Oldest in 30-month window (`126`–`127`) | **Uncovered** | Not provisioned on GitHub-hosted runners; also in `OD-10` range (`125`–`130`). Routed to Stage 3 & owner (`OD-06`, `OD-10`). |
-| Desktop | Chrome | Current | **Uncovered on GitHub Actions** | Covered locally via Playwright Chromium (`pnpm test`), not measured as native Chrome on `browser-verification.yml`. Routed to Stage 3 (`OD-06`). |
-| Desktop | Chrome | Oldest in 30-month window (`126`–`127`) | **Partially covered locally (Chromium 125)** | Local `conformance:oldest` covers Chromium 125; native Chrome floor on GitHub Actions remains uncovered. Routed to Stage 3 & owner (`OD-06`, `OD-10`). |
-| Mobile | Chrome | Current & oldest in window | **Uncovered** | No mobile device/emulator target in `browser-verification.yml`. Routed to Stage 3 & owner (`OD-06`). |
-| Mobile | Edge | Current & oldest in window | **Uncovered** | No mobile device/emulator target in `browser-verification.yml`. Routed to Stage 3 & owner (`OD-06`). |
-| Mobile | Firefox | Current & oldest in window | **Uncovered** | No mobile device/emulator target in `browser-verification.yml`. Routed to Stage 3 & owner (`OD-06`). |
-| Mobile | Safari (iOS / iPadOS) | Current & oldest in window | **Uncovered** | No iOS/iPadOS simulator or device target in `browser-verification.yml` (also affects `OD-10` for Safari 17.6–18.x). Routed to Stage 3 & owner (`OD-06`, `OD-10`). |
-| All hosted targets | Picture comparisons & full Release Gate suites | All First Tier families | **Uncovered on GitHub Actions** | `browser-verification.yml` currently runs the 12-check WebDriver subset (Button, Loading Indicator, Menu fallback). Extending hosted coverage to picture comparisons and full First Tier Release Gate suites is routed to Stage 3 (`OD-06`). |
+The original WebDriver jobs ran no picture comparisons or full First Tier Release Gate suites. OD-10 tracks fallback behavior without `anchor-scope` in Chrome and Edge 125–130, Firefox 127–146 and Safari 17.6–18.x. The historical Firefox 128.0 geometry results alone cannot establish user reachability across these versions.

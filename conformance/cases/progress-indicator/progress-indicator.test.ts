@@ -1903,9 +1903,7 @@ for (const framework of frameworks) {
         '[data-progress-id="circular-flat-value-50"] [data-ui-m3e="progress-active"]'
       )
       .evaluate((element) => getComputedStyle(element).stroke);
-    expect(forcedStroke).not.toBe(
-      await resolvedColor(page, "var(--md-sys-color-primary)")
-    );
+    expect(parseColor(forcedStroke)).not.toEqual(lightPrimary);
     await freeze(page, progressButton.indicatorId, 3000);
     const compositionColors = await page.evaluate(() => {
       const button = document.querySelector("[data-progress-button]");
@@ -1942,14 +1940,28 @@ for (const framework of frameworks) {
         probe.remove();
         return resolved;
       };
+      const background = resolve("background-color", "ButtonFace");
+      // Chromium's Highlight and WebKit's ButtonText can be translucent.
+      const paintedColor = (role: string): Rgb => {
+        const context = doc.createElement("canvas").getContext("2d");
+        if (context === null) {
+          throw new Error("Missing canvas context.");
+        }
+        context.fillStyle = background;
+        context.fillRect(0, 0, 1, 1);
+        context.fillStyle = resolve("color", role);
+        context.fillRect(0, 0, 1, 1);
+        const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+        return { blue, green, red };
+      };
       return {
-        background: resolve("background-color", "ButtonFace"),
+        background,
         buttonBackground: getComputedStyle(button).backgroundColor,
-        highlight: resolve("color", "Highlight"),
+        highlight: paintedColor("Highlight"),
         icon: relative(icon),
         indicator: relative(indicatorPart),
         label: relative(label),
-        text: resolve("color", "ButtonText"),
+        text: paintedColor("ButtonText"),
       };
     });
     expect(compositionColors.buttonBackground).toBe(
@@ -1963,6 +1975,7 @@ for (const framework of frameworks) {
       const png = PNG.sync.read(await download.screenshot());
       const scaleX = png.width / downloadBox.width;
       const scaleY = png.height / downloadBox.height;
+      const background = parseColor(compositionColors.background);
       const countForegroundPixels = (
         rect: {
           readonly height: number;
@@ -1970,8 +1983,7 @@ for (const framework of frameworks) {
           readonly top: number;
           readonly width: number;
         },
-        background: Rgb,
-        tolerance: number
+        expected: Rgb
       ): number => {
         let count = 0;
         const x0 = Math.max(0, Math.floor(rect.left * scaleX));
@@ -1986,25 +1998,27 @@ for (const framework of frameworks) {
         );
         for (let y = y0; y <= y1; y += 1) {
           for (let x = x0; x <= x1; x += 1) {
-            if (colorDistance(pixelAt(png, x, y), background) > tolerance) {
+            const pixel = pixelAt(png, x, y);
+            if (
+              colorDistance(pixel, background) > 30 &&
+              colorDistance(pixel, expected) <= 30
+            ) {
               count += 1;
             }
           }
         }
         return count;
       };
-      const textColor = parseColor(compositionColors.text);
-      const highlightColor = parseColor(compositionColors.highlight);
-      const background = parseColor(compositionColors.background);
+      const { text: textColor, highlight: highlightColor } = compositionColors;
       expect(colorDistance(textColor, highlightColor)).toBeGreaterThan(40);
       expect(
-        countForegroundPixels(compositionColors.indicator, background, 30)
+        countForegroundPixels(compositionColors.indicator, highlightColor)
       ).toBeGreaterThan(8);
       expect(
-        countForegroundPixels(compositionColors.icon, background, 30)
+        countForegroundPixels(compositionColors.icon, textColor)
       ).toBeGreaterThan(8);
       expect(
-        countForegroundPixels(compositionColors.label, background, 30)
+        countForegroundPixels(compositionColors.label, textColor)
       ).toBeGreaterThan(8);
     }
     await page.emulateMedia({ forcedColors: "none" });

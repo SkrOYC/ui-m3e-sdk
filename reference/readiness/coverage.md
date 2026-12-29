@@ -10,7 +10,7 @@ This companion records current coverage for all nine families. [MEW-V005](../../
 | --- | --- | --- |
 | [Adaptive Navigation](#adaptive-navigation) | NAV-01 through NAV-06 are partial conditional coverage | NAV-07 is bounded to the app shell; local form, motion, modal-corner, scrolling, and value-handoff evidence |
 | [Button](#button) | BUTTON-02 partial; BUTTON-03 conditional and unverified | BUTTON-01, BUTTON-04, and BUTTON-05 |
-| [Card](#card) | No family-specific gap ID open; final disclosure pictures still have ambiguous hosted confirmation | CARD-01 through CARD-04 |
+| [Card](#card) | No family-specific gap ID open. Hosted CI confirmed the final disclosure pictures. | CARD-01 through CARD-04 |
 | [Dialog](#dialog) | DIALOG-04 open for human screen-reader proof | DIALOG-01, DIALOG-02, DIALOG-03, and DIALOG-05 locally |
 | [Icon Button](#icon-button) | No family-specific gap ID open | ICON-BUTTON-01 through ICON-BUTTON-06 |
 | [Loading Indicator](#loading-indicator) | LOADING-INDICATOR-03 partial for native browser proof | LOADING-INDICATOR-01, LOADING-INDICATOR-02, and LOADING-INDICATOR-04 locally or by recorded disposition |
@@ -62,7 +62,7 @@ Closed or bounded locally:
 | CARD-03 | Closed locally. Standalone buttons and links own their feedback, with native disclosure and independent-link composition covered. | [CARD-03 row](../reviews/card.md#L65) |
 | CARD-04 | Closed locally with an integration boundary. The collection fixture demonstrates dragged appearance, reorder, keyboard alternative, disclosure expansion, and application-owned navigation. | [CARD-04 row](../reviews/card.md#L66) |
 
-Ambiguous proof: the final fixed-disclosure pictures have local pass evidence, including 52 scoped checks and 12 exact picture comparisons, but the family review still says the new pictures require confirmation in the next hosted run; this package does not treat that hosted confirmation as separately recorded. [Local disclosure evidence](../../.constitution/evidence/MEW-O004-disclosure/observations.md#L5) · [hosted-confirmation note](../reviews/card.md#L59)
+After [52 local checks](../../.constitution/evidence/MEW-O004-disclosure/observations.md#L5), [hosted CI](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52446051260/job/162240421370) confirmed all 12 exact disclosure picture comparisons and four SSR and adapter parity checks. [Card review](../reviews/card.md#L59)
 
 ## Dialog
 
@@ -114,7 +114,7 @@ Closed or bounded locally:
 | Gap | Current state | Source |
 | --- | --- | --- |
 | MENU-06 | Partially open. EPIC-K repaired the initially open edge placement locally in both directions and all three frameworks, with passing evidence in four local projects. The [desktop checks](../reviews/browser-verification.md#desktop-verification-on-2026-12-29) verified compact fallback scrolling in Chrome for Testing 126, Edge 126 and Firefox 128 across both directions and all three frameworks. Desktop Safari 17.6–18.x and mobile device fallback coverage, the OD-10/OD-11/OD-12 rulings, transformed-or-contained ancestors, vertical writing modes, and additional size combinations remain open. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L95) · [pass evidence](../../.constitution/evidence/MEW-K001/summary.md#L3-L7) · [corner-matrix evidence](../../.constitution/evidence/MEW-K001/summary.md#L22-L32) · [open follow-ups](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L109-L116) · [MENU-06 remainder](../reviews/menu.md#remaining-coverage) |
-| MENU-08 | Open for persistent scrollbar visibility on overlay-scrollbar platforms. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#remaining-coverage) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
+| MENU-08 | Open. In [Chromium 156](../../.constitution/evidence/MEW-Q001/visual-review.md#menu), the classic thumb stayed visible and the overlay thumb disappeared at rest. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#remaining-coverage) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
 
 Closed or bounded locally:
 
@@ -122,7 +122,7 @@ Closed or bounded locally:
 - MENU-02 is implemented under the owner's vibrant-color ruling and verified in standard and vibrant palettes. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L3) · [OD-08 ruling](../../.constitution/reports/open-decisions.yaml#L270-L271)
 - MENU-03 has grouped and nested actions, context invocation, selected checkmark, supporting text, group label, badge, and shortcut-text evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L5-L7)
 - MENU-04 has logical-corner coverage in both directions; see the [logical corner table](README.md#logical-corner-table).
-- MENU-05 has local anchored motion, touch-origin ripple, cancellation, disabled and reduced-motion checks. Native mobile and owner verification are outstanding. [Presented frames](../reviews/menu.md#vertical-menu-comparison-on-2026-12-29-utc) · [Touch checks](../../conformance/cases/menu/expressive.test.ts)
+- MENU-05 has local anchored motion, touch-origin ripple, cancellation, disabled and reduced-motion checks. Native mobile and owner verification are outstanding. [Desktop touch frames](../../.constitution/evidence/MEW-Q001/visual-review.md#menu) · [Touch checks](../../conformance/cases/menu/expressive.test.ts)
 - MENU-09 is closed as a composition case: the recovered clip was inspected and the runnable combobox filters, commits, and closes. [type-to-filter evidence](../reviews/menu.md#L63) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5)
 - MENU-10 is closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [not a locally observed pair](../../.constitution/evidence/MEW-P001/observations.md#L25)
 

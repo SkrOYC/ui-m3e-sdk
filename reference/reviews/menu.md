@@ -100,9 +100,9 @@ The [official touch clip](https://firebasestorage.googleapis.com/v0/b/design-spe
 
 ### Remaining coverage
 
-- **MENU-05** has local touch and presented-frame evidence. Owner review and native mobile checks remain open.
-- **MENU-06** retains its named anchor, compact fallback, active flip reset, neither-side-fits limit and native floor route under MEW-Q001.
-- **MENU-08** retains verification of persistent scrollbar visibility on overlay-scrollbar platforms. The long-label case exercises wrapping, internal keyboard scrolling and focus return. Treat the compact sheet as the advisory web composition shown in the fixture. Route persistent-scrollbar verification on affected platforms to the remaining MEW-N002 coverage.
+- **MENU-05** has [local touch and presented-frame evidence](../../.constitution/evidence/MEW-Q001/visual-review.md#menu) from desktop Chromium with touch enabled. Owner review and native mobile checks remain open.
+- **MENU-06** remains partially open. [Hosted desktop checks](browser-verification.md#desktop-verification-on-2026-12-29) verified compact fallback scrolling in Chrome for Testing 126, Edge 126 and Firefox 128. Older Safari, mobile devices, [additional placements and the OD-10 through OD-12 decisions](../readiness/coverage.md#menu) remain open.
+- **MENU-08** remains open for persistent scrollbar visibility. In the [Chromium 156 comparison](../../.constitution/evidence/MEW-Q001/visual-review.md#menu), the classic thumb stayed visible. The native overlay thumb appeared during scrolling and was gone after 2.3 seconds at rest, even in the control with `overflow-y: scroll` and `scrollbar-gutter: stable`. The long-label case exercises wrapping, internal keyboard scrolling and focus return. The compact sheet remains advisory.
 - **MENU-10** is closed for fixture readiness. [MEW-P001](../readiness/README.md#cold-start-findings) did not reproduce the original failures locally.
 
 Menu remains in preview pending the remaining evidence and owner review.

@@ -141,16 +141,6 @@ export const checkLoadingIndicator = (
   return { failures, gate, scopeSupported };
 };
 
-export const preparePicture = async (selector: string): Promise<boolean> => {
-  const button = document.querySelector(selector);
-  await document.fonts.ready;
-  return (
-    button instanceof HTMLButtonElement &&
-    button.textContent.trim() === "Compose" &&
-    button.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-  );
-};
-
 export const measureMenu = async (
   expected: ViewportSize
 ): Promise<MenuStart> => {

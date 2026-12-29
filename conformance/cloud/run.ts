@@ -16,8 +16,6 @@
 
 import process from "node:process";
 
-import { PNG } from "pngjs";
-
 import { frameworks } from "../fixtures/shared.js";
 import type { Framework } from "../fixtures/shared.js";
 import {
@@ -25,9 +23,9 @@ import {
   checkLoadingIndicator,
   checkMenuFallback,
   measureMenu,
-  preparePicture,
 } from "./checks.js";
 import type { Bounds, ViewportSize } from "./checks.js";
+import { comparePictures } from "./pictures.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
 import { isLoopbackUrl, isObject, webdriver } from "./webdriver.js";
 import type { Session } from "./webdriver.js";
@@ -249,51 +247,6 @@ const runFramework = async (
   );
 };
 
-const comparePictures = async (
-  session: Session,
-  fixture: URL
-): Promise<void> => {
-  const selector = "button#primary-action";
-  let first: PNG | undefined;
-  const failures: string[] = [];
-  /* oxlint-disable no-await-in-loop -- Capture each adapter in the same session. */
-  for (const framework of frameworks) {
-    await session.navigate(new URL(`fixtures/buttons-${framework}`, fixture));
-    if (
-      (await session.evaluate(
-        preparePicture,
-        selector,
-        `[data-button-pilot="${framework}"][data-ready]`
-      )) !== true
-    ) {
-      throw new Error(`Expected a visible ${framework} Compose Button.`);
-    }
-    const picture = PNG.sync.read(await session.screenshot(selector));
-    if (
-      picture.data.every(
-        (channel, index) => channel === picture.data[index % 4]
-      )
-    ) {
-      failures.push(`${framework} returned a blank Button picture.`);
-    }
-    first ??= picture;
-    if (
-      picture.width !== first.width ||
-      picture.height !== first.height ||
-      !picture.data.equals(first.data)
-    ) {
-      failures.push(
-        `${framework} differs from ${frameworks[0]} in size or RGBA pixels.`
-      );
-    }
-  }
-  /* oxlint-enable no-await-in-loop */
-  logCheck(
-    `Compose Button picture parity across ${frameworks.join(", ")} (${first?.width}x${first?.height})`,
-    failures
-  );
-};
-
 const runMenuChecks = async (
   session: Session,
   fixture: URL,
@@ -419,7 +372,7 @@ const run = async (): Promise<void> => {
           await runFramework(session, fixture, framework, floor);
         }
         await runMenuChecks(session, fixture, requireNoAnchor);
-        await comparePictures(session, fixture);
+        await comparePictures(session, fixture, logCheck);
       });
     } catch (error: unknown) {
       console.error(

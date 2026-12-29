@@ -343,6 +343,23 @@ for (const framework of frameworks) {
       await disabled("disabled-icon-toggle");
     });
 
+    test("forced colors outline only the visible button surface", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ forcedColors: "active" });
+      await open(page, path);
+      const check = async (id: string, surface: string): Promise<void> => {
+        const control = page.locator(id);
+        await expect(control).toHaveCSS("outline-style", "none");
+        await expect(control.locator(surface)).toHaveCSS(
+          "outline-style",
+          "solid"
+        );
+      };
+      await check("#primary-toggle", buttonSurface);
+      await check("#primary-icon-toggle", iconSurface);
+    });
+
     test("forced colors paint selected labels and icons against the inverted surface", async ({
       page,
     }) => {

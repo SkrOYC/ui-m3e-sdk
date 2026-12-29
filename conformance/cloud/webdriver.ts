@@ -181,7 +181,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
             value: selector,
           });
           if (!isObject(element) || typeof element[elementKey] !== "string") {
-            throw new Error("WebDriver did not return a Button element.");
+            throw new Error("WebDriver did not return a fixture element.");
           }
           const id = encodeURIComponent(element[elementKey]);
           const encoded = await request(

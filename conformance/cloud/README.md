@@ -36,7 +36,21 @@ The desktop matrix uses the bundled Safari and SafariDriver on `macos-26`. On `u
 | `chrome-floor`, `chrome`     | Chrome 126.0.6478.182 and 159.0.8154.112 |
 | `edge-floor`, `edge`         | Edge 126.0.2592.87 and 159.0.4402.72     |
 
-For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both version 126 targets must lack the combined anchor positioning and `anchor-scope` support needed for anchored placement. Each desktop session runs the twelve behavior checks with wheel input for the Menu. A separate check compares the dimensions and decoded RGBA pixels of the Compose Button across all three adapters in that session. It uses the standard Button fixture with the browser’s available fonts and leaves the reviewed release baselines unchanged.
+For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both version 126 targets must lack the combined anchor positioning and `anchor-scope` support needed for anchored placement. Each desktop session records 48 checks. The twelve checks above run first. The [family cases](pictures.ts) then verify at least one state change in each adapter per family and compare nine sets of pictures. They use the browser’s available fonts and the Navigation fixture’s shared symbol stylesheet. These samples leave the reviewed release baselines unchanged.
+
+| Family | Fixture path for each adapter | State before capture |
+| --- | --- | --- |
+| Button | `/fixtures/buttons-{framework}` | The Compose action count increases from zero to one. |
+| Icon Button | `/fixtures/buttons-{framework}` | Add draft fires once with the default motion setting. The separate toggle changes from unselected to selected with reduced motion. The picture shows the selected toggle. |
+| Card | `/cases/card/{framework}` | The approved Open details action increments the count once and reports the agent as its source. |
+| Dialog | `/cases/dialog/{framework}` | Share project opens the modal. |
+| Loading Indicator | `/cases/loading-indicator/{framework}` | Uploading photos changes from 76% to 50%. |
+| Menu | `/cases/menu/{framework}` | File actions expands and shows the Menu with scripts active. |
+| Adaptive Navigation | `/cases/navigation/{framework}` | Search replaces Home as the sole current destination. |
+| Switch | `/cases/switch/{framework}` | Notifications turns on and its form checkbox becomes checked. |
+| Text Field | `/cases/text-field/{framework}` | The display name changes from Ada to Nadia and the count updates to five. |
+
+The checks use in-page button activation, the fixture agent for Card and Text Field, and the fixture progress setter for Loading Indicator. The separate script-blocked Menu checks still require WebDriver wheel input. Each picture target must reach the expected visible state with its presentation settled. The runner decodes the element screenshots and rejects blank pictures, differing dimensions and any difference in RGBA pixels within the session.
 
 Find the runner image, OS, browser and driver versions, and check output in each job summary and `browser-verification-<target>` artifact. A lost WebDriver window or session fails the job as a runner failure. See the [browser verification report](../../reference/reviews/browser-verification.md) for the original MEW-Q001 run [52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608), measured coverage and outstanding OD-06 and OD-10 gaps. [Archived EPIC-L probe tickets](../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 

@@ -124,8 +124,50 @@ if [[ "$browser" == ios ]]; then
   xcrun simctl list devices booted -j | jq -er --arg id "$device" '
     .devices | to_entries[] | select(.value | any(.udid == $id)) |
     "Booted iPhone 16 Simulator on " + .key'
-  xcrun simctl openurl "$device" "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready"
-  printf 'Opened the fixture readiness URL on the simulator.\n'
+  # simctl can accept openurl before Mobile Safari is able to load pages.
+  node --input-type=module - "$device" <<'JS'
+import { spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+
+let requested = false;
+const server = createServer((request, response) => {
+  if (request.method === "GET" && request.url === "/") {
+    requested = true;
+    console.info("Simulator requested the readiness page.");
+    response.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store" });
+    response.end(`<!doctype html><title>Safari readiness</title>
+      <script>addEventListener("load", () => fetch("/loaded", { method: "POST" }));</script>`);
+    return;
+  }
+  if (requested && request.method === "POST" && request.url === "/loaded") {
+    const agent = request.headers["user-agent"] ?? "";
+    if (!/iPhone.*AppleWebKit.*Mobile.*Safari/u.test(agent)) {
+      console.error("The readiness signal did not come from iPhone Safari.");
+      process.exitCode = 1;
+    } else {
+      console.info("Mobile Safari loaded the loopback page and ran its load handler.");
+    }
+    response.writeHead(204, { Connection: "close" }).end();
+    clearTimeout(deadline);
+    server.close();
+    return;
+  }
+  response.writeHead(404).end();
+});
+
+const deadline = setTimeout(() => {
+  console.error("No Mobile Safari load signal within 90 seconds.");
+  process.exit(1);
+}, 90_000);
+server.listen(0, "127.0.0.1", () => {
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const result = spawnSync("xcrun", ["simctl", "openurl", process.argv[2], url], { timeout: 30_000 });
+  if (result.status !== 0) {
+    console.error("The simulator could not open the readiness URL.");
+    process.exit(1);
+  }
+});
+JS
 fi
 "${driver[@]}" >"$logs/driver.log" 2>&1 &
 if ! curl --fail --silent --output /dev/null --retry 20 --retry-all-errors --retry-delay 1 --max-time 2 "${WEBDRIVER_URL}status"; then

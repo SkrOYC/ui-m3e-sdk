@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import type { Bounds, ViewportSize } from "./checks.js";
 import { waitForFixture } from "./checks.js";
 
 const scriptTimeout = 30_000;
@@ -38,6 +39,17 @@ export interface Session {
 
 export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+export const isViewport = (value: unknown): value is ViewportSize =>
+  isObject(value) &&
+  typeof value.width === "number" &&
+  typeof value.height === "number";
+
+export const isBounds = (value: unknown): value is Bounds =>
+  isObject(value) &&
+  typeof value.left === "number" &&
+  typeof value.top === "number" &&
+  isViewport(value);
 
 export const isLoopbackUrl = (url: URL): boolean =>
   url.hostname === "localhost" ||

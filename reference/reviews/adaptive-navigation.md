@@ -116,4 +116,6 @@ Before the repair, the standard rail squeezed labels into single-character colum
 
 A separate test requests a 360 px rail in 160, 220 and 280 px shells. The 160 px case exercises the SDK fallback below Material’s 220–360 px range. Holding the row at 220 px throughout expansion clipped 12 px of “Account communication preferences” in Chromium at 300 ms. With the minimum applied only at the start, the long label wraps inside the rail at 300 and 450 ms on initial mount and after expansion in both directions.
 
+In the [Chromium follow-up](../../.constitution/evidence/MEW-W001/observations.md#navigation), part of the long label was still clipped at 50 ms during the fade. All 140 samples from 100 ms through rest showed visible, interactive line ends across five host widths, both directions and both ways of opening the rail.
+
 The owner still decides whether to require additional icon travel, disabled destinations and optional shell compositions. Adaptive Navigation stays in preview.

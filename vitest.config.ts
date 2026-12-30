@@ -3,6 +3,7 @@ import type { ViteUserConfig } from "vitest/config";
 
 const config: ViteUserConfig = defineConfig({
   test: {
+    maxWorkers: 2,
     projects: [
       {
         test: {

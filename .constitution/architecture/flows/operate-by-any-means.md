@@ -4,7 +4,7 @@ capabilities: [CAP-030, CAP-031, CAP-032, CAP-033, CAP-034, CAP-035, CAP-036, CA
 boundaries: [BND-03, BND-04, BND-05, BND-07, BND-09, BND-11]
 view: state
 certainty: assumed
-assumption: "MEW-Q001 verified regional motion changes, Button touch targets and Menu scrolling in both inline directions. Equivalent task completion by keyboard and screen reader still needs human review."
+assumption: "MEW-Q001 verified regional motion changes, Button touch targets and Menu scrolling in both inline directions. MEW-W002 repeated those desktop checks and verified Menu taps and scrolling on Android emulators and iOS simulators. On iOS 26.5 the popup covered its trigger before activation. Equivalent task completion by keyboard and screen reader still needs human review."
 ---
 # Operate the interface by any means
 

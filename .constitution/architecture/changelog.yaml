@@ -1,4 +1,11 @@
 entries:
+  - version: v0.0.9
+    date: 2026-12-30
+    fixed:
+      - Record the scope of the First Tier picture comparisons and the observed Menu placement limits in the assumptions for JOB-01, JOB-02 and JOB-04.
+    by: stage
+    upstream:
+      product: v0.3.3
   - version: v0.0.8
     date: 2026-12-29
     fixed:

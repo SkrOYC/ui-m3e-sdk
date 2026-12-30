@@ -51,12 +51,22 @@ The expanded workflow passed 91 of 91 checks in both [52513225528](https://githu
 
 The iPhone 16 Simulator trials reached Safari 18.5 and 18.6. SafariDriver accepted input but timed out during the next check and session teardown. [The final trial](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52522302447/attempts/2) yielded no passing Menu case. Those SafariDriver trials left mobile coverage open.
 
+The [Firefox text-only zoom test](../../../conformance/tests/button-text-zoom.test.ts) used a disposable profile. The control stayed 100 px wide as its text doubled. The [fixture](../../../conformance/fixtures/pilot.css) sized only its own glyphs to the Button Part. Unmarked SVGs kept their supplied sizes in both slots. [Button review](../../../reference/reviews/button.md#button-02-text-only-zoom)
+
+The [Text Field fixture](../../../conformance/cases/text-field/fixture.css) uses 24 px and 48 px masks from the same pinned person SVG at 1× and 2× respectively. All 48 [local picture comparisons](../../evidence/MEW-W002/observations.md#failure-controls-and-corrections) passed.
+
+With [Vitest](../../../vitest.config.ts) limited to two workers, the deterministic Theme properties finished within the existing five-second timeout with the same cases and seeds. [EPIC-W record](../../reports/2026-12-30-reconciliation.yaml)
+
 On 2026-12-30 UTC at `093b576`, [standard run 52657946464](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657946464) passed 336 checks and [fallback run 52657954678](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657954678) passed 1,248. All 297 sets of three adapter pictures matched within their desktop session. Each set samples one state of one First Tier family. Matching pictures can share a visual defect and still require appearance review.
 
 Separate Android 16 emulator probes covered Menu swipes and taps at `9bfae09` on December 29 and family states at `98420ad` on December 30 UTC. All 81 state changes passed and 24 of 27 picture sets matched.
 
 In [Simulator run 52654412455](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52654412455) at `bd6110a`, Mobile Safari 26.5 passed nine of 12 Menu cases under checks that allowed transient overscroll. Two tap cases and one drag case failed, and a first-use prompt obscured one capture.
 
-On 2026-12-30 UTC, [run 52657892525](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657892525) at `093b576` used the installed xcodeproj 1.28.1 with Xcode 16.4 and 26.6. Mobile Safari 18.5 passed the warm-up and all 12 Menu cases, including stationary scroll checks. All eight picture sets matched. Both iOS 26.5 attempts timed out before the pilot opened. See the [dated browser review](../../../reference/reviews/browser-verification.md) for later observations and gaps. Physical device coverage remains open.
+On 2026-12-30 UTC, [run 52657892525](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657892525) at `093b576` used the installed xcodeproj 1.28.1 with Xcode 16.4 and 26.6. Mobile Safari 18.5 passed the warm-up and all 12 Menu cases, including stationary scroll checks. All eight picture sets matched. Both iOS 26.5 attempts timed out before the pilot opened.
+
+Later that day, [run 52664784171](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52664784171) at `c9d3abf` passed all 12 Menu cases on the iOS 26.5 simulator. Six of eight picture sets matched. Two differed at the edge of the Outside control. The popup still covered its trigger before activation in both directions. Scrollbar persistence and physical device coverage remain open. [Simulator measurements](../../evidence/MEW-W002/safari.md) · [Browser review](../../../reference/reviews/browser-verification.md)
+
+After [the capture code](../../../conformance/cloud/MenuTouch.swift) started reading the fixture dimensions from the host, [run 52670650864](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52670650864) at `63e43e1` passed all 12 Menu cases on the iOS 18.5 simulator. All 24 images matched the earlier iOS 18.5 captures pixel for pixel.
 
 Hold EPIC-R for full applicable behavior and picture evidence, desktop Safari 17.6–18.x fallback coverage and the mobile device matrix. Keep the hosted route open under OD-06 and the generated fallback under OD-10 pending owner review. OD-11 and OD-12 remain independent holds with the current reset and placement rules unchanged.

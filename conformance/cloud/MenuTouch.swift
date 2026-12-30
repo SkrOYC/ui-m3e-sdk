@@ -37,13 +37,30 @@ final class MenuTouch: XCTestCase {
     @MainActor func testActivateWebLTR() async throws { try await exercise("web-ltr-tap") }
     @MainActor func testActivateWebRTL() async throws { try await exercise("web-rtl-tap") }
 
-    @MainActor func testDrag() async throws {
-        print("Menu pilot drag uses the XCUIAutomation fast velocity preset")
-        for adapter in ["svelte", "react", "web"] {
-            for direction in ["ltr", "rtl"] {
-                try await exercise("\(adapter)-\(direction)-drag")
-            }
+    @MainActor func testDragSvelteLTR() async throws { try await exercise("svelte-ltr-drag") }
+    @MainActor func testDragSvelteRTL() async throws { try await exercise("svelte-rtl-drag") }
+    @MainActor func testDragReactLTR() async throws { try await exercise("react-ltr-drag") }
+    @MainActor func testDragReactRTL() async throws { try await exercise("react-rtl-drag") }
+    @MainActor func testDragWebLTR() async throws { try await exercise("web-ltr-drag") }
+    @MainActor func testDragWebRTL() async throws { try await exercise("web-rtl-drag") }
+
+    @MainActor private static var pilotStarted = false
+
+    @MainActor
+    private func checkPilot(_ safari: XCUIApplication) async throws {
+        if !Self.pilotStarted {
+            Self.pilotStarted = true
+            let ready = try await poll("pilot", for: ["ready"], seconds: 45)
+            let target = try XCTUnwrap(ready.target)
+            let origin = safari.coordinate(withNormalizedOffset: .zero)
+            let top = try await capture("pilot", "warm-up", target, safari)
+            print("Menu pilot warm-up outside the control at \(Date())")
+            origin.withOffset(CGVector(dx: target.x, dy: top + target.y + 100)).tap()
+            let calibrated = try await capture("pilot", "control", target, safari)
+            print("Menu pilot checking foreground click at \(Date())")
+            origin.withOffset(CGVector(dx: target.x, dy: calibrated + target.y)).tap()
         }
+        _ = try await poll("pilot", for: ["passed"])
     }
 
     @MainActor
@@ -56,6 +73,7 @@ final class MenuTouch: XCTestCase {
             XCTFail("Simulator Safari is not in the foreground")
             throw URLError(.cannotConnectToHost)
         }
+        try await checkPilot(safari)
         var request = URLRequest(url: host.appendingPathComponent(key).appendingPathComponent("select"))
         request.httpMethod = "POST"
         let (_, response) = try await URLSession.shared.data(for: request)
@@ -127,6 +145,7 @@ final class MenuTouch: XCTestCase {
                 try await Task.sleep(nanoseconds: 200_000_000)
                 continue
             }
+            if key == "pilot" { return top }
             let drag = key.hasSuffix("-drag")
             let bounds = CGRect(x: 0, y: (top * scale).rounded(),
                                 width: (drag ? 280 : 360) * scale, height: (drag ? 280 : 600) * scale)

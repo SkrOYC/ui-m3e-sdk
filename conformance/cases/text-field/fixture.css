@@ -48,7 +48,10 @@ html[data-ui-m3e-scheme]:not([data-ui-m3e-theme], [data-device-fonts]):not(
 }
 
 [data-ui-m3e-symbol="person"] {
-  mask-image: url("./person-mask-24.png");
+  mask-image: image-set(
+    url("./person-mask-24.png") 1x,
+    url("./person-mask-48.png") 2x
+  );
 }
 
 [data-ui-m3e-symbol="info"] {

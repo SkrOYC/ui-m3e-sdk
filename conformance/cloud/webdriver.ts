@@ -27,7 +27,12 @@ const elementKey = "element-6066-11e4-a52e-4f735466cecf";
 
 export interface Session {
   readonly screenshot: (selector: string) => Promise<Buffer>;
-  readonly scroll: (x: number, y: number, distance: number) => Promise<void>;
+  readonly scroll: (
+    x: number,
+    y: number,
+    distance: number,
+    ticks?: 1 | 3 | 4
+  ) => Promise<void>;
   readonly capabilities: unknown;
   readonly evaluate: <Input>(
     check: (input: Input) => unknown,
@@ -207,7 +212,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
           }
           return Buffer.from(encoded, "base64");
         },
-        scroll: async (x, y, distance) => {
+        scroll: async (x, y, distance, ticks = 4) => {
           const move = {
             type: "pointerMove",
             origin: "viewport",
@@ -238,14 +243,7 @@ export const webdriver = (endpoint: URL, authorization: string | undefined) => {
               type: "wheel",
               actions: [
                 pause,
-                wheel,
-                pause,
-                wheel,
-                pause,
-                wheel,
-                pause,
-                wheel,
-                pause,
+                ...Array.from({ length: ticks }, () => [wheel, pause]).flat(),
               ],
             },
           ];

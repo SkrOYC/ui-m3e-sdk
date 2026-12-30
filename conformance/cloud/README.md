@@ -36,6 +36,8 @@ The desktop matrix uses the bundled Safari and SafariDriver on `macos-26`. On `u
 | `chrome-floor`, `chrome`     | Chrome 126.0.6478.182 and 159.0.8154.112 |
 | `edge-floor`, `edge`         | Edge 126.0.2592.87 and 159.0.4402.72     |
 
+Automatic runs and the default manual group `standard` use these seven targets. Select `group=fallback` for a separate manual sweep of 26 Linux archives. It covers Firefox 129.0 through 146.0 and one Chrome for Testing and Edge build per major from 127 through 130. Read the CSS support result for each session to identify its Menu placement path. The [pins](hosted.sh) pair Edge 127.0.2651.105 with driver 127.0.2651.107 and Edge 128.0.2739.79 with driver 128.0.2739.81 under [Microsoft’s three-part matching rule](https://learn.microsoft.com/en-us/microsoft-edge/webdriver/#download-microsoft-edge-webdriver).
+
 For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both version 126 targets must lack the combined anchor positioning and `anchor-scope` support needed for anchored placement. Each desktop session records 48 checks. The twelve checks above run first. The [family cases](pictures.ts) then verify at least one state change in each adapter per family and compare nine sets of pictures. They use the browser’s available fonts and the Navigation fixture’s shared symbol stylesheet. These samples leave the reviewed release baselines unchanged.
 
 | Family | Fixture path for each adapter | State before capture |
@@ -54,6 +56,8 @@ The checks use in-page button activation, the fixture agent for Card and Text Fi
 
 After capturing each original element PNG, the runner sets the target’s opacity to zero without moving it or changing focus. It waits two animation frames and captures the same bounds again. A size change or identical decoded pixels fails the check. This catches opaque covers that ignore pointer events. Only the original PNGs enter the artifacts and adapter comparison. A mismatch reports the number and inclusive bounds of differing pixels, counting a pixel present in only one image as a difference.
 
+For MENU-08, the runner also captures the script-blocked Svelte LTR iframe before wheel input, after the first of four wheel ticks and after two seconds idle following the fourth tick. The three `menu-svelte-ltr-*.png` originals precede the per-action visibility checks. The log records capture request times relative to the first wheel command, scroll offsets, popup dimensions, scrollbar gutter widths and PNG dimensions. A zero-width gutter can accompany an overlay scrollbar. Inspect the pictures for thumb visibility. These observations leave the count at 48 checks.
+
 Find the runner image, OS, browser and driver versions, and check output in each job summary and `browser-verification-<target>` artifact. A lost WebDriver window or session fails the job as a runner failure. See the [browser verification report](../../reference/reviews/browser-verification.md) for the original MEW-Q001 run [52419641608](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52419641608), measured coverage and outstanding OD-06 and OD-10 gaps. [Archived EPIC-L probe tickets](../../.constitution/tasks/completed/EPIC-L-actions-browser-probe.yaml) · [Browser conformance decision](../../.constitution/tech-spec/adrs/ADR-0008-conformance-and-browsers.md)
 
 ## Configure the runner
@@ -62,6 +66,7 @@ Set these variables in the shell that runs the command. Keep any credentials in 
 
 | Variable | Value | When required |
 | --- | --- | --- |
+| `WEBDRIVER_PICTURE_DIR` | Existing directory for the 27 adapter pictures and three Menu observations. | Optional locally. The hosted launcher sets it. |
 | `WEBDRIVER_URL` | WebDriver server base URL, including any path prefix such as `/wd/hub`. HTTPS is required outside loopback. | Every run |
 | `WEBDRIVER_FIXTURE_URL` | Loopback fixture URL. The browser must also reach the runner’s loopback proxy. | All targets except `local` |
 | `WEBDRIVER_FIREFOX_VERSION`, `WEBDRIVER_CHROME_VERSION`, `WEBDRIVER_EDGE_VERSION` | Exact version for the selected browser. | Firefox, Chrome or Edge respectively |

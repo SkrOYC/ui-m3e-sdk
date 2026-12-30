@@ -15,6 +15,7 @@
  */
 
 import process from "node:process";
+import { setTimeout as delay } from "node:timers/promises";
 
 import { frameworks } from "../fixtures/shared.js";
 import type { Framework } from "../fixtures/shared.js";
@@ -25,7 +26,7 @@ import {
   measureMenu,
 } from "./checks.js";
 import type { ViewportSize } from "./checks.js";
-import { comparePictures } from "./pictures.js";
+import { captureMenuFrame, comparePictures } from "./pictures.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
 import {
   isBounds,
@@ -242,6 +243,53 @@ const runFramework = async (
   );
 };
 
+const readMenu = async (session: Session) => {
+  const state = await session.evaluate(measureMenu, compactViewport, null);
+  if (
+    !isObject(state) ||
+    !isBounds(state.popup) ||
+    !isBounds(state.trigger) ||
+    typeof state.scrollTop !== "number" ||
+    typeof state.gutter !== "number"
+  ) {
+    throw new Error("Invalid Menu measurements.");
+  }
+  const { popup, trigger, scrollTop, gutter } = state;
+  return { popup, trigger, scrollTop, gutter };
+};
+
+const scrollMenu = async (session: Session, sample: boolean) => {
+  const start = await readMenu(session);
+  const { popup } = start;
+  const x = Math.round(popup.left + popup.width / 2);
+  const y = Math.round(popup.top + popup.height / 2);
+  if (!sample) {
+    await session.scroll(x, y, compactViewport.height);
+    return start;
+  }
+  const capture = async (
+    phase: "before" | "first" | "idle",
+    state: typeof start
+  ) => {
+    const time = performance.now();
+    const size = await captureMenuFrame(session, phase);
+    return { phase, time, size, state };
+  };
+  const before = await capture("before", start);
+  const gesture = performance.now();
+  await session.scroll(x, y, compactViewport.height, 1);
+  const first = await capture("first", await readMenu(session));
+  await session.scroll(x, y, compactViewport.height, 3);
+  await delay(2000);
+  const idle = await capture("idle", await readMenu(session));
+  for (const { phase, time, size, state } of [before, first, idle]) {
+    console.info(
+      `Menu svelte ltr ${phase} at ${Math.round(time - gesture)} ms from wheel request, scrollTop ${state.scrollTop}, popup ${state.popup.width}x${state.popup.height}, gutter ${state.gutter} CSS px, PNG ${size}`
+    );
+  }
+  return start;
+};
+
 const runMenuChecks = async (
   session: Session,
   fixture: URL,
@@ -268,32 +316,16 @@ const runMenuChecks = async (
         // oxlint-disable-next-line eslint/no-await-in-loop
         await session.navigate(hostUrl);
         // oxlint-disable-next-line eslint/no-await-in-loop
-        const start = await session.evaluate(
-          measureMenu,
-          compactViewport,
-          null
-        );
-        if (
-          !isObject(start) ||
-          !isBounds(start.popup) ||
-          !isBounds(start.trigger) ||
-          typeof start.scrollTop !== "number"
-        ) {
-          throw new Error("Invalid initial Menu bounds.");
-        }
-        const { popup, trigger, scrollTop } = start;
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        await session.scroll(
-          Math.round(popup.left + popup.width / 2),
-          Math.round(popup.top + popup.height / 2),
-          compactViewport.height
+        const start = await scrollMenu(
+          session,
+          framework === "svelte" && direction === "ltr"
         );
         // oxlint-disable-next-line eslint/no-await-in-loop
         const menu = await session.evaluate(
           checkMenuFallback,
           {
             direction,
-            start: { popup, trigger, scrollTop },
+            start,
             expectedViewport: compactViewport,
             requireNoAnchor,
           },

@@ -332,6 +332,40 @@ const suppressPaint = async (selector: string) => {
   return getComputedStyle(target).opacity === "0";
 };
 
+const isBlank = (picture: PNG): boolean =>
+  picture.data.every((channel, index) => index % 4 !== 3 || channel === 0) ||
+  picture.data.every((channel, index) => channel === picture.data[index % 4]);
+
+const capturePicture = async (
+  session: Session,
+  selector: string,
+  name: string
+): Promise<PNG> => {
+  const bytes = await session.screenshot(selector);
+  const picture = PNG.sync.read(bytes);
+  const directory = process.env.WEBDRIVER_PICTURE_DIR;
+  if (directory !== undefined && directory !== "") {
+    await writeFile(nodePath.join(directory, `${name}.png`), bytes);
+  }
+
+  return picture;
+};
+
+export const captureMenuFrame = async (
+  session: Session,
+  phase: "before" | "first" | "idle"
+): Promise<string> => {
+  const picture = await capturePicture(
+    session,
+    "iframe",
+    `menu-svelte-ltr-${phase}`
+  );
+  if (isBlank(picture)) {
+    throw new Error(`Blank Menu frame at ${phase}.`);
+  }
+  return `${picture.width}x${picture.height}`;
+};
+
 const checkPicture = async (
   session: Session,
   selector: string,
@@ -340,10 +374,7 @@ const checkPicture = async (
   family: Family
 ) => {
   const failures: string[] = [];
-  if (
-    picture.data.every((channel, index) => index % 4 !== 3 || channel === 0) ||
-    picture.data.every((channel, index) => channel === picture.data[index % 4])
-  ) {
+  if (isBlank(picture)) {
     failures.push(`${framework} returned a blank ${family} picture.`);
   }
   if ((await session.evaluate(suppressPaint, selector, null)) !== true) {
@@ -417,15 +448,11 @@ export const comparePictures = async (
         throw new Error(`Invalid ${framework} ${name} result.`);
       }
 
-      const bytes = await session.screenshot(result.selector);
-      const picture = PNG.sync.read(bytes);
-      const directory = process.env.WEBDRIVER_PICTURE_DIR;
-      if (directory !== undefined && directory !== "") {
-        await writeFile(
-          nodePath.join(directory, `${family}-${framework}.png`),
-          bytes
-        );
-      }
+      const picture = await capturePicture(
+        session,
+        result.selector,
+        `${family}-${framework}`
+      );
       const { bounds, viewport, focused, hovered } = result;
       console.info(
         `PASS ${framework} ${name} (${viewport.width}x${viewport.height} CSS viewport, bounds ${bounds.left}, ${bounds.top}, ${bounds.width}x${bounds.height}, focus within ${focused}, hover ${hovered}, PNG ${picture.width}x${picture.height})`

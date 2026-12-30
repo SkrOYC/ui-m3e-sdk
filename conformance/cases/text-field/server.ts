@@ -224,7 +224,7 @@ const fixturePage = ({
   const scheme = params.get("scheme") === "dark" ? "dark" : "light";
 
   return `<!doctype html>
-<html lang="en" dir="${dir}" data-ui-m3e-scheme="${scheme}" data-ui-m3e-motion="auto" data-ui-m3e-density="${density}">
+<html lang="en" dir="${dir}" data-ui-m3e-scheme="${scheme}" data-ui-m3e-motion="auto" data-ui-m3e-density="${density}"${params.get("font") === "device" ? " data-device-fonts" : ""}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

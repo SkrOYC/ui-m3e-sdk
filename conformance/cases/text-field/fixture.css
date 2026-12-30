@@ -30,7 +30,9 @@
   font-weight: 400;
 }
 
-html[data-ui-m3e-scheme]:not([data-ui-m3e-theme]):not([data-ui-m3e-theme] *) {
+html[data-ui-m3e-scheme]:not([data-ui-m3e-theme], [data-device-fonts]):not(
+    [data-ui-m3e-theme] *
+  ) {
   --md-ref-typeface-plain: "Text Field Roboto";
   font-family: "Text Field Roboto";
 }

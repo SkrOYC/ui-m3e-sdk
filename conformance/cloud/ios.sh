@@ -11,7 +11,7 @@ case "$TARGET" in
     model=iPhone-16
     runtime=com.apple.CoreSimulator.SimRuntime.iOS-18-5
     ;;
-  ios-current)
+  ios-latest-installed)
     model=iPhone-17
     runtime=$(xcrun simctl list runtimes -j | jq -er '
       [.runtimes[] | select(.isAvailable and (.name | startswith("iOS ")))]
@@ -32,8 +32,12 @@ trap cleanup EXIT
 
 pnpm --filter @ui-m3e-sdk/conformance exec vite --strictPort >"$logs/fixture.log" 2>&1 &
 vite=$!
-ready=$(curl -fsS --retry 120 --retry-connrefused --retry-delay 1 --max-time 120 \
-  'http://127.0.0.1:4183/fixtures/harness-ready')
+if ! ready=$(curl -fs --retry 120 --retry-connrefused --retry-delay 1 --max-time 120 \
+  "${WEBDRIVER_FIXTURE_URL}fixtures/harness-ready") || [[ "$ready" != ready ]]; then
+  echo "Vite failed readiness"
+  exit 1
+fi
+ready=$(curl -fsS http://127.0.0.1:4183/fixtures/harness-ready)
 [[ "$ready" == ready ]] || { echo "The fixture host failed readiness"; exit 1; }
 xcrun simctl bootstatus "$device" -b >/dev/null
 safari=$(xcrun simctl get_app_container "$device" com.apple.mobilesafari app)
@@ -74,8 +78,9 @@ if ! xcodebuild test -project Menu.xcodeproj -scheme MenuTouch -parallel-testing
   else
     echo "Simulator build or launch failure before the first Menu navigation."
   fi
-  grep -E '(error:|failed|Testing failed)' "$work/xcodebuild.txt" |
+  grep -E '(Menu pilot |error:|failed|Testing failed)' "$work/xcodebuild.txt" |
     sed -E 's@/[^ ]+/MenuTouch.swift@MenuTouch.swift@g' | tail -20 || true
   exit 1
 fi
+grep -F "Menu pilot " "$work/xcodebuild.txt" || true
 curl -fsS http://127.0.0.1:4183/results

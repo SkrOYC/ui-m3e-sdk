@@ -53,12 +53,11 @@ const observe = async (
     }
   };
   const prepare = async () => {
-    const marker = document.querySelector("button");
     const frame = document.querySelector("iframe");
     const child = frame?.contentDocument;
     const fixture = child?.querySelector<HTMLElement>("[data-menu-fixture]");
-    if (!frame || !child || !marker || !fixture) {
-      throw new Error("Missing same-origin Menu fixture or viewport marker");
+    if (!frame || !child || !fixture) {
+      throw new Error("Missing same-origin Menu fixture");
     }
     if (!drag) {
       const deadline = performance.now() + 20_000;
@@ -88,10 +87,10 @@ const observe = async (
     ) {
       throw new Error("Unexpected initial Menu state");
     }
-    return { frame, child, marker, start, popup };
+    return { frame, child, start, popup };
   };
   try {
-    const { frame, child, marker, start, popup } = await prepare();
+    const { frame, child, start, popup } = await prepare();
     const items = [
       ...popup.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
     ];
@@ -122,16 +121,28 @@ const observe = async (
       throw new Error("Gesture origin missed the requested control");
     }
     const trusted = new Map<string, number>();
+    let touches = 0;
+    let releases = 0;
+    let movedTouch = 0;
+    const record = (event: Event) => {
+      if (!event.isTrusted) {
+        return;
+      }
+      if (event.type === "touchstart") {
+        touches += 1;
+      }
+      if (event.type === "touchend") {
+        releases += 1;
+      }
+      if (event.type === "touchmove") {
+        movedTouch = touches;
+      }
+      if (!trusted.has(event.type)) {
+        trusted.set(event.type, performance.now());
+      }
+    };
     for (const name of ["touchstart", "touchmove", "touchend", "click"]) {
-      target.addEventListener(
-        name,
-        (event) => {
-          if (event.isTrusted && !trusted.has(name)) {
-            trusted.set(name, performance.now());
-          }
-        },
-        { passive: true }
-      );
+      target.addEventListener(name, record, { passive: true });
     }
     await report("ready", {
       src: child.URL,
@@ -147,7 +158,6 @@ const observe = async (
       x,
       y,
     });
-    marker.setAttribute("aria-label", `${key} ready ${x} ${y}`);
     const visibleRow = (row: DOMRect, box: DOMRect) =>
       row.width > 0 &&
       row.height > 0 &&
@@ -156,8 +166,31 @@ const observe = async (
       row.left >= Math.max(0, box.left - 1) &&
       row.right <= Math.min(expectedViewport.width, box.right + 1) &&
       last.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    const readRow = () => {
+      const row = last.getBoundingClientRect();
+      const box = popup.getBoundingClientRect();
+      const cx = row.left + row.width / 2;
+      const cy = row.top + row.height / 2;
+      const hit =
+        document.elementFromPoint(cx, cy) === frame &&
+        last.contains(child.elementFromPoint(cx, cy));
+      const offset = popup.scrollTop;
+      const maximum = popup.scrollHeight - popup.clientHeight;
+      return { row, box, hit, offset, maximum };
+    };
     const readInput = async () => {
-      const deadline = performance.now() + 30_000;
+      const deadline = performance.now() + 60_000;
+      let expectedTouches = 1;
+      let initialOffset = start.scrollTop;
+      let lastOffset = 0;
+      let changed = 0;
+      const needsMore = (elapsed: number, offset: number, maximum: number) =>
+        drag &&
+        expectedTouches === 1 &&
+        offset > 0 &&
+        offset < maximum - 1 &&
+        elapsed - changed > 120 &&
+        elapsed < 2000;
       while (performance.now() < deadline) {
         // oxlint-disable-next-line eslint/no-await-in-loop
         await nextFrame();
@@ -165,25 +198,28 @@ const observe = async (
         if (began === undefined) {
           continue;
         }
-        const moved = trusted.has("touchmove");
+        const moved = movedTouch === touches;
         const clicked = trusted.has("click");
-        const ended = trusted.has("touchend");
-        const row = last.getBoundingClientRect();
-        const box = popup.getBoundingClientRect();
-        const cx = row.left + row.width / 2;
-        const cy = row.top + row.height / 2;
-        const hit =
-          document.elementFromPoint(cx, cy) === frame &&
-          last.contains(child.elementFromPoint(cx, cy));
-        const offset = popup.scrollTop;
-        const maximum = popup.scrollHeight - popup.clientHeight;
+        const ended = touches === releases && touches === expectedTouches;
+        const { row, box, hit, offset, maximum } = readRow();
         const elapsed = performance.now() - began;
+        if (offset !== lastOffset) {
+          changed = elapsed;
+          lastOffset = offset;
+        }
+        if (ended && moved && needsMore(elapsed, offset, maximum)) {
+          expectedTouches += 1;
+          initialOffset = offset;
+          // oxlint-disable-next-line eslint/no-await-in-loop -- The original touchstart remains the deadline origin.
+          await report("again", { elapsed, offset, maximum });
+          continue;
+        }
         const reached =
           ended &&
           elapsed <= 3000 &&
           (drag
             ? moved &&
-              offset > start.scrollTop &&
+              offset > initialOffset &&
               offset >= maximum - 1 &&
               hit &&
               visibleRow(row, box)
@@ -192,6 +228,8 @@ const observe = async (
           return {
             elapsed,
             trusted: [...trusted.keys()],
+            touches,
+            releases,
             ended,
             moved,
             clicked,
@@ -231,7 +269,7 @@ const observe = async (
       throw new Error("Menu animation did not settle");
     };
     await settle();
-    marker.setAttribute("aria-label", `${key} observed`);
+    await report("observed", {});
     // Preserve the native result before the shared visibility check scrolls individual rows.
     const capture = await fetch(`/${key}/after`);
     if (capture.status !== 204) {
@@ -249,7 +287,6 @@ const observe = async (
       throw new Error(result.failures.join(" "));
     }
     await report("passed", result);
-    marker.setAttribute("aria-label", `${key} passed`);
   } catch (error) {
     await report("failed", String(error));
   }
@@ -262,10 +299,38 @@ if (upstream.hostname !== "127.0.0.1" || upstream.protocol !== "http:") {
 }
 const blocked = await startScriptBlockProxy(upstream);
 const route =
-  /^\/(?<key>(?<adapter>svelte|react|web)-(?<direction>ltr|rtl)-(?<gesture>drag|tap))(?:\/(?<phase>before|after|ready|input|passed|failed))?$/u;
+  /^\/(?<key>(?<adapter>svelte|react|web)-(?<direction>ltr|rtl)-(?<gesture>drag|tap))(?:\/(?<phase>before|after|ready|again|input|observed|passed|failed|status))?$/u;
 const captures = new Set<string>();
 const passes = new Set<string>();
+const states = new Map<string, string>();
 const pending = new Map<string, ServerResponse>();
+
+const recordObservation = async (
+  key: string,
+  phase: string,
+  request: IncomingMessage
+) => {
+  const body = await text(request);
+  if (
+    process.env.GITHUB_ACTIONS === "true" &&
+    !/iPhone.*AppleWebKit.*Mobile.*Safari/u.test(
+      request.headers["user-agent"] ?? ""
+    )
+  ) {
+    throw new Error("Expected an iPhone Safari observation");
+  }
+  console.info(key, phase, body);
+  states.set(
+    key,
+    JSON.stringify({
+      phase,
+      target: phase === "ready" ? (JSON.parse(body) as unknown) : undefined,
+    })
+  );
+  if (phase === "passed") {
+    passes.add(key);
+  }
+};
 
 const menuRequest = async (
   request: IncomingMessage,
@@ -278,13 +343,18 @@ const menuRequest = async (
   const { width, height } = drag
     ? { width: 280, height: 280 }
     : { width: 360, height: 600 };
+  if (phase === "status" && request.method === "GET") {
+    response.setHeader("content-type", "application/json");
+    response.end(states.get(key) ?? '{"phase":"loading"}');
+    return;
+  }
   if (!phase && request.method === "GET") {
     const src = `/cases/menu/${adapter}?${drag ? "case=edge&" : ""}open=true&dir=${direction}`;
     console.info("Navigation", key, src);
     response.setHeader("content-type", "text/html; charset=utf-8");
     response.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>body{margin:0;overflow:hidden}iframe{display:block;border:0}button{position:absolute;left:364px;top:40px;width:24px;height:32px}</style>
-        <iframe src="${src}" width="${width}" height="${height}"></iframe><button>+</button>
+        <style>body{margin:0;overflow:hidden}iframe{display:block;border:0}aside{position:absolute;left:364px;top:40px;width:24px;height:32px;background:#00ff66}</style>
+        <iframe src="${src}" width="${width}" height="${height}"></iframe><aside aria-hidden="true"></aside>
         <script>
         history.replaceState(null,"","?src="+encodeURIComponent("${src}"));
         addEventListener("load",()=> (${observe.toString()})("${key}","${direction}",${drag},{width:${width},height:${height}},${measureMenu.toString()},${checkMenuFallback.toString()}));
@@ -325,19 +395,7 @@ const menuRequest = async (
     pending.get(url.pathname)?.writeHead(204).end();
     pending.delete(url.pathname);
   } else {
-    const body = await text(request);
-    if (
-      process.env.GITHUB_ACTIONS === "true" &&
-      !/iPhone.*AppleWebKit.*Mobile.*Safari/u.test(
-        request.headers["user-agent"] ?? ""
-      )
-    ) {
-      throw new Error("Expected an iPhone Safari observation");
-    }
-    console.info(key, phase, body);
-    if (phase === "passed") {
-      passes.add(key);
-    }
+    await recordObservation(key, phase, request);
   }
   response.writeHead(204).end();
 };

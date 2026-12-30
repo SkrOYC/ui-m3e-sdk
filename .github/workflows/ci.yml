@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     paths: &paths
+      - .github/workflows/browser-verification.yml
       - .github/workflows/ci.yml
       - .changeset/**
       - "!.changeset/README.md"
@@ -14,6 +15,8 @@ on:
       - LICENSE
       - conformance/**
       - "!conformance/cloud/README.md"
+      - "!conformance/cloud/*.sh"
+      - "!conformance/cloud/*.swift"
       - devenv.lock
       - devenv.nix
       - devenv.yaml

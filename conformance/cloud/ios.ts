@@ -23,6 +23,7 @@ import { buffer, text } from "node:stream/consumers";
 import { PNG } from "pngjs";
 
 import { checkMenuFallback, measureMenu } from "./checks.js";
+import { isBlank } from "./pictures.js";
 import { startScriptBlockProxy } from "./script-block-proxy.js";
 
 // Only the parent runs this function. The compact Menu receives no script.
@@ -591,7 +592,7 @@ const fixtureCrop = async (
     scale !== 3 ||
     image.width !== width * scale ||
     image.height !== height * scale ||
-    !image.data.some((v, i) => v !== image.data[i % 4])
+    isBlank(image)
   ) {
     throw new Error("Blank or mis-sized crop");
   }

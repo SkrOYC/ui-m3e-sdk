@@ -5,7 +5,12 @@ final class MenuTouch: XCTestCase {
     private let host = URL(string: "http://127.0.0.1:4183/")!
 
     private struct Target: Decodable {
+        struct Viewport: Decodable {
+            let width, height: CGFloat
+        }
+
         let x, y, innerWidth, innerHeight, devicePixelRatio: CGFloat
+        let expectedViewport: Viewport?
     }
 
     private struct Status: Decodable {
@@ -132,7 +137,8 @@ final class MenuTouch: XCTestCase {
             let screen = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
             // Safari reports an integral CSS viewport even when the screen width is one pixel short.
             let scale = target.devicePixelRatio
-            guard scale == 3, (CGFloat(screen.width) / scale).rounded() == target.innerWidth else {
+            guard scale.isFinite, scale > 0, target.innerWidth > 0, target.innerHeight > 0,
+                  (CGFloat(screen.width) / scale).rounded() == target.innerWidth else {
                 XCTFail("Unexpected screen width \(screen.width) for \(target.innerWidth) CSS px at \(scale)x")
                 throw URLError(.cannotDecodeContentData)
             }
@@ -142,9 +148,13 @@ final class MenuTouch: XCTestCase {
                 continue
             }
             if key == "pilot" { return top }
-            let drag = key.hasSuffix("-drag")
+            guard let viewport = target.expectedViewport,
+                  viewport.width > 0, viewport.width <= target.innerWidth,
+                  viewport.height > 0, viewport.height <= target.innerHeight else {
+                throw URLError(.cannotDecodeContentData)
+            }
             let bounds = CGRect(x: 0, y: (top * scale).rounded(),
-                                width: (drag ? 280 : 360) * scale, height: (drag ? 280 : 600) * scale)
+                                width: viewport.width * scale, height: viewport.height * scale)
             guard CGRect(x: 0, y: 0, width: CGFloat(screen.width), height: CGFloat(screen.height)).contains(bounds) else {
                 throw URLError(.cannotDecodeContentData)
             }

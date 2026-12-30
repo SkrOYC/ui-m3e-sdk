@@ -1,12 +1,12 @@
 owner: MEW-W001
 mode: visual_regression
 produced:
-  date: "2026-12-29"
-  commit: 5a26eb5f6f9ac0e10823bb62795031ea02bc7c9e
-  command: "In devenv, run the Navigation, Button, Firefox text zoom and Menu placement cases with pnpm --filter @ui-m3e-sdk/conformance exec playwright test. Sample normal and reduced recordings with pnpm review:motion at 20 fps. See the dated family reviews for the scenarios and controls."
-  host: "Playwright 1.64.1 with Chromium 156 and 125, Firefox 157 and WebKit 27.2"
+  date: "2026-12-30"
+  commit: 093b5766dcd6d4c07b6a58f876e4c38eceaa24b5
+  command: "In devenv, run pnpm conformance and pnpm conformance:oldest. Repeat the affected Menu, Navigation and Firefox zoom cases with Playwright. Use pnpm review:motion at 20 fps for normal and reduced recordings. See observations.md for controls and revision boundaries."
+  host: "Playwright 1.64.1 with Chromium 156 and 125, Firefox 157 and WebKit 27.2. The phone samples are identified in MEW-W002."
 result: pass
-pass_criteria: "Preserve existing reference pictures for unchanged states. Check readable labels, glyph bounds, shared selection and focus through rail changes, native Firefox text resizing, and full final-row access in the supported Menu cases. Record the failing containment controls and native scrollbar limits separately from the passing comparisons."
+pass_criteria: "Match the reference pictures for unchanged states. Verify visible labels, glyph bounds, shared selection and focus, native Firefox text resizing and final-row access in the measured Menu layouts. Keep unresolved containment, placement, timing and platform observations separate from the passing local comparisons."
 files:
   - path: button-motion.png
     role: screenshot
@@ -32,10 +32,18 @@ files:
     role: measurement
     sha256: 2d0a9b7f1a08111c64a94214aa2fefafc30822717a252ce733e46ee629c297dc
     bytes: 137180
+  - path: menu-phone.png
+    role: screenshot
+    sha256: d3d577dcb8d63dcc4d10fd271ac5483bff4e90ba954d7bb17b18390beb268d26
+    bytes: 71933
   - path: menu-placement.png
     role: screenshot
     sha256: ef6d4accc4e9d064876ed2fe2b0bb8d2f61461686941cc3ef8fb78975b37f06b
     bytes: 115341
+  - path: menu-reveal.png
+    role: screenshot
+    sha256: 8a7269a1ccd433b621c5a4ec58002976da993bd47ad515cd2282b536b830823e
+    bytes: 176193
   - path: menu-scrollbars.png
     role: screenshot
     sha256: a25a9531dc874f09bf7ef051f41d8e225465bb049c1b3d89079b0401ab05e2cc
@@ -56,3 +64,7 @@ files:
     role: screenshot
     sha256: 45bacec38fba93d3269e98cd7588adcd239a4439be63204b3bcf56f53bc76b41
     bytes: 183170
+  - path: observations.md
+    role: summary
+    sha256: a2e20d6aab0687d4c9c40518e2661de3b84cd9ad706979a4e68a9d65112a3e81
+    bytes: 4856

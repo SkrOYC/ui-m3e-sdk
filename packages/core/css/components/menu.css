@@ -603,6 +603,14 @@
   );
 }
 
+@media (pointer: coarse) {
+  /* Chrome 133 on Android can lose the popup edges when painting the focus outline. */
+  [data-ui-m3e="menu-item"]:where(:focus-visible),
+  [data-ui-m3e="menu-submenu-trigger"]:where(:focus-visible) {
+    will-change: transform;
+  }
+}
+
 [data-ui-m3e="menu-item"]:where(:active:not([aria-disabled="true"])),
 [data-ui-m3e="menu-submenu-trigger"]:where(
   :active:not([aria-disabled="true"])

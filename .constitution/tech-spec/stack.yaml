@@ -325,7 +325,7 @@ bill_of_materials:
     role: tooling
     version: "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
     ecosystem: other
-    justification: "Hands the packed provenance stub from the Release workflow's pack job to its publish job, and uploads the browser-verification logs. The workflow comment names the v7.0.2 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
+    justification: "Hands the packed provenance stub from the Release workflow's pack job to its publish job, and uploads the browser-verification logs and PNGs. The workflow comment names the v7.0.2 tag. Pinned to this commit by MEW-H002 (9a2841b) and reused by browser-verification.yml."
     certainty: settled
     evidence: { kind: repository, ref: .github/workflows/release.yml, version: "cf430e030ddbb5b0abf93d22962f4752f3646cd9", date: "2026-12-03", note: "The same commit is pinned in release.yml and browser-verification.yml. On 2026-12-03 the v7.0.2 tag resolved to this commit on GitHub." }
   - name: "actions/download-artifact"
@@ -339,14 +339,14 @@ bill_of_materials:
     role: tooling
     version: "0c5077e51419868618aeaa5fe8019c62421857d6"
     ecosystem: other
-    justification: "Provisions Bun 1.4.4 for pnpm conformance:cloud in the hosted browser-verification jobs, which don't load devenv. The commit is tagged v2.2.0. EPIC-L introduced this action in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
+    justification: "Provisions Bun 1.4.4 for the desktop runner (pnpm conformance:cloud) and iOS fixture host in browser-verification jobs, which don't load devenv. The commit is tagged v2.2.0. EPIC-L introduced this action in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
     certainty: settled
     evidence: { kind: repository, ref: .github/workflows/browser-verification.yml, version: "0c5077e51419868618aeaa5fe8019c62421857d6", date: "2026-12-29", note: "The verify matrix pins this commit with the v2.2.0 tag in a comment. MEW-Q001 runs 52513225528 and 52519051302 used it across all seven desktop targets." }
   - name: "geckodriver"
     role: testing
     version: "0.37.1"
     ecosystem: other
-    justification: "WebDriver server for the floor and current Firefox targets in browser-verification.yml (ADR-0008). EPIC-L introduced this driver in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
+    justification: "WebDriver server for the floor, current and archived Firefox targets in browser-verification.yml (ADR-0008). All 18 archived Firefox targets reported 0.37.1 in run 52657954678 on 2026-12-30 UTC. EPIC-L introduced this driver in pull request #14 and EPIC-Q reused it. Adoption remains subject to owner confirmation."
     certainty: settled
     evidence: { kind: repository, ref: conformance/cloud/hosted.sh, version: "0.37.1", date: "2026-12-29", note: "The launcher checks the GitHub release archive against its pinned SHA-256 before extraction. Both Firefox jobs reported geckodriver 0.37.1 (300705c65d1b) in runs 52513225528 and 52519051302." }
 compatibility_policy:

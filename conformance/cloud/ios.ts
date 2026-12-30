@@ -43,10 +43,10 @@ const observe = async (
       });
     });
   };
-  const report = async (phase: string, data: unknown) => {
+  const report = async (phase: string, data: object) => {
     const response = await fetch(`/${key}/${phase}`, {
       method: "POST",
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, time: new Date().toISOString() }),
     });
     if (!response.ok) {
       throw new Error("Observation rejected");
@@ -121,11 +121,17 @@ const observe = async (
       throw new Error("Gesture origin missed the requested control");
     }
     const trusted = new Map<string, number>();
-    const timeline: { event: string; elapsed: number; offset: number }[] = [];
+    const timeline: {
+      event: string;
+      elapsed: number;
+      offset: number;
+      x?: number;
+      y?: number;
+    }[] = [];
     let touches = 0;
     let releases = 0;
     let movedTouch = 0;
-    const record = (event: Event) => {
+    const record = (event: TouchEvent | MouseEvent) => {
       if (!event.isTrusted) {
         return;
       }
@@ -145,7 +151,10 @@ const observe = async (
       if (!trusted.has(event.type)) {
         trusted.set(event.type, now);
       }
+      const point = "changedTouches" in event ? event.changedTouches[0] : event;
       timeline.push({
+        x: point?.clientX,
+        y: point?.clientY,
         event: event.type,
         elapsed: now - (trusted.get("touchstart") ?? now),
         offset: popup.scrollTop,
@@ -157,12 +166,18 @@ const observe = async (
       "touchend",
       "touchcancel",
       "click",
-    ]) {
+    ] as const) {
       target.addEventListener(name, record, { passive: true });
     }
     await report("ready", {
       src: child.URL,
       ua: navigator.userAgent,
+      visible: document.visibilityState,
+      viewport: visualViewport && {
+        width: visualViewport.width,
+        height: visualViewport.height,
+        scale: visualViewport.scale,
+      },
       innerWidth,
       innerHeight,
       devicePixelRatio,
@@ -280,12 +295,35 @@ const observe = async (
       });
       return;
     }
+    const landed = ({
+      row,
+      box,
+      hit,
+      offset,
+      maximum,
+    }: ReturnType<typeof readRow>) =>
+      hit &&
+      visibleRow(row, box) &&
+      maximum > 0 &&
+      offset >= maximum - 1 &&
+      offset <= maximum;
     const settle = async () => {
       const deadline = performance.now() + 3000;
+      let stationarySince = 0;
+      let previous: number | undefined;
       do {
         // oxlint-disable-next-line eslint/no-await-in-loop
         await nextFrame();
+        const sample = readRow();
+        const now = performance.now();
+        if (drag && (!landed(sample) || previous !== sample.offset)) {
+          stationarySince = now;
+          previous = landed(sample) ? sample.offset : undefined;
+          continue;
+        }
         if (
+          now <= deadline &&
+          (!drag || now - stationarySince >= 120) &&
           !popup
             .getAnimations({ subtree: true })
             .some(
@@ -293,18 +331,30 @@ const observe = async (
             ) &&
           !popup.querySelector("[data-ui-m3e-menu-ripple]")
         ) {
-          return;
+          return {
+            ...sample,
+            stationaryMs: drag ? now - stationarySince : undefined,
+          };
         }
       } while (performance.now() < deadline);
-      throw new Error("Menu animation did not settle");
+      throw new Error("Menu animation or final row did not settle");
     };
-    await settle();
-    await report("observed", {});
-    // Preserve the native result before the shared visibility check scrolls individual rows.
-    const capture = await fetch(`/${key}/after`);
-    if (capture.status !== 204) {
-      throw new Error("Missing post-gesture crop");
-    }
+    const captureResult = async () => {
+      const landing = await settle();
+      await report("observed", landing);
+      // Preserve the native result before the shared visibility check scrolls individual rows.
+      const capture = await fetch(`/${key}/after`);
+      if (capture.status !== 204) {
+        throw new Error("Missing post-gesture crop");
+      }
+      const captured = readRow();
+      if (drag && (!landed(captured) || captured.offset !== landing.offset)) {
+        throw new Error(
+          "Final row moved or became inaccessible during capture"
+        );
+      }
+    };
+    await captureResult();
     const result = drag
       ? await verify({
           start,
@@ -318,7 +368,7 @@ const observe = async (
     }
     await report("passed", result);
   } catch (error) {
-    await report("failed", String(error));
+    await report("failed", { reason: String(error) });
   }
 };
 
@@ -337,6 +387,62 @@ const pending = new Map<string, ServerResponse>();
 
 let connected = false;
 let selected = "";
+
+const pilot = () => {
+  const button = document.querySelector("button");
+  if (!button) {
+    throw new Error("Missing pilot control");
+  }
+  const events: string[] = [];
+  for (const name of ["touchstart", "touchend", "click"]) {
+    button.addEventListener(
+      name,
+      (event) => {
+        if (!event.isTrusted || document.visibilityState !== "visible") {
+          return;
+        }
+        events.push(event.type);
+        if (
+          event instanceof MouseEvent &&
+          events.join(",") === "touchstart,touchend,click"
+        ) {
+          void fetch("/pilot/passed", {
+            method: "POST",
+            body: JSON.stringify({
+              events,
+              x: event.clientX,
+              y: event.clientY,
+              innerWidth,
+              innerHeight,
+            }),
+          });
+        }
+      },
+      { passive: true }
+    );
+  }
+  requestAnimationFrame(() => {
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    if (document.elementFromPoint(x, y) === button) {
+      void fetch("/pilot/ready", {
+        method: "POST",
+        body: JSON.stringify({
+          x,
+          y,
+          innerWidth,
+          innerHeight,
+          devicePixelRatio,
+        }),
+      });
+    }
+  });
+};
+
+const viewport = `<meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>body{margin:0;overflow:hidden}iframe{display:block;border:0}aside{position:absolute;left:364px;top:40px;width:24px;height:32px;background:#00ff66}</style>`;
+const gutter = '<aside aria-hidden="true"></aside>';
 
 const navigation = `<script>
   async function checkRoute() {
@@ -359,18 +465,40 @@ const safariRequest = (request: IncomingMessage) =>
     request.headers["user-agent"] ?? ""
   );
 
-const servePilot = (
+const servePilot = async (
   request: IncomingMessage,
   response: ServerResponse,
   url: URL
 ) => {
+  if (url.pathname === "/pilot/status" && request.method === "GET") {
+    response.end(JSON.stringify(states.get("pilot") ?? { phase: "loading" }));
+    return true;
+  }
+  if (
+    request.method === "POST" &&
+    !selected &&
+    ((url.pathname === "/pilot/ready" && !states.has("pilot")) ||
+      (url.pathname === "/pilot/passed" &&
+        states.get("pilot")?.phase === "ready"))
+  ) {
+    console.info("Pilot", url.pathname, new Date().toISOString());
+    await recordObservation(
+      "pilot",
+      url.pathname.slice("/pilot/".length),
+      request
+    );
+    response.writeHead(204).end();
+    return true;
+  }
   if (request.method !== "GET") {
     return false;
   }
   switch (url.pathname) {
     case "/pilot": {
       response.setHeader("content-type", "text/html; charset=utf-8");
-      response.end(`<!doctype html><title>Menu pilot</title>${navigation}`);
+      response.end(`<!doctype html><title>Menu pilot</title>${viewport}
+        <button style="position:absolute;left:100px;top:180px;width:160px;height:80px">Check touch</button>
+        ${gutter}<script>(${pilot.toString()})();</script>${navigation}`);
       return true;
     }
     case "/next": {
@@ -403,6 +531,7 @@ const chooseCase = (
   if (
     request.method !== "POST" ||
     !connected ||
+    states.get("pilot")?.phase !== "passed" ||
     states.has(key) ||
     selected === `/${key}` ||
     url.search
@@ -410,6 +539,7 @@ const chooseCase = (
     response.writeHead(409).end();
     return;
   }
+  console.info("Selected", key, new Date().toISOString());
   selected = `/${key}`;
   response.writeHead(204).end();
 };
@@ -428,7 +558,7 @@ const recordObservation = async (
     phase,
     target: phase === "ready" ? (JSON.parse(body) as unknown) : undefined,
   });
-  if (phase === "passed") {
+  if (phase === "passed" && key !== "pilot") {
     passes.add(key);
   }
 };
@@ -438,6 +568,7 @@ const fixtureCrop = async (
   url: URL,
   width: number,
   height: number,
+  direction: string,
   observation: string | undefined,
   phase: "before" | "after"
 ) => {
@@ -454,6 +585,15 @@ const fixtureCrop = async (
     !image.data.some((v, i) => v !== image.data[i % 4])
   ) {
     throw new Error("Blank or mis-sized crop");
+  }
+  // The page surface extends to the lower outer margin, where Safari can show first-use tips.
+  const x = direction === "rtl" ? width - 10 : 10;
+  const lower = ((height - 10) * scale * image.width + x * scale) * 4;
+  if (
+    image.data.readUInt32BE(0) !== image.data.readUInt32BE(lower) ||
+    image.data.readUInt32BE(0) !== 0xfe_f7_ff_ff
+  ) {
+    throw new Error("Obscured or misplaced Menu crop");
   }
   return png;
 };
@@ -478,9 +618,8 @@ const menuRequest = async (
     const src = `/cases/menu/${adapter}?${drag ? "case=edge&" : ""}open=true&dir=${direction}`;
     console.info("Navigation", key, src);
     response.setHeader("content-type", "text/html; charset=utf-8");
-    response.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>body{margin:0;overflow:hidden}iframe{display:block;border:0}aside{position:absolute;left:364px;top:40px;width:24px;height:32px;background:#00ff66}</style>
-        <iframe src="${src}" width="${width}" height="${height}"></iframe><aside aria-hidden="true"></aside>
+    response.end(`<!doctype html>${viewport}
+        <iframe src="${src}" width="${width}" height="${height}"></iframe>${gutter}
         <script>
         history.replaceState(null,"","?src="+encodeURIComponent("${src}"));
         addEventListener("load",()=> (${observe.toString()})("${key}","${direction}",${drag},{width:${width},height:${height}},${measureMenu.toString()},${checkMenuFallback.toString()}));
@@ -507,6 +646,7 @@ const menuRequest = async (
       url,
       width,
       height,
+      direction,
       states.get(key)?.phase,
       phase
     );
@@ -533,7 +673,7 @@ const handle = async (request: IncomingMessage, response: ServerResponse) => {
   ) {
     throw new Error("Unexpected origin");
   }
-  if (servePilot(request, response, url)) {
+  if (await servePilot(request, response, url)) {
     return;
   }
   const match = route.exec(url.pathname)?.groups;

@@ -69,7 +69,7 @@ scheme.add_test_target(target)
 scheme.save_as(project.path, 'MenuTouch')
 RUBY
 
-echo "Opening the loopback pilot in Simulator"
+echo "Opening the loopback pilot in Simulator at $(date -u +%FT%TZ)"
 xcrun simctl help openurl
 xcrun simctl openurl "$device" http://127.0.0.1:4183/pilot
 if ! connected=$(curl -fs --retry 44 --retry-delay 1 --retry-max-time 45 --max-time 3 \
@@ -77,6 +77,7 @@ if ! connected=$(curl -fs --retry 44 --retry-delay 1 --retry-max-time 45 --max-t
   echo "Simulator did not load the Safari pilot"
   exit 1
 fi
+echo "Safari pilot connected at $(date -u +%FT%TZ)"
 echo "Launching the Safari UI test with XCUIAutomation fast drag and tap"
 if ! xcodebuild test -project Menu.xcodeproj -scheme MenuTouch -parallel-testing-enabled NO \
   -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/build" \

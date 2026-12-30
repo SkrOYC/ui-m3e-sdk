@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       group:
-        description: Desktop browser group
+        description: Browser group
         type: choice
         default: standard
-        options: [standard, fallback]
+        options: [standard, fallback, ios]
   pull_request:
     paths: &paths
       - .github/workflows/browser-verification.yml
@@ -52,7 +52,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: browser-verification-${{ github.event_name }}-${{ github.ref }}
+  group: browser-verification-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-{0}', inputs.group) || '' }}
   cancel-in-progress: true
 
 defaults:
@@ -71,7 +71,9 @@ jobs:
       fail-fast: false
       matrix:
         target: >-
-          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.group == 'fallback'
+          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.group == 'ios'
+            && '["ios-18", "ios-current"]'
+            || github.event_name == 'workflow_dispatch' && inputs.group == 'fallback'
             && '["firefox-129", "firefox-130", "firefox-131", "firefox-132", "firefox-133", "firefox-134",
             "firefox-135", "firefox-136", "firefox-137", "firefox-138", "firefox-139", "firefox-140",
             "firefox-141", "firefox-142", "firefox-143", "firefox-144", "firefox-145", "firefox-146",
@@ -79,7 +81,7 @@ jobs:
             "edge-127", "edge-128", "edge-129", "edge-130"]'
             || '["safari", "firefox", "firefox-current", "chrome-floor", "chrome", "edge-floor", "edge"]') }}
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.target == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.target == 'ios-18' && 'macos-15' || (matrix.target == 'safari' || matrix.target == 'ios-current') && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
       TARGET: ${{ matrix.target }}
@@ -114,7 +116,16 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter @ui-m3e-sdk/conformance... build
+      - name: Observe native Safari touch input in Simulator
+        if: startsWith(matrix.target, 'ios-')
+        run: |
+          logs="$RUNNER_TEMP/browser-verification"
+          bun conformance/cloud/ios.ts >> "$logs/verification.log" 2>&1 &
+          host=$!
+          trap 'kill "$host" 2>/dev/null || true' EXIT
+          bash conformance/cloud/ios.sh 2>&1 | tee -a "$logs/verification.log"
       - name: Run pnpm conformance:cloud
+        if: "!startsWith(matrix.target, 'ios-')"
         run: |
           logs="$RUNNER_TEMP/browser-verification"
           bash conformance/cloud/hosted.sh "$TARGET" 2>&1 |

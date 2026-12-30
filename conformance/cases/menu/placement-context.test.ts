@@ -84,6 +84,7 @@ const reachGrid = async (
   ).toBe(true);
   expect(await popup.boundingBox()).toEqual(box);
   expect(await triggerAt(page).boundingBox()).toEqual(trigger);
+  return grid;
 };
 
 test.use(placementMedia);
@@ -140,11 +141,8 @@ for (const framework of frameworks) {
             await expect(
               popupAt(page).getByRole("menuitem", { name: "Rename" })
             ).toBeFocused();
-            await reachGrid(page, layout, true);
+            const grid = await reachGrid(page, layout, true);
             await page.keyboard.press("End");
-            const grid = popupAt(page).getByRole("menuitemradio", {
-              name: "Grid",
-            });
             await expect(grid).toBeFocused();
             await page.keyboard.press("Escape");
             await expect(trigger).toBeFocused();

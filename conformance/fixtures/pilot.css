@@ -31,6 +31,11 @@ section,
   inline-size: 100%;
 }
 
+[data-pilot-glyph] {
+  block-size: 100%;
+  inline-size: 100%;
+}
+
 [data-pilot-glyph="on"],
 [aria-pressed="true"] [data-pilot-glyph="off"] {
   display: none;

@@ -472,7 +472,6 @@
   }
 }
 
-/* Keep labels off single-letter lines until the rail reaches its minimum expanded width. */
 @keyframes ui-m3e-navigation-expand {
   from,
   to {
@@ -481,8 +480,8 @@
 }
 
 @keyframes ui-m3e-navigation-expand-rows {
-  from,
-  to {
+  /* Start wide enough to avoid single-letter columns, then let rows fit the available rail. */
+  from {
     min-inline-size: calc(
       var(--ui-m3e-navigation-expanded-width) - 2 *
         var(--ui-m3e-navigation-row-margin, 0px)

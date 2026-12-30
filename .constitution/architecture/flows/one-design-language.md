@@ -4,7 +4,7 @@ capabilities: [CAP-004, CAP-005, CAP-006, CAP-007, CAP-008, CAP-017, CAP-018, CA
 boundaries: [BND-04, BND-06, BND-07, BND-08, BND-11, BND-12]
 view: sequence
 certainty: assumed
-assumption: "MEW-Q001 verified Compose Button picture Parity and Loading Indicator server equivalence across the Launch Frameworks. Full Parity across applications and Component Families remains unverified."
+assumption: "MEW-Q001 verified Compose Button picture Parity and Loading Indicator server equivalence across the Launch Frameworks. MEW-W002 sampled one state per First Tier family on 33 desktop targets. All 297 picture sets matched across adapters within each session. Three of 27 Android emulator picture sets differed. Full Parity across applications and Component Families remains unverified."
 ---
 # Give several applications one design language
 

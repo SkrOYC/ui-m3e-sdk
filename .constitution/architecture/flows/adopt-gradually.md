@@ -4,7 +4,7 @@ capabilities: [CAP-047, CAP-048, CAP-065, CAP-071]
 boundaries: [BND-02, BND-04, BND-07, BND-09, BND-11]
 view: sequence
 certainty: assumed
-assumption: "MEW-M001 exercised a packed consumer and MEW-Q001 verified Menu scrolling with scripts blocked. The effect on existing page styles and the cost of adding components one at a time remain unverified across applications."
+assumption: "MEW-M001 exercised a packed consumer. MEW-Q001 and MEW-W002 verified compact Menu scrolling with scripts blocked. In MEW-W001 a transformed or paint-contained wrapper the size of the trigger left the last action unreachable before activation. The effect on existing page styles and the cost of adding components one at a time remain unverified across applications."
 ---
 # Adopt gradually
 

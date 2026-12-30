@@ -186,6 +186,15 @@ closeout:
     - stage: tasks
       item: "Keep the remaining browser comparisons, Android capture differences, simulator overlap, scrollbar persistence and human reviews with MEW-R001. Its existing promotion hold and EPIC-Q obligations remain in force."
   follow_ups: []
+  obligation_resolutions:
+    - source: "EPIC-K#follow-up:79cb64bd2cf8"
+      outcome: delivered
+      evidence:
+        kind: repository
+        ref: reference/reviews/menu.md
+        date: 2026-12-30
+        version: e4f2d0d672c81a6bc04003ddc86cd15fd98d9f21
+        note: "MEW-W001 measured transformed and contained ancestors, both vertical writing modes and two more viewport heights where the popup fit neither side. The linked OD-12 review varies the popup height by row count. This completes the measurements. The placement failures and the owner’s ruling remain open."
   code_decisions:
     - summary: "Let expanding rows reflow after starting at the expanded minimum so that the standard rail can also fit a constrained host."
       kind: pattern

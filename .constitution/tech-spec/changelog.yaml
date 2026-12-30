@@ -1,4 +1,12 @@
 entries:
+  - version: v0.0.32
+    date: 2026-12-30
+    fixed:
+      - Update the observed consequences in ADR-0005 and ADR-0008 with the six implementation patterns in reports/2026-12-30-reconciliation.yaml and the later Mobile Safari results.
+    by: stage
+    upstream:
+      product: v0.3.3
+      architecture: v0.0.9
   - version: v0.0.31
     date: 2026-12-30
     changed:

@@ -18,13 +18,16 @@ import { writeFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { PNG } from "pngjs";
 
+import { luminance } from "../../fixtures/pilot-face.js";
 import { frameworks } from "../../fixtures/shared.js";
 import { menuLabel } from "./shared.js";
 
 declare global {
   interface Window {
     menuActivationFrames: { opacity: string; maskSize: string }[];
+    menuRevealMask: string;
     menuReopenFrames: string[];
   }
 }
@@ -694,4 +697,62 @@ test("Web Menu retires its initial guard after a same-task committed close and r
     )
     .toBe(true);
   await expect(popup).toHaveCSS("opacity", "1");
+});
+
+test.describe("Menu reveal and elevation", () => {
+  test.use({ hasTouch: true });
+
+  for (const framework of frameworks) {
+    test(`${framework} keeps the shadow after a tap and a keyboard reopen without mask overflow`, async ({
+      page,
+    }) => {
+      await page.goto(`/cases/menu/${framework}?open=true`);
+      await expect(fixtureAt(page)).toHaveAttribute("data-ready", "");
+      // Older WebKit clips masks to the border box even with no-clip specified.
+      await page.addStyleTag({
+        content: '[role="menu"] { mask-clip: border-box !important; }',
+      });
+      const menu = popupAt(page);
+      const expectShadow = async () => {
+        await settlePresentation(page);
+        const clip = await menu.evaluate((element) => {
+          const { x, width, bottom } = element.getBoundingClientRect();
+          return {
+            x: Math.floor(x + width / 2),
+            y: Math.ceil(bottom) + 1,
+            width: 1,
+            height: 24,
+          };
+        });
+        const { data } = PNG.sync.read(await page.screenshot({ clip }));
+        expect(luminance(data)).toBeLessThan(luminance(data.subarray(-4)));
+      };
+      await expectShadow();
+      const preview = menu.getByRole("menuitemcheckbox", {
+        name: "Show preview",
+      });
+      await preview.tap();
+      await expect(preview).not.toBeChecked();
+      await expectShadow();
+
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      await page.evaluate(() => {
+        window.menuRevealMask = "none";
+        document.addEventListener("transitionrun", (event) => {
+          if (
+            event.propertyName === "mask-size" &&
+            event.target instanceof HTMLElement &&
+            event.target.matches('[role="menu"]')
+          ) {
+            window.menuRevealMask = getComputedStyle(event.target).maskImage;
+          }
+        });
+      });
+      await triggerAt(page).press("ArrowDown");
+      await expect(menu).toBeVisible();
+      await expectShadow();
+      expect(await page.evaluate(() => window.menuRevealMask)).not.toBe("none");
+    });
+  }
 });

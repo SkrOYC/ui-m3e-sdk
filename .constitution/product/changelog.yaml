@@ -1,4 +1,9 @@
 entries:
+  - version: v0.3.3
+    date: 2026-12-30
+    fixed:
+      - Update the NFC-05 assumption with the desktop, emulator and simulator results in evidence/MEW-W002. Keep the Release window and Firefox ESR decision open.
+    by: stage
   - version: v0.3.2
     date: 2026-12-29
     fixed:

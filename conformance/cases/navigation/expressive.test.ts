@@ -281,50 +281,83 @@ for (const framework of frameworks) {
   });
 }
 
-const readableLabels = async (nav: Locator, singleLine: boolean) => {
-  const failures = await nav.locator(part("label")).evaluateAll(
-    (labels, oneLine) =>
-      labels
-        .filter((label) => {
-          const button = label.closest("button");
-          if (!button) {
-            return true;
-          }
-          const bounds = button.getBoundingClientRect();
-          const range = document.createRange();
-          range.selectNodeContents(label);
-          const lines = [...range.getClientRects()];
-          return (
-            lines.length === 0 ||
-            (oneLine && lines.length !== 1) ||
-            lines.some(
-              (line) =>
-                line.width === 0 ||
-                line.left < bounds.left ||
-                line.right > bounds.right ||
-                line.top < bounds.top ||
-                line.bottom > bounds.bottom ||
-                line.left < 0 ||
-                line.right > innerWidth ||
-                line.top < 0 ||
-                line.bottom > innerHeight
-            ) ||
-            label.scrollWidth > label.clientWidth ||
-            label.scrollHeight > label.clientHeight
-          );
-        })
-        .map((label) => label.textContent),
-    singleLine
-  );
-  expect(failures).toEqual([]);
+const readableLabels = async (
+  nav: Locator,
+  count: number,
+  singleLine: boolean
+) => {
+  const items = nav.locator(part("item"));
+  await expect(items).toHaveCount(count);
+  await expect
+    .poll(
+      async () =>
+        await items.evaluateAll(
+          (buttons, { oneLine, selector }) =>
+            buttons
+              .filter((button) => {
+                const labels = button.querySelectorAll(selector);
+                const [label] = labels;
+                if (
+                  labels.length !== 1 ||
+                  !label?.textContent?.trim() ||
+                  !label.checkVisibility({
+                    opacityProperty: true,
+                    visibilityProperty: true,
+                  })
+                ) {
+                  return true;
+                }
+                const bounds = button.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(label);
+                const lines = [...range.getClientRects()];
+                return (
+                  lines.length === 0 ||
+                  (oneLine && lines.length !== 1) ||
+                  lines.some(
+                    (line) =>
+                      line.width === 0 ||
+                      line.left < bounds.left ||
+                      line.right > bounds.right ||
+                      line.top < bounds.top ||
+                      line.bottom > bounds.bottom ||
+                      line.left < 0 ||
+                      line.right > innerWidth ||
+                      line.top < 0 ||
+                      line.bottom > innerHeight
+                  ) ||
+                  label.scrollWidth > label.clientWidth ||
+                  label.scrollHeight > label.clientHeight
+                );
+              })
+              .map((button) => button.textContent),
+          { oneLine: singleLine, selector: part("label") }
+        )
+    )
+    .toEqual([]);
 };
 
 const checkBadge = async (item: Locator, direction: string, size: number) => {
   const badge = item.locator(part("badge"));
   await expect(badge).toBeVisible();
-  const mark = await dimensions(badge);
-  const icon = await dimensions(item.locator(part("icon")));
-  const label = await dimensions(item.locator(part("label")));
+  const { mark, icon, label } = await item.evaluate(
+    (button, selectors) => {
+      const bounds = (selector: string) => {
+        const element = button.querySelector(selector);
+        if (!element) {
+          throw new Error(`Missing Navigation part ${selector}`);
+        }
+        const { height, width, x, y } = element.getBoundingClientRect();
+        return { height, width, x, y };
+      };
+      return {
+        mark: bounds(selectors.badge),
+        icon: bounds(selectors.icon),
+        label: bounds(selectors.label),
+      };
+    },
+    { badge: part("badge"), icon: part("icon"), label: part("label") }
+  );
   expect(mark.width).toBe(size);
   expect(mark.height).toBe(size);
   expect(mark.y).toBeLessThanOrEqual(icon.y);
@@ -346,6 +379,83 @@ const checkBadge = async (item: Locator, direction: string, size: number) => {
 
 for (const framework of frameworks) {
   for (const direction of ["ltr", "rtl"]) {
+    test(`${framework} keeps expanded rows stable during rail motion in ${direction}`, async ({
+      page,
+    }) => {
+      for (const reducedMotion of ["no-preference", "reduce"] as const) {
+        await page.emulateMedia({ reducedMotion });
+        const nav = await visit(page, framework, "standard", 740, direction);
+        await expect(nav).toHaveCSS("width", "80px");
+        const toggle = nav.getByRole("button", { name: "Toggle rail" });
+        await toggle.focus();
+        const frames = await nav.evaluate(
+          async (rail, selectors) => {
+            rail.querySelector<HTMLButtonElement>("[aria-expanded]")?.click();
+            // oxlint-disable-next-line promise/avoid-new
+            await new Promise<number>((resolve) => {
+              requestAnimationFrame(resolve);
+            });
+            const animations = rail.getAnimations({ subtree: true });
+            const resize = rail
+              .getAnimations()
+              .find((entry) => "transitionProperty" in entry);
+            const duration = Number(
+              resize?.effect?.getComputedTiming().duration ?? 0
+            );
+            return (duration ? [0, 0.1, 0.25, 0.5, 1] : [1]).map((progress) => {
+              for (const animation of animations) {
+                if (progress === 1) {
+                  animation.finish();
+                } else {
+                  animation.pause();
+                  animation.currentTime = duration * progress;
+                }
+              }
+              const rows = [...rail.querySelectorAll(selectors.item)].map(
+                (item) => {
+                  const { top, height } = item.getBoundingClientRect();
+                  const range = document.createRange();
+                  const label = item.querySelector(selectors.label);
+                  if (!label) {
+                    throw new Error("Missing destination label");
+                  }
+                  range.selectNodeContents(label);
+                  return { height, top, lines: range.getClientRects().length };
+                }
+              );
+              return { rows, width: rail.getBoundingClientRect().width };
+            });
+          },
+          { item: part("item"), label: part("label") }
+        );
+        const settled = frames.at(-1);
+        expect(settled?.width).toBe(220);
+        expect(settled?.rows).toHaveLength(5);
+        if (reducedMotion === "reduce") {
+          expect(frames).toHaveLength(1);
+        } else {
+          expect(frames.some(({ width }) => width > 80 && width < 220)).toBe(
+            true
+          );
+          for (const frame of frames) {
+            for (const [index, row] of frame.rows.entries()) {
+              expect(row.lines).toBe(1);
+              // The indicator spring can lift the next row by a fraction of a pixel.
+              expect(
+                Math.abs(row.top - (settled?.rows[index]?.top ?? Infinity))
+              ).toBeLessThan(1);
+              expect(row.top + row.height).toBeLessThanOrEqual(560);
+            }
+          }
+        }
+        await readableLabels(nav, 5, true);
+        await expect(toggle).toBeFocused();
+        await expect(nav.locator('[aria-current="page"]')).toHaveAccessibleName(
+          "Home"
+        );
+      }
+    });
+
     test(`${framework} shares selection between a centered narrow rail and its expanded modal in ${direction}`, async ({
       page,
     }) => {
@@ -359,7 +469,7 @@ for (const framework of frameworks) {
       await expect(search).toBeFocused();
       await expect(search).toHaveAttribute("aria-current", "page");
       await checkBadge(search, direction, 6);
-      await readableLabels(rail, false);
+      await readableLabels(rail, 3, false);
       const label = await dimensions(search.locator(part("label")));
       const home = await dimensions(rail.getByRole("button", { name: "Home" }));
       const saved = await dimensions(
@@ -393,7 +503,7 @@ for (const framework of frameworks) {
       });
       await expect(current).toHaveAttribute("aria-current", "page");
       await checkBadge(current, direction, 6);
-      await readableLabels(expanded, true);
+      await readableLabels(expanded, 3, true);
       const next = expanded.getByRole("button", { name: "Saved" });
       await expect(next).toHaveCSS("width", "360px");
       const pill = await dimensions(next.locator(part("indicator")));
@@ -457,7 +567,7 @@ for (const framework of frameworks) {
           await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
           await expect(indicator).toHaveCSS("height", height);
           await checkBadge(first, direction, 6);
-          await readableLabels(nav, true);
+          await readableLabels(nav, count, true);
           if (width !== 840) {
             const bar = await dimensions(nav);
             expect(bar.height).toBe(80);

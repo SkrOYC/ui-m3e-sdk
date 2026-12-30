@@ -54,6 +54,9 @@ const detailedDestinations: readonly NavigationDestination[] = [
   { icon: "settings", label: "Settings", secondary: true, value: "settings" },
 ];
 
+export const drawerId = "destination-drawer";
+export const drawerLabel = "Destinations";
+export const expandedLabel = "All destinations";
 export const closeLabel = "Close destinations";
 export const openLabel = "Open destinations";
 

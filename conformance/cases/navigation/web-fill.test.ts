@@ -177,8 +177,12 @@ test("an initially empty navigation adopts a later destination", async ({
 });
 
 test("streamed prepared navigation and loading retain their original parts", async ({
+  baseURL,
   page,
 }) => {
+  const fixture = new URL(baseURL ?? "");
+  expect(fixture.protocol).toBe("http:");
+  expect(fixture.hostname).toBe("127.0.0.1");
   let response: ServerResponse | undefined;
   const navigationEntry = fileURLToPath(
     new URL("../../../packages/web/src/navigation/index.ts", import.meta.url)
@@ -193,7 +197,7 @@ test("streamed prepared navigation and loading retain their original parts", asy
     response = reply;
     reply.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     reply.write(
-      `<html><head><script>Promise.all([import("http://127.0.0.1:4173/@fs${navigationEntry}"), import("http://127.0.0.1:4173/@fs${loadingEntry}")]).then(() => window.registered = true).catch(error => window.registrationError = String(error))</script></head><body><!--${" ".repeat(4096)}-->`
+      `<html><head><script>Promise.all([import("${fixture.origin}/@fs${navigationEntry}"), import("${fixture.origin}/@fs${loadingEntry}")]).then(() => window.registered = true).catch(error => window.registrationError = String(error))</script></head><body><!--${" ".repeat(4096)}-->`
     );
   });
   await new Promise<void>((resolve) => {

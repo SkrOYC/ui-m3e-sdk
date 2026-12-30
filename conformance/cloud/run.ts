@@ -258,15 +258,29 @@ const readMenu = async (session: Session) => {
   return { popup, trigger, scrollTop, gutter };
 };
 
-const scrollMenu = async (session: Session, sample: boolean) => {
+const openMenu = async (
+  session: Session,
+  proxy: URL,
+  framework: Framework,
+  direction: (typeof directions)[number]
+) => {
+  const hostUrl = new URL("__viewport__", proxy);
+  hostUrl.searchParams.set("width", String(compactViewport.width));
+  hostUrl.searchParams.set("height", String(compactViewport.height));
+  hostUrl.searchParams.set(
+    "src",
+    `/cases/menu/${framework}?case=edge&open=true&dir=${direction}`
+  );
+  await session.navigate(hostUrl);
   const start = await readMenu(session);
   const { popup } = start;
   const x = Math.round(popup.left + popup.width / 2);
   const y = Math.round(popup.top + popup.height / 2);
-  if (!sample) {
-    await session.scroll(x, y, compactViewport.height);
-    return start;
-  }
+  return { start, x, y };
+};
+
+const captureMenuScrollbar = async (session: Session, proxy: URL) => {
+  const { start, x, y } = await openMenu(session, proxy, "svelte", "ltr");
   const capture = async (
     phase: "before" | "first" | "idle",
     state: typeof start
@@ -287,7 +301,6 @@ const scrollMenu = async (session: Session, sample: boolean) => {
       `Menu svelte ltr ${phase} at ${Math.round(time - gesture)} ms from wheel request, scrollTop ${state.scrollTop}, popup ${state.popup.width}x${state.popup.height}, gutter ${state.gutter} CSS px, PNG ${size}`
     );
   }
-  return start;
 };
 
 const runMenuChecks = async (
@@ -305,21 +318,16 @@ const runMenuChecks = async (
   try {
     for (const framework of frameworks) {
       for (const direction of directions) {
-        const hostUrl = new URL("__viewport__", proxy.url);
-        hostUrl.searchParams.set("width", String(compactViewport.width));
-        hostUrl.searchParams.set("height", String(compactViewport.height));
-        hostUrl.searchParams.set(
-          "src",
-          `/cases/menu/${framework}?case=edge&open=true&dir=${direction}`
-        );
         // One session has one active fixture document at a time.
         // oxlint-disable-next-line eslint/no-await-in-loop
-        await session.navigate(hostUrl);
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        const start = await scrollMenu(
+        const { start, x, y } = await openMenu(
           session,
-          framework === "svelte" && direction === "ltr"
+          proxy.url,
+          framework,
+          direction
         );
+        // oxlint-disable-next-line eslint/no-await-in-loop
+        await session.scroll(x, y, compactViewport.height);
         // oxlint-disable-next-line eslint/no-await-in-loop
         const menu = await session.evaluate(
           checkMenuFallback,
@@ -345,6 +353,7 @@ const runMenuChecks = async (
         );
       }
     }
+    await captureMenuScrollbar(session, proxy.url);
   } finally {
     await proxy.close();
   }

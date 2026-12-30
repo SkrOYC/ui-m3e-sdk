@@ -2,7 +2,7 @@ owner: MEW-W001
 mode: visual_regression
 produced:
   date: "2026-12-29"
-  commit: a221e0032b64a581a6cd664cae3910026fc9f41e
+  commit: fdc67a2a19107c3e2fc1f4db5f7ea3821f53d7a9
   command: "In devenv, run the Navigation, Button, Firefox text zoom and Menu placement cases with pnpm --filter @ui-m3e-sdk/conformance exec playwright test. Sample normal and reduced recordings with pnpm review:motion at 20 fps. See the dated family reviews for the scenarios and controls."
   host: "Playwright 1.64.1 with Chromium 156 and 125, Firefox 157 and WebKit 27.2"
 result: pass
@@ -10,8 +10,8 @@ pass_criteria: "Preserve existing reference pictures for unchanged states. Check
 files:
   - path: button-motion.png
     role: screenshot
-    sha256: 5b52f245a6a1f4d0b2bb53ded43bab0fcf298bcc69401367ed62a25aff40e48a
-    bytes: 372114
+    sha256: e50e24499dd4203a7f98deba62fcf1dafc38704d84080ec4ef34d8d21cf50012
+    bytes: 376510
   - path: button-zoom-before.png
     role: screenshot
     sha256: 15ded4dffe8554413f19ae73cb54e0aeb5e2d404f810c93e5a4ef55de46297ce

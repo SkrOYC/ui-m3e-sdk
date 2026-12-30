@@ -69,7 +69,7 @@ scheme.add_test_target(target)
 scheme.save_as(project.path, 'MenuTouch')
 RUBY
 
-echo "Launching the Safari UI test with XCUIAutomation press then drag and tap"
+echo "Launching the Safari UI test with XCUIAutomation fast drag and tap"
 if ! xcodebuild test -project Menu.xcodeproj -scheme MenuTouch -parallel-testing-enabled NO \
   -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/build" \
   > "$work/xcodebuild.txt" 2>&1; then
@@ -78,7 +78,8 @@ if ! xcodebuild test -project Menu.xcodeproj -scheme MenuTouch -parallel-testing
   else
     echo "Simulator build or launch failure before the first Menu navigation."
   fi
-  grep -E '(Menu pilot |error:|failed|Testing failed)' "$work/xcodebuild.txt" |
+  grep -F "Menu pilot " "$work/xcodebuild.txt" || true
+  grep -E '(error:|failed|Testing failed)' "$work/xcodebuild.txt" |
     sed -E 's@/[^ ]+/MenuTouch.swift@MenuTouch.swift@g' | tail -20 || true
   exit 1
 fi

@@ -472,7 +472,7 @@
   }
 }
 
-/* Lay out expanded rows at their final width while the rail reveals them. */
+/* Keep labels off single-letter lines until the rail reaches its minimum expanded width. */
 @keyframes ui-m3e-navigation-expand {
   from,
   to {
@@ -484,7 +484,7 @@
   from,
   to {
     min-inline-size: calc(
-      var(--ui-m3e-navigation-target-width) - 2 *
+      var(--ui-m3e-navigation-expanded-width) - 2 *
         var(--ui-m3e-navigation-row-margin, 0px)
     );
   }

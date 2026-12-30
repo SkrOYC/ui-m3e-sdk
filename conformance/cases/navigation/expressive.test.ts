@@ -456,6 +456,70 @@ for (const framework of frameworks) {
       }
     });
 
+    test(`${framework} wraps long labels within a constrained expanded rail in ${direction}`, async ({
+      page,
+    }) => {
+      const nav = await visit(page, framework, "standard", 740, direction);
+      await page.locator("[data-navigation-shell]").evaluate((shell) => {
+        shell.style.inlineSize = "280px";
+        shell.style.setProperty(
+          "--md-navigation-rail-expanded-container-width",
+          "360px"
+        );
+      });
+      const toggle = nav.getByRole("button", { name: "Toggle rail" });
+      await toggle.focus();
+      const samples = await nav.evaluate(async (rail, selector) => {
+        const label = rail.querySelector(selector);
+        if (!label) {
+          throw new Error("Missing destination label");
+        }
+        label.textContent = "Manage your account and notification settings";
+        rail.querySelector<HTMLButtonElement>("[aria-expanded]")?.click();
+        // oxlint-disable-next-line promise/avoid-new
+        await new Promise<number>((resolve) => {
+          requestAnimationFrame(resolve);
+        });
+        const sample = (element: Element) => {
+          const animations = element.getAnimations({ subtree: true });
+          return [300, 450].map((time) => {
+            for (const animation of animations) {
+              animation.pause();
+              animation.currentTime = time;
+            }
+            const bounds = element.getBoundingClientRect();
+            const target = element.querySelector(selector);
+            if (!target) {
+              throw new Error("Missing expanded label");
+            }
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const lines = [...range.getClientRects()];
+            return {
+              width: bounds.width,
+              wrapped: lines.length > 1,
+              visible: lines.every(
+                (line) => line.left >= bounds.left && line.right <= bounds.right
+              ),
+            };
+          });
+        };
+        const toggled = sample(rail);
+        const mounted = rail.cloneNode(true);
+        if (!(mounted instanceof Element)) {
+          throw new TypeError("Expected a rail element");
+        }
+        rail.after(mounted);
+        const initial = sample(mounted);
+        mounted.remove();
+        return [...toggled, ...initial];
+      }, part("label"));
+      for (const sample of samples) {
+        expect(sample).toEqual({ width: 280, wrapped: true, visible: true });
+      }
+      await expect(toggle).toBeFocused();
+    });
+
     test(`${framework} shares selection between a centered narrow rail and its expanded modal in ${direction}`, async ({
       page,
     }) => {

@@ -1,6 +1,6 @@
 # First Tier family coverage
 
-This companion records current coverage for all nine families. [MEW-V005](../../.constitution/evidence/MEW-V005/summary.md) reconciled the [gap summary](../reviews/first-tier-gap-summary.md) with these dispositions. See the [browser report](../reviews/browser-verification.md) for the measured native subset and remaining NFC-05 gaps.
+All nine families remain in preview. The [local review](../../.constitution/evidence/MEW-W001/observations.md) updates the [earlier gap inventory](../reviews/first-tier-gap-summary.md). The [browser report](../reviews/browser-verification.md#preview-verification) separates behavior, picture comparisons and outstanding NFC-05 evidence for MEW-R001.
 
 "Closed locally" means the family record or evidence shows the case implemented and verified in the local browser projects; it does not mean the family is approved, released, or covered across the NFC-05 matrix.
 
@@ -8,8 +8,8 @@ This companion records current coverage for all nine families. [MEW-V005](../../
 
 | Family | Open or partially open gap IDs | Closed or bounded locally |
 | --- | --- | --- |
-| [Adaptive Navigation](#adaptive-navigation) | NAV-01 through NAV-06 are partial conditional coverage | NAV-07 is bounded to the app shell; local form, motion, modal-corner, scrolling, and value-handoff evidence |
-| [Button](#button) | BUTTON-02 partial; BUTTON-03 conditional and unverified | BUTTON-01, BUTTON-04, and BUTTON-05 |
+| [Adaptive Navigation](#adaptive-navigation) | NAV-03, NAV-04 and NAV-06 have owner applicability questions | NAV-01 through NAV-06 have local examples. NAV-07 belongs to the app shell. |
+| [Button](#button) | BUTTON-03 conditional and unverified | BUTTON-01, BUTTON-02 in Firefox 157, BUTTON-04 and BUTTON-05 |
 | [Card](#card) | No family-specific gap ID open. Hosted CI confirmed the final disclosure pictures. | CARD-01 through CARD-04 |
 | [Dialog](#dialog) | DIALOG-04 open for human screen-reader proof | DIALOG-01, DIALOG-02, DIALOG-03, and DIALOG-05 locally |
 | [Icon Button](#icon-button) | No family-specific gap ID open | ICON-BUTTON-01 through ICON-BUTTON-06 |
@@ -20,28 +20,26 @@ This companion records current coverage for all nine families. [MEW-V005](../../
 
 ## Adaptive Navigation
 
-[Review](../reviews/adaptive-navigation.md) · Disposition: `preview`. EPIC-N verified the new rail and bar forms and motion locally, while the review's conditional visual, composition, and motion questions remain open and the owner still owes the promotion review. [MEW-N003 evidence](../../.constitution/evidence/MEW-N003/summary.md#L3-L7) · [EPIC-N follow-up](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L219-L221)
-
-The rows below are conditional or optional coverage and applicability questions carried into readiness; they are not observed defects. The owner decides which are required for promotion. [NAV-04 applicability](../reviews/adaptive-navigation.md#L86)
+The [local review](../reviews/adaptive-navigation.md#local-preview-verification-on-2026-12-29-utc) covers Svelte, React and Web Components in both directions. The owner still decides which optional shell compositions apply.
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| NAV-01 | Partially open. Standard and narrow rails have local evidence; narrow rails with long labels still need a dedicated visual case. | [NAV-01 row](../reviews/adaptive-navigation.md#L83) |
-| NAV-02 | Partially open. The content-hugging expanded indicator and full-width hit area have local evidence; the expanded width override up to 360 px still needs a visual case. | [NAV-02 row](../reviews/adaptive-navigation.md#L84) |
-| NAV-03 | Partially open. Standard and modal rail forms, including modal logical corners, have local evidence; a visible collapsed rail beneath the modal overlay with shared selection remains an unverified shell composition. | [NAV-03 row](../reviews/adaptive-navigation.md#L85) |
-| NAV-04 | Partially open. Header FAB, current icon, count badge, and focus evidence exist; dot badge, centered destination group with header, tall-bar framework comparison, and disabled-destination applicability remain open. | [NAV-04 row](../reviews/adaptive-navigation.md#L86) |
-| NAV-05 | Partially open. The medium horizontal bar has local evidence; four- to six-destination layouts need visual checks. | [NAV-05 row](../reviews/adaptive-navigation.md#L87) |
-| NAV-06 | Partially open. Indicator, rail-width, responsive, and reduced-motion evidence exists; whether icon travel and shell layout movement are component motion remains to decide and verify before promotion. | [NAV-06 row](../reviews/adaptive-navigation.md#L88) |
+| NAV-01 | On the 80 px rail, “Recent finds” fit on two lines. The longer “Recent searches” split a word. Check translated labels separately. | [Rail comparison](../reviews/adaptive-navigation.md#nav-01-through-nav-04) |
+| NAV-02 | The 360 px override worked on standard and modal rails. A long label wrapped in constrained hosts. The 160 px case exercises a fallback below the 220–360 px range. | [Rail comparison](../reviews/adaptive-navigation.md#nav-01-through-nav-04) · [Bars and motion](../reviews/adaptive-navigation.md#nav-04-through-nav-06) |
+| NAV-03 | The shell shared selection between the collapsed rail and the modal above it. Selecting Saved updated both rails and persisted on reopening. Escape restored focus. | [Rail comparison](../reviews/adaptive-navigation.md#nav-01-through-nav-04) |
+| NAV-04 | The centered group below a header, dot and count badges, and 80 px tall bars have local comparisons. Disabled destinations still need an owner ruling. | [Rail comparison](../reviews/adaptive-navigation.md#nav-01-through-nav-04) · [Bars and motion](../reviews/adaptive-navigation.md#nav-04-through-nav-06) |
+| NAV-05 | Four and five destinations fit the pictured bars. Six with short labels was a stress case beyond the recommended three to five. | [Bars and motion](../reviews/adaptive-navigation.md#nav-04-through-nav-06) |
+| NAV-06 | Normal and reduced recordings show indicator and label changes. The shell rearranged the layout. Continuous icon travel was absent and its applicability remains open. | [Bars and motion](../reviews/adaptive-navigation.md#nav-04-through-nav-06) |
 
 Closed or bounded locally: NAV-07 has independent-content scrolling and value-handoff evidence; remaining scroll decoration and routing scenarios belong to the application shell. [NAV-07 row](../reviews/adaptive-navigation.md#L89)
 
 ## Button
 
-[Review](../reviews/button.md) · Disposition: `preview`. The shared Expressive control work passed its scoped local browser evidence, but native browser text-only zoom and exact agreement with the optional rapid-input curve remain open, along with NFC-05 browser proof and owner review. [MEW-O001 pass criteria](../../.constitution/evidence/MEW-O001/manifest.yaml#L8-L11) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L250-L255)
+The [Button review](../reviews/button.md#button-02-text-only-zoom) adds native Firefox text-only zoom to the earlier typography token checks.
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| BUTTON-02 | Partially open. The follow-up measured enlarged text through the public typography token, stretched narrow and expanded layouts, and contrast; browser text zoom remains unmeasured. | [Button follow-up coverage](../reviews/button.md#L52) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L252) |
+| BUTTON-02 | Verified locally in Firefox 157. Text grew from 14 to 28 CSS px at fixed 320 and 1050 px viewport widths. The icon Part stayed 20 px wide. Labels fit and click and Space worked in all 24 cases after sizing the fixture’s bookmark SVG. | [Zoom method and pictures](../reviews/button.md#button-02-text-only-zoom) |
 | BUTTON-03 | Open as an unverified optional comparison. Repeated presses show intermediate corners locally; Material publishes no numeric modified curve, and EPIC-O leaves exact agreement open if Material publishes its parameters. | [BUTTON-03 follow-up](../reviews/button.md#L54) · [EPIC-O follow-up](../../.constitution/tasks/completed/EPIC-O-expressive-controls-card-loading.yaml#L252) |
 
 Closed or bounded locally:
@@ -49,7 +47,6 @@ Closed or bounded locally:
 - BUTTON-01 has square-start action and toggle coverage across sizes, styles, inverse selection, targets, and contrast. [Button follow-up coverage](../reviews/button.md#L52)
 - BUTTON-04 is repaired locally: the focus ring sits on the face and follows its corner transition. [Focus repair](../reviews/button.md#L50)
 - BUTTON-05 is closed as a cold fixture-readiness gap by MEW-P001, subject to the limit that the original failure did not reproduce locally. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [not a locally observed pair](../../.constitution/evidence/MEW-P001/observations.md#L25)
-- The four-engine focused run passed locally; native browser coverage remains with EPIC-Q. [Button local run](../reviews/button.md#L60)
 
 ## Card
 
@@ -66,7 +63,7 @@ After [52 local checks](../../.constitution/evidence/MEW-O004-disclosure/observa
 
 ## Dialog
 
-[Review](../reviews/dialog.md) · Disposition: `preview`. Visual, keyboard, and browser accessibility-tree evidence passed locally, but an actual screen-reader session remains open and native mobile viewport/browser-floor evidence belongs to EPIC-Q. [MEW-N005 deferral](../../.constitution/tasks/completed/EPIC-N-expressive-menu-navigation-dialog.yaml#L198-L200) · [not_met evidence](../../.constitution/evidence/MEW-N005/manifest.yaml#L7-L8) · [DIALOG-05 row](../reviews/dialog.md#L100)
+The [Dialog review](../reviews/dialog.md) covers local keyboard use and the browser accessibility tree. A human screen-reader session and the remaining [native browser checks](../reviews/browser-verification.md#remaining-targets) are outstanding.
 
 | Gap | Current state | Source |
 | --- | --- | --- |
@@ -82,7 +79,7 @@ Closed or bounded locally:
 
 ## Icon Button
 
-[Review](../reviews/icon-button.md) · Disposition: `preview`. The original six local gaps are closed in the follow-up evidence; native browser coverage remains with EPIC-Q and owner review is still required. [Icon Button local run](../reviews/icon-button.md#L61)
+The [Icon Button review](../reviews/icon-button.md) closes the six local gaps. Owner review and full supported-browser coverage remain open.
 
 | Gap | Current state | Source |
 | --- | --- | --- |
@@ -99,7 +96,7 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| LOADING-INDICATOR-03 | Partially open. EPIC-K repaired the local nearest-region behavior with and without CSS `@scope`. Firefox 128.0 (mainline floor, without `@scope`) and desktop Safari 27.2 passed the hosted region-motion check across all three frameworks. The remaining NFC-05 cases stay open under OD-06. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L96-L99) · [no-scope test](../../conformance/cases/loading-indicator/no-scope.test.ts#L21-L27) · [motion-region assertions](../../conformance/cases/loading-indicator/motion-regions.ts#L47-L54) · [current gap row](../reviews/loading-indicator.md#L62) |
+| LOADING-INDICATOR-03 | All 33 desktop sessions passed the nearest-region motion check, including Firefox 128–145 without CSS `@scope`. Android Firefox 128 differed by 172 pixels in the family picture. Full NFC-05 coverage remains open. | [Desktop results](../../.constitution/evidence/MEW-W002/observations.md#results-by-browser) · [Android comparisons](../../.constitution/evidence/MEW-W002/android.md) |
 
 Closed or bounded locally:
 
@@ -113,8 +110,8 @@ Closed or bounded locally:
 
 | Gap | Current state | Source |
 | --- | --- | --- |
-| MENU-06 | Partially open. EPIC-K repaired the initially open edge placement locally in both directions and all three frameworks, with passing evidence in four local projects. The [desktop checks](../reviews/browser-verification.md#desktop-verification-on-2026-12-29) verified compact fallback scrolling in Chrome for Testing 126, Edge 126 and Firefox 128 across both directions and all three frameworks. Desktop Safari 17.6–18.x and mobile device fallback coverage, the OD-10/OD-11/OD-12 rulings, transformed-or-contained ancestors, vertical writing modes, and additional size combinations remain open. | [EPIC-K repair](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L95) · [pass evidence](../../.constitution/evidence/MEW-K001/summary.md#L3-L7) · [corner-matrix evidence](../../.constitution/evidence/MEW-K001/summary.md#L22-L32) · [open follow-ups](../../.constitution/tasks/completed/EPIC-K-confirmed-expressive-repairs.yaml#L109-L116) · [MENU-06 remainder](../reviews/menu.md#remaining-coverage) |
-| MENU-08 | Open. In [Chromium 156](../../.constitution/evidence/MEW-Q001/visual-review.md#menu), the classic thumb stayed visible and the overlay thumb disappeared at rest. Forced colors, long-label wrapping, keyboard scrolling, focus return, and the compact-sheet composition have local evidence. | [MENU-08 remainder](../reviews/menu.md#remaining-coverage) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5-L9) |
+| MENU-06 | Partial. All 33 desktop sessions reached Grid at 280 × 280. Translated, contained and vertical layouts have local samples. Tight wrappers blocked hits before activation in 48 cases. Chromium 125 overflowed in several taller layouts. On iOS 26.5 the anchored popup covered the trigger in both directions. Older desktop Safari, physical devices, applicability and OD-10 through OD-12 remain open. | [Placement](../reviews/menu.md#menu-06-placement-on-2026-12-29) · [Browser results](../reviews/browser-verification.md#preview-verification) |
+| MENU-08 | Open. Material shows a persistent thumb. The overlay thumb disappeared at rest in Chromium 156, desktop Firefox 162 and the Android samples. No thumb was visible in the three desktop Safari captures. | [Local comparison](../reviews/menu.md#menu-08-scrollbar-visibility-on-2026-12-29) · [Native samples](../reviews/menu.md#native-scrollbars) |
 
 Closed or bounded locally:
 
@@ -122,13 +119,13 @@ Closed or bounded locally:
 - MENU-02 is implemented under the owner's vibrant-color ruling and verified in standard and vibrant palettes. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L3) · [OD-08 ruling](../../.constitution/reports/open-decisions.yaml#L270-L271)
 - MENU-03 has grouped and nested actions, context invocation, selected checkmark, supporting text, group label, badge, and shortcut-text evidence. [MEW-N001 evidence](../../.constitution/evidence/MEW-N001/summary.md#L5-L7)
 - MENU-04 has logical-corner coverage in both directions; see the [logical corner table](README.md#logical-corner-table).
-- MENU-05 has local anchored motion, touch-origin ripple, cancellation, disabled and reduced-motion checks. Native mobile and owner verification are outstanding. [Desktop touch frames](../../.constitution/evidence/MEW-Q001/visual-review.md#menu) · [Touch checks](../../conformance/cases/menu/expressive.test.ts)
+- MENU-05 has [desktop touch and cancellation checks](../../.constitution/evidence/MEW-Q001/visual-review.md#menu) and [reveal and focus samples](../reviews/menu.md#reveal-and-focus). Physical device and owner review remain open.
 - MENU-09 is closed as a composition case: the recovered clip was inspected and the runnable combobox filters, commits, and closes. [type-to-filter evidence](../reviews/menu.md#L63) · [MEW-N002 evidence](../../.constitution/evidence/MEW-N002/summary.md#L5)
 - MENU-10 is closed as a cold fixture-readiness gap by MEW-P001, subject to the stated reproduction limit. [MEW-P001 classification](../../.constitution/evidence/MEW-P001/observations.md#L7) · [not a locally observed pair](../../.constitution/evidence/MEW-P001/observations.md#L25)
 
 ## Switch
 
-[Review](../reviews/switch.md) · Disposition: `preview`. SWITCH-01 through SWITCH-05 have local passing evidence and SWITCH-06 is closed as a readiness gap; native mobile touch, the Firefox release floor, native Safari, and owner review remain outstanding. [MEW-O003 pass criteria](../../.constitution/evidence/MEW-O003/manifest.yaml#L8-L9) · [browser coverage note](../reviews/switch.md#L41)
+The [Switch review](../reviews/switch.md) covers the local cases. Desktop sessions exercised Notifications. The [Android Chrome comparison](../../.constitution/evidence/MEW-W002/android.md) differed inside the thumb. Mobile touch, full browser coverage and owner review remain open.
 
 | Gap | Current state | Source |
 | --- | --- | --- |

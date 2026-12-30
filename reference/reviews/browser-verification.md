@@ -2,6 +2,33 @@
 
 **Hold EPIC-R.** All nine families remain in preview. [NFC-05](../../.constitution/product/constraints.yaml#L38-L46) requires behavior and picture comparisons for the current release and the oldest release in the preceding 30 months for each supported desktop and mobile browser. Recompute those versions at Release. Uncovered cases go to Stage 3 and the owner under OD-06, including compact Menu fallback gaps under OD-10. OD-11 and OD-12 remain separate owner decisions in the [readiness package](../readiness/README.md#outstanding-proof-and-prerequisites).
 
+## Preview verification
+
+### Desktop
+
+On 2026-12-30 UTC at `093b576`, the [seven standard jobs](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657946464) passed 336 checks and the [26 archived builds](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657954678) passed 1,248. Each session ran 12 existing checks, 27 [family actions](../../conformance/cloud/README.md#run-on-github-actions) and nine picture comparisons. All 297 sets of nonblank Svelte, React and Web Components pictures matched in dimensions and decoded pixels within their session. [Versions and measurements](../../.constitution/evidence/MEW-W002/desktop.csv) · [Visual review and failure controls](../../.constitution/evidence/MEW-W002/observations.md#visual-review)
+
+The [desktop results](../../.constitution/evidence/MEW-W002/observations.md#results-by-browser) cover the 2024-06-30 to 2026-12-30 window. In the script-blocked 280 × 280 CSS px Menu, all six wheel cases per browser reached Grid and passed the hit checks. The tested Chrome for Testing and Edge builds from 126 through 130 and Firefox 128 through 146 used the compact fallback. Chrome 159, Edge 159, Firefox 162 and Safari 27.2 used anchors. [Scrollbar persistence](menu.md#native-scrollbars) varied even when the actions were reachable.
+
+### Mobile
+
+- **Android 16 emulators.** At `9bfae09`, Chrome 133 and Firefox 128 and 162 passed 18 Menu scrolling cases and 18 activations across the three adapters and both directions. Firefox 128 needed two swipes on the fallback path. [Twelve of 18 picture sets matched](../../.constitution/evidence/MEW-W002/touch.md#results). At `98420ad`, [all 81 family actions passed](../../.constitution/evidence/MEW-W002/android.md). Of 27 picture sets, 24 matched. Firefox 128 differed on Loading Indicator and Menu, and Chrome 133 differed on Switch. Matching adapters also shared a [Menu focus defect](menu.md#reveal-and-focus).
+- **iPhone 16 Simulator.** In [run 52657892525](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52657892525) at `093b576`, iOS 18.5 passed all 12 Menu cases. The fallback settled at 169 of 169 CSS px with Grid visible and hittable. The shadow remained after activation and all eight picture sets matched.
+- **iPhone 17 Simulator.** In [run 52664784171](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52664784171) at `c9d3abf`, iOS 26.5 passed all 12 Menu cases. The scroll offset settled at 57 of 57 CSS px with Grid visible and hittable. The shadow was visible before and after all six taps. Six of eight picture sets matched. Before and after the LTR tap, React differed from Svelte at eight pixels on the rounded edge of the separate Outside control. The largest channel difference was one. Both comparisons failed despite the differences falling outside the trigger and popup.
+
+The 264 px anchored popup on iOS 26.5 still covered File actions in both directions before activation. The [simulator record](../../.constitution/evidence/MEW-W002/safari.md) separates the earlier nine passing cases, first-use overlay, launch timeouts and foreground control failure from the later measurements.
+
+### Remaining targets
+
+[MEW-R001](../readiness/README.md#outstanding-proof-and-prerequisites) remains on hold. Stage 3 and the owner need the full behavior and picture matrix for the verified candidate, including these gaps.
+
+- Desktop Safari 17.6–18.x remains unmeasured. The hosted desktop image supplied Safari 27.2. Check vendor versions again at Release, including the mainline Firefox window and any ESR versions required by the owner.
+- No physical device results are available. The Android image supplied an intermediate Chrome build. Required Chrome and Edge builds were unavailable. The two Firefox emulator sessions cover only the sampled cases.
+- The iPhone simulations cover Safari Menu only. The newest installed runtime does not establish the vendor’s current release. Complete the required iOS and iPadOS versions for Safari, Chrome, Edge and Firefox. No iPad or other iOS browser was tested.
+- Resolve [Menu placement and scrollbar gaps](../readiness/coverage.md#menu) and the remaining family questions. Equal pictures within one session can reproduce the same defect. Human keyboard and screen-reader checks, owner review of appearance and motion, and authorization to publish remain separate requirements.
+
+The sections below preserve earlier measurements at their original revisions.
+
 ## Desktop verification on 2026-12-29
 
 [Run 52537656220](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52537656220) at `c65d3ad1e4f0dea69c18c3644a8dbc7145076d52` passed **91 of 91 checks** after the Menu and Button repairs. The [seven desktop jobs](../../.constitution/evidence/MEW-Q001/observations.md#verification-after-the-menu-and-button-repairs) each passed 12 behavior checks and one picture comparison. The [local visual review](../../.constitution/evidence/MEW-Q001/visual-review.md) records additional states, motion and scrollbar behavior. Its touch inputs ran in desktop Chromium.
@@ -42,7 +69,7 @@ Full native First Tier Release Gate behavior and picture coverage remains open i
 
 On `macos-15` (Arm), [run 52522302447, attempt 2](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52522302447/attempts/2) used the [workflow at `811bd8e`](https://github.com/SkrOYC/ui-m3e-sdk/blob/811bd8e904cf381960acd10392bfb9287f1bf092/.github/workflows/browser-verification.yml) with the manual `ios` input enabled. [Job 162497098186](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52522302447/job/162497098186) confirmed the page load and negotiated Safari 18.5 on iOS 18.5. The first case measured the script-blocked Svelte Menu in a left-to-right `280 × 280` CSS px frame. SafariDriver completed the mouse drag from 90% of the popup height to `y = 5` in 1,242 ms. The next `POST session/{id}/execute/async` and cleanup `DELETE session/{id}` timed out. The runner could not confirm a trusted `touchstart`, scrolling or last-action reachability.
 
-Earlier touch gestures reached the same failure on Safari 18.5 with iOS 18.5 on Arm in run [52515044214](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52515044214) at [`ebeaec7`](https://github.com/SkrOYC/ui-m3e-sdk/commit/ebeaec7739d9085285f2c68c15c3ee58e9affcc6) and Safari 18.6 with iOS 18.6 on Intel in run [52516508141](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52516508141) at [`e264ba2`](https://github.com/SkrOYC/ui-m3e-sdk/commit/e264ba2874cf01edde8c05799e4dc59aff0cf3ee). Intel runs [52519057389](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52519057389) and [52520744625](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52520744625) at [`5ad33ae`](https://github.com/SkrOYC/ui-m3e-sdk/commit/5ad33ae67ffd2f4a99e089c1f63ca06e2ac16263) failed earlier with HTTP 500 during session creation, before the drag. The current workflow runs only the seven desktop targets.
+Earlier touch gestures reached the same failure on Safari 18.5 with iOS 18.5 on Arm in run [52515044214](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52515044214) at [`ebeaec7`](https://github.com/SkrOYC/ui-m3e-sdk/commit/ebeaec7739d9085285f2c68c15c3ee58e9affcc6) and Safari 18.6 with iOS 18.6 on Intel in run [52516508141](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52516508141) at [`e264ba2`](https://github.com/SkrOYC/ui-m3e-sdk/commit/e264ba2874cf01edde8c05799e4dc59aff0cf3ee). Intel runs [52519057389](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52519057389) and [52520744625](https://github.com/SkrOYC/ui-m3e-sdk/actions/runs/52520744625) at [`5ad33ae`](https://github.com/SkrOYC/ui-m3e-sdk/commit/5ad33ae67ffd2f4a99e089c1f63ca06e2ac16263) failed earlier with HTTP 500 during session creation, before the drag. The workflow at the end of that pilot ran only the seven desktop targets.
 
 ## Original MEW-Q001 measurements
 

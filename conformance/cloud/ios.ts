@@ -121,6 +121,7 @@ const observe = async (
       throw new Error("Gesture origin missed the requested control");
     }
     const trusted = new Map<string, number>();
+    const timeline: { event: string; elapsed: number; offset: number }[] = [];
     let touches = 0;
     let releases = 0;
     let movedTouch = 0;
@@ -135,13 +136,28 @@ const observe = async (
         releases += 1;
       }
       if (event.type === "touchmove") {
+        if (movedTouch === touches) {
+          return;
+        }
         movedTouch = touches;
       }
+      const now = performance.now();
       if (!trusted.has(event.type)) {
-        trusted.set(event.type, performance.now());
+        trusted.set(event.type, now);
       }
+      timeline.push({
+        event: event.type,
+        elapsed: now - (trusted.get("touchstart") ?? now),
+        offset: popup.scrollTop,
+      });
     };
-    for (const name of ["touchstart", "touchmove", "touchend", "click"]) {
+    for (const name of [
+      "touchstart",
+      "touchmove",
+      "touchend",
+      "touchcancel",
+      "click",
+    ]) {
       target.addEventListener(name, record, { passive: true });
     }
     await report("ready", {
@@ -200,7 +216,10 @@ const observe = async (
         }
         const moved = movedTouch === touches;
         const clicked = trusted.has("click");
-        const ended = touches === releases && touches === expectedTouches;
+        const ended =
+          !trusted.has("touchcancel") &&
+          touches === releases &&
+          touches === expectedTouches;
         const { row, box, hit, offset, maximum } = readRow();
         const elapsed = performance.now() - began;
         if (offset !== lastOffset) {
@@ -228,6 +247,7 @@ const observe = async (
           return {
             elapsed,
             trusted: [...trusted.keys()],
+            timeline,
             touches,
             releases,
             ended,
@@ -248,7 +268,17 @@ const observe = async (
     const input = await readInput();
     await report("input", input);
     if (!input.reached) {
-      throw new Error("No timely trusted Menu gesture result");
+      // Log late delivery once without reconsidering the failed three-second sample.
+      // oxlint-disable-next-line promise/avoid-new
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 1000);
+      });
+      await report("failed", {
+        reason: "No timely trusted Menu gesture result",
+        timeline,
+        offset: popup.scrollTop,
+      });
+      return;
     }
     const settle = async () => {
       const deadline = performance.now() + 3000;

@@ -30,42 +30,52 @@ final class MenuTouch: XCTestCase {
         throw URLError(.timedOut)
     }
 
-    @MainActor
-    func testSafari() async throws {
-        continueAfterFailure = false
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+    @MainActor func testActivateSvelteLTR() async throws { try await exercise("svelte-ltr-tap") }
+    @MainActor func testActivateSvelteRTL() async throws { try await exercise("svelte-rtl-tap") }
+    @MainActor func testActivateReactLTR() async throws { try await exercise("react-ltr-tap") }
+    @MainActor func testActivateReactRTL() async throws { try await exercise("react-rtl-tap") }
+    @MainActor func testActivateWebLTR() async throws { try await exercise("web-ltr-tap") }
+    @MainActor func testActivateWebRTL() async throws { try await exercise("web-rtl-tap") }
+
+    @MainActor func testDrag() async throws {
+        print("Menu pilot fast drag velocity \(XCUIGestureVelocity.fast.rawValue) pixels per second")
         for adapter in ["svelte", "react", "web"] {
             for direction in ["ltr", "rtl"] {
-                for gesture in ["drag", "tap"] {
-                    let key = "\(adapter)-\(direction)-\(gesture)"
-                    print("Menu pilot opening \(key)")
-                    safari.open(host.appendingPathComponent(key))
-                    XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "Safari launch failed")
-                    let ready = try await poll(key, for: ["ready"], seconds: 45)
-                    let target = try XCTUnwrap(ready.target)
-                    print("Menu pilot calibrating \(key)")
-                    let top = try await capture(key, "before", target, safari)
-                    let origin = safari.coordinate(withNormalizedOffset: .zero)
-                    let start = origin.withOffset(CGVector(dx: target.x, dy: top + target.y))
-                    let end = origin.withOffset(CGVector(dx: target.x, dy: top + 5))
-                    print("Menu pilot sending \(key) at \(target.x), \(top + target.y)")
-                    if gesture == "drag" {
-                        start.press(forDuration: 0.05, thenDragTo: end)
-                    } else {
-                        start.tap()
-                    }
-                    let result = try await poll(key, for: ["observed", "again"])
-                    if result.phase == "again" {
-                        XCTAssertEqual(gesture, "drag")
-                        print("Menu pilot sending a second drag for \(key)")
-                        start.press(forDuration: 0.05, thenDragTo: end)
-                        _ = try await poll(key, for: ["observed"])
-                    }
-                    _ = try await capture(key, "after", target, safari)
-                    _ = try await poll(key, for: ["passed"])
-                }
+                try await exercise("\(adapter)-\(direction)-drag")
             }
         }
+    }
+
+    @MainActor
+    private func exercise(_ key: String) async throws {
+        continueAfterFailure = false
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        let opened = ContinuousClock.now
+        print("Menu pilot opening \(key)")
+        safari.open(host.appendingPathComponent(key))
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "Safari launch failed")
+        let ready = try await poll(key, for: ["ready"], seconds: 45)
+        let target = try XCTUnwrap(ready.target)
+        print("Menu pilot calibrating \(key) after \(opened.duration(to: ContinuousClock.now))")
+        let top = try await capture(key, "before", target, safari)
+        let origin = safari.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: target.x, dy: top + target.y))
+        let end = origin.withOffset(CGVector(dx: target.x, dy: top + 5))
+        let drag = key.hasSuffix("-drag")
+        for attempt in 1...2 {
+            let sent = ContinuousClock.now
+            print("Menu pilot sending \(key) #\(attempt) at \(target.x), \(top + target.y)")
+            if drag {
+                start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+            } else {
+                start.tap()
+            }
+            print("Menu pilot \(key) #\(attempt) returned after \(sent.duration(to: ContinuousClock.now))")
+            let result = try await poll(key, for: drag && attempt == 1 ? ["observed", "again"] : ["observed"])
+            if result.phase == "observed" { break }
+        }
+        _ = try await capture(key, "after", target, safari)
+        _ = try await poll(key, for: ["passed"])
     }
 
     // Match the green gutter in sRGB. Only the fixture crop leaves the Simulator.

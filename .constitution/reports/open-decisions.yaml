@@ -182,7 +182,7 @@ decisions:
           - The existing in-page checks can run against fixtures served on the same runner.
         cons:
           - The runner images may cover only some of the Safari versions and mobile configurations NFC-05 requires.
-          - "MEW-Q001 verified seven desktop versions including Safari 27.2 and mainline Firefox 128.0. Older Safari, mobile, Firefox ESR applicability and full candidate coverage remain open under NFC-05. See reference/reviews/browser-verification.md."
+          - "MEW-W002 extended the seven MEW-Q001 desktop targets to 33 versions, including Safari 27.2 and mainline Firefox 128.0. Android emulator and iPhone Simulator samples cover only part of the mobile matrix. Older desktop Safari, Firefox ESR applicability and full candidate coverage remain open under NFC-05. See reference/reviews/browser-verification.md."
       - name: Wait for access to a separate browser service
         pros:
           - A service might cover browser versions or mobile configurations unavailable on GitHub-hosted runners.
@@ -329,7 +329,7 @@ decisions:
     recommendation: Generated compact fallback
     closure: ruling
     ruler: owner
-    waiting_on: "MEW-Q001 verified script-blocked 280 × 280 scrolling and hit targets in Chrome for Testing 126, Edge 126 and Firefox 128.0 (reference/reviews/browser-verification.md). Refer uncovered cases to the owner now. Before ruling, the owner must review native Menu fallback evidence for Firefox 127–146 and Safari 17.6–18.x within the supported window. Intermediate versions without anchor-scope remain unmeasured, and desktop Safari 17.6–18.x still lacks native fallback evidence. Mobile coverage remains required before promotion. OD-10 was promoted to open on 2026-12-27."
+    waiting_on: "Before ruling, the owner must review the native Firefox 127–146 and Safari 17.6–18.x fallback evidence requested on 2026-12-27. With scripts blocked at 280 × 280 CSS px, MEW-W002 verified scrolling and hit targets in Chrome for Testing and Edge 126–130 and Firefox 128–146. Firefox 127 predates the measured mainline floor. Desktop Safari 17.6–18.x still lacks native fallback evidence. The iOS 18.5 Simulator exercised the fallback. On iOS 26.5 the anchored popup covered its trigger before activation. Refer remaining gaps to the owner now and complete mobile coverage before promotion. See reference/reviews/browser-verification.md."
     interim:
       assumption: "Engines without anchor positioning and anchor-scope use the invoker-relative rule plus the generated compact fallback (width below the compact range and height at most 320 CSS px); the anchored path requires both."
       applied_by:

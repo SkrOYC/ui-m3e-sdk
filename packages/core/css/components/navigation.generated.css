@@ -570,9 +570,7 @@
     --md-navigation-rail-expanded-container-width-maximum,
     var(--ui-m3e-navigation-rail-expanded-container-width-maximum)
   );
-
-  gap: 0;
-  inline-size: clamp(
+  --ui-m3e-navigation-target-width: clamp(
     var(--ui-m3e-navigation-expanded-width),
     var(
       --md-navigation-rail-expanded-container-width,
@@ -580,6 +578,9 @@
     ),
     var(--ui-m3e-navigation-expanded-max-width)
   );
+
+  gap: 0;
+  inline-size: var(--ui-m3e-navigation-target-width);
   padding-block-start: var(
     --md-navigation-rail-expanded-top-space,
     var(--ui-m3e-navigation-rail-expanded-top-space)
@@ -638,9 +639,7 @@
       --md-navigation-rail-expanded-container-width-maximum,
       var(--ui-m3e-navigation-rail-expanded-container-width-maximum)
     );
-
-    gap: 0;
-    inline-size: clamp(
+    --ui-m3e-navigation-target-width: clamp(
       var(--ui-m3e-navigation-expanded-width),
       var(
         --md-navigation-rail-expanded-container-width,
@@ -648,6 +647,9 @@
       ),
       var(--ui-m3e-navigation-expanded-max-width)
     );
+
+    gap: 0;
+    inline-size: var(--ui-m3e-navigation-target-width);
     padding-block-start: var(
       --md-navigation-rail-expanded-top-space,
       var(--ui-m3e-navigation-rail-expanded-top-space)

@@ -28,6 +28,9 @@ import type { NavigationScenario } from "./shared.js";
 import {
   closeLabel,
   confirmation,
+  drawerId,
+  drawerLabel,
+  expandedLabel,
   fixtureOptions,
   navigationLabel,
   openLabel,
@@ -100,7 +103,7 @@ const renderers: Record<Framework, (scenario: NavigationScenario) => string> = {
               "data-open-nav": "",
               "aria-label": openLabel,
               "aria-haspopup": "dialog",
-              "aria-controls": "destination-drawer",
+              "aria-controls": drawerId,
             },
             children: ["☰"],
           },
@@ -110,7 +113,7 @@ const renderers: Record<Framework, (scenario: NavigationScenario) => string> = {
         destinations: options.destinations,
         layout: "expanded-rail",
         value: "home",
-        label: "All destinations",
+        label: expandedLabel,
         header: [
           {
             tag: "button",
@@ -123,7 +126,7 @@ const renderers: Record<Framework, (scenario: NavigationScenario) => string> = {
           },
         ],
       });
-      return `${rail}<dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">${drawer}</dialog>`;
+      return `${rail}<dialog id="${drawerId}" data-ui-m3e="navigation-modal" aria-label="${drawerLabel}">${drawer}</dialog>`;
     }
     return renderNavigation({
       ...options,
@@ -151,14 +154,14 @@ export const renderFixture = (
   const navigation = `<${target} data-navigation-fixture="${framework}">${renderers[framework](scenario)}</${target}>`;
   const opener =
     scenario === "modal"
-      ? `<button type="button" data-open-nav aria-haspopup="dialog" aria-controls="destination-drawer">${openLabel}</button>`
+      ? `<button type="button" data-open-nav aria-haspopup="dialog" aria-controls="${drawerId}">${openLabel}</button>`
       : "";
   const shell =
     fixtureOptions(scenario).mediumForm === "horizontal-bar"
       ? "medium"
       : scenario;
   const content = `<main data-main-content tabindex="0">${opener}<h1>Workspace</h1><button type="button">Refresh content</button><div data-content-body></div><p>End of content</p></main>`;
-  const modal = `<dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">${navigation}</dialog>`;
+  const modal = `<dialog id="${drawerId}" data-ui-m3e="navigation-modal" aria-label="${drawerLabel}">${navigation}</dialog>`;
   return `<!doctype html>
     <html lang="en" dir="${direction}" data-ui-m3e-scheme="auto" data-ui-m3e-motion="auto">
       <head>

@@ -23,6 +23,9 @@ import type { NavigationScenario } from "./shared.js";
 import {
   closeLabel,
   confirmation,
+  drawerId,
+  drawerLabel,
+  expandedLabel,
   fixtureOptions,
   navigationLabel,
   openLabel,
@@ -93,21 +96,21 @@ export const NavigationFixture = ({
               data-open-nav=""
               aria-label={openLabel}
               aria-haspopup="dialog"
-              aria-controls="destination-drawer"
+              aria-controls={drawerId}
             >
               ☰
             </button>
           }
         />
         <dialog
-          id="destination-drawer"
+          id={drawerId}
           data-ui-m3e="navigation-modal"
-          aria-label="Destinations"
+          aria-label={drawerLabel}
         >
           <Navigation
             destinations={options.destinations}
             layout="expanded-rail"
-            label="All destinations"
+            label={expandedLabel}
             value={value}
             onValueChange={select}
             header={

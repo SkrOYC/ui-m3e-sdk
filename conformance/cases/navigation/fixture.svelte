@@ -21,7 +21,7 @@
   import { Navigation } from "../../../packages/svelte/src/navigation/index.js";
 
   import type { NavigationScenario } from "./shared.js";
-  import { closeLabel, confirmation, fixtureOptions, navigationLabel, openLabel } from "./shared.js";
+  import { closeLabel, confirmation, drawerId, drawerLabel, expandedLabel, fixtureOptions, navigationLabel, openLabel } from "./shared.js";
 
   interface Props extends NavigationOptions {
     readonly scenario?: NavigationScenario;
@@ -54,11 +54,11 @@
 {#if scenario === "paired"}
   <Navigation {...options} label={navigationLabel} {value} onValueChange={select}>
     {#snippet header()}
-      <button type="button" data-open-nav="" aria-label={openLabel} aria-haspopup="dialog" aria-controls="destination-drawer">☰</button>
+      <button type="button" data-open-nav="" aria-label={openLabel} aria-haspopup="dialog" aria-controls={drawerId}>☰</button>
     {/snippet}
   </Navigation>
-  <dialog id="destination-drawer" data-ui-m3e="navigation-modal" aria-label="Destinations">
-    <Navigation destinations={options.destinations} layout="expanded-rail" label="All destinations" {value} onValueChange={select}>
+  <dialog id={drawerId} data-ui-m3e="navigation-modal" aria-label={drawerLabel}>
+    <Navigation destinations={options.destinations} layout="expanded-rail" label={expandedLabel} {value} onValueChange={select}>
       {#snippet header()}
         <button type="button" data-close-nav="" aria-label={closeLabel}>×</button>
       {/snippet}

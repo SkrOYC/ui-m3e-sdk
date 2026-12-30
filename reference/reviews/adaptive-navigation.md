@@ -118,4 +118,6 @@ A separate test requests a 360 px rail in 160, 220 and 280 px shells. The 160 px
 
 In the [Chromium follow-up](../../.constitution/evidence/MEW-W001/observations.md#navigation), part of the long label was still clipped at 50 ms during the fade. All 140 samples from 100 ms through rest showed visible, interactive line ends across five host widths, both directions and both ways of opening the rail.
 
+At 50 ms into expansion in vertical writing, hit testing found a destination 15 CSS px beyond the rail’s inline edge. The example shell’s scrolling rule hid the overflow. With that rule removed, the [vertical rail case](../../conformance/cases/navigation/expressive.test.ts#L53-L91) reproduced the outside hit in all four local browser projects. Clipping to the rail’s bounds kept the inside hit and rejected the outside hit in all four. A separate check covered `vertical-rl` and `vertical-lr` in LTR and RTL. None of the 16 outside points hit the repaired rail.
+
 The owner still decides whether to require additional icon travel, disabled destinations and optional shell compositions. Adaptive Navigation stays in preview.

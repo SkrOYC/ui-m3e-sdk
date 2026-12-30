@@ -2,16 +2,44 @@ owner: MEW-W001
 mode: visual_regression
 produced:
   date: "2026-12-29"
-  commit: 7162b3f10a0283732be6bb4cd1b4c2d569ea9d93
-  command: "In devenv, run pnpm --filter @ui-m3e-sdk/conformance exec playwright test cases/navigation on all four configured projects. Inspect the motion recordings with pnpm review:motion at 20 fps."
-  host: "Local Playwright 1.64.1 with Chromium 156, Chromium 125, Firefox 157 and WebKit 27.2"
+  commit: dab10bf4c5a8d0434476e41e245519fe579517ac
+  command: "In devenv, run the Navigation, Button, Firefox text zoom and Menu placement cases with pnpm --filter @ui-m3e-sdk/conformance exec playwright test. Sample normal and reduced recordings with pnpm review:motion at 20 fps. See the dated family reviews for the scenarios and controls."
+  host: "Playwright 1.64.1 with Chromium 156 and 125, Firefox 157 and WebKit 27.2"
 result: pass
-pass_criteria: "For the Navigation cases, preserve the existing picture baselines exactly and verify label readability, badge alignment, stable expanded rows, shared selection and focus in both directions. Review the normal and reduced motion samples. This measurement covers Navigation only."
+pass_criteria: "Preserve existing reference pictures for unchanged states. Check readable labels, glyph bounds, shared selection and focus through rail changes, native Firefox text resizing, and full final-row access in the supported Menu cases. Record the failing containment controls and native scrollbar limits separately from the passing comparisons."
 files:
-  - path: navigation-rails.png
+  - path: button-motion.png
     role: screenshot
-    sha256: 42252e1ba511e664069d26c8e54074e6cd9d29ac1d14661bd128cc6021c4f5bf
-    bytes: 158797
+    sha256: 5b52f245a6a1f4d0b2bb53ded43bab0fcf298bcc69401367ed62a25aff40e48a
+    bytes: 372114
+  - path: button-zoom-before.png
+    role: screenshot
+    sha256: 15ded4dffe8554413f19ae73cb54e0aeb5e2d404f810c93e5a4ef55de46297ce
+    bytes: 80222
+  - path: button-zoom.png
+    role: screenshot
+    sha256: a0075835f48deb8ec41aa1adee75b3ff59ee56dccc0dd15f924c2345a8d22411
+    bytes: 77096
+  - path: menu-constraint.png
+    role: screenshot
+    sha256: b49c5f5158292f8488c6c14ff1719d8b7010e251ea7b784cdd1ca661b3f49f8c
+    bytes: 58002
+  - path: menu-motion.png
+    role: screenshot
+    sha256: ad06ffb763b591c32a8dde637271c82ed0b8459296914f8dbda12d39e6a19bd2
+    bytes: 214066
+  - path: menu-observations.json
+    role: measurement
+    sha256: 2d0a9b7f1a08111c64a94214aa2fefafc30822717a252ce733e46ee629c297dc
+    bytes: 137180
+  - path: menu-placement.png
+    role: screenshot
+    sha256: ef6d4accc4e9d064876ed2fe2b0bb8d2f61461686941cc3ef8fb78975b37f06b
+    bytes: 115341
+  - path: menu-scrollbars.png
+    role: screenshot
+    sha256: a25a9531dc874f09bf7ef051f41d8e225465bb049c1b3d89079b0401ab05e2cc
+    bytes: 214873
   - path: navigation-bars.png
     role: screenshot
     sha256: c27f8f5487855ef10c5239dcc285a97691769348dad6b84794d2a6728047541e
@@ -20,6 +48,10 @@ files:
     role: screenshot
     sha256: 4edee44111f00996894c429208002505fc90cc2932c7fb7be0f83122e14ec9e4
     bytes: 292833
+  - path: navigation-rails.png
+    role: screenshot
+    sha256: 42252e1ba511e664069d26c8e54074e6cd9d29ac1d14661bd128cc6021c4f5bf
+    bytes: 158797
   - path: navigation-reduced.png
     role: screenshot
     sha256: e92fcdb06aff1f6bd837aef069db3798de2931a164f264ded16da06ade1ed2b5

@@ -393,19 +393,28 @@ const pilot = () => {
   if (!button) {
     throw new Error("Missing pilot control");
   }
+  const sequence = ["touchstart", "touchend", "click"];
   const events: string[] = [];
-  for (const name of ["touchstart", "touchend", "click"]) {
+  document.addEventListener("visibilitychange", () => {
+    events.length = 0;
+  });
+  for (const name of [...sequence, "touchcancel"]) {
     button.addEventListener(
       name,
       (event) => {
-        if (!event.isTrusted || document.visibilityState !== "visible") {
+        if (event.type === "touchstart") {
+          events.length = 0;
+        }
+        if (
+          !event.isTrusted ||
+          document.visibilityState !== "visible" ||
+          event.type !== sequence[events.length]
+        ) {
+          events.length = 0;
           return;
         }
         events.push(event.type);
-        if (
-          event instanceof MouseEvent &&
-          events.join(",") === "touchstart,touchend,click"
-        ) {
+        if (event instanceof MouseEvent && event.type === "click") {
           void fetch("/pilot/passed", {
             method: "POST",
             body: JSON.stringify({

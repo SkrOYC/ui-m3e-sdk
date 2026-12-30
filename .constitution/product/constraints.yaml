@@ -43,7 +43,7 @@ constraints:
     goal: 0
     fail: 1
     certainty: assumed
-    assumption: "Seven desktop versions passed selected preview checks on 2026-12-29. Firefox 128.0 was the mainline floor for that comparison. The product owner must decide whether Firefox ESR counts. Older Safari, mobile browsers and complete behavior and picture checks remain outstanding for the Release candidate under OD-06."
+    assumption: "On 2026-12-30, MEW-W002 sampled nine First Tier families on 33 desktop targets. Firefox 128.0 was the mainline floor. The owner still needs to decide whether ESR counts. Some Android emulator and iOS simulator pictures differed across adapters. OD-06 remains open for the Release candidate window, older desktop Safari, mobile devices and full behavior and picture checks."
 deferred:
   - class: performance (download weight)
     risk: "Measure representative First Tier download weights under B9 and use them as reference numbers to investigate regressions. Remeasure when a new family has a different cost profile. A universal size ceiling is deferred under M2."

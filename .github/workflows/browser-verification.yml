@@ -25,6 +25,7 @@ on:
       - "!conformance/cases/text-field/public-types.ts"
       - conformance/cloud/*.sh
       - conformance/cloud/*.ts
+      - "!conformance/cloud/ios.*"
       - conformance/fixtures/**
       - conformance/package.json
       - conformance/tests/*-client.ts
@@ -72,7 +73,7 @@ jobs:
       matrix:
         target: >-
           ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.group == 'ios'
-            && '["ios-18", "ios-current"]'
+            && '["ios-18", "ios-latest-installed"]'
             || github.event_name == 'workflow_dispatch' && inputs.group == 'fallback'
             && '["firefox-129", "firefox-130", "firefox-131", "firefox-132", "firefox-133", "firefox-134",
             "firefox-135", "firefox-136", "firefox-137", "firefox-138", "firefox-139", "firefox-140",
@@ -81,7 +82,7 @@ jobs:
             "edge-127", "edge-128", "edge-129", "edge-130"]'
             || '["safari", "firefox", "firefox-current", "chrome-floor", "chrome", "edge-floor", "edge"]') }}
     name: ${{ matrix.target }}
-    runs-on: ${{ matrix.target == 'ios-18' && 'macos-15' || (matrix.target == 'safari' || matrix.target == 'ios-current') && 'macos-26' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.target == 'ios-18' && 'macos-15' || (matrix.target == 'safari' || matrix.target == 'ios-latest-installed') && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
       TARGET: ${{ matrix.target }}

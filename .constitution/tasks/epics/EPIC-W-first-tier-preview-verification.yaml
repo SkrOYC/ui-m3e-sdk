@@ -35,6 +35,11 @@ scope:
     - reference/reviews/browser-verification.md
     - reference/readiness/README.md
     - reference/readiness/coverage.md
+  patches:
+    - stage: tech-spec
+      path: tech-spec/adrs/ADR-0009-releases-and-compatibility.md
+      approved_by: wave_lead
+      decision: "Align the CI and Pages trigger descriptions with the checks that run on relevant pull requests and the full browser suites available on demand. Preserve the Release verification and publishing requirements."
   tech_spec_patchable:
     - tech-spec/adrs/ADR-0008-conformance-and-browsers.md
     - tech-spec/guidelines.md

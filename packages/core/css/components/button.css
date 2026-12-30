@@ -9,3 +9,10 @@
 [data-ui-m3e="button-label"] {
   overflow-wrap: anywhere;
 }
+
+/* Firefox text zoom enlarges em-sized SVGs beyond the fixed icon box. */
+[data-ui-m3e="button-leading-icon"] > :where(svg),
+[data-ui-m3e="button-trailing-icon"] > :where(svg) {
+  max-block-size: var(--ui-m3e-button-icon-size);
+  max-inline-size: var(--ui-m3e-button-icon-size);
+}

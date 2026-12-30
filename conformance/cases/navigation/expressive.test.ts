@@ -50,6 +50,46 @@ const dimensions = async (locator: Locator) =>
     return { height, width, x, y };
   });
 
+test("a vertical rail clips destination hits during expansion", async ({
+  page,
+}) => {
+  const nav = await visit(page, "web", "standard", 740);
+  await page.addStyleTag({
+    content: `
+      [data-navigation-shell] {
+        writing-mode: vertical-rl;
+        block-size: 600px;
+        inline-size: 160px;
+        --md-navigation-rail-expanded-container-width: 360px;
+      }
+      [data-navigation-shell] [data-ui-m3e="navigation"] { overflow: visible; }
+      [data-main-content] { display: none; }
+    `,
+  });
+  await expect(nav).toHaveCSS("height", "80px");
+  const hits = await nav.evaluate(async (rail, selector) => {
+    rail.querySelector<HTMLButtonElement>("[aria-expanded]")?.click();
+    // oxlint-disable-next-line promise/avoid-new
+    await new Promise<number>((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+    for (const animation of rail.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = 50;
+    }
+    const item = rail.querySelector(selector);
+    if (!item) {
+      throw new Error("Missing destination");
+    }
+    const { left, width } = item.getBoundingClientRect();
+    const { bottom } = rail.getBoundingClientRect();
+    const hit = (y: number) =>
+      item.contains(document.elementFromPoint(left + width / 2, y));
+    return { inside: hit(bottom - 15), outside: hit(bottom + 15) };
+  }, part("item"));
+  expect(hits).toEqual({ inside: true, outside: false });
+});
+
 for (const framework of frameworks) {
   test(`${framework} expands a narrow rail at a fixed width beside independently scrolling content`, async ({
     page,

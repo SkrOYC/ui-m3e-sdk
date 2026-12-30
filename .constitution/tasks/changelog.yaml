@@ -1,4 +1,22 @@
 entries:
+  - version: v0.4.1
+    date: 2026-12-30
+    added:
+      - "Measure Adaptive Navigation selection, labels, badges and motion across widths. Exercise 100% and 200% Firefox text-only zoom and check Menu placement, scrolling and focus under transforms, containment and vertical writing."
+      - Check all nine First Tier families in the seven desktop jobs. Preserve original pictures and verify that each target contributes visible pixels. Separate the 26 archived versions and iOS Simulator probes from the automatic schedule.
+    fixed:
+      - "Anchor the badge to its icon and prevent labels from stacking or remaining clipped as the standard rail expands. Fit the Button fixture’s bookmark at enlarged text sizes while preserving the dimensions of caller-owned SVGs."
+      - Measure scrollbar frames separately from the timed wheel checks. Use the SDK device font in hosted Text Field pictures and render the high-density person symbol at its native resolution.
+      - "Preserve the Menu surface and shadow after touch and keyboard focus. Reveal the popup during the spatial transition, then release the mask."
+    changed:
+      - Run one automatic job on relevant pull requests. Reserve the full Playwright suites and native browser groups for manual dispatch and deploy Pages only for site inputs.
+      - "EPIC-W First Tier preview verification archived: 2 tickets, 13 points, 5706 diff lines, 3 review rounds"
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
+      tech-spec: v0.0.31
+    fast_lane_through: 801863ed45b8646cf532f270ba3424164a644041
+    by: reconcile
   - version: v0.4.0
     date: 2026-12-29
     added:

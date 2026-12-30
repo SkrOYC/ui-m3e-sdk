@@ -1,4 +1,15 @@
 entries:
+  - version: v0.0.31
+    date: 2026-12-30
+    changed:
+      - "tech-spec/adrs/ADR-0008-conformance-and-browsers.md: Record the desktop and mobile preview measurements, the independent manual browser selections and the remaining Release evidence. (c43364ee17e299396513b7f43388502f53160e59, EPIC-W)"
+      - "tech-spec/guidelines.md: Distinguish the automatic PR checks from manual browser verification and describe the measured pictures, wheel input and stationary touch results. (c43364ee17e299396513b7f43388502f53160e59, EPIC-W)"
+      - "tech-spec/stack.yaml: Document the existing pins used for archived Firefox sessions, simulator fixtures and original PNG uploads. (c43364ee17e299396513b7f43388502f53160e59, EPIC-W)"
+      - "tech-spec/adrs/ADR-0009-releases-and-compatibility.md: Align CI and Pages triggers with the relevant pull request and publication inputs without changing Release or publishing requirements. (c43364ee17e299396513b7f43388502f53160e59, EPIC-W)"
+    upstream:
+      product: v0.3.2
+      architecture: v0.0.8
+    by: reconcile
   - version: v0.0.30
     date: 2026-12-29
     changed:

@@ -1,0 +1,81 @@
+date: 2026-12-30
+commit: "801863e"
+epics: [W]
+commit_mappings:
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.patches[0].commit"
+    from: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    to: c43364ee17e299396513b7f43388502f53160e59
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.obligation_resolutions[0].evidence.version"
+    from: e4f2d0d672c81a6bc04003ddc86cd15fd98d9f21
+    to: 3232eb20d885d3ef8fec8fb33211cf57f0b80140
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.spec_patches[0].commit"
+    from: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    to: c43364ee17e299396513b7f43388502f53160e59
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.spec_patches[1].commit"
+    from: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    to: c43364ee17e299396513b7f43388502f53160e59
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.spec_patches[2].commit"
+    from: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    to: c43364ee17e299396513b7f43388502f53160e59
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[0].commit"
+    from: 5a26eb5f6f9ac0e10823bb62795031ea02bc7c9e
+    to: 6873e1e8a57da8cd92c1f19caea1ccbb1d2964e6
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[1].commit"
+    from: fdc67a2a19107c3e2fc1f4db5f7ea3821f53d7a9
+    to: d070c1e491584b17f16368d88bc700af571a7ef5
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[2].commit"
+    from: 98420ad789fc1553a64fd256bb80fe9b9f5e63e6
+    to: ddbf4ff390cf6f8045c7d1b6c51ae548b76d889b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[3].commit"
+    from: fd1548c2c0a61749433c4b80fa512c9a18825c91
+    to: 47c73137db93fa39fbad00f396ab574adabb34b3
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[4].commit"
+    from: 7fc6f766aea7db81c3ceb59353b78dc0efc218f9
+    to: bb393c6c8b4d5ba17c5570a2281646c9278e2c1b
+    method: patch-id
+  - record: ".constitution/tasks/epics/EPIC-W-first-tier-preview-verification.yaml closeout.code_decisions[5].commit"
+    from: 72e3623dac2d2c0d632a932c9584b01c18dcf3b9
+    to: 8ce4a3ade7a305cd77cb9f614a2ea26f1046e29b
+    method: patch-id
+routed:
+  - stage: product
+    item: "Confirm Firefox ESR applicability, disabled destinations and ownership of shell motion, and decide OD-06 and OD-10 through OD-12 before promotion. No Release or human acceptance follows from these preview checks."
+    from: W
+  - stage: tech-spec
+    item: "Use the First Tier browser and coverage reviews to complete the candidate matrix. Recompute the NFC-05 window, obtain older desktop Safari and the missing phone targets, and retain the observed emulator differences and Menu placement limits."
+    from: W
+  - stage: tasks
+    item: "Keep the remaining browser comparisons, Android capture differences, simulator overlap, scrollbar persistence and human reviews with MEW-R001. Its existing promotion hold and EPIC-Q obligations remain in force."
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Let expanding rows reflow after starting at the expanded minimum so that the standard rail can also fit a constrained host. [packages/core/css/components/navigation.css, conformance/cases/navigation/expressive.test.ts] at 6873e1e8a57da8cd92c1f19caea1ccbb1d2964e6"
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Use a disposable Firefox profile for the text-only zoom comparison. Size only the fixture’s own glyphs to the Part and exercise unmarked SVGs in both slots. [conformance/tests/button-text-zoom.test.ts, conformance/fixtures/pilot.css] at d070c1e491584b17f16368d88bc700af571a7ef5"
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Keep the 24 px Text Field person mask at 1× and rasterize the same pinned SVG to a 48 px mask for 2× displays. [conformance/cases/text-field/fixture.css, conformance/cases/text-field/person-mask-48.png] at ddbf4ff390cf6f8045c7d1b6c51ae548b76d889b"
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Limit Vitest to two workers so deterministic Theme properties run within their existing five-second limit without reducing cases or changing seeds. [vitest.config.ts] at 47c73137db93fa39fbad00f396ab574adabb34b3"
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Keep the reveal mask only while opening. The focused popup must keep its actual shadow even when the browser clips masks to the border box. [packages/core/css/components/menu.css, conformance/cases/menu/menu.test.ts] at bb393c6c8b4d5ba17c5570a2281646c9278e2c1b"
+    from: W
+  - stage: tech-spec
+    item: "code decision (pattern): Composite a keyboard-focused Menu row independently on coarse primary pointers to keep its outline from clipping the popup surface. [packages/core/css/components/menu.css] at 8ce4a3ade7a305cd77cb9f614a2ea26f1046e29b"
+    from: W
+proposed_decisions: []
+candidate_terms: []
+stale_owners:
+  - ".constitution/evidence/MEW-W002/manifest.yaml: MEW-W002"
+  - ".constitution/evidence/MEW-W001/manifest.yaml: MEW-W001"

@@ -182,7 +182,7 @@ decisions:
           - The existing in-page checks can run against fixtures served on the same runner.
         cons:
           - The runner images may cover only some of the Safari versions and mobile configurations NFC-05 requires.
-          - MEW-Q001 verified seven desktop versions including Safari 27.2 and mainline Firefox 128.0. Older Safari, mobile, Firefox ESR applicability and full candidate coverage remain open under NFC-05. See reference/reviews/browser-verification.md.
+          - "MEW-Q001 verified seven desktop versions including Safari 27.2 and mainline Firefox 128.0. Older Safari, mobile, Firefox ESR applicability and full candidate coverage remain open under NFC-05. See reference/reviews/browser-verification.md."
       - name: Wait for access to a separate browser service
         pros:
           - A service might cover browser versions or mobile configurations unavailable on GitHub-hosted runners.
@@ -393,7 +393,7 @@ decisions:
           - "Uses only anchor-capable features already relied on (anchor-size(), dvb units)."
         cons:
           - "The threshold approximates the Foundation Library's side rule. At CSS zoom 1.5 with four rows and invoker y = 60, the last row was unreachable with scripts blocked."
-          - "The independent MEW-V004 review found that the existing try lists kept that row reachable and recommends retaining them (reference/reviews/od-12-threshold-review.md)."
+          - The independent MEW-V004 review found that the existing try lists kept that row reachable and recommends retaining them (reference/reviews/od-12-threshold-review.md).
       - name: "position-try-order: most-block-size"
         pros: ["One property; fixed all 48 mid-band cases in all four engines."]
         cons:

@@ -50,7 +50,9 @@ For the 2026-12-29 window, Firefox 128.0 must lack CSS `@scope`. It and both ver
 | Menu | `/cases/menu/{framework}` | File actions expands and shows the Menu with scripts active. |
 | Adaptive Navigation | `/cases/navigation/{framework}` | Search replaces Home as the sole current destination. |
 | Switch | `/cases/switch/{framework}` | Notifications turns on and its form checkbox becomes checked. |
-| Text Field | `/cases/text-field/{framework}` | The display name changes from Ada to Nadia and the count updates to five. |
+| Text Field | `/cases/text-field/{framework}?font=device` | The display name changes from Ada to Nadia and the count updates to five. |
+
+The Text Field route uses the SDK’s device fonts. Without `?font=device`, the local picture tests load the pilot Roboto font from devenv.
 
 The checks use in-page button activation, the fixture agent for Card and Text Field, and the fixture progress setter for Loading Indicator. The separate script-blocked Menu checks still require WebDriver wheel input. Each picture target must settle with stable bounds inside the viewport. The Dialog check waits for both the panel and its backdrop. The center and each quadrant center must hit the target or one of its descendants. The runner decodes the element screenshots and rejects blank pictures, differing dimensions and any difference in RGBA pixels within the session.
 

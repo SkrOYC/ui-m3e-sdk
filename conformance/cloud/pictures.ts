@@ -46,13 +46,16 @@ const route = (family: Family, framework: Framework) => {
       ready: `[data-button-pilot="${framework}"][data-ready]`,
     };
   }
+  if (family === "text-field") {
+    return {
+      path: `cases/text-field/${framework}?font=device`,
+      ready: `#fields[data-framework="${framework}"][data-ready]`,
+    };
+  }
   const root = family === "loading-indicator" ? "loading" : family;
   return {
     path: `cases/${family}/${framework}`,
-    ready:
-      family === "text-field"
-        ? `#fields[data-framework="${framework}"][data-ready]`
-        : `[data-${root}-fixture="${framework}"][data-ready]`,
+    ready: `[data-${root}-fixture="${framework}"][data-ready]`,
   };
 };
 

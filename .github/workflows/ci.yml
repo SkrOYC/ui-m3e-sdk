@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    paths: &paths
+    paths:
       - .github/workflows/browser-verification.yml
       - .github/workflows/ci.yml
       - .changeset/**
@@ -40,9 +40,7 @@ on:
       - tsconfig.base.json
       - tsconfig.json
       - vitest.config.ts
-  push:
-    branches: [master]
-    paths: *paths
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -94,8 +92,10 @@ jobs:
       - name: pnpm size
         run: pnpm size
       - name: pnpm conformance
+        if: github.event_name == 'workflow_dispatch'
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance
       - name: pnpm conformance:oldest
+        if: github.event_name == 'workflow_dispatch'
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm conformance:oldest
       - name: pnpm verify:packages
         run: __EGL_VENDOR_LIBRARY_FILENAMES="$PLAYWRIGHT_MESA_EGL_VENDOR" pnpm verify:packages

@@ -3,6 +3,27 @@ name: Pages
 on:
   push:
     branches: [master]
+    paths:
+      - .github/workflows/pages.yml
+      - .npmrc
+      - conformance/package.json
+      - devenv.lock
+      - devenv.nix
+      - devenv.yaml
+      - package.json
+      - packages/**
+      - "!packages/**/*.test.ts"
+      - "!packages/**/*.test.tsx"
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - reference/deviations.json
+      - reference/supplement.json
+      - site/**
+      - tools/docs/generate.ts
+      - tools/docs/reference.ts
+      - tools/intake/supplement.ts
+      - tsconfig.base.json
+      - tsconfig.json
   workflow_dispatch:
 
 permissions: {}

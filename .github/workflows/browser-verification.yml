@@ -2,6 +2,12 @@ name: First Tier browser verification
 
 on:
   workflow_dispatch:
+    inputs:
+      group:
+        description: Desktop browser group
+        type: choice
+        default: standard
+        options: [standard, fallback]
   pull_request:
     paths: &paths
       - .github/workflows/browser-verification.yml
@@ -64,14 +70,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target:
-          - safari
-          - firefox
-          - firefox-current
-          - chrome-floor
-          - chrome
-          - edge-floor
-          - edge
+        target: >-
+          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.group == 'fallback'
+            && '["firefox-129", "firefox-130", "firefox-131", "firefox-132", "firefox-133", "firefox-134",
+            "firefox-135", "firefox-136", "firefox-137", "firefox-138", "firefox-139", "firefox-140",
+            "firefox-141", "firefox-142", "firefox-143", "firefox-144", "firefox-145", "firefox-146",
+            "chrome-127", "chrome-128", "chrome-129", "chrome-130",
+            "edge-127", "edge-128", "edge-129", "edge-130"]'
+            || '["safari", "firefox", "firefox-current", "chrome-floor", "chrome", "edge-floor", "edge"]') }}
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.target == 'safari' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 20

@@ -143,7 +143,7 @@ export const checkLoadingIndicator = (
 
 export const measureMenu = async (
   expected: ViewportSize
-): Promise<MenuStart> => {
+): Promise<MenuStart & { readonly gutter: number }> => {
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- WebDriver serializes this function alone.
   const loadFixture = async () => {
     const src = new URL(location.href).searchParams.get("src");
@@ -175,7 +175,7 @@ export const measureMenu = async (
         `Expected a loaded same-origin Menu frame at ${target}. Observed ${child?.URL ?? "no accessible document"} (${child?.readyState ?? "unknown"}).`
       );
     }
-    const popup = child.querySelector('[role="menu"]');
+    const popup = child.querySelector<HTMLElement>('[role="menu"]');
     const trigger = child.querySelector('[data-ui-m3e="menu-trigger"]');
     const fixture = child.querySelector("[data-menu-fixture]");
     if (!fixture || !popup || !trigger) {
@@ -217,7 +217,13 @@ export const measureMenu = async (
     const { top, left, width, height } = element.getBoundingClientRect();
     return { top, left, width, height };
   };
+  const style = getComputedStyle(popup);
   return {
+    gutter:
+      popup.offsetWidth -
+      popup.clientWidth -
+      Number(style.borderLeftWidth.slice(0, -2)) -
+      Number(style.borderRightWidth.slice(0, -2)),
     popup: bounds(popup),
     trigger: bounds(trigger),
     scrollTop: popup.scrollTop,

@@ -44,6 +44,10 @@ safari=$(xcrun simctl get_app_container "$device" com.apple.mobilesafari app)
 version=$(plutil -extract CFBundleShortVersionString raw "$safari/Info.plist")
 build=$(plutil -extract CFBundleVersion raw "$safari/Info.plist")
 echo "Mobile Safari $version build $build"
+if [[ "$TARGET" == ios-latest-installed ]]; then
+  xcrun simctl help launch
+  xcrun simctl launch "$device" com.apple.mobilesafari
+fi
 
 cp conformance/cloud/MenuTouch.swift "$work/"
 cd "$work"
@@ -71,7 +75,11 @@ RUBY
 
 echo "Opening the loopback pilot in Simulator at $(date -u +%FT%TZ)"
 xcrun simctl help openurl
-xcrun simctl openurl "$device" http://127.0.0.1:4183/pilot
+if ! opened=$(xcrun simctl openurl "$device" http://127.0.0.1:4183/pilot 2>&1); then
+  printf '%s\n' "$opened" >&2
+  [[ "$opened" == "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=60):"* ]] || exit 1
+  echo "Simulator timed out opening the URL. Waiting for the original Safari request."
+fi
 if ! connected=$(curl -fs --retry 44 --retry-delay 1 --retry-max-time 45 --max-time 3 \
   http://127.0.0.1:4183/connected) || [[ "$connected" != ready ]]; then
   echo "Simulator did not load the Safari pilot"

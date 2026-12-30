@@ -38,7 +38,7 @@ final class MenuTouch: XCTestCase {
     @MainActor func testActivateWebRTL() async throws { try await exercise("web-rtl-tap") }
 
     @MainActor func testDrag() async throws {
-        print("Menu pilot fast drag velocity \(XCUIGestureVelocity.fast.rawValue) pixels per second")
+        print("Menu pilot drag uses the XCUIAutomation fast velocity preset")
         for adapter in ["svelte", "react", "web"] {
             for direction in ["ltr", "rtl"] {
                 try await exercise("\(adapter)-\(direction)-drag")
@@ -52,8 +52,17 @@ final class MenuTouch: XCTestCase {
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         let opened = ContinuousClock.now
         print("Menu pilot opening \(key)")
-        safari.open(host.appendingPathComponent(key))
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "Safari launch failed")
+        guard safari.wait(for: .runningForeground, timeout: 30) else {
+            XCTFail("Simulator Safari is not in the foreground")
+            throw URLError(.cannotConnectToHost)
+        }
+        var request = URLRequest(url: host.appendingPathComponent(key).appendingPathComponent("select"))
+        request.httpMethod = "POST"
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 204 else {
+            XCTFail("Menu pilot rejected \(key)")
+            throw URLError(.badServerResponse)
+        }
         let ready = try await poll(key, for: ["ready"], seconds: 45)
         let target = try XCTUnwrap(ready.target)
         print("Menu pilot calibrating \(key) after \(opened.duration(to: ContinuousClock.now))")

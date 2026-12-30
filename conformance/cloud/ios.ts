@@ -329,11 +329,90 @@ if (upstream.hostname !== "127.0.0.1" || upstream.protocol !== "http:") {
 }
 const blocked = await startScriptBlockProxy(upstream);
 const route =
-  /^\/(?<key>(?<adapter>svelte|react|web)-(?<direction>ltr|rtl)-(?<gesture>drag|tap))(?:\/(?<phase>before|after|ready|again|input|observed|passed|failed|status))?$/u;
+  /^\/(?<key>(?<adapter>svelte|react|web)-(?<direction>ltr|rtl)-(?<gesture>drag|tap))(?:\/(?<phase>before|after|ready|again|input|observed|passed|failed|status|select))?$/u;
 const captures = new Set<string>();
 const passes = new Set<string>();
 const states = new Map<string, { phase: string; target?: unknown }>();
 const pending = new Map<string, ServerResponse>();
+
+let connected = false;
+let selected = "";
+
+const navigation = `<script>
+  async function checkRoute() {
+    const response = await fetch("/next");
+    if (response.ok) {
+      const path = await response.text();
+      if (path !== location.pathname && ${route}.test(path)) {
+        location.replace(path);
+        return;
+      }
+    }
+    setTimeout(checkRoute, 250);
+  }
+  checkRoute();
+</script>`;
+
+const safariRequest = (request: IncomingMessage) =>
+  process.env.GITHUB_ACTIONS !== "true" ||
+  /iPhone.*AppleWebKit.*Mobile.*Safari/u.test(
+    request.headers["user-agent"] ?? ""
+  );
+
+const servePilot = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  url: URL
+) => {
+  if (request.method !== "GET") {
+    return false;
+  }
+  switch (url.pathname) {
+    case "/pilot": {
+      response.setHeader("content-type", "text/html; charset=utf-8");
+      response.end(`<!doctype html><title>Menu pilot</title>${navigation}`);
+      return true;
+    }
+    case "/next": {
+      if (!safariRequest(request)) {
+        response.writeHead(403).end();
+        return true;
+      }
+      connected = true;
+      response.end(selected);
+      return true;
+    }
+    case "/connected": {
+      response
+        .writeHead(connected ? 200 : 503)
+        .end(connected ? "ready" : "waiting");
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+};
+
+const chooseCase = (
+  request: IncomingMessage,
+  response: ServerResponse,
+  url: URL,
+  key: string
+) => {
+  if (
+    request.method !== "POST" ||
+    !connected ||
+    states.has(key) ||
+    selected === `/${key}` ||
+    url.search
+  ) {
+    response.writeHead(409).end();
+    return;
+  }
+  selected = `/${key}`;
+  response.writeHead(204).end();
+};
 
 const recordObservation = async (
   key: string,
@@ -341,12 +420,7 @@ const recordObservation = async (
   request: IncomingMessage
 ) => {
   const body = await text(request);
-  if (
-    process.env.GITHUB_ACTIONS === "true" &&
-    !/iPhone.*AppleWebKit.*Mobile.*Safari/u.test(
-      request.headers["user-agent"] ?? ""
-    )
-  ) {
+  if (!safariRequest(request)) {
     throw new Error("Expected an iPhone Safari observation");
   }
   console.info(key, phase, body);
@@ -410,7 +484,7 @@ const menuRequest = async (
         <script>
         history.replaceState(null,"","?src="+encodeURIComponent("${src}"));
         addEventListener("load",()=> (${observe.toString()})("${key}","${direction}",${drag},{width:${width},height:${height}},${measureMenu.toString()},${checkMenuFallback.toString()}));
-        </script>`);
+        </script>${navigation}`);
     return;
   }
   if (phase === "after" && request.method === "GET") {
@@ -459,8 +533,19 @@ const handle = async (request: IncomingMessage, response: ServerResponse) => {
   ) {
     throw new Error("Unexpected origin");
   }
+  if (servePilot(request, response, url)) {
+    return;
+  }
   const match = route.exec(url.pathname)?.groups;
   if (match) {
+    if (match.phase === "select") {
+      chooseCase(request, response, url, match.key);
+      return;
+    }
+    if (selected !== `/${match.key}`) {
+      response.writeHead(409).end();
+      return;
+    }
     await menuRequest(request, response, url, match);
     return;
   }

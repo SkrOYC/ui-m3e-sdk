@@ -335,7 +335,7 @@ const suppressPaint = async (selector: string) => {
   return getComputedStyle(target).opacity === "0";
 };
 
-const isBlank = (picture: PNG): boolean =>
+export const isBlank = (picture: PNG): boolean =>
   picture.data.every((channel, index) => index % 4 !== 3 || channel === 0) ||
   picture.data.every((channel, index) => channel === picture.data[index % 4]);
 

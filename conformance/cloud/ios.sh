@@ -92,8 +92,12 @@ if ! xcodebuild test -project Menu.xcodeproj -scheme MenuTouch -parallel-testing
   > "$work/xcodebuild.txt" 2>&1; then
   if grep -q '^Navigation ' "$logs/verification.log"; then
     echo "Safari navigation reached loopback. Inspect the last Menu observation."
+  elif grep -q '^pilot passed ' "$logs/verification.log"; then
+    echo "Safari confirmed the foreground click but did not open the first Menu case."
+  elif grep -q '^pilot ready ' "$logs/verification.log"; then
+    echo "Safari loaded the pilot but did not confirm the foreground click."
   else
-    echo "Simulator build or launch failure before the first Menu navigation."
+    echo "Safari did not report a ready pilot control."
   fi
   grep -F "Menu pilot " "$work/xcodebuild.txt" || true
   grep -E '(error:|failed|Testing failed)' "$work/xcodebuild.txt" |

@@ -1,0 +1,94 @@
+owner: MEW-W002
+mode: runbook_probe
+produced:
+  date: "2026-12-30"
+  commit: 093b5766dcd6d4c07b6a58f876e4c38eceaa24b5
+  command: "Dispatch browser-verification.yml with the standard and fallback groups for pnpm conformance:cloud. Check the separate Simulator runs and compare the resulting screenshots. See safari.md for exact revisions and groups. Repeat the documented Android probes with installed browsers."
+  host: "GitHub Actions desktop Linux and macOS jobs, Xcode iPhone simulators and disposable Android 16 emulators. The observations list exact versions."
+result: pass
+pass_criteria: "Require all seven standard desktop jobs to exercise every First Tier family across Svelte, React and Web Components, verify nearest-region motion and script-blocked scrolling in both directions and compare nine sets of nonblank pictures with zero differing pixels. Record additional versions, phone outcomes, failures and unavailable targets separately. Mobile and complete Release coverage remain open."
+files:
+  - path: android-differences.png
+    role: screenshot
+    sha256: 84c8d6b9d455b0c143faa21f02b53e5f8b982c0cc7662d2644881abc8a757315
+    bytes: 74159
+  - path: android-scroll.png
+    role: screenshot
+    sha256: 3e4d344e0c6495f7076c0bb3a9eaf8ce8a0de9c861befb3546e1009e9efa2111
+    bytes: 133188
+  - path: android-tap.png
+    role: screenshot
+    sha256: b4c53df0d54a13415cb6b9e5a7dc0dcf2d72d41a05f204bfabdf043151aaa566
+    bytes: 124856
+  - path: android.csv
+    role: measurement
+    sha256: 556c93bbea51f1004b89dbe689ca35d02d222a9280365fef9c54184d04a1e2c0
+    bytes: 5263
+  - path: android.md
+    role: summary
+    sha256: c4dbb67febfffce33ab77b259c63f64ee46fb8c819467425f0b3119fdb2d823e
+    bytes: 8096
+  - path: chrome-states.png
+    role: screenshot
+    sha256: c340612d412f8f31cf4f6ab963ba07bb026702ee092e18ff8ced1a57896f33ce
+    bytes: 111138
+  - path: desktop.csv
+    role: measurement
+    sha256: b39a4469324c53ccdc72112bab2550d92ac728381a68586086caab9442430295
+    bytes: 15200
+  - path: ff128-states.png
+    role: screenshot
+    sha256: 8fe33228cd6b528f2511dac93459b4e0c170bd27a294ba453e3ec1edb439d5af
+    bytes: 116272
+  - path: ff162-states.png
+    role: screenshot
+    sha256: 327cc16d2b099ca4fe012194469c8a56aa242a4ff23177811b6b873a9ec36ac1
+    bytes: 117520
+  - path: menu-android.csv
+    role: measurement
+    sha256: 4c97ac376752d1f5192c5113e9ef9c53dc0b40e01c8786449fa4995ae42df080
+    bytes: 2520
+  - path: observations.md
+    role: summary
+    sha256: 7ae32f8dd7cc8258332bea4c3abb36992da7308dfd8acfacaa808e294d195157
+    bytes: 12624
+  - path: safari-18.5.png
+    role: screenshot
+    sha256: fb80c4a8bbb9f8e5f29777483f3f0570ab4b2b7b7a2dac582b52b4369321683a
+    bytes: 131417
+  - path: safari-26.5.png
+    role: screenshot
+    sha256: 920a80e03ee2e812cd7738e3f528aac580efe0f985660723058f21233df87275
+    bytes: 135107
+  - path: safari.csv
+    role: measurement
+    sha256: 77a8dfd8e6b1dbffeb1894b57b5eef1cc5d38883b7c2c58bf7433411309536dc
+    bytes: 4631
+  - path: safari.md
+    role: summary
+    sha256: 9f008d61f7c1a234ccddea04a44ac9d17aba9a34edb827218a37de7b567ac36c
+    bytes: 8275
+  - path: states-chrome.png
+    role: screenshot
+    sha256: fe875091c64ebe32280c6ac0c4f0de916f847c1ab7a8e64bada81e62070a5350
+    bytes: 77339
+  - path: states-firefox.png
+    role: screenshot
+    sha256: 7fcebc785af08947a742d079fb12114fa50e44b009df599b5671fa49e69c9e99
+    bytes: 77678
+  - path: states-safari.png
+    role: screenshot
+    sha256: dc3ede069c7f9d94be49e160db288fd628be5af40b0f1eae09ed1581f9b56ecf
+    bytes: 79298
+  - path: touch.md
+    role: summary
+    sha256: 1ed6f6858717d11485fc9f09bc8c9078f7d9c9b84c4a7b8bf9a2a6fb0f6ef651
+    bytes: 6755
+  - path: wheel-chromium.png
+    role: screenshot
+    sha256: 8bdb07a123eff4fc44935738c0deb72e77550f9793091c97e61f06c774badc01
+    bytes: 119834
+  - path: wheel-native.png
+    role: screenshot
+    sha256: b1ff3b33878eb097cedd8a4ebd92dd779920ae9936160235001dad9759a66757
+    bytes: 98402

@@ -80,7 +80,15 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [one-design-language, operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: in_progress
+    deviations:
+      - files:
+          - packages/core/src/descriptions/navigation/responsive.css
+          - packages/core/css/components/navigation.generated.css
+        justification: "The first rail repair tested a shared target width and regenerated its CSS. Constrained-host measurements showed the target could exceed the available space. Reverting that experiment left both files identical to the base."
+      - files:
+          - .constitution/evidence/MEW-V001/manifest.yaml
+        justification: "The earlier activation record measures the live Menu test file. Refresh its byte count and digest after adding the reveal check while keeping the original activation assertions and review intact."
+    status: done
   - id: MEW-W002
     title: Extend native browser evidence across the First Tier
     type: Chore
@@ -122,4 +130,95 @@ tickets:
       constraints: [NFC-01, NFC-05]
     flows: [operate-by-any-means, judge-and-upgrade]
     certainty: assumed
-    status: in_progress
+    deviations:
+      - files:
+          - .github/workflows/ci.yml
+          - .github/workflows/pages.yml
+        justification: "Keep one automatic CI job on relevant pull requests, including the workflow Knip reads to identify the simulator host. Use explicit dispatch for the long browser suites and filter Pages pushes to avoid deploying for verification records alone."
+      - files:
+          - vitest.config.ts
+        justification: "Bound parallel unit-test work after the deterministic Theme property exceeded its existing timeout under the default scheduler. Two workers preserved every test and seed and finished the property inside the same limit."
+    status: done
+closeout:
+  tickets_completed: [MEW-W001, MEW-W002]
+  tickets_deferred: []
+  points_completed: 13
+  spec_patches:
+    - path: tech-spec/adrs/ADR-0008-conformance-and-browsers.md
+      summary: "Record the desktop and mobile preview measurements, the independent manual browser selections and the remaining Release evidence."
+      commit: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    - path: tech-spec/guidelines.md
+      summary: "Distinguish the automatic PR checks from manual browser verification and describe the measured pictures, wheel input and stationary touch results."
+      commit: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+    - path: tech-spec/stack.yaml
+      summary: "Document the existing pins used for archived Firefox sessions, simulator fixtures and original PNG uploads."
+      commit: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+  patches:
+    - stage: tech-spec
+      path: tech-spec/adrs/ADR-0009-releases-and-compatibility.md
+      summary: "Align CI and Pages triggers with the relevant pull request and publication inputs without changing Release or publishing requirements."
+      commit: 3f4c816b4a1b0abe51427b0a048ee8669423d5b7
+  changelog_entries:
+    - directory: tasks
+      type: added
+      text: "Measure Adaptive Navigation selection, labels, badges and motion across widths. Exercise 100% and 200% Firefox text-only zoom and check Menu placement, scrolling and focus under transforms, containment and vertical writing."
+    - directory: tasks
+      type: fixed
+      text: "Anchor the badge to its icon and prevent labels from stacking or remaining clipped as the standard rail expands. Fit the Button fixture’s bookmark at enlarged text sizes while preserving the dimensions of caller-owned SVGs."
+    - directory: tasks
+      type: added
+      text: "Check all nine First Tier families in the seven desktop jobs. Preserve original pictures and verify that each target contributes visible pixels. Separate the 26 archived versions and iOS Simulator probes from the automatic schedule."
+    - directory: tasks
+      type: fixed
+      text: "Measure scrollbar frames separately from the timed wheel checks. Use the SDK device font in hosted Text Field pictures and render the high-density person symbol at its native resolution."
+    - directory: tasks
+      type: fixed
+      text: "Preserve the Menu surface and shadow after touch and keyboard focus. Reveal the popup during the spatial transition, then release the mask."
+    - directory: tasks
+      type: changed
+      text: "Run one automatic job on relevant pull requests. Reserve the full Playwright suites and native browser groups for manual dispatch and deploy Pages only for site inputs."
+  candidate_terms: []
+  routed_upstream:
+    - stage: product
+      item: "Confirm Firefox ESR applicability, disabled destinations and ownership of shell motion, and decide OD-06 and OD-10 through OD-12 before promotion. No Release or human acceptance follows from these preview checks."
+    - stage: tech-spec
+      item: "Use the First Tier browser and coverage reviews to complete the candidate matrix. Recompute the NFC-05 window, obtain older desktop Safari and the missing phone targets, and retain the observed emulator differences and Menu placement limits."
+    - stage: tasks
+      item: "Keep the remaining browser comparisons, Android capture differences, simulator overlap, scrollbar persistence and human reviews with MEW-R001. Its existing promotion hold and EPIC-Q obligations remain in force."
+  follow_ups: []
+  code_decisions:
+    - summary: "Let expanding rows reflow after starting at the expanded minimum so that the standard rail can also fit a constrained host."
+      kind: pattern
+      paths:
+        - packages/core/css/components/navigation.css
+        - conformance/cases/navigation/expressive.test.ts
+      commit: 5a26eb5f6f9ac0e10823bb62795031ea02bc7c9e
+    - summary: "Use a disposable Firefox profile for the text-only zoom comparison. Size only the fixture’s own glyphs to the Part and exercise unmarked SVGs in both slots."
+      kind: pattern
+      paths:
+        - conformance/tests/button-text-zoom.test.ts
+        - conformance/fixtures/pilot.css
+      commit: fdc67a2a19107c3e2fc1f4db5f7ea3821f53d7a9
+    - summary: "Keep the 24 px Text Field person mask at 1× and rasterize the same pinned SVG to a 48 px mask for 2× displays."
+      kind: pattern
+      paths:
+        - conformance/cases/text-field/fixture.css
+        - conformance/cases/text-field/person-mask-48.png
+      commit: 98420ad789fc1553a64fd256bb80fe9b9f5e63e6
+    - summary: "Limit Vitest to two workers so deterministic Theme properties run within their existing five-second limit without reducing cases or changing seeds."
+      kind: pattern
+      paths:
+        - vitest.config.ts
+      commit: fd1548c2c0a61749433c4b80fa512c9a18825c91
+    - summary: "Keep the reveal mask only while opening. The focused popup must keep its actual shadow even when the browser clips masks to the border box."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+        - conformance/cases/menu/menu.test.ts
+      commit: 7fc6f766aea7db81c3ceb59353b78dc0efc218f9
+    - summary: "Composite a keyboard-focused Menu row independently on coarse primary pointers to keep its outline from clipping the popup surface."
+      kind: pattern
+      paths:
+        - packages/core/css/components/menu.css
+      commit: 72e3623dac2d2c0d632a932c9584b01c18dcf3b9
+  settled: []

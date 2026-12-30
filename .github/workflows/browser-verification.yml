@@ -7,53 +7,13 @@ on:
         description: Browser group
         type: choice
         default: standard
-        options: [standard, fallback, ios]
-  pull_request:
-    paths: &paths
-      - .github/workflows/browser-verification.yml
-      - .npmrc
-      - conformance/cases/**
-      - "!conformance/cases/*/baselines/**"
-      - "!conformance/cases/**/*.test.ts"
-      - "!conformance/cases/*/*.capture.ts"
-      - "!conformance/cases/*/*-capture.config.ts"
-      - "!conformance/cases/loading-indicator/motion-regions.ts"
-      - "!conformance/cases/menu/initial-placement.ts"
-      - "!conformance/cases/navigation/gates.ts"
-      - "!conformance/cases/navigation/pictures.ts"
-      - "!conformance/cases/text-field/family-pictures.ts"
-      - "!conformance/cases/text-field/public-types.ts"
-      - conformance/cloud/*.sh
-      - conformance/cloud/*.ts
-      - "!conformance/cloud/ios.*"
-      - conformance/fixtures/**
-      - conformance/package.json
-      - conformance/tests/*-client.ts
-      - conformance/tsconfig.json
-      - conformance/vite.config.ts
-      - package.json
-      - packages/*/css/**
-      - packages/*/package.json
-      - packages/*/src/**
-      - "!packages/*/src/**/*.test.ts"
-      - "!packages/*/src/**/*.test.tsx"
-      - packages/*/svelte.config.js
-      - packages/*/tsconfig.json
-      - packages/*/tsdown.config.ts
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
-      - site/package.json
-      - tsconfig.base.json
-      - tsconfig.json
-  push:
-    branches: [master]
-    paths: *paths
+        options: [standard, fallback, ios-18, ios-latest-installed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: browser-verification-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-{0}', inputs.group) || '' }}
+  group: browser-verification-${{ github.ref }}-${{ inputs.group }}
   cancel-in-progress: true
 
 defaults:
@@ -72,9 +32,9 @@ jobs:
       fail-fast: false
       matrix:
         target: >-
-          ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.group == 'ios'
-            && '["ios-18", "ios-latest-installed"]'
-            || github.event_name == 'workflow_dispatch' && inputs.group == 'fallback'
+          ${{ fromJSON(inputs.group == 'ios-18' && '["ios-18"]'
+            || inputs.group == 'ios-latest-installed' && '["ios-latest-installed"]'
+            || inputs.group == 'fallback'
             && '["firefox-129", "firefox-130", "firefox-131", "firefox-132", "firefox-133", "firefox-134",
             "firefox-135", "firefox-136", "firefox-137", "firefox-138", "firefox-139", "firefox-140",
             "firefox-141", "firefox-142", "firefox-143", "firefox-144", "firefox-145", "firefox-146",

@@ -302,7 +302,7 @@ const route =
   /^\/(?<key>(?<adapter>svelte|react|web)-(?<direction>ltr|rtl)-(?<gesture>drag|tap))(?:\/(?<phase>before|after|ready|again|input|observed|passed|failed|status))?$/u;
 const captures = new Set<string>();
 const passes = new Set<string>();
-const states = new Map<string, string>();
+const states = new Map<string, { phase: string; target?: unknown }>();
 const pending = new Map<string, ServerResponse>();
 
 const recordObservation = async (
@@ -320,16 +320,38 @@ const recordObservation = async (
     throw new Error("Expected an iPhone Safari observation");
   }
   console.info(key, phase, body);
-  states.set(
-    key,
-    JSON.stringify({
-      phase,
-      target: phase === "ready" ? (JSON.parse(body) as unknown) : undefined,
-    })
-  );
+  states.set(key, {
+    phase,
+    target: phase === "ready" ? (JSON.parse(body) as unknown) : undefined,
+  });
   if (phase === "passed") {
     passes.add(key);
   }
+};
+
+const fixtureCrop = async (
+  request: IncomingMessage,
+  url: URL,
+  width: number,
+  height: number,
+  observation: string | undefined,
+  phase: "before" | "after"
+) => {
+  if (observation !== (phase === "before" ? "ready" : "observed")) {
+    throw new Error("Unexpected fixture capture phase");
+  }
+  const png = await buffer(request);
+  const image = PNG.sync.read(png);
+  const scale = Number(url.searchParams.get("scale"));
+  if (
+    scale !== 3 ||
+    image.width !== width * scale ||
+    image.height !== height * scale ||
+    !image.data.some((v, i) => v !== image.data[i % 4])
+  ) {
+    throw new Error("Blank or mis-sized crop");
+  }
+  return png;
 };
 
 const menuRequest = async (
@@ -345,7 +367,7 @@ const menuRequest = async (
     : { width: 360, height: 600 };
   if (phase === "status" && request.method === "GET") {
     response.setHeader("content-type", "application/json");
-    response.end(states.get(key) ?? '{"phase":"loading"}');
+    response.end(JSON.stringify(states.get(key) ?? { phase: "loading" }));
     return;
   }
   if (!phase && request.method === "GET") {
@@ -376,21 +398,19 @@ const menuRequest = async (
     throw new Error("Unexpected request");
   }
   if (phase === "before" || phase === "after") {
-    const png = await buffer(request);
-    const image = PNG.sync.read(png);
-    const scale = Number(url.searchParams.get("scale"));
-    if (
-      image.width !== width * scale ||
-      image.height !== height * scale ||
-      !image.data.some((v, i) => v !== image.data[i % 4])
-    ) {
-      throw new Error("Blank or mis-sized crop");
-    }
+    const png = await fixtureCrop(
+      request,
+      url,
+      width,
+      height,
+      states.get(key)?.phase,
+      phase
+    );
     await writeFile(
       `${process.env.RUNNER_TEMP}/browser-verification/${key}-${phase}.png`,
       png
     );
-    console.info(key, phase, image.width, image.height, url.search);
+    console.info(key, phase, width * 3, height * 3, url.search);
     captures.add(url.pathname);
     pending.get(url.pathname)?.writeHead(204).end();
     pending.delete(url.pathname);

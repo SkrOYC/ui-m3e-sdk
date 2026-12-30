@@ -70,21 +70,26 @@ final class MenuTouch: XCTestCase {
 
     // Match the green gutter in sRGB. Only the fixture crop leaves the Simulator.
     private func viewportTop(_ screen: CGImage, _ scale: CGFloat) throws -> CGFloat? {
-        let column = try XCTUnwrap(screen.cropping(to: CGRect(x: 376 * scale, y: 0,
-                                                            width: 1, height: CGFloat(screen.height))))
+        let strip = try XCTUnwrap(screen.cropping(to: CGRect(x: 362 * scale, y: 0,
+                                                           width: 28 * scale, height: CGFloat(screen.height))))
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         let format = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
-        let context = try XCTUnwrap(CGContext(data: nil, width: 1, height: column.height,
-                                             bitsPerComponent: 8, bytesPerRow: 4, space: space, bitmapInfo: format))
-        context.draw(column, in: CGRect(x: 0, y: 0, width: 1, height: CGFloat(column.height)))
+        let context = try XCTUnwrap(CGContext(data: nil, width: strip.width, height: strip.height,
+                                             bitsPerComponent: 8, bytesPerRow: strip.width * 4, space: space, bitmapInfo: format))
+        context.draw(strip, in: CGRect(x: 0, y: 0, width: CGFloat(strip.width), height: CGFloat(strip.height)))
         let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
         defer { withExtendedLifetime(context) {} }
-        let rows = (0..<column.height).filter { row in
-            let i = row * 4
+        func green(_ x: Int, _ y: Int) -> Bool {
+            let i = (y * strip.width + x) * 4
             return pixels[i] < 20 && pixels[i + 1] > 235 && abs(Int(pixels[i + 2]) - 102) < 20
         }
+        let rows = (0..<strip.height).filter { green(strip.width / 2, $0) }
         guard let first = rows.first, let last = rows.last,
               last - first + 1 == rows.count, abs(rows.count - Int(32 * scale)) <= 1 else { return nil }
+        let columns = (0..<strip.width).filter { green($0, (first + last) / 2) }
+        guard let left = columns.first, let right = columns.last,
+              right - left + 1 == columns.count, abs(left - Int(2 * scale)) <= 1,
+              abs(right + 1 - Int(26 * scale)) <= 1 else { return nil }
         return CGFloat(first) / scale - 40
     }
 
@@ -92,8 +97,12 @@ final class MenuTouch: XCTestCase {
     private func capture(_ key: String, _ phase: String, _ target: Target, _ safari: XCUIApplication) async throws -> CGFloat {
         for _ in 0..<10 {
             let screen = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
-            let scale = CGFloat(screen.width) / target.innerWidth
-            XCTAssertEqual(scale, target.devicePixelRatio, accuracy: 0.001)
+            // Safari reports an integral CSS viewport even when the screen width is one pixel short.
+            let scale = target.devicePixelRatio
+            guard scale == 3, (CGFloat(screen.width) / scale).rounded() == target.innerWidth else {
+                XCTFail("Unexpected screen width \(screen.width) for \(target.innerWidth) CSS px at \(scale)x")
+                throw URLError(.cannotDecodeContentData)
+            }
             guard let top = try viewportTop(screen, scale), top >= 0,
                   top + target.innerHeight <= CGFloat(screen.height) / scale + 1 else {
                 try await Task.sleep(nanoseconds: 200_000_000)
@@ -102,15 +111,20 @@ final class MenuTouch: XCTestCase {
             let drag = key.hasSuffix("-drag")
             let bounds = CGRect(x: 0, y: (top * scale).rounded(),
                                 width: (drag ? 280 : 360) * scale, height: (drag ? 280 : 600) * scale)
-            XCTAssertTrue(CGRect(x: 0, y: 0, width: CGFloat(screen.width), height: CGFloat(screen.height)).contains(bounds))
+            guard CGRect(x: 0, y: 0, width: CGFloat(screen.width), height: CGFloat(screen.height)).contains(bounds) else {
+                throw URLError(.cannotDecodeContentData)
+            }
             let crop = try XCTUnwrap(screen.cropping(to: bounds))
             let png = try XCTUnwrap(UIImage(cgImage: crop).pngData())
-            let url = try XCTUnwrap(URL(string: "\(host)\(key)/\(phase)?top=\(top)&scale=\(scale)"))
+            let url = try XCTUnwrap(URL(string: "\(host)\(key)/\(phase)?top=\(top)&scale=\(scale)&screenWidth=\(screen.width)"))
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("image/png", forHTTPHeaderField: "Content-Type")
             let (_, response) = try await URLSession.shared.upload(for: request, from: png)
-            XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 204, "Fixture crop rejected")
+            guard (response as? HTTPURLResponse)?.statusCode == 204 else {
+                XCTFail("Fixture crop rejected for \(key) \(phase)")
+                throw URLError(.badServerResponse)
+            }
             return top
         }
         print("Menu pilot missing gutter on \(key) \(phase), alerts \(safari.alerts.count), sheets \(safari.sheets.count), web views \(safari.webViews.count)")

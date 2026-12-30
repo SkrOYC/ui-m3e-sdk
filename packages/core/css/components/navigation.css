@@ -475,7 +475,7 @@
 @keyframes ui-m3e-navigation-expand {
   from,
   to {
-    overflow-x: clip;
+    clip-path: inset(0);
   }
 }
 
